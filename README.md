@@ -2,7 +2,7 @@
 
 A cozy 3D snowball fight for kids. Free, runs in the browser, works offline.
 
-**Play:** https://sewmischief.github.io/snowball/
+**Play:** https://sewmischief.github.io/Snowball/
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play it like an app.
 
