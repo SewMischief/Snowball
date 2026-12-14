@@ -16,7 +16,7 @@
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#bfe3ff;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;color:#4a2e1c}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#bfe3ff;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;color:#4a2e1c}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(90,50,30,.22);padding:16px;z-index:10;overflow:hidden}
 .ov[hidden]{display:none}
@@ -1384,7 +1384,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;stickHome()}if(e.pointerId===look.id)look.id=null}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t.closest&&t.closest('button,input,select,textarea,a,label')))e.preventDefault();lt=n},{passive:false})}
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
 let scoopHeld=false;
