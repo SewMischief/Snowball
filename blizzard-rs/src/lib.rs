@@ -75,6 +75,17 @@ pub struct Rules {
     pub aim: u32,
 }
 
+/// Match rules picked on the menu.
+#[derive(Clone, Copy, Default, Resource)]
+pub struct Rules {
+    /// 0 Snowball Fight, 1 King of the Trampoline, 2 Capture the Flag.
+    pub mode: u32,
+    /// Computer kids: 0 Gentle, 1 Playful, 2 Wild.
+    pub level: u32,
+    /// Aim help: 0 All me, 1 A nudge, 2 Helper elf.
+    pub aim: u32,
+}
+
 static BRIDGE: Mutex<Bridge> = Mutex::new(Bridge {
     thumbs: Thumbs { mx: 0.0, my: 0.0, look: 0.0, throw_held: false, scoop: false, jump: false, duck: false },
     rules: None,

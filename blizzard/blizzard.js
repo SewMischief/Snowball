@@ -1743,6 +1743,11 @@ function __wbg_get_imports() {
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__21);
             return ret;
         },
+        __wbindgen_generic_000000000000000b: function(arg0, arg1) {
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("WheelEvent")], shim_idx: 2903, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__16);
+            return ret;
+        },
         __wbindgen_generic_000000000000000c: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 2951, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_b672108de72d5844___convert__closures_____invoke_______true_);
@@ -1846,6 +1851,10 @@ function wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bin
 
 function wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__21(arg0, arg1, arg2) {
     wasm.wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__21(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__16(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue______true__16(arg0, arg1, arg2);
 }
 
 function wasm_bindgen_b672108de72d5844___convert__closures_____invoke___wasm_bindgen_b672108de72d5844___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_b672108de72d5844___JsError___true_(arg0, arg1, arg2) {
