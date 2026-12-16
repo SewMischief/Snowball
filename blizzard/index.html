@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a2418">
+<title>Snowball Showdown 2: Block Party Blizzard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff6ee;--brown:#3a2418;--accent:#c4502a;--red:#e0483c;--blue:#2f7fd8;--yellow:#f2b632;--green:#3fae5a;
+  --vvh:100vh;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--brown);
+  font-family:Nunito,ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#bevy{position:fixed;inset:0;width:100vw;height:var(--vvh);display:block;outline:none}
+.f{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+/* Loading */
+#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#ffd9a8,#e98a5a 45%,#4a2a40);z-index:30;transition:opacity .5s}
+#load.gone{opacity:0;pointer-events:none}
+#load .box{text-align:center;color:var(--cream)}
+#load .flake{font-size:54px;display:inline-block;animation:spin 2.4s linear infinite}
+#load .bar{width:220px;height:10px;border-radius:9px;background:#ffffff40;margin:14px auto 6px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:8%;background:var(--cream);border-radius:9px;transition:width .3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Cards */
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:calc(var(--vvh) - 32px);overflow:auto;
+  background:var(--cream);border-radius:28px;padding:22px 22px 20px;box-shadow:0 18px 50px #2a120a55,0 0 0 4px #ffffff70 inset;z-index:20;text-align:center;
+  transition:opacity .25s,transform .25s}
+.card.hide{opacity:0;transform:translate(-50%,-46%) scale(.97);pointer-events:none}
+.card h1{margin:0;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:.2px}
+.card h1 small{display:block;font-size:16px;color:var(--accent);font-weight:600;margin-top:4px;letter-spacing:.3px}
+.card p{margin:10px 0 14px;font-size:15px;opacity:.8}
+.btn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:13px 16px;margin:9px 0;cursor:pointer;
+  font:600 20px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;text-align:left;box-shadow:0 5px 0 #0000002a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0000002a}
+.btn .em{font-size:30px}
+.btn span small{display:block;font:700 12.5px Nunito,system-ui,sans-serif;opacity:.88}
+.day{background:linear-gradient(135deg,#f6a54d,#c4502a)}
+.dusk{background:linear-gradient(135deg,#7b5ad6,#23305e)}
+.ghost{background:#3a24180f;color:var(--brown);box-shadow:none;justify-content:center;font-size:17px}
+.row{display:flex;gap:10px}.row .btn{justify-content:center}
+.opt{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-top:10px;padding:8px 12px;border-radius:14px;background:#3a24180a}
+.opt button{border:0;border-radius:11px;padding:6px 12px;font:700 13px Nunito,system-ui;background:#fff;color:var(--brown);box-shadow:0 0 0 2px #3a241820 inset}
+.opt button.on{background:var(--accent);color:#fff;box-shadow:none}
+.tiny{font-size:12px;opacity:.6;margin-top:12px}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:0;transition:opacity .3s}
+#hud.on{opacity:1}
+#top{position:absolute;top:calc(8px + var(--sat));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center}
+.pill{min-width:44px;height:34px;padding:0 10px;border-radius:17px;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px;
+  font:700 18px Fredoka,system-ui;box-shadow:0 3px 10px #0003;transition:transform .2s}
+.pill.me{box-shadow:0 0 0 3px #fff,0 3px 10px #0003}
+.pill.pop{transform:scale(1.25)}
+#clock{background:#fff6eee6;color:var(--brown);min-width:62px}
+#msg{position:absolute;top:calc(56px + var(--sat));left:50%;transform:translateX(-50%);background:#fff6eeee;padding:8px 16px;border-radius:16px;
+  font:600 17px Fredoka,system-ui;white-space:nowrap;box-shadow:0 4px 14px #0003;transition:opacity .25s}
+#msg:empty{opacity:0}
+#ammo{position:absolute;right:calc(20px + var(--sar));bottom:calc(196px + var(--sab));display:flex;gap:4px}
+#ammo i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #3a241855 inset,0 2px 4px #0004}
+#ammo i.no{background:#ffffff30;box-shadow:0 0 0 2px #ffffff60 inset}
+/* Controls */
+.ctl{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Fredoka,system-ui;
+  background:#3a2418a0;border:3px solid #fff6eecc;box-shadow:0 6px 16px #0004;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.ctl.down{transform:scale(.92);background:#c4502acc}
+#bThrow{width:104px;height:104px;right:calc(22px + var(--sar));bottom:calc(66px + var(--sab));font-size:19px;overflow:hidden}
+#bThrow .pw{position:absolute;left:0;right:0;bottom:0;height:0;background:#f6a54dcc;z-index:-1}
+#bScoop{width:70px;height:70px;right:calc(138px + var(--sar));bottom:calc(40px + var(--sab))}
+#bJump{width:62px;height:62px;right:calc(118px + var(--sar));bottom:calc(128px + var(--sab))}
+#bHome{width:42px;height:42px;left:calc(12px + var(--sal));top:calc(8px + var(--sat));font-size:18px}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff6ee90;background:#3a241840;display:none;transform:translate(-50%,-50%)}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff6eee0;box-shadow:0 3px 8px #0004}
+#hint{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));color:#fff;font:700 13px Nunito;opacity:.85;text-shadow:0 1px 3px #0008}
+#over .big{font:700 46px Fredoka,system-ui;margin:4px 0}
+#over .res{display:flex;justify-content:center;gap:6px;margin:8px 0 6px}
+#err{position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c4502a;color:#fff;font:700 14px Nunito;text-align:center;z-index:40;display:none}
+</style>
+</head>
+<body>
+<canvas id="bevy" tabindex="0"></canvas>
+
+<div id="load"><div class="box f"><div class="flake">❄️</div><div style="font-size:22px;font-weight:600">Shoveling the driveway…</div><div class="bar"><i id="lbar"></i></div><div id="lpct" style="font-size:13px;opacity:.8">0%</div></div></div>
+
+<div id="home" class="card hide">
+  <h1 class="f">Snowball Showdown 2<small>Block Party Blizzard</small></h1>
+  <p>Four backyards, one big snow day. Scoop, aim, throw, and send the other teams tumbling!</p>
+  <button class="btn day" data-mode="0"><span class="em">☀️</span><span>Snow Day<small>Golden afternoon light</small></span></button>
+  <button class="btn dusk" data-mode="1"><span class="em">✨</span><span>Twilight Lights<small>Porch lights and twinkle bulbs</small></span></button>
+  <div class="opt"><span>Picture quality</span><span><button data-q="0">Light</button> <button data-q="1">Full</button></span></div>
+  <div class="tiny">Early test build · Rust + Bevy · no ads, no chat, free</div>
+</div>
+
+<div id="over" class="card hide">
+  <div class="f" style="font-size:18px;color:var(--accent);font-weight:600">Snow’s melting!</div>
+  <div class="big" id="oTitle">You win!</div>
+  <div class="res" id="oRes"></div>
+  <p id="oLine"></p>
+  <div class="row"><button class="btn ghost" id="oHome">🏠 Home</button><button class="btn day" id="oAgain" style="justify-content:center">Again!</button></div>
+</div>
+
+<div id="hud">
+  <div id="top"></div>
+  <div id="msg"></div>
+  <div id="ammo"></div>
+  <div id="stick"><i></i></div>
+  <div id="hint">Left thumb: walk · Right side: look</div>
+  <div class="ctl" id="bHome"><b style="letter-spacing:1px;font-size:15px">❚❚</b></div>
+  <div class="ctl" id="bJump">Hop</div>
+  <div class="ctl" id="bScoop">Scoop</div>
+  <div class="ctl" id="bThrow"><div class="pw"></div>Throw</div>
+</div>
+<div id="err"></div>
+
+<script type="module">
+const BUILD = 1;
+const $ = s => document.querySelector(s);
+const TEAM = [['var(--red)','Red'],['var(--blue)','Blue'],['var(--yellow)','Yellow'],['var(--green)','Green']];
+window.__ev = {};
+let W = null, phase = 'load', lastScores = [0,0,0,0], mode = 0;
+
+// Visible viewport (iPad Safari toolbars).
+function vv(){ const h = (window.visualViewport ? visualViewport.height : innerHeight); document.documentElement.style.setProperty('--vvh', h + 'px'); }
+vv(); addEventListener('resize', vv); window.visualViewport && visualViewport.addEventListener('resize', vv);
+
+// ---------- Input ----------
+const inp = { mx:0, my:0, look:0, thr:false, scoop:false, jump:false };
+const keys = new Set();
+let stick = null, lookTouch = null;
+const stickEl = $('#stick'), knob = $('#stick i');
+function inGame(){ return phase === 'play'; }
+
+function onDown(e){
+  if (!inGame()) return;
+  if (e.target.closest('.ctl')) return;
+  const left = e.clientX < innerWidth * 0.45;
+  if (left && !stick){
+    stick = { id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now() };
+    stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; stickEl.style.display = 'block';
+    knob.style.transform = '';
+  } else if (!left && !lookTouch){
+    lookTouch = { id:e.pointerId, x:e.clientX };
+  }
+}
+function onMove(e){
+  if (stick && e.pointerId === stick.id){
+    let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const d = Math.hypot(dx,dy), R = 50;
+    if (d > R){ dx *= R/d; dy *= R/d; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    inp.mx = dx / R; inp.my = -dy / R;
+  } else if (lookTouch && e.pointerId === lookTouch.id){
+    inp.look += -(e.clientX - lookTouch.x) * 0.0065; lookTouch.x = e.clientX;
+  } else if (e.pointerType === 'mouse' && document.pointerLockElement){
+    inp.look += -e.movementX * 0.004;
+  }
+}
+function onUp(e){
+  if (stick && e.pointerId === stick.id){ stick = null; stickEl.style.display = 'none'; inp.mx = inp.my = 0; }
+  if (lookTouch && e.pointerId === lookTouch.id) lookTouch = null;
+}
+addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove);
+addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+addEventListener('contextmenu', e => e.preventDefault());
+
+function hold(el, on, off){
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); unlockAudio(); });
+  const up = () => { if (el.classList.contains('down')){ el.classList.remove('down'); off && off(); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+}
+hold($('#bThrow'), () => inp.thr = true, () => inp.thr = false);
+hold($('#bScoop'), () => inp.scoop = true);
+hold($('#bJump'), () => inp.jump = true);
+hold($('#bHome'), () => showHome());
+
+addEventListener('keydown', e => {
+  if (e.repeat) return; keys.add(e.code);
+  if (!inGame()) return;
+  if (e.code === 'Space') inp.jump = true;
+  if (e.code === 'KeyE' || e.code === 'KeyR') inp.scoop = true;
+  if (e.code === 'KeyF' || e.code === 'Enter') inp.thr = true;
+  if (e.code === 'Escape') showHome();
+});
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyF' || e.code === 'Enter') inp.thr = false; });
+let mouseThrow = false;
+$('#bevy').addEventListener('mousedown', e => { if (inGame() && e.button === 0 && innerWidth > 900 && !('ontouchstart' in window)){ mouseThrow = true; inp.thr = true; } });
+addEventListener('mouseup', () => { if (mouseThrow){ mouseThrow = false; inp.thr = false; } });
+
+function pushInput(){
+  let mx = inp.mx, my = inp.my;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) my += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) my -= 1;
+  if (keys.has('KeyQ')) inp.look += 0.045;
+  if (keys.has('KeyZ')) inp.look -= 0.045;
+  W.set_input(mx, my, inp.look, inp.thr, inp.scoop, inp.jump);
+  inp.look = 0; inp.scoop = false; inp.jump = false;
+}
+
+// ---------- Sound (made on the fly, no files) ----------
+let AC = null;
+function unlockAudio(){ if (!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); }
+addEventListener('pointerdown', unlockAudio, { once:false });
+function tone(f0, f1, dur, type='sine', vol=.18, delay=0){
+  if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1), t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+.02);
+}
+function noise(dur, vol=.2, freq=900){
+  if (!AC) return; const n = AC.sampleRate*dur, b = AC.createBuffer(1,n,AC.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1-i/n);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; f.type='lowpass'; f.frequency.value=freq; g.gain.value=vol; s.connect(f).connect(g).connect(AC.destination); s.start();
+}
+const SFX = {
+  throw(){ noise(.12,.12,2400); },
+  splat(){ noise(.18,.22,700); },
+  hit(){ noise(.2,.25,900); tone(660,990,.12,'triangle',.12); tone(990,1320,.14,'triangle',.1,.08); },
+  gotme(){ noise(.25,.25,500); tone(420,220,.3,'triangle',.12); },
+  scoop(){ noise(.22,.16,1400); },
+  jump(){ tone(300,620,.14,'sine',.12); },
+  boing(){ tone(180,720,.3,'sine',.16); },
+  empty(){ tone(240,180,.12,'square',.05); },
+  start(){ [523,659,784].forEach((f,i)=>tone(f,f*1.01,.18,'triangle',.12,i*.11)); },
+  over(){ [784,659,523,784].forEach((f,i)=>tone(f,f,.22,'triangle',.12,i*.14)); },
+};
+
+// ---------- Cards ----------
+const Q_KEY = 'sb2Quality';
+let quality = +(localStorage.getItem(Q_KEY) ?? (Math.min(screen.width, screen.height) < 700 ? 0 : 1));
+function paintQ(){ document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === quality)); }
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { quality = +b.dataset.q; localStorage.setItem(Q_KEY, quality); W && W.set_quality(quality); paintQ(); });
+paintQ();
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => startGame(+b.dataset.mode));
+$('#oAgain').onclick = () => startGame(mode);
+$('#oHome').onclick = () => showHome();
+
+function startGame(m){
+  unlockAudio(); mode = m; lastScores = [0,0,0,0];
+  W.start_match(m);
+  $('#home').classList.add('hide'); $('#over').classList.add('hide');
+  $('#hud').classList.add('on'); phase = 'play';
+  $('#oAgain').className = 'btn ' + (m ? 'dusk' : 'day');
+  const plays = +(localStorage.getItem('sb2Plays') || 0); localStorage.setItem('sb2Plays', plays + 1);
+  $('#hint').style.display = plays < 3 && matchMedia('(pointer:coarse)').matches ? '' : 'none';
+  $('#bevy').focus();
+}
+function showHome(){
+  phase = 'home'; inp.thr = false; stick = null; stickEl.style.display = 'none'; inp.mx = inp.my = 0;
+  $('#hud').classList.remove('on'); $('#over').classList.add('hide'); $('#home').classList.remove('hide');
+}
+function showOver(s){
+  phase = 'over'; inp.thr = false;
+  const best = Math.max(...s), winners = s.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
+  const won = winners.includes(0);
+  $('#oTitle').textContent = won ? (winners.length > 1 ? 'A snowy tie!' : 'Red wins!') : TEAM[winners[0]][1] + ' wins!';
+  $('#oLine').textContent = won ? 'Your crew ruled the block. Cocoa for everyone!' : 'So close! Scoop fast and try again.';
+  $('#oRes').innerHTML = s.map((v,i)=>`<div class="pill${i===0?' me':''}" style="background:${TEAM[i][0]}">${v}</div>`).join('');
+  setTimeout(() => { $('#hud').classList.remove('on'); $('#over').classList.remove('hide'); }, 1600);
+}
+
+// ---------- HUD ----------
+let lastMsg = '';
+function paintHud(h){
+  if (h.phase !== 'play' && h.phase !== 'over') return;
+  const mm = Math.floor(h.time/60), ss = String(Math.floor(h.time%60)).padStart(2,'0');
+  $('#top').innerHTML = `<div class="pill" id="clock">${mm}:${ss}</div>` +
+    h.scores.map((v,i)=>`<div class="pill${i===0?' me':''}${v!==lastScores[i]?' pop':''}" style="background:${TEAM[i][0]}">${i===0?'You ':''}${v}</div>`).join('');
+  lastScores = h.scores.slice();
+  if (h.msg !== lastMsg){ $('#msg').textContent = h.msg; lastMsg = h.msg; }
+  $('#ammo').innerHTML = Array.from({length:h.max},(_, i)=>`<i class="${i<h.ammo?'':'no'}"></i>`).join('');
+  $('#bThrow .pw').style.height = (h.power*100) + '%';
+  $('#bThrow').style.opacity = h.ammo ? 1 : .55;
+  $('#bScoop').style.borderColor = h.ammo === 0 ? '#ffd166' : '';
+}
+
+function frame(){
+  if (W){
+    pushInput();
+    let h = null; try { const s = W.hud(); if (s) h = JSON.parse(s); } catch(e){}
+    if (h){
+      for (const ev of h.events){ SFX[ev] && SFX[ev](); window.__ev[ev] = (window.__ev[ev]||0) + 1; }
+      if (phase === 'play'){ paintHud(h); if (h.phase === 'over') showOver(h.scores); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Boot ----------
+function fail(msg){ const e = $('#err'); e.textContent = msg; e.style.display = 'block'; }
+addEventListener('error', e => { if (String(e.message).includes('Using exceptions for control flow')) return; });
+(async () => {
+  try {
+    const mod = await import('./blizzard.js?v=' + BUILD);
+    const url = new URL('blizzard_bg.wasm?v=' + BUILD, import.meta.url);
+    const res = await fetch(url);
+    const total = +res.headers.get('content-length') || 0;
+    let got = 0; const chunks = []; const rd = res.body.getReader();
+    for(;;){ const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length;
+      if (total){ const p = Math.min(99, Math.round(got/total*100)); $('#lbar').style.width = p+'%'; $('#lpct').textContent = p+'%'; } }
+    const bytes = new Uint8Array(got); let o = 0; for (const c of chunks){ bytes.set(c, o); o += c.length; }
+    $('#lpct').textContent = 'Building snowmen…';
+    try { await mod.default({ module_or_path: bytes }); }
+    catch(e){ if (!String(e).includes('Using exceptions for control flow')) throw e; }
+    W = mod; W.set_quality(quality);
+    setTimeout(() => { $('#load').classList.add('gone'); showHome(); }, 400);
+    requestAnimationFrame(frame);
+  } catch(e){ console.error(e); fail('Oh no, the snow machine jammed: ' + (e && e.message || e) + '. Try reloading.'); }
+})();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
