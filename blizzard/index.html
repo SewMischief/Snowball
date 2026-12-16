@@ -96,6 +96,14 @@ html,body{margin:0;-webkit-text-size-adjust:100%;height:100%;overflow:hidden;bac
 .stk.got{background:#fff;box-shadow:0 3px 0 #3a24181f}
 .stk.got b{filter:none}
 #newStk{font:600 16px Fredoka,system-ui;color:var(--accent);margin:6px 0}
+
+.code{display:flex;justify-content:center;gap:10px;margin:10px 0;min-height:76px}
+.code span{width:72px;height:72px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:44px;box-shadow:0 4px 0 #3a24181f}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.pad button{border:0;border-radius:14px;background:#fff;font-size:30px;padding:8px 0;box-shadow:0 3px 0 #3a24181f}
+.req{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:14px;padding:8px 12px;margin:6px 0;font:600 15px Fredoka,system-ui}
+.req button{border:0;border-radius:12px;padding:8px 12px;background:var(--accent);color:#fff;font:600 15px Fredoka,system-ui}
+.who{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
 #err{position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c4502a;color:#fff;font:700 14px Nunito;text-align:center;z-index:40;display:none}
 </style>
 </head>
@@ -117,8 +125,31 @@ html,body{margin:0;-webkit-text-size-adjust:100%;height:100%;overflow:hidden;bac
   <div class="opt"><span>Other kids</span><span><button data-lv="0">Gentle</button><button data-lv="1">Playful</button><button data-lv="2">Wild</button></span></div>
   <div class="opt"><span>Aim help</span><span><button data-aim="0">All me</button><button data-aim="1">A nudge</button><button data-aim="2">Helper elf</button></span></div>
   <div class="opt"><span>Picture</span><span><button data-q="0">Light</button><button data-q="1">Full</button></span></div>
-  <button class="btn ghost" id="bBook" style="margin-top:10px">📒 Sticker book <span id="stkCount" style="opacity:.6;font-size:14px"></span></button>
+  <button class="btn ghost" id="bLink" style="margin-top:10px">👫 Play with friends (each on your own phone)</button>
+  <button class="btn ghost" id="bBook">📒 Sticker book <span id="stkCount" style="opacity:.6;font-size:14px"></span></button>
   <div class="tiny">No ads, no chat, free · made in Rust</div>
+</div>
+
+<div id="link" class="card hide">
+  <h1 class="f" style="font-size:26px">Snow Day Crew<small>Play anyone you know</small></h1>
+  <div id="lnkChoose">
+    <p>Everyone uses their own phone or iPad. No accounts, no chat, just snowballs.</p>
+    <button class="btn day" id="bHost"><span class="em">📣</span><span>Start a crew<small>You pick the game, friends join you</small></span></button>
+    <button class="btn dusk" id="bJoin"><span class="em">🔑</span><span>Join a crew<small>Tap the 3 pictures your friend shows</small></span></button>
+  </div>
+  <div id="lnkHost" hidden>
+    <p>Show your friends these 3 pictures:</p>
+    <div class="code" id="hostCode"></div>
+    <div id="reqs"></div>
+    <p id="crew" style="font-size:14px"></p>
+    <div class="row"><button class="btn day" data-start="0" style="font-size:17px">☀️ Start</button><button class="btn dusk" data-start="1" style="font-size:17px">✨ Start</button></div>
+  </div>
+  <div id="lnkJoin" hidden>
+    <div class="code" id="joinCode"></div>
+    <div class="pad" id="pad"></div>
+    <p id="joinMsg">Tap the 3 pictures your friend shows.</p>
+  </div>
+  <button class="btn ghost" id="lnkBack">Back</button>
 </div>
 
 <div id="book" class="card hide">
@@ -154,7 +185,7 @@ html,body{margin:0;-webkit-text-size-adjust:100%;height:100%;overflow:hidden;bac
 <div id="err"></div>
 
 <script type="module">
-const BUILD = 3;
+const BUILD = 4;
 const $ = s => document.querySelector(s);
 const TEAM = [['var(--red)','Red'],['var(--blue)','Blue'],['var(--yellow)','Yellow'],['var(--green)','Green']];
 window.__ev = {};
@@ -209,12 +240,13 @@ function hold(el, on, off){
   const up = () => { if (el.classList.contains('down')){ el.classList.remove('down'); off && off(); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
-hold($('#bThrow'), () => inp.thr = true, () => inp.thr = false);
+let thrT = 0;
+hold($('#bThrow'), () => { inp.thr = true; thrT = performance.now(); }, () => inp.thr = false);
 hold($('#bScoop'), () => inp.scoop = true);
 hold($('#bJump'), () => inp.jump = true);
 hold($('#bDuck'), () => inp.duck = true, () => inp.duck = false);
 document.querySelectorAll('[data-em]').forEach(el => hold(el, () => emote(el.dataset.em)));
-hold($('#bHome'), () => showHome());
+hold($('#bHome'), () => { leaveLink(); showHome(); });
 
 addEventListener('keydown', e => {
   if (e.repeat) return; keys.add(e.code);
@@ -329,14 +361,20 @@ function toast(t){ $('#msg').textContent = t; lastMsg = t; toastT = performance.
 let bubT = 0;
 function emote(e){
   if (!inGame()) return;
-  const b = $('#bubble'); b.textContent = e; b.classList.add('on'); SFX.pop();
+  if (NET.role === 2 && NET.host){ NET.room.send('ctl', { t:'emote', e }, NET.host); }
+  else { if (NET.role === 1) NET.room.send('ctl', { t:'emote', e, slot:0 }); showEmote(e, NET.slot); }
+}
+function showEmote(e, slot){
+  const b = $('#bubble'); b.innerHTML = slot === NET.slot ? e : `${e}<div style="font:600 15px Fredoka;text-align:center;color:#fff;text-shadow:0 1px 3px #000">${TEAM[slot][1]}</div>`;
+  b.classList.add('on'); SFX.pop();
   clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), 1600);
 }
-$('#oAgain').onclick = () => startGame(mode);
-$('#oHome').onclick = () => showHome();
+$('#oAgain').onclick = () => { if (NET.role === 1) hostStart(mode); else startGame(mode); };
+$('#oHome').onclick = () => { leaveLink(); showHome(); };
 
 function startGame(m){
   unlockAudio(); mode = m; lastScores = [0,0,0,0];
+  if (!NET.room) W.set_role(0, 0, 1);
   W.set_rules(rules.gm, rules.lv, rules.aim);
   W.start_match(m);
   fresh = []; streakJS = 0;
@@ -354,13 +392,15 @@ function showHome(){
 function showOver(s){
   phase = 'over'; inp.thr = false;
   const best = Math.max(...s), winners = s.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
-  const won = winners.includes(0);
+  const won = winners.includes(NET.slot);
   if (won){ earn('win'); if (mode === 1) earn('night'); if (rules.gm === 1) earn('king'); }
   paintCount();
-  $('#oTitle').textContent = won ? (winners.length > 1 ? 'A snowy tie!' : 'Red wins!') : TEAM[winners[0]][1] + ' wins!';
+  $('#oTitle').textContent = won ? (winners.length > 1 ? 'A snowy tie!' : TEAM[NET.slot][1] + ' wins!') : TEAM[winners[0]][1] + ' wins!';
   $('#oLine').textContent = won ? 'Your crew ruled the block. Cocoa for everyone!' : 'So close! Scoop fast and try again.';
   $('#newStk').innerHTML = fresh.length ? 'New stickers: ' + fresh.map(id => STICKERS.find(x=>x[0]===id)[1]).join(' ') : '';
-  $('#oRes').innerHTML = s.map((v,i)=>`<div class="pill${i===0?' me':''}" style="background:${TEAM[i][0]}">${v}</div>`).join('');
+  $('#oRes').innerHTML = s.map((v,i)=>`<div class="pill${i===NET.slot?' me':''}" style="background:${TEAM[i][0]}">${v}</div>`).join('');
+  $('#oAgain').style.display = NET.role === 2 ? 'none' : '';
+  if (NET.role === 2) $('#oLine').textContent += ' Your friend can start the next round.';
   setTimeout(() => { $('#hud').classList.remove('on'); $('#over').classList.remove('hide'); }, 1600);
 }
 
@@ -370,7 +410,7 @@ function paintHud(h){
   if (h.phase !== 'play' && h.phase !== 'over') return;
   const mm = Math.floor(h.time/60), ss = String(Math.floor(h.time%60)).padStart(2,'0');
   $('#top').innerHTML = `<div class="pill" id="clock">${mm}:${ss}</div>` +
-    h.scores.map((v,i)=>`<div class="pill${i===0?' me':''}${v!==lastScores[i]?' pop':''}" style="background:${TEAM[i][0]}">${i===0?'You ':''}${v}</div>`).join('');
+    h.scores.map((v,i)=>`<div class="pill${i===NET.slot?' me':''}${v!==lastScores[i]?' pop':''}" style="background:${TEAM[i][0]}">${i===NET.slot?'You ':''}${v}</div>`).join('');
   lastScores = h.scores.slice();
   if (h.msg !== lastMsg && performance.now() > toastT){ $('#msg').textContent = h.msg; lastMsg = h.msg; }
   const bd = [];
@@ -393,6 +433,12 @@ function frame(){
   if (W){
     pushInput();
     let h = null; try { const s = W.hud(); if (s) h = JSON.parse(s); } catch(e){}
+    if (h && NET.role === 2){
+      h.events = h.events.filter(e => e === 'start' || e === 'over');
+      if (NET.peerHud){ h.events.push(...(NET.peerHud.events || [])); h.msg = NET.peerHud.msg || ''; NET.peerHud = null; } else h.msg = lastMsg;
+      h.power = inp.thr ? Math.min(1, Math.max(0, (performance.now() - thrT - 120) / 800)) : 0;
+    }
+    netFrame(h);
     if (h){
       for (const ev of h.events){
         SFX[ev] && SFX[ev](); window.__ev[ev] = (window.__ev[ev]||0) + 1;
@@ -406,6 +452,127 @@ function frame(){
     }
   }
   requestAnimationFrame(frame);
+}
+
+// ---------- Linking phones (Snow Day Crew) ----------
+// The host phone runs the match. Guests send their thumbs and draw what the host sends.
+// Connections are made through free public relays (Trystero), phone to phone.
+const PICS = ['⛄','🧤','🛷','☕','⭐','🌲','🐧','🎩','🔔','🎁','🌙','🦉','🦌','🦊','🍪','🧣'];
+const NET = { role:0, slot:0, room:null, peers:new Map(), host:null, code:[], lastIn:0, peerHud:null };
+// Binary data can arrive as an ArrayBuffer or any typed array; read it as floats.
+function f32(d){ if (d instanceof ArrayBuffer) return new Float32Array(d); if (ArrayBuffer.isView(d)) return new Float32Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)); return new Float32Array(d); }
+function rid(){ return Math.random().toString(36).slice(2, 10); }
+async function openRoom(code){
+  const name = 'blizzard-' + code.join('-');
+  if (location.hash === '#local'){
+    // Test mode: tabs on one computer talk through a BroadcastChannel.
+    const me = rid(), bc = new BroadcastChannel(name), hs = {}, joins = [], leaves = [];
+    bc.onmessage = ({data:m}) => {
+      if (m.from === me || (m.to && m.to !== me)) return;
+      if (m.type === '_hi'){ joins.forEach(f => f(m.from)); if (!m.reply) bc.postMessage({ from:me, to:m.from, type:'_hi', reply:1 }); return; }
+      if (m.type === '_bye'){ leaves.forEach(f => f(m.from)); return; }
+      (hs[m.type] || []).forEach(f => f(m.data, m.from));
+    };
+    setTimeout(() => bc.postMessage({ from:me, type:'_hi' }), 50);
+    return { send:(t,d,to) => bc.postMessage({ from:me, to, type:t, data:d }), on:(t,f) => (hs[t] = hs[t] || []).push(f),
+      onJoin:f => joins.push(f), onLeave:f => leaves.push(f), leave:() => { bc.postMessage({ from:me, type:'_bye' }); bc.close(); } };
+  }
+  const T = await import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm');
+  const room = T.joinRoom({ appId:'sewmischief.github.io/Snowball/blizzard', password:'snow-' + code.join('') }, name);
+  const acts = {};
+  const act = t => acts[t] || (acts[t] = room.makeAction(t));
+  return { send:(t,d,to) => act(t).send(d, to ? { target:to } : undefined).catch(()=>{}), on:(t,f) => act(t).onMessage((d, c) => f(d, c.peerId)),
+    onJoin:f => room.onPeerJoin(c => f(c.peerId)), onLeave:f => room.onPeerLeave(c => f(c.peerId)), leave:() => room.leave() };
+}
+const lk = id => $('#' + id);
+function linkView(v){ ['lnkChoose','lnkHost','lnkJoin'].forEach(x => lk(x).hidden = x !== v); }
+function showLink(){ $('#home').classList.add('hide'); $('#link').classList.remove('hide'); linkView('lnkChoose'); }
+function leaveLink(){
+  if (NET.room){ try { if (NET.role === 1) NET.room.send('ctl', { t:'bye' }); NET.room.leave(); } catch(e){} }
+  NET.room = null; NET.role = 0; NET.slot = 0; NET.peers.clear(); NET.host = null; NET.code = [];
+  W && W.set_role(0, 0, 1);
+}
+$('#bLink').onclick = showLink;
+$('#lnkBack').onclick = () => { leaveLink(); $('#link').classList.add('hide'); $('#home').classList.remove('hide'); };
+function crewLine(){
+  const list = [...NET.peers.values()].filter(p => p.slot);
+  lk('crew').innerHTML = `<span class="who" style="background:var(--red)"></span>You (Red)` +
+    list.map(p => ` · <span class="who" style="background:${TEAM[p.slot][0]}"></span>${TEAM[p.slot][1]} friend`).join('') +
+    (list.length ? '' : ' · waiting for friends…');
+}
+$('#bHost').onclick = async () => {
+  linkView('lnkHost');
+  NET.code = Array.from({length:3}, () => Math.floor(Math.random() * 16));
+  lk('hostCode').innerHTML = NET.code.map(i => `<span>${PICS[i]}</span>`).join('');
+  lk('reqs').innerHTML = ''; crewLine();
+  try { NET.room = await openRoom(NET.code); } catch(e){ lk('crew').textContent = 'Could not reach the snow relays. Check the internet and try again.'; return; }
+  NET.role = 1;
+  NET.room.onJoin(id => {
+    if (NET.peers.has(id)) return;
+    NET.peers.set(id, { slot:0 });
+    const free = [1,2,3].find(s => ![...NET.peers.values()].some(p => p.slot === s));
+    if (!free){ NET.room.send('ctl', { t:'full' }, id); return; }
+    const row = document.createElement('div'); row.className = 'req'; row.id = 'rq' + id;
+    row.innerHTML = `<span>👋 A friend wants to join!</span><button>Let them in</button>`;
+    row.querySelector('button').onclick = () => {
+      const slot = [1,2,3].find(s => ![...NET.peers.values()].some(p => p.slot === s));
+      if (!slot) return;
+      NET.peers.get(id).slot = slot; row.remove(); crewLine(); SFX.shine();
+      NET.room.send('ctl', { t:'welcome', slot }, id);
+    };
+    lk('reqs').appendChild(row); SFX.pop();
+  });
+  NET.room.onLeave(id => { const p = NET.peers.get(id); NET.peers.delete(id); const r = $('#rq' + id); r && r.remove(); crewLine(); if (p && p.slot && phase === 'play') toast(TEAM[p.slot][1] + ' friend left. Their kid takes a cocoa break.'); });
+  NET.room.on('in', (d, id) => { const p = NET.peers.get(id); if (p && p.slot) W.set_remote_input(p.slot, f32(d)); });
+  NET.room.on('ctl', (m, id) => { const p = NET.peers.get(id); if (m.t === 'emote' && p && p.slot){ showEmote(m.e, p.slot); NET.room.send('ctl', { t:'emote', e:m.e, slot:p.slot }); } });
+};
+document.querySelectorAll('[data-start]').forEach(b => b.onclick = () => hostStart(+b.dataset.start));
+function hostStart(look){
+  const guests = [...NET.peers.entries()].filter(([,p]) => p.slot);
+  const players = guests.length ? Math.max(...guests.map(([,p]) => p.slot)) + 1 : 1;
+  W.set_role(NET.room ? 1 : 0, 0, players);
+  for (const [id] of guests) NET.room.send('ctl', { t:'start', look, players, rules }, id);
+  $('#link').classList.add('hide');
+  startGame(look);
+}
+$('#bJoin').onclick = () => {
+  linkView('lnkJoin'); NET.code = [];
+  const paint = () => { lk('joinCode').innerHTML = [0,1,2].map(i => `<span>${NET.code[i] != null ? PICS[NET.code[i]] : ''}</span>`).join(''); };
+  paint();
+  lk('pad').innerHTML = PICS.map((p,i) => `<button data-p="${i}">${p}</button>`).join('');
+  lk('pad').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    if (NET.code.length >= 3) NET.code = [];
+    NET.code.push(+b.dataset.p); paint(); SFX.pop();
+    if (NET.code.length < 3) return;
+    lk('joinMsg').textContent = 'Knocking on the door…';
+    try { NET.room = await openRoom(NET.code); } catch(e){ lk('joinMsg').textContent = 'Could not reach the snow relays. Check the internet and try again.'; return; }
+    NET.role = 2;
+    NET.room.on('ctl', (m, id) => {
+      if (m.t === 'welcome'){ NET.host = id; NET.slot = m.slot; lk('joinMsg').innerHTML = `You're in! You are <b style="color:${TEAM[m.slot][0]}">${TEAM[m.slot][1]}</b>. Waiting for your friend to start…`; SFX.shine(); }
+      if (m.t === 'full') lk('joinMsg').textContent = 'That crew is full (4 phones). Try another game!';
+      if (m.t === 'start' && id === NET.host){ Object.assign(rules, m.rules); W.set_role(2, NET.slot, m.players); $('#link').classList.add('hide'); startGame(m.look); }
+      if (m.t === 'emote') showEmote(m.e, m.slot);
+      if (m.t === 'bye' && id === NET.host){ toast('Your friend ended the crew.'); leaveLink(); showHome(); }
+    });
+    NET.room.on('snap', (d, id) => { if (id === NET.host) W.apply_snapshot(f32(d)); });
+    NET.room.on('hud', (d, id) => { if (id === NET.host) NET.peerHud = d; });
+    NET.room.onLeave(id => { if (id === NET.host){ toast('Your friend left the crew.'); leaveLink(); showHome(); } });
+  });
+};
+function netFrame(h){
+  if (!NET.room || !W) return;
+  if (NET.role === 1){
+    const snap = W.snapshot();
+    if (snap.length){
+      for (const [id, p] of NET.peers){ if (!p.slot) continue;
+        NET.room.send('snap', snap, id);
+        if (h && h.peers) NET.room.send('hud', h.peers[p.slot], id);
+      }
+    }
+  } else if (NET.role === 2 && NET.host && phase === 'play'){
+    const t = performance.now();
+    if (t - NET.lastIn > 33){ NET.lastIn = t; NET.room.send('in', W.guest_input(), NET.host); }
+  }
 }
 
 // ---------- Boot ----------

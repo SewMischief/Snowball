@@ -25,17 +25,19 @@ impl Plugin for PlayPlugin {
                 (
                     flow,
                     player_thumbs,
-                    brains,
-                    move_kids,
-                    fly_balls,
-                    pickups,
-                    flags,
-                    hill,
+                    brains.run_if(not_guest),
+                    move_kids.run_if(not_guest),
+                    fly_balls.run_if(not_guest),
+                    pickups.run_if(not_guest),
+                    flags.run_if(not_guest),
+                    hill.run_if(not_guest),
+                    guest_apply,
                     fade_puffs,
                     aim_ring,
                     follow_camera,
                     see_through_trees,
                     publish_hud,
+                    host_snapshot,
                 )
                     .chain(),
             );
@@ -65,13 +67,16 @@ struct Game {
     scores: [u32; 4],
     cam_yaw: f32,
     cam_ready: bool,
-    hold: f32,
-    was_held: bool,
-    streak: u32,
-    msg: String,
-    msg_t: f32,
-    events: Vec<&'static str>,
-    target: Option<Entity>,
+    // Per phone (team slot): throw button, streak, messages, sounds, aim target.
+    hold: [f32; 4],
+    was_held: [bool; 4],
+    streak: [u32; 4],
+    msg: [String; 4],
+    msg_t: [f32; 4],
+    events: [Vec<&'static str>; 4],
+    target: [Option<Entity>; 4],
+    /// Splats since the last snapshot (so guest phones see them too).
+    splats: Vec<(Vec3, usize)>,
     attract_t: f32,
     over_t: f32,
     /// Seconds until the next pickup appears.
@@ -85,9 +90,29 @@ struct Game {
 }
 
 impl Game {
+    /// Message for every phone.
     fn say(&mut self, s: &str, t: f32) {
-        self.msg = s.to_string();
-        self.msg_t = t;
+        for i in 0..4 {
+            self.say_to(Some(i), s, t);
+        }
+    }
+    /// Message for one phone (no-op for computer kids).
+    fn say_to(&mut self, slot: Option<usize>, s: &str, t: f32) {
+        if let Some(i) = slot {
+            self.msg[i] = s.to_string();
+            self.msg_t[i] = t;
+        }
+    }
+    /// Sound cue for one phone.
+    fn ev(&mut self, slot: Option<usize>, e: &'static str) {
+        if let Some(i) = slot {
+            self.events[i].push(e);
+        }
+    }
+    fn ev_all(&mut self, e: &'static str) {
+        for i in 0..4 {
+            self.events[i].push(e);
+        }
     }
 }
 
@@ -97,7 +122,8 @@ struct Ball {
     vel: Vec3,
     team: usize,
     owner: Entity,
-    player: bool,
+    /// Thrown by a person (which phone).
+    slot: Option<usize>,
     life: f32,
 }
 
@@ -244,7 +270,9 @@ fn flow(
     mut rules: ResMut<Rules>,
 ) {
     let dt = time.delta_secs();
-    game.msg_t = (game.msg_t - dt).max(0.0);
+    for i in 0..4 {
+        game.msg_t[i] = (game.msg_t[i] - dt).max(0.0);
+    }
     let Some(assets) = assets else { return };
 
     // First frame: a crowd of computer kids for the menu backdrop.
@@ -275,7 +303,7 @@ fn flow(
         game.phase = Phase::Playing;
         game.time_left = ROUND;
         game.scores = [0; 4];
-        game.streak = 0;
+        game.streak = [0; 4];
         game.cam_ready = false;
         game.say(
             match rules.mode {
@@ -286,7 +314,7 @@ fn flow(
             },
             3.0,
         );
-        game.events.push("start");
+        game.ev_all("start");
         return;
     }
 
@@ -301,7 +329,7 @@ fn flow(
                 game.time_left = 0.0;
                 game.phase = Phase::Over;
                 game.over_t = 0.0;
-                game.events.push("over");
+                game.ev_all("over");
             }
         }
         Phase::Over => {
@@ -311,63 +339,123 @@ fn flow(
 }
 
 fn spawn_round(commands: &mut Commands, assets: &KidAssets, with_player: bool) {
+    let (players, my_slot) = {
+        let b = crate::net();
+        if b.net.role == 0 { (1, 0) } else { (b.net.players, b.net.my_slot) }
+    };
     let mut look = 0;
     for team in 0..4 {
         for i in 0..TEAM_SIZE {
             let (p, yaw) = spawn_spot(team, i);
-            let player = with_player && team == 0 && i == 0;
+            let slot = if with_player && i == 0 && team < players { Some(team) } else { None };
+            let player = slot.is_some() && slot == Some(my_slot);
             let e = spawn_kid(commands, assets, team, player, p, yaw, look);
             look += 1;
-            if !player {
+            if slot.is_some() {
+                commands.entity(e).entry::<Kid>().and_modify(move |mut k| k.slot = slot);
+            } else {
                 commands.entity(e).insert(Brain { think: i as f32 * 0.3, runner: i == 1, ..default() });
             }
         }
     }
 }
 
-/// Turn thumbs into the player's intent, and pick a smart-aim target.
+/// One phone's controls in world terms.
+#[derive(Clone, Copy, Default)]
+struct Control {
+    mv: Vec2,
+    cam_yaw: f32,
+    throw_held: bool,
+    scoop: bool,
+    jump: bool,
+    duck: bool,
+}
+
+/// Turn thumbs (this phone's, and linked phones' on the host) into intent,
+/// with smart aim.
 fn player_thumbs(
     mut game: ResMut<Game>,
     mut kids: Query<(Entity, &mut Kid, &Transform)>,
-    cols: Res<Colliders>,
     time: Res<Time>,
     rules: Res<Rules>,
 ) {
     let th = crate::take_thumbs();
     let dt = time.delta_secs();
-    if game.phase != Phase::Playing {
-        game.target = None;
+    game.cam_yaw += th.look;
+    if !game.cam_ready {
+        if let Some((_, k, _)) = kids.iter().find(|(_, k, _)| k.player) {
+            if game.phase == Phase::Playing {
+                game.cam_yaw = k.yaw + std::f32::consts::PI;
+                game.cam_ready = true;
+            }
+        }
+    }
+    // Camera sits behind the player looking along -cam_yaw.
+    let fwd = Vec2::new(-game.cam_yaw.sin(), -game.cam_yaw.cos());
+    let right = Vec2::new(-fwd.y, fwd.x);
+    let local = Control {
+        mv: (right * th.mx + fwd * th.my).clamp_length_max(1.0),
+        cam_yaw: game.cam_yaw,
+        throw_held: th.throw_held,
+        scoop: th.scoop,
+        jump: th.jump,
+        duck: th.duck,
+    };
+    let (role, my_slot, remote) = {
+        let mut b = crate::net();
+        let n = &mut b.net;
+        if n.role == 2 {
+            // Guest: just send this phone's thumbs to the host.
+            let o = &mut n.out;
+            o[0] = local.mv.x;
+            o[1] = local.mv.y;
+            o[2] = local.cam_yaw;
+            o[3] = if local.throw_held { 1.0 } else { 0.0 };
+            o[4] = if local.scoop || o[4] > 0.5 { 1.0 } else { 0.0 };
+            o[5] = if local.jump || o[5] > 0.5 { 1.0 } else { 0.0 };
+            o[6] = if local.duck { 1.0 } else { 0.0 };
+        }
+        let mut remote = [Control::default(); 4];
+        for i in 0..4 {
+            let r = n.remote[i];
+            let taps = n.remote_taps[i];
+            n.remote_taps[i] = (false, false);
+            remote[i] = Control {
+                mv: Vec2::new(r[0], r[1]).clamp_length_max(1.0),
+                cam_yaw: r[2],
+                throw_held: r[3] > 0.5,
+                scoop: taps.0,
+                jump: taps.1,
+                duck: r[4] > 0.5,
+            };
+        }
+        (n.role, n.my_slot, remote)
+    };
+    if role == 2 {
         return;
     }
-    game.cam_yaw += th.look;
+    if game.phase != Phase::Playing {
+        game.target = [None; 4];
+        return;
+    }
 
-    // Snapshot others for targeting.
-    let others: Vec<(Entity, usize, Vec3, bool)> = kids
-        .iter()
-        .map(|(e, k, t)| (e, k.team, t.translation, k.tumble > 0.0))
-        .collect();
+    let others: Vec<(Entity, usize, Vec3, bool)> =
+        kids.iter().map(|(e, k, t)| (e, k.team, t.translation, k.tumble > 0.0)).collect();
 
     for (_e, mut k, tr) in &mut kids {
-        if !k.player {
-            continue;
-        }
+        let Some(sl) = k.slot else { continue };
+        let c = if sl == my_slot { local } else { remote[sl] };
         let pos = tr.translation;
-        if !game.cam_ready {
-            game.cam_yaw = k.yaw + std::f32::consts::PI;
-            game.cam_ready = true;
-        }
-        // Camera sits behind the player looking along -cam_yaw direction.
-        let fwd = Vec2::new(-game.cam_yaw.sin(), -game.cam_yaw.cos());
-        let right = Vec2::new(-fwd.y, fwd.x);
-        k.want_move = (right * th.mx + fwd * th.my).clamp_length_max(1.0);
-        k.want_jump |= th.jump;
-        k.want_scoop |= th.scoop;
-        k.duck = th.duck && k.y <= 0.01;
-        if th.mx.abs() + th.my.abs() > 0.05 || th.throw_held || th.scoop || th.jump || th.duck || th.look.abs() > 0.001 {
+        let fwd = Vec2::new(-c.cam_yaw.sin(), -c.cam_yaw.cos());
+        k.want_move = c.mv;
+        k.want_jump |= c.jump;
+        k.want_scoop |= c.scoop;
+        k.duck = c.duck && k.y <= 0.01;
+        if c.mv.length() > 0.05 || c.throw_held || c.scoop || c.jump || c.duck || (sl == my_slot && th.look.abs() > 0.001) {
             k.idle = 0.0;
         }
 
-        // Smart aim: the enemy nearest the middle of the view, within ~35 degrees.
+        // Smart aim: the enemy nearest the middle of the view.
         let mut best: Option<(Entity, f32)> = None;
         for (oe, team, op, down) in &others {
             if *team == k.team || *down {
@@ -388,8 +476,8 @@ fn player_thumbs(
                 best = Some((*oe, score));
             }
         }
-        // Keep the last target a moment if it is still close to center (sticky, not locked).
-        if let Some(prev) = game.target {
+        // Keep the last target a moment if it is still near the middle (sticky, not locked).
+        if let Some(prev) = game.target[sl] {
             if let Some((_, team, op, down)) = others.iter().find(|o| o.0 == prev) {
                 let d = Vec2::new(op.x - pos.x, op.z - pos.z);
                 if *team != k.team && !*down && fwd.angle_to(d.normalize_or_zero()).abs() < 0.5 && d.length() < 44.0 {
@@ -401,20 +489,20 @@ fn player_thumbs(
                 }
             }
         }
-        game.target = best.map(|b| b.0);
+        game.target[sl] = best.map(|b| b.0);
 
         // Throw: tap = short toss, hold = power up, release to throw.
-        if th.throw_held {
-            game.hold += dt;
+        if c.throw_held {
+            game.hold[sl] += dt;
         }
-        if !th.throw_held && game.was_held {
-            let power = ((game.hold - 0.12) / 0.8).clamp(0.0, 1.0);
+        if !c.throw_held && game.was_held[sl] {
+            let power = ((game.hold[sl] - 0.12) / 0.8).clamp(0.0, 1.0);
             if k.ammo == 0 {
-                game.say("Out of snow! Scoop!", 1.6);
-                game.events.push("empty");
+                game.say_to(Some(sl), "Out of snow! Scoop!", 1.6);
+                game.ev(Some(sl), "empty");
             } else {
                 let reach = 9.0 + 33.0 * power;
-                let aim = match game.target.and_then(|t| others.iter().find(|o| o.0 == t)) {
+                let aim = match game.target[sl].and_then(|t| others.iter().find(|o| o.0 == t)) {
                     Some((_, _, op, _)) => {
                         let d = Vec2::new(op.x - pos.x, op.z - pos.z);
                         if d.length() <= reach + 3.0 {
@@ -431,10 +519,9 @@ fn player_thumbs(
                 };
                 k.want_throw = Some((aim, power));
             }
-            game.hold = 0.0;
+            game.hold[sl] = 0.0;
         }
-        game.was_held = th.throw_held;
-        let _ = &cols;
+        game.was_held[sl] = c.throw_held;
     }
 }
 
@@ -459,7 +546,7 @@ fn brains(
     let (cd_mul, err_mul) = [(1.9, 1.5), (1.0, 1.0), (0.6, 0.7)][rules.level as usize];
     let snap: Vec<(Entity, usize, Vec3, Vec2, bool, bool)> = kids
         .iter()
-        .map(|(e, k, t, _)| (e, k.team, t.translation, k.vel, k.tumble > 0.0, k.player))
+        .map(|(e, k, t, _)| (e, k.team, t.translation, k.vel, k.tumble > 0.0, k.slot.is_some()))
         .collect();
     let incoming: Vec<(Vec3, Vec3, usize)> = balls.iter().map(|(b, t)| (t.translation, b.vel, b.team)).collect();
     let menu = game.phase != Phase::Playing;
@@ -630,7 +717,7 @@ fn move_kids(
             k.vel *= 0.9;
             k.want_throw = None;
         }
-        let mut speed = if k.player { 9.0 } else { 7.0 };
+        let mut speed = if k.slot.is_some() { 9.0 } else { 7.0 };
         k.boost = (k.boost - dt).max(0.0);
         if k.boost > 0.0 {
             speed *= 1.45;
@@ -642,7 +729,7 @@ fn move_kids(
             speed *= 0.8;
         }
         // Standing still long enough makes a snow angel (the player only).
-        if k.player && k.want_move.length() < 0.05 && k.y <= 0.01 && k.tumble <= 0.0 && k.scoop_t <= 0.0 && playing {
+        if k.slot.is_some() && k.want_move.length() < 0.05 && k.y <= 0.01 && k.tumble <= 0.0 && k.scoop_t <= 0.0 && playing {
             k.idle += dt;
         } else {
             k.idle = 0.0;
@@ -651,19 +738,15 @@ fn move_kids(
         let here = Vec2::new(tr.translation.x, tr.translation.z);
         if here.distance(stack_at(k.team)) < 2.2 && k.ammo < MAX_AMMO && k.scoop_t <= 0.0 && k.tumble <= 0.0 {
             k.ammo = MAX_AMMO;
-            if k.player {
-                game.events.push("scoop");
-                game.say("Fort refill! Full of snow.", 1.2);
-            }
+            game.ev(k.slot, "scoop");
+            game.say_to(k.slot, "Fort refill! Full of snow.", 1.2);
         }
         if k.scoop_t > 0.0 {
             k.scoop_t -= dt;
             speed = 0.0;
             if k.scoop_t <= 0.0 {
                 k.ammo = (k.ammo + 2).min(MAX_AMMO);
-                if k.player {
-                    game.events.push("scoop");
-                }
+                game.ev(k.slot, "scoop");
             }
         } else if k.want_scoop && k.tumble <= 0.0 && k.y <= 0.01 {
             if k.ammo < MAX_AMMO {
@@ -692,16 +775,12 @@ fn move_kids(
         let p2 = Vec2::new(tr.translation.x, tr.translation.z);
         if on_ground && k.want_jump && k.tumble <= 0.0 {
             k.vy = 7.5;
-            if k.player {
-                game.events.push("jump");
-            }
+            game.ev(k.slot, "jump");
         }
         k.want_jump = false;
         if on_ground && p2.distance(cols.tramp.truncate()) < cols.tramp.z && k.tumble <= 0.0 {
             k.vy = 11.0;
-            if k.player {
-                game.events.push("boing");
-            }
+            game.ev(k.slot, "boing");
         }
         k.vy -= 22.0 * dt;
         k.y = (k.y + k.vy * dt).max(cols.ground(p2));
@@ -724,7 +803,7 @@ fn move_kids(
 
         // Throw.
         if let Some((aim, power)) = k.want_throw.take() {
-            if k.ammo > 0 && k.tumble <= 0.0 && k.scoop_t <= 0.0 && (playing || !k.player) {
+            if k.ammo > 0 && k.tumble <= 0.0 && k.scoop_t <= 0.0 && (playing || k.slot.is_none()) {
                 k.ammo -= 1;
                 let fwd = Vec3::new(k.yaw.sin(), 0.0, k.yaw.cos());
                 let to = aim - tr.translation;
@@ -741,21 +820,19 @@ fn move_kids(
                 let golden = k.golden;
                 k.golden = false;
                 commands.spawn((
-                    Ball { golden, vel, team: k.team, owner: e, player: k.player, life: 4.0 },
+                    Ball { golden, vel, team: k.team, owner: e, slot: k.slot, life: 4.0 },
                     Mesh3d(pa.ball.clone()),
                     MeshMaterial3d(if golden { pa.gold_mat.clone() } else { pa.ball_mat.clone() }),
                     Transform::from_translation(start).with_scale(Vec3::splat(if golden { 0.24 } else { 0.17 })),
                 ));
-                if k.player {
-                    game.events.push("throw");
-                }
-                if !k.player && !playing {
+                game.ev(k.slot, "throw");
+                if k.slot.is_none() && !playing {
                     // Menu backdrop: endless snow.
                     k.ammo = k.ammo.max(1);
                 }
             }
         }
-        if !playing && !k.player && k.ammo == 0 {
+        if !playing && k.slot.is_none() && k.ammo == 0 {
             k.ammo = 2;
         }
     }
@@ -795,7 +872,7 @@ fn fly_balls(
         let mut splat = p.y < 0.08 || b.life <= 0.0 || cols.solid_at(p);
         let mut hit: Option<Entity> = None;
         if !splat {
-            let pad = if b.player { 0.62 } else { 0.52 };
+            let pad = if b.slot.is_some() { 0.62 } else { 0.52 };
             for (ke, k, kt) in &kids {
                 if ke == b.owner || k.team == b.team || k.tumble > 0.0 {
                     continue;
@@ -815,7 +892,9 @@ fn fly_balls(
         }
         if splat {
             commands.entity(be).despawn();
-            spawn_puff(&mut commands, &pa, p, if hit.is_some() { 12 } else { 6 }, &mut rng.0);
+            let n = if hit.is_some() { 12 } else { 6 };
+            spawn_puff(&mut commands, &pa, p, n, &mut rng.0);
+            game.splats.push((p, n));
             if let Some(victim) = hit {
                 if let Ok((_, mut k, _)) = kids.get_mut(victim) {
                     k.tumble = TUMBLE;
@@ -823,35 +902,35 @@ fn fly_balls(
                     k.hits += 1;
                     let push = Vec2::new(b.vel.x, b.vel.z).normalize_or_zero() * 2.5;
                     k.vel = push;
-                    if k.player {
-                        game.streak = 0;
-                        game.events.push("gotme");
-                        game.say("Bonk! Shake it off!", 1.2);
+                    if let Some(sl) = k.slot {
+                        game.streak[sl] = 0;
+                        game.ev(k.slot, "gotme");
+                        game.say_to(k.slot, "Bonk! Shake it off!", 1.2);
                     }
                 }
                 // In Capture the Flag only captures score.
                 if playing && rules.mode != 2 {
                     game.scores[b.team] += if b.golden { 3 } else { 1 };
                 }
-                if playing && b.golden && b.player {
-                    game.events.push("golden");
-                    game.say("GOLDEN SNOWBALL! +3!", 1.6);
+                if playing && b.golden && b.slot.is_some() {
+                    game.ev(b.slot, "golden");
+                    game.say_to(b.slot, "GOLDEN SNOWBALL! +3!", 1.6);
                 } else if playing {
-                    if b.player {
-                        game.streak += 1;
-                        game.events.push("hit");
-                        let s = game.streak;
+                    if let Some(sl) = b.slot {
+                        game.streak[sl] += 1;
+                        game.ev(b.slot, "hit");
+                        let s = game.streak[sl];
                         if s >= 3 && rules.mode != 2 {
                             game.scores[b.team] += 1;
-                            game.say(&format!("{s} in a row! Snow-tastic!"), 1.4);
+                            game.say_to(b.slot, &format!("{s} in a row! Snow-tastic!"), 1.4);
                         } else {
-                            game.say("Nice hit!", 0.9);
+                            game.say_to(b.slot, "Nice hit!", 0.9);
                         }
                     }
                 }
-            } else if b.player {
-                game.streak = 0;
-                game.events.push("splat");
+            } else if let Some(sl) = b.slot {
+                game.streak[sl] = 0;
+                game.ev(b.slot, "splat");
             }
         }
     }
@@ -893,7 +972,8 @@ fn aim_ring(
     time: Res<Time>,
 ) {
     let (rt, vis) = &mut *ring;
-    match game.target.and_then(|t| kids.get(t).ok()) {
+    let my = crate::net().net.my_slot;
+    match game.target[my].and_then(|t| kids.get(t).ok()) {
         Some(kt) => {
             **vis = Visibility::Inherited;
             let s = 1.0 + (time.elapsed_secs() * 6.0).sin() * 0.08;
@@ -960,15 +1040,33 @@ fn see_through_trees(
 
 fn publish_hud(mut game: ResMut<Game>, kids: Query<&Kid>, rules: Res<Rules>) {
     let me = kids.iter().find(|k| k.player);
+    let (my, role) = {
+        let b = crate::net();
+        (b.net.my_slot, b.net.role)
+    };
+    // The host also hands each linked phone its own sounds and messages.
+    let mut peers = Vec::new();
+    for i in 0..4 {
+        let ev: Vec<String> = if i == my { Vec::new() } else { game.events[i].drain(..).map(|e| format!("\"{e}\"")).collect() };
+        let m = if game.msg_t[i] > 0.0 { game.msg[i].replace('"', "'") } else { String::new() };
+        peers.push(format!("{{\"events\":[{}],\"msg\":\"{}\"}}", ev.join(","), m));
+    }
+    if role == 2 {
+        for i in 0..4 {
+            if i != my {
+                game.events[i].clear();
+            }
+        }
+    }
     let phase = match game.phase {
         Phase::Menu => "menu",
         Phase::Playing => "play",
         Phase::Over => "over",
     };
-    let events: Vec<String> = game.events.drain(..).map(|e| format!("\"{e}\"")).collect();
-    let msg = if game.msg_t > 0.0 { game.msg.replace('"', "'") } else { String::new() };
+    let events: Vec<String> = game.events[my].drain(..).map(|e| format!("\"{e}\"")).collect();
+    let msg = if game.msg_t[my] > 0.0 { game.msg[my].replace('"', "'") } else { String::new() };
     let s = format!(
-        "{{\"phase\":\"{}\",\"time\":{:.1},\"scores\":[{},{},{},{}],\"ammo\":{},\"max\":{},\"power\":{:.2},\"scooping\":{},\"down\":{},\"target\":{},\"msg\":\"{}\",\"events\":[{}],\"golden\":{},\"boost\":{},\"flag\":{},\"hill\":{},\"mode\":{},\"angel\":{}}}",
+        "{{\"phase\":\"{}\",\"time\":{:.1},\"scores\":[{},{},{},{}],\"ammo\":{},\"max\":{},\"power\":{:.2},\"scooping\":{},\"down\":{},\"target\":{},\"msg\":\"{}\",\"events\":[{}],\"golden\":{},\"boost\":{},\"flag\":{},\"hill\":{},\"mode\":{},\"angel\":{},\"peers\":[{}]}}",
         phase,
         game.time_left.max(0.0),
         game.scores[0],
@@ -977,10 +1075,10 @@ fn publish_hud(mut game: ResMut<Game>, kids: Query<&Kid>, rules: Res<Rules>) {
         game.scores[3],
         me.map_or(0, |k| k.ammo),
         MAX_AMMO,
-        ((game.hold - 0.12) / 0.8).clamp(0.0, 1.0),
+        ((game.hold[my] - 0.12) / 0.8).clamp(0.0, 1.0),
         me.map_or(false, |k| k.scoop_t > 0.0),
         me.map_or(false, |k| k.tumble > 0.0),
-        game.target.is_some(),
+        game.target[my].is_some(),
         msg,
         events.join(","),
         me.map_or(false, |k| k.golden),
@@ -989,6 +1087,7 @@ fn publish_hud(mut game: ResMut<Game>, kids: Query<&Kid>, rules: Res<Rules>) {
         game.hill_team.map_or(-1, |t| t as i32),
         rules.mode,
         me.map_or(false, |k| k.idle > crate::kid::ANGEL),
+        peers.join(","),
     );
     crate::publish_hud(s);
 }
@@ -1028,7 +1127,7 @@ fn pickups(
                     c.spawn((Mesh3d(pa.cocoa.clone()), MeshMaterial3d(pa.cocoa_mat.clone()), Transform::from_xyz(0.0, 0.25, 0.0)));
                 });
             }
-            game.events.push("pop");
+            game.ev_all("pop");
             break;
         }
     }
@@ -1047,9 +1146,9 @@ fn pickups(
             } else {
                 k.boost = 6.0;
             }
-            if k.player {
-                game.events.push(if pk.golden { "shine" } else { "slurp" });
-                game.say(if pk.golden { "Golden snowball! Your next hit is worth 3!" } else { "Hot cocoa! Zoom zoom!" }, 1.8);
+            {
+                game.ev(k.slot, if pk.golden { "shine" } else { "slurp" });
+                game.say_to(k.slot, if pk.golden { "Golden snowball! Your next hit is worth 3!" } else { "Hot cocoa! Zoom zoom!" }, 1.8);
             }
             commands.entity(pe).despawn();
             break;
@@ -1085,11 +1184,12 @@ fn flags(
                     if f.at.distance(flag_home(k.team)) < 2.6 && own_home {
                         game.caps[k.team] += 1;
                         game.scores[k.team] += 1;
-                        if k.player {
-                            game.events.push("capture");
-                            game.say("FLAG CAPTURED! Hooray!", 2.0);
-                        } else if k.team == 0 {
-                            game.say("Your team captured a flag!", 1.6);
+                        if k.slot.is_some() {
+                            game.ev(k.slot, "capture");
+                            game.say_to(k.slot, "FLAG CAPTURED! Hooray!", 2.0);
+                        } else {
+                            game.ev(Some(k.team), "capture");
+                            game.say_to(Some(k.team), "Your team captured a flag!", 1.6);
                         }
                         k.carrying = None;
                         f.carrier = None;
@@ -1100,9 +1200,7 @@ fn flags(
                     k.carrying = None;
                     f.carrier = None;
                     f.dropped_t = 0.0;
-                    if k.player {
-                        game.say("Dropped the flag!", 1.2);
-                    }
+                    game.say_to(k.slot, "Dropped the flag!", 1.2);
                 }
                 Err(_) => f.carrier = None,
             }
@@ -1128,18 +1226,14 @@ fn flags(
                 if k.team == f.team {
                     if f.at.distance(home) > 0.5 {
                         f.at = home;
-                        if k.player {
-                            game.say("Flag saved! Back home it goes.", 1.4);
-                        }
+                        game.say_to(k.slot, "Flag saved! Back home it goes.", 1.4);
                     }
                 } else if k.carrying.is_none() {
                     k.carrying = Some(f.team);
                     f.carrier = Some(ke);
                     f.dropped_t = 0.0;
-                    if k.player {
-                        game.events.push("grab");
-                        game.say("Got their flag! Run home!", 1.6);
-                    }
+                    game.ev(k.slot, "grab");
+                    game.say_to(k.slot, "Got their flag! Run home!", 1.6);
                     break;
                 }
             }
@@ -1167,9 +1261,244 @@ fn hill(mut game: ResMut<Game>, rules: Res<Rules>, time: Res<Time>, kids: Query<
         game.hill_t -= 1.0;
         if let Some(t) = game.hill_team {
             game.scores[t] += 1;
-            if t == 0 {
-                game.events.push("tick");
+            game.ev(Some(t), "tick");
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// Linked phones. The host runs everything and sends a snapshot 15 times a
+// second; guests copy it onto their kids and smooth the motion in between.
+// ---------------------------------------------------------------------------
+
+fn not_guest() -> bool {
+    crate::net().net.role != 2
+}
+
+/// A snowball drawn on a guest phone.
+#[derive(Component)]
+struct GhostBall {
+    vel: Vec3,
+}
+
+const KID_F: usize = 14;
+
+#[allow(clippy::too_many_arguments)]
+fn host_snapshot(
+    mut game: ResMut<Game>,
+    look: Res<Look>,
+    rules: Res<Rules>,
+    time: Res<Time>,
+    mut acc: Local<f32>,
+    kids: Query<(&Kid, &Transform)>,
+    balls: Query<(&Ball, &Transform)>,
+    picks: Query<(&Pickup, &Transform)>,
+    fl: Query<(&Flag, &Transform)>,
+) {
+    if crate::net().net.role != 1 {
+        game.splats.clear();
+        return;
+    }
+    *acc += time.delta_secs();
+    if *acc < 1.0 / 15.0 {
+        return;
+    }
+    *acc = 0.0;
+    let mut v: Vec<f32> = Vec::with_capacity(400);
+    v.push(match game.phase { Phase::Menu => 0.0, Phase::Playing => 1.0, Phase::Over => 2.0 });
+    v.push(game.time_left);
+    v.extend(game.scores.iter().map(|s| *s as f32));
+    v.push(game.hill_team.map_or(-1.0, |t| t as f32));
+    v.push(rules.mode as f32);
+    v.push(look.mode as f32);
+    v.push(look.day_t);
+    let mut ks: Vec<(&Kid, &Transform)> = kids.iter().collect();
+    ks.sort_by_key(|(k, _)| k.idx);
+    v.push(ks.len() as f32);
+    for (k, t) in ks {
+        let flags = (k.golden as u32) | ((k.boost > 0.0) as u32) << 1 | (k.carrying.is_some() as u32) << 2 | (k.duck as u32) << 3;
+        v.extend([
+            t.translation.x, t.translation.z, k.y, k.yaw, k.tumble, k.scoop_t, k.throw_anim,
+            k.idle, k.ammo as f32, flags as f32, k.vel.x, k.vel.y, k.squash, k.idx as f32,
+        ]);
+    }
+    let bs: Vec<_> = balls.iter().collect();
+    v.push(bs.len() as f32);
+    for (b, t) in bs {
+        v.extend([t.translation.x, t.translation.y, t.translation.z, b.vel.x, b.vel.y, b.vel.z, b.golden as u32 as f32]);
+    }
+    let ps: Vec<_> = picks.iter().collect();
+    v.push(ps.len() as f32);
+    for (p, t) in ps {
+        v.extend([t.translation.x, t.translation.z, p.golden as u32 as f32]);
+    }
+    let mut fs: Vec<_> = fl.iter().collect();
+    fs.sort_by_key(|(f, _)| f.team);
+    for (_, t) in fs {
+        v.extend([t.translation.x, t.translation.y, t.translation.z, t.rotation.to_euler(EulerRot::YXZ).0]);
+    }
+    v.push(game.splats.len() as f32);
+    for (p, n) in game.splats.drain(..) {
+        v.extend([p.x, p.y, p.z, n as f32]);
+    }
+    let mut b = crate::net();
+    b.net.snap = v;
+    b.net.snap_new = true;
+}
+
+#[allow(clippy::too_many_arguments)]
+fn guest_apply(
+    mut commands: Commands,
+    mut game: ResMut<Game>,
+    mut look: ResMut<Look>,
+    mut rules: ResMut<Rules>,
+    time: Res<Time>,
+    pa: Res<PlayAssets>,
+    mut rng: ResMut<Rng32>,
+    mut kids: Query<(&mut Kid, &mut Transform), (Without<GhostBall>, Without<Flag>)>,
+    mut ghosts: Query<(Entity, &GhostBall, &mut Transform), (Without<Kid>, Without<Flag>)>,
+    picks: Query<(Entity, &Transform), (With<Pickup>, Without<Kid>, Without<GhostBall>, Without<Flag>)>,
+    mut fl: Query<(&Flag, &mut Transform), (Without<Kid>, Without<GhostBall>)>,
+) {
+    let dt = time.delta_secs().min(0.1);
+    let snap = {
+        let mut b = crate::net();
+        if b.net.role != 2 {
+            return;
+        }
+        if b.net.snap_new {
+            b.net.snap_new = false;
+            Some(std::mem::take(&mut b.net.snap))
+        } else {
+            None
+        }
+    };
+    // Smooth motion between snapshots.
+    for (k, mut t) in &mut kids {
+        if let Some(p) = k.net_pos {
+            let f = (14.0 * dt).min(1.0);
+            t.translation.x += (p.x - t.translation.x) * f;
+            t.translation.z += (p.z - t.translation.z) * f;
+        }
+    }
+    for (_, g, mut t) in &mut ghosts {
+        t.translation += g.vel * dt;
+    }
+    for (_, g, _) in &mut ghosts {
+        let _ = g;
+    }
+    let Some(v) = snap else { return };
+    let mut i = 0usize;
+    let mut next = || {
+        let x = v.get(i).copied().unwrap_or(0.0);
+        i += 1;
+        x
+    };
+    game.phase = match next() as i32 { 1 => Phase::Playing, 2 => Phase::Over, _ => Phase::Menu };
+    game.time_left = next();
+    for s in 0..4 {
+        game.scores[s] = next() as u32;
+    }
+    let h = next();
+    game.hill_team = if h >= 0.0 { Some(h as usize) } else { None };
+    rules.mode = next() as u32;
+    let lm = next() as u32;
+    if lm != look.mode {
+        look.mode = lm;
+        look.dirty = true;
+    }
+    look.day_t = next();
+    let n = next() as usize;
+    let mut rows: Vec<[f32; KID_F]> = Vec::with_capacity(n);
+    for _ in 0..n {
+        let mut r = [0.0; KID_F];
+        for x in r.iter_mut() {
+            *x = next();
+        }
+        rows.push(r);
+    }
+    for (mut k, t) in &mut kids {
+        let Some(r) = rows.iter().find(|r| r[13] as usize == k.idx) else { continue };
+        if k.net_pos.is_none() {
+            let _ = t;
+        }
+        k.net_pos = Some(Vec3::new(r[0], 0.0, r[1]));
+        k.y = r[2];
+        if !k.player || k.tumble > 0.0 || r[4] > 0.0 {
+            k.yaw = r[3];
+        } else {
+            k.yaw = lerp_angle(k.yaw, r[3], 0.6);
+        }
+        k.tumble = r[4];
+        k.scoop_t = r[5];
+        if r[6] > k.throw_anim + 0.05 || r[6] == 0.0 {
+            k.throw_anim = r[6];
+        }
+        k.idle = r[7];
+        k.ammo = r[8] as u32;
+        let f = r[9] as u32;
+        k.golden = f & 1 != 0;
+        k.boost = if f & 2 != 0 { 1.0 } else { 0.0 };
+        k.carrying = if f & 4 != 0 { Some(0) } else { None };
+        k.duck = f & 8 != 0;
+        k.vel = Vec2::new(r[10], r[11]);
+        k.squash = k.squash.max(r[12]);
+    }
+    // Snowballs: redraw the set.
+    for (e, _, _) in &ghosts {
+        commands.entity(e).despawn();
+    }
+    let nb = next() as usize;
+    for _ in 0..nb {
+        let p = Vec3::new(next(), next(), next());
+        let vel = Vec3::new(next(), next(), next());
+        let golden = next() > 0.5;
+        commands.spawn((
+            GhostBall { vel },
+            Mesh3d(pa.ball.clone()),
+            MeshMaterial3d(if golden { pa.gold_mat.clone() } else { pa.ball_mat.clone() }),
+            Transform::from_translation(p).with_scale(Vec3::splat(if golden { 0.24 } else { 0.17 })),
+        ));
+    }
+    // Pickups: only rebuild when they change.
+    let np = next() as usize;
+    let mut want: Vec<(Vec2, bool)> = Vec::new();
+    for _ in 0..np {
+        want.push((Vec2::new(next(), next()), next() > 0.5));
+    }
+    let have: Vec<(Entity, Vec2)> = picks.iter().map(|(e, t)| (e, Vec2::new(t.translation.x, t.translation.z))).collect();
+    let same = have.len() == want.len() && want.iter().all(|(w, _)| have.iter().any(|(_, h)| h.distance(*w) < 0.5));
+    if !same {
+        for (e, _) in &have {
+            commands.entity(*e).despawn();
+        }
+        for (p, golden) in want {
+            let mut e = commands.spawn((Pickup { golden, t: 0.0 }, Transform::from_xyz(p.x, 0.8, p.y), Visibility::default()));
+            if golden {
+                e.with_children(|c| {
+                    c.spawn((Mesh3d(pa.ball.clone()), MeshMaterial3d(pa.gold_mat.clone()), Transform::from_scale(Vec3::splat(0.38))));
+                });
+            } else {
+                e.with_children(|c| {
+                    c.spawn((Mesh3d(pa.mug.clone()), MeshMaterial3d(pa.mug_mat.clone()), Transform::IDENTITY));
+                    c.spawn((Mesh3d(pa.cocoa.clone()), MeshMaterial3d(pa.cocoa_mat.clone()), Transform::from_xyz(0.0, 0.25, 0.0)));
+                });
             }
         }
+    }
+    // Flags.
+    let mut fs: Vec<_> = fl.iter_mut().collect();
+    fs.sort_by_key(|(f, _)| f.team);
+    for (_, t) in fs.iter_mut() {
+        t.translation = Vec3::new(next(), next(), next());
+        t.rotation = Quat::from_rotation_y(next());
+    }
+    // Splats.
+    let ns = next() as usize;
+    for _ in 0..ns {
+        let p = Vec3::new(next(), next(), next());
+        let n = next() as usize;
+        spawn_puff(&mut commands, &pa, p, n.min(12), &mut rng.0);
     }
 }
