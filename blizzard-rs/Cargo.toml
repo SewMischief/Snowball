@@ -1,0 +1,35 @@
+[package]
+name = "blizzard"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Snowball Showdown 2: Block Party Blizzard"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+  "default_app", "std", "bevy_winit", "webgl2", "web",
+  "3d_api", "bevy_render", "bevy_core_pipeline", "bevy_pbr",
+  "bevy_post_process", "bevy_anti_alias",
+] }
+wasm-bindgen = "0.2.130"
+rand = { version = "0.9", default-features = false, features = ["small_rng"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# Quick local test builds: cargo build --profile fast --target wasm32-unknown-unknown
+[profile.fast]
+inherits = "release"
+opt-level = 2
+lto = false
+codegen-units = 16
