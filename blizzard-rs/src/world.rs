@@ -32,6 +32,16 @@ pub fn team_color(t: usize) -> Color {
 }
 
 /// Each team's fort corner, (x, z) sign.
+/// Where each team's flag stands (behind the fort).
+pub fn flag_home(team: usize) -> Vec2 {
+    CORNERS[team] * 24.0
+}
+
+/// Each team's snowball stack.
+pub fn stack_at(team: usize) -> Vec2 {
+    CORNERS[team] * (22.0 - 1.6)
+}
+
 pub const CORNERS: [Vec2; 4] = [
     Vec2::new(-1.0, 1.0),
     Vec2::new(1.0, -1.0),
@@ -147,6 +157,10 @@ impl Colliders {
         true
     }
 }
+
+/// The branches of pine number `0` in `Colliders::pines`.
+#[derive(Component)]
+pub struct PineTop(pub usize);
 
 /// A lamp-post light, lit for Twilight Lights.
 #[derive(Component)]
@@ -327,11 +341,8 @@ fn build_world(
             let half = Vec2::new(sx, sz) * 0.5;
             col.blocks.push(Block { min: wc - half, max: wc + half, h: 1.6 });
         }
-        // Snowball stack and flag.
-        let flag_at = base - inward * 2.0;
-        b.add("bark", Cylinder::new(0.06, 4.0), t(flag_at.x, 2.0, flag_at.y));
-        b.add(["flag0", "flag1", "flag2", "flag3"][i], Cuboid::new(1.3, 0.8, 0.05),
-            t(flag_at.x + 0.65, 3.5, flag_at.y));
+        // Snowball stack (walk up to it to refill). The flag is spawned by the game.
+        let _ = i;
         for k in 0..6 {
             let a = k as f32 * 1.047;
             b.add("snow", Sphere::new(0.22).mesh().uv(10, 6),
@@ -345,20 +356,23 @@ fn build_world(
         (26.0, 28.0, 3.4, 12.5), (11.0, 10.5, 2.6, 9.5), (-26.0, -28.0, 3.4, 12.5), (-10.5, -11.0, 2.6, 9.5),
         (-7.0, 8.0, 2.4, 9.0), (7.5, -7.0, 2.4, 9.0), (30.0, 6.0, 2.6, 10.0), (-30.0, -5.0, 2.6, 10.0),
     ];
+    let mut tops: Vec<Batch> = Vec::new();
     for (x, z, r, h) in pines {
         b.add("bark", Cylinder::new(0.55, 2.6), t(x, 1.3, z));
+        let mut pb = Batch { meshes: HashMap::new() };
         let tiers = 4;
         for k in 0..tiers {
             let f = k as f32 / tiers as f32;
             let tr = r * (1.0 - f * 0.72);
             let th = (h - 2.0) / tiers as f32 * 1.7;
             let y = 2.0 + (h - 2.0) * f + th * 0.5;
-            b.add("pine", Cone { radius: tr, height: th }.mesh().resolution(18), t(x, y, z));
+            pb.add("pine", Cone { radius: tr, height: th }.mesh().resolution(18), t(x, y, z));
             // A snow cap on each tier.
-            b.add("snow", Cone { radius: tr * 0.62, height: th * 0.5 }.mesh().resolution(18),
+            pb.add("snow", Cone { radius: tr * 0.62, height: th * 0.5 }.mesh().resolution(18),
                 t(x, y + th * 0.26, z));
         }
         col.pines.push(Pine { at: Vec2::new(x, z), radius: r, height: h });
+        tops.push(pb);
     }
 
     // Snowmen.
@@ -426,6 +440,18 @@ fn build_world(
             Transform::from_xyz(l.x, 3.4, l.y),
         ));
         col.blocks.push(Block { min: *l - Vec2::splat(0.15), max: *l + Vec2::splat(0.15), h: 4.0 });
+    }
+
+    // Each pine's branches are their own entity, so the camera can see through
+    // a tree that stands between it and the player.
+    for (i, pb) in tops.into_iter().enumerate() {
+        commands
+            .spawn((PineTop(i), Transform::IDENTITY, Visibility::default()))
+            .with_children(|c| {
+                for (key, mesh) in pb.meshes {
+                    c.spawn((Mesh3d(meshes.add(mesh)), MeshMaterial3d(m[key].clone()), Transform::IDENTITY));
+                }
+            });
     }
 
     // Spawn one entity per material.

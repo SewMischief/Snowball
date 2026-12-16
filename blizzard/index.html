@@ -15,7 +15,7 @@
 :root{--cream:#fff6ee;--brown:#3a2418;--accent:#c4502a;--red:#e0483c;--blue:#2f7fd8;--yellow:#f2b632;--green:#3fae5a;
   --vvh:100vh;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--brown);
+html,body{margin:0;-webkit-text-size-adjust:100%;height:100%;overflow:hidden;background:#20160f;color:var(--brown);
   font-family:Nunito,ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 #bevy{position:fixed;inset:0;width:100vw;height:var(--vvh);display:block;outline:none}
 .f{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
 .card h1{margin:0;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:.2px}
 .card h1 small{display:block;font-size:16px;color:var(--accent);font-weight:600;margin-top:4px;letter-spacing:.3px}
 .card p{margin:10px 0 14px;font-size:15px;opacity:.8}
-.btn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:13px 16px;margin:9px 0;cursor:pointer;
+.btn{touch-action:manipulation;display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:13px 16px;margin:9px 0;cursor:pointer;
   font:600 20px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;text-align:left;box-shadow:0 5px 0 #0000002a;transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0000002a}
 .btn .em{font-size:30px}
@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
 #ammo i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #3a241855 inset,0 2px 4px #0004}
 #ammo i.no{background:#ffffff30;box-shadow:0 0 0 2px #ffffff60 inset}
 /* Controls */
-.ctl{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Fredoka,system-ui;
+.ctl{pointer-events:auto;touch-action:none;-webkit-touch-callout:none;position:absolute;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Fredoka,system-ui;
   background:#3a2418a0;border:3px solid #fff6eecc;box-shadow:0 6px 16px #0004;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .ctl.down{transform:scale(.92);background:#c4502acc}
 #bThrow{width:104px;height:104px;right:calc(22px + var(--sar));bottom:calc(66px + var(--sab));font-size:19px;overflow:hidden}
@@ -77,6 +77,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
 #hint{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));color:#fff;font:700 13px Nunito;opacity:.85;text-shadow:0 1px 3px #0008}
 #over .big{font:700 46px Fredoka,system-ui;margin:4px 0}
 #over .res{display:flex;justify-content:center;gap:6px;margin:8px 0 6px}
+
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.mode{border:0;border-radius:16px;padding:10px 6px;background:#3a24180d;color:var(--brown);font:600 14px Fredoka,system-ui;cursor:pointer;box-shadow:0 0 0 2px #3a241814 inset}
+.mode b{display:block;font-size:26px;line-height:1.1}
+.mode.on{background:#c4502a;color:#fff;box-shadow:0 4px 0 #8a3418}
+.opt span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#badges{position:absolute;top:calc(50px + var(--sat));left:calc(12px + var(--sal));display:flex;flex-direction:column;gap:6px}
+.badge{background:#fff6eeee;border-radius:14px;padding:5px 10px;font:600 14px Fredoka,system-ui;box-shadow:0 3px 10px #0003}
+#bDuck{width:58px;height:58px;right:calc(210px + var(--sar));bottom:calc(30px + var(--sab));font-size:14px}
+#emotes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:8px}
+#emotes .ctl{position:static;width:46px;height:46px;font-size:24px}
+#bubble{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:58px;opacity:0;transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .25s;filter:drop-shadow(0 4px 8px #0005)}
+#bubble.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.stickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stk{border-radius:16px;padding:10px 4px;background:#3a24180a;font:600 12.5px Nunito,system-ui}
+.stk b{display:block;font-size:34px;filter:grayscale(1) opacity(.3)}
+.stk.got{background:#fff;box-shadow:0 3px 0 #3a24181f}
+.stk.got b{filter:none}
+#newStk{font:600 16px Fredoka,system-ui;color:var(--accent);margin:6px 0}
 #err{position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c4502a;color:#fff;font:700 14px Nunito;text-align:center;z-index:40;display:none}
 </style>
 </head>
@@ -87,11 +106,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
 
 <div id="home" class="card hide">
   <h1 class="f">Snowball Showdown 2<small>Block Party Blizzard</small></h1>
-  <p>Four backyards, one big snow day. Scoop, aim, throw, and send the other teams tumbling!</p>
+  <div class="modes">
+    <button class="mode on" data-gm="0"><b>❄️</b>Snowball Fight</button>
+    <button class="mode" data-gm="1"><b>👑</b>King of the Trampoline</button>
+    <button class="mode" data-gm="2"><b>🚩</b>Capture the Flag</button>
+  </div>
+  <p id="gmLine" style="margin:6px 0 4px;font-size:14px">Every hit scores. Golden snowballs are worth 3!</p>
   <button class="btn day" data-mode="0"><span class="em">☀️</span><span>Snow Day<small>Golden afternoon light</small></span></button>
   <button class="btn dusk" data-mode="1"><span class="em">✨</span><span>Twilight Lights<small>Porch lights and twinkle bulbs</small></span></button>
-  <div class="opt"><span>Picture quality</span><span><button data-q="0">Light</button> <button data-q="1">Full</button></span></div>
-  <div class="tiny">Early test build · Rust + Bevy · no ads, no chat, free</div>
+  <div class="opt"><span>Other kids</span><span><button data-lv="0">Gentle</button><button data-lv="1">Playful</button><button data-lv="2">Wild</button></span></div>
+  <div class="opt"><span>Aim help</span><span><button data-aim="0">All me</button><button data-aim="1">A nudge</button><button data-aim="2">Helper elf</button></span></div>
+  <div class="opt"><span>Picture</span><span><button data-q="0">Light</button><button data-q="1">Full</button></span></div>
+  <button class="btn ghost" id="bBook" style="margin-top:10px">📒 Sticker book <span id="stkCount" style="opacity:.6;font-size:14px"></span></button>
+  <div class="tiny">No ads, no chat, free · made in Rust</div>
+</div>
+
+<div id="book" class="card hide">
+  <h1 class="f" style="font-size:26px">Sticker book</h1>
+  <div class="stickers" id="stkGrid"></div>
+  <button class="btn ghost" id="bBookBack">Back</button>
 </div>
 
 <div id="over" class="card hide">
@@ -99,6 +132,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
   <div class="big" id="oTitle">You win!</div>
   <div class="res" id="oRes"></div>
   <p id="oLine"></p>
+  <div id="newStk"></div>
   <div class="row"><button class="btn ghost" id="oHome">🏠 Home</button><button class="btn day" id="oAgain" style="justify-content:center">Again!</button></div>
 </div>
 
@@ -110,13 +144,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20160f;color:var(--br
   <div id="hint">Left thumb: walk · Right side: look</div>
   <div class="ctl" id="bHome"><b style="letter-spacing:1px;font-size:15px">❚❚</b></div>
   <div class="ctl" id="bJump">Hop</div>
+  <div class="ctl" id="bDuck">Duck</div>
+  <div id="badges"></div>
+  <div id="bubble"></div>
+  <div id="emotes"><div class="ctl" data-em="👋">👋</div><div class="ctl" data-em="😂">😂</div><div class="ctl" data-em="❤️">❤️</div><div class="ctl" data-em="⛄">⛄</div></div>
   <div class="ctl" id="bScoop">Scoop</div>
   <div class="ctl" id="bThrow"><div class="pw"></div>Throw</div>
 </div>
 <div id="err"></div>
 
 <script type="module">
-const BUILD = 1;
+const BUILD = 3;
 const $ = s => document.querySelector(s);
 const TEAM = [['var(--red)','Red'],['var(--blue)','Blue'],['var(--yellow)','Yellow'],['var(--green)','Green']];
 window.__ev = {};
@@ -127,9 +165,9 @@ function vv(){ const h = (window.visualViewport ? visualViewport.height : innerH
 vv(); addEventListener('resize', vv); window.visualViewport && visualViewport.addEventListener('resize', vv);
 
 // ---------- Input ----------
-const inp = { mx:0, my:0, look:0, thr:false, scoop:false, jump:false };
+const inp = { mx:0, my:0, look:0, thr:false, scoop:false, jump:false, duck:false };
 const keys = new Set();
-let stick = null, lookTouch = null;
+let stick = null, lookTouch = null, swipeDuck = 0;
 const stickEl = $('#stick'), knob = $('#stick i');
 function inGame(){ return phase === 'play'; }
 
@@ -151,6 +189,7 @@ function onMove(e){
     if (d > R){ dx *= R/d; dy *= R/d; }
     knob.style.transform = `translate(${dx}px,${dy}px)`;
     inp.mx = dx / R; inp.my = -dy / R;
+    if (dy > 46 && performance.now() - stick.t < 220) swipeDuck = performance.now() + 900;
   } else if (lookTouch && e.pointerId === lookTouch.id){
     inp.look += -(e.clientX - lookTouch.x) * 0.0065; lookTouch.x = e.clientX;
   } else if (e.pointerType === 'mouse' && document.pointerLockElement){
@@ -173,6 +212,8 @@ function hold(el, on, off){
 hold($('#bThrow'), () => inp.thr = true, () => inp.thr = false);
 hold($('#bScoop'), () => inp.scoop = true);
 hold($('#bJump'), () => inp.jump = true);
+hold($('#bDuck'), () => inp.duck = true, () => inp.duck = false);
+document.querySelectorAll('[data-em]').forEach(el => hold(el, () => emote(el.dataset.em)));
 hold($('#bHome'), () => showHome());
 
 addEventListener('keydown', e => {
@@ -181,9 +222,11 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') inp.jump = true;
   if (e.code === 'KeyE' || e.code === 'KeyR') inp.scoop = true;
   if (e.code === 'KeyF' || e.code === 'Enter') inp.thr = true;
+  if (e.code === 'KeyC') inp.duck = true;
+  if (e.code === 'Digit1') emote('👋'); if (e.code === 'Digit2') emote('😂'); if (e.code === 'Digit3') emote('❤️'); if (e.code === 'Digit4') emote('⛄');
   if (e.code === 'Escape') showHome();
 });
-addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyF' || e.code === 'Enter') inp.thr = false; });
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyC') inp.duck = false; if (e.code === 'KeyF' || e.code === 'Enter') inp.thr = false; });
 let mouseThrow = false;
 $('#bevy').addEventListener('mousedown', e => { if (inGame() && e.button === 0 && innerWidth > 900 && !('ontouchstart' in window)){ mouseThrow = true; inp.thr = true; } });
 addEventListener('mouseup', () => { if (mouseThrow){ mouseThrow = false; inp.thr = false; } });
@@ -196,7 +239,7 @@ function pushInput(){
   if (keys.has('KeyS') || keys.has('ArrowDown')) my -= 1;
   if (keys.has('KeyQ')) inp.look += 0.045;
   if (keys.has('KeyZ')) inp.look -= 0.045;
-  W.set_input(mx, my, inp.look, inp.thr, inp.scoop, inp.jump);
+  W.set_input(mx, my, inp.look, inp.thr, inp.scoop, inp.jump, inp.duck || swipeDuck > performance.now());
   inp.look = 0; inp.scoop = false; inp.jump = false;
 }
 
@@ -224,23 +267,79 @@ const SFX = {
   jump(){ tone(300,620,.14,'sine',.12); },
   boing(){ tone(180,720,.3,'sine',.16); },
   empty(){ tone(240,180,.12,'square',.05); },
+  golden(){ [784,988,1175,1568].forEach((f,i)=>tone(f,f,.16,'triangle',.13,i*.07)); noise(.2,.2,900); },
+  shine(){ [1175,1568,2093].forEach((f,i)=>tone(f,f*1.02,.2,'sine',.1,i*.06)); },
+  slurp(){ tone(300,700,.25,'sine',.12); tone(500,900,.2,'sine',.08,.12); },
+  pop(){ tone(500,900,.08,'sine',.06); },
+  grab(){ tone(440,880,.18,'square',.06); },
+  capture(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.18,'triangle',.13,i*.1)); },
+  tick(){ tone(1200,1200,.04,'sine',.04); },
   start(){ [523,659,784].forEach((f,i)=>tone(f,f*1.01,.18,'triangle',.12,i*.11)); },
   over(){ [784,659,523,784].forEach((f,i)=>tone(f,f,.22,'triangle',.12,i*.14)); },
 };
 
 // ---------- Cards ----------
 const Q_KEY = 'sb2Quality';
-let quality = +(localStorage.getItem(Q_KEY) ?? (Math.min(screen.width, screen.height) < 700 ? 0 : 1));
+const Q_KEY2 = 'sb2Quality2'; // v2: phones and tablets start on Light
+let quality = +(localStorage.getItem(Q_KEY2) ?? (matchMedia('(pointer:coarse)').matches ? 0 : 1));
 function paintQ(){ document.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('on', +b.dataset.q === quality)); }
-document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { quality = +b.dataset.q; localStorage.setItem(Q_KEY, quality); W && W.set_quality(quality); paintQ(); });
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { quality = +b.dataset.q; localStorage.setItem(Q_KEY2, quality); W && W.set_quality(quality); paintQ(); });
 paintQ();
+const GM_LINES = ['Every hit scores. Golden snowballs are worth 3!', 'Stand on the big trampoline. Most kids on it scores every second!', 'Grab a flag, carry it to your own flag. Hits drop it!'];
+let rules = { gm:0, lv:1, aim:1 };
+try { Object.assign(rules, JSON.parse(localStorage.getItem('sb2Rules') || '{}')); } catch(e){}
+function paintRules(){
+  document.querySelectorAll('[data-gm]').forEach(b => b.classList.toggle('on', +b.dataset.gm === rules.gm));
+  document.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('on', +b.dataset.lv === rules.lv));
+  document.querySelectorAll('[data-aim]').forEach(b => b.classList.toggle('on', +b.dataset.aim === rules.aim));
+  $('#gmLine').textContent = GM_LINES[rules.gm];
+  try { localStorage.setItem('sb2Rules', JSON.stringify(rules)); } catch(e){}
+}
+document.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { rules.gm = +b.dataset.gm; paintRules(); });
+document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { rules.lv = +b.dataset.lv; paintRules(); });
+document.querySelectorAll('[data-aim]').forEach(b => b.onclick = () => { rules.aim = +b.dataset.aim; paintRules(); });
+paintRules();
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => startGame(+b.dataset.mode));
+$('#bBook').onclick = () => { paintBook(); $('#home').classList.add('hide'); $('#book').classList.remove('hide'); };
+$('#bBookBack').onclick = () => { $('#book').classList.add('hide'); $('#home').classList.remove('hide'); };
+
+// ---------- Stickers ----------
+const STICKERS = [
+  ['first','❄️','First Splat'], ['golden','🌟','Golden Arm'], ['streak','🎩','Hat Trick'],
+  ['angel','😇','Snow Angel'], ['cocoa','☕','Cocoa Rocket'], ['flag','🚩','Flag Hero'],
+  ['king','👑','Trampoline Royalty'], ['win','🏆','Block Champ'], ['night','🦉','Night Owl'],
+];
+let stk = {}; try { stk = JSON.parse(localStorage.getItem('sb2Stickers') || '{}'); } catch(e){}
+let fresh = [];
+function earn(id){
+  if (stk[id]) return; stk[id] = Date.now(); fresh.push(id);
+  try { localStorage.setItem('sb2Stickers', JSON.stringify(stk)); } catch(e){}
+  const st = STICKERS.find(x => x[0] === id); toast('New sticker: ' + st[1] + ' ' + st[2] + '!');
+  SFX.shine();
+}
+function paintBook(){
+  $('#stkGrid').innerHTML = STICKERS.map(([id,em,name]) => `<div class="stk${stk[id]?' got':''}"><b>${em}</b>${stk[id]?name:'???'}</div>`).join('');
+}
+function paintCount(){ $('#stkCount').textContent = Object.keys(stk).length + '/' + STICKERS.length; }
+paintCount();
+let toastT = 0;
+function toast(t){ $('#msg').textContent = t; lastMsg = t; toastT = performance.now() + 2200; }
+
+// ---------- Emotes ----------
+let bubT = 0;
+function emote(e){
+  if (!inGame()) return;
+  const b = $('#bubble'); b.textContent = e; b.classList.add('on'); SFX.pop();
+  clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), 1600);
+}
 $('#oAgain').onclick = () => startGame(mode);
 $('#oHome').onclick = () => showHome();
 
 function startGame(m){
   unlockAudio(); mode = m; lastScores = [0,0,0,0];
+  W.set_rules(rules.gm, rules.lv, rules.aim);
   W.start_match(m);
+  fresh = []; streakJS = 0;
   $('#home').classList.add('hide'); $('#over').classList.add('hide');
   $('#hud').classList.add('on'); phase = 'play';
   $('#oAgain').className = 'btn ' + (m ? 'dusk' : 'day');
@@ -256,21 +355,34 @@ function showOver(s){
   phase = 'over'; inp.thr = false;
   const best = Math.max(...s), winners = s.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
   const won = winners.includes(0);
+  if (won){ earn('win'); if (mode === 1) earn('night'); if (rules.gm === 1) earn('king'); }
+  paintCount();
   $('#oTitle').textContent = won ? (winners.length > 1 ? 'A snowy tie!' : 'Red wins!') : TEAM[winners[0]][1] + ' wins!';
   $('#oLine').textContent = won ? 'Your crew ruled the block. Cocoa for everyone!' : 'So close! Scoop fast and try again.';
+  $('#newStk').innerHTML = fresh.length ? 'New stickers: ' + fresh.map(id => STICKERS.find(x=>x[0]===id)[1]).join(' ') : '';
   $('#oRes').innerHTML = s.map((v,i)=>`<div class="pill${i===0?' me':''}" style="background:${TEAM[i][0]}">${v}</div>`).join('');
   setTimeout(() => { $('#hud').classList.remove('on'); $('#over').classList.remove('hide'); }, 1600);
 }
 
 // ---------- HUD ----------
-let lastMsg = '';
+let lastMsg = '', streakJS = 0;
 function paintHud(h){
   if (h.phase !== 'play' && h.phase !== 'over') return;
   const mm = Math.floor(h.time/60), ss = String(Math.floor(h.time%60)).padStart(2,'0');
   $('#top').innerHTML = `<div class="pill" id="clock">${mm}:${ss}</div>` +
     h.scores.map((v,i)=>`<div class="pill${i===0?' me':''}${v!==lastScores[i]?' pop':''}" style="background:${TEAM[i][0]}">${i===0?'You ':''}${v}</div>`).join('');
   lastScores = h.scores.slice();
-  if (h.msg !== lastMsg){ $('#msg').textContent = h.msg; lastMsg = h.msg; }
+  if (h.msg !== lastMsg && performance.now() > toastT){ $('#msg').textContent = h.msg; lastMsg = h.msg; }
+  const bd = [];
+  if (h.golden) bd.push('🌟 Golden snowball ready');
+  if (h.boost) bd.push('☕ Cocoa speed!');
+  if (h.flag) bd.push('🚩 Carrying a flag: run home!');
+  if (h.mode === 1) bd.push(h.hill >= 0 ? '👑 ' + TEAM[h.hill][1] + ' holds the trampoline' : '👑 Nobody holds the trampoline');
+  if (h.angel) bd.push('😇 Snow angel!');
+  const html = bd.map(b => `<div class="badge">${b}</div>`).join('');
+  if ($('#badges').innerHTML !== html) $('#badges').innerHTML = html;
+  if (h.angel) earn('angel');
+  if (h.boost) earn('cocoa');
   $('#ammo').innerHTML = Array.from({length:h.max},(_, i)=>`<i class="${i<h.ammo?'':'no'}"></i>`).join('');
   $('#bThrow .pw').style.height = (h.power*100) + '%';
   $('#bThrow').style.opacity = h.ammo ? 1 : .55;
@@ -282,7 +394,14 @@ function frame(){
     pushInput();
     let h = null; try { const s = W.hud(); if (s) h = JSON.parse(s); } catch(e){}
     if (h){
-      for (const ev of h.events){ SFX[ev] && SFX[ev](); window.__ev[ev] = (window.__ev[ev]||0) + 1; }
+      for (const ev of h.events){
+        SFX[ev] && SFX[ev](); window.__ev[ev] = (window.__ev[ev]||0) + 1;
+        if (phase !== 'play') continue;
+        if (ev === 'hit' || ev === 'golden'){ earn('first'); if (++streakJS >= 3) earn('streak'); }
+        if (ev === 'golden') earn('golden');
+        if (ev === 'splat' || ev === 'gotme') streakJS = 0;
+        if (ev === 'capture') earn('flag');
+      }
       if (phase === 'play'){ paintHud(h); if (h.phase === 'over') showOver(h.scores); }
     }
   }
@@ -310,6 +429,12 @@ addEventListener('error', e => { if (String(e.message).includes('Using exception
     requestAnimationFrame(frame);
   } catch(e){ console.error(e); fail('Oh no, the snow machine jammed: ' + (e && e.message || e) + '. Try reloading.'); }
 })();
+// No double-tap zoom or pinch on iPad.
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturechange', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), { passive:false });
+{ let lt = 0; document.addEventListener('touchend', e => { const n = Date.now(), t = e.target; if (n - lt < 350 && !(t.closest && t.closest('button,input,a'))) e.preventDefault(); lt = n; }, { passive:false }); }
+document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.card')) return; e.preventDefault(); }, { passive:false });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
