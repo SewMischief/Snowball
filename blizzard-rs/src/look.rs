@@ -139,17 +139,31 @@ fn setup_look(
     ));
 }
 
-fn quality_from_page(mut look: ResMut<Look>) {
+/// Light quality (default on phones and tablets): draw at 1 pixel per screen
+/// point, no HDR glow, smaller shadows. Full: sharp Retina pixels and bloom.
+fn quality_from_page(
+    mut commands: Commands,
+    mut look: ResMut<Look>,
+    cam: Single<Entity, With<MainCam>>,
+    mut window: Single<&mut Window>,
+) {
     if let Some(q) = crate::take_quality() {
         look.quality = q.min(1);
         look.dirty = true;
+        if look.quality == 0 {
+            window.resolution.set_scale_factor_override(Some(1.0));
+            commands.entity(*cam).remove::<(Hdr, Bloom)>();
+        } else {
+            window.resolution.set_scale_factor_override(None);
+            commands.entity(*cam).insert((Hdr, Bloom { intensity: 0.08, ..Bloom::NATURAL }));
+        }
     }
 }
 
 fn apply_look(
     mut look: ResMut<Look>,
     mut sun: Single<(&mut DirectionalLight, &mut Transform), With<Sun>>,
-    mut cam: Single<(&mut DistanceFog, &mut Bloom, &mut Exposure), With<MainCam>>,
+    mut cam: Single<(&mut DistanceFog, Option<&mut Bloom>, &mut Exposure), With<MainCam>>,
     mut skies: Query<(&Sky, &mut Visibility)>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut shadow_map: ResMut<DirectionalLightShadowMap>,
@@ -183,7 +197,7 @@ fn apply_look(
     sun.1.look_at(Vec3::ZERO, Vec3::Y);
     sun.0.color = color;
     sun.0.illuminance = lux;
-    sun.0.shadow_maps_enabled = look.quality > 0;
+    sun.0.shadow_maps_enabled = true;
 
     if !look.dirty {
         return;
@@ -197,15 +211,15 @@ fn apply_look(
         ambient.brightness = 1_300.0;
         fog.color = Color::srgb(0.5, 0.38, 0.55);
         fog.falloff = FogFalloff::Linear { start: 50.0, end: 230.0 };
-        bloom.intensity = 0.22;
-        exposure.ev100 = 9.6;
+        if let Some(b) = bloom.as_mut() { b.intensity = 0.22; }
+        exposure.ev100 = 9.2;
     } else {
         ambient.color = Color::srgb(0.48, 0.64, 1.0);
         ambient.brightness = 3_400.0;
         fog.color = Color::srgb(0.98, 0.86, 0.74);
         fog.falloff = FogFalloff::Linear { start: 70.0, end: 260.0 };
-        bloom.intensity = 0.06;
-        exposure.ev100 = 11.9;
+        if let Some(b) = bloom.as_mut() { b.intensity = 0.06; }
+        exposure.ev100 = 11.4;
     }
     for mut l in &mut lamps {
         l.intensity = if night { 700_000.0 } else { 0.0 };

@@ -30,17 +30,31 @@ pub struct Thumbs {
     pub throw_held: bool,
     pub scoop: bool,
     pub jump: bool,
+    pub duck: bool,
 }
 
 struct Bridge {
     thumbs: Thumbs,
     start: Option<u32>,
     quality: Option<u32>,
+    rules: Option<Rules>,
     hud: String,
 }
 
+/// Match rules picked on the menu.
+#[derive(Clone, Copy, Default, Resource)]
+pub struct Rules {
+    /// 0 Snowball Fight, 1 King of the Trampoline, 2 Capture the Flag.
+    pub mode: u32,
+    /// Computer kids: 0 Gentle, 1 Playful, 2 Wild.
+    pub level: u32,
+    /// Aim help: 0 All me, 1 A nudge, 2 Helper elf.
+    pub aim: u32,
+}
+
 static BRIDGE: Mutex<Bridge> = Mutex::new(Bridge {
-    thumbs: Thumbs { mx: 0.0, my: 0.0, look: 0.0, throw_held: false, scoop: false, jump: false },
+    thumbs: Thumbs { mx: 0.0, my: 0.0, look: 0.0, throw_held: false, scoop: false, jump: false, duck: false },
+    rules: None,
     start: None,
     quality: None,
     hud: String::new(),
@@ -52,7 +66,7 @@ fn bridge() -> std::sync::MutexGuard<'static, Bridge> {
 
 /// Thumb input from the page. `look` adds up until the game reads it.
 #[wasm_bindgen]
-pub fn set_input(mx: f32, my: f32, look: f32, throw_held: bool, scoop: bool, jump: bool) {
+pub fn set_input(mx: f32, my: f32, look: f32, throw_held: bool, scoop: bool, jump: bool, duck: bool) {
     let mut b = bridge();
     b.thumbs.mx = mx.clamp(-1.0, 1.0);
     b.thumbs.my = my.clamp(-1.0, 1.0);
@@ -60,6 +74,17 @@ pub fn set_input(mx: f32, my: f32, look: f32, throw_held: bool, scoop: bool, jum
     b.thumbs.throw_held = throw_held;
     b.thumbs.scoop |= scoop;
     b.thumbs.jump |= jump;
+    b.thumbs.duck = duck;
+}
+
+/// Rules for the next match (call before `start_match`).
+#[wasm_bindgen]
+pub fn set_rules(mode: u32, level: u32, aim: u32) {
+    bridge().rules = Some(Rules { mode: mode.min(2), level: level.min(2), aim: aim.min(2) });
+}
+
+pub(crate) fn take_rules() -> Option<Rules> {
+    bridge().rules.take()
 }
 
 /// Start a match. 0 = Snow Day (Feature Film look), 1 = Twilight Lights.
