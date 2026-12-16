@@ -23,7 +23,14 @@ pub const ANGEL: f32 = 5.0;
 #[derive(Component)]
 pub struct Kid {
     pub team: usize,
+    /// The kid this phone's camera follows.
     pub player: bool,
+    /// Played by a person (the phone for team `slot`), not the computer.
+    pub slot: Option<usize>,
+    /// Spawn order, the same on every linked phone.
+    pub idx: usize,
+    /// On a guest phone: where the host says this kid is.
+    pub net_pos: Option<Vec3>,
     pub yaw: f32,
     pub vy: f32,
     pub y: f32,
@@ -222,6 +229,9 @@ pub fn spawn_kid(
     commands.entity(root).insert(Kid {
         team,
         player,
+        slot: None,
+        idx: look,
+        net_pos: None,
         yaw,
         vy: 0.0,
         y: 0.0,
