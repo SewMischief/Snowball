@@ -190,6 +190,31 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 #obj{background:rgba(255,250,240,.75);border:0;font-size:12.5px;min-width:160px;padding:5px 9px}
 #banner{font-size:15px;border:0;background:rgba(255,250,240,.88)}
 @media (max-height:560px){.home h1{font-size:28px;margin-bottom:12px}.card.home{padding:16px}.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
+/* ---- free update: stickers, emotes, perks ---- */
+#book .card{max-width:540px}
+.chiprow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chiprow .chips{margin:0}#when{padding-left:6px;border-left:2px solid #efe0c6}
+.stks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stk{background:#fbeed8;border-radius:16px;padding:8px 4px 7px;font-size:12.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a6a4a}
+.stk b{font-size:30px;line-height:1.1;filter:grayscale(1);opacity:.3}
+.stk small{font-size:10.5px;opacity:.75}
+.stk.got{background:#fff1c9;box-shadow:inset 0 0 0 2px #ffcf6b;color:#4a2e1c;font-weight:700}.stk.got b{filter:none;opacity:1}.stk.got small{font-weight:400}
+@media (max-width:560px){.stks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#bookBtn{font-size:20px}#bookBtn[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#c8402f;color:#fff;font-size:11px;line-height:18px;padding:0 4px}
+#emo{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px;background:rgba(255,250,240,.7);box-shadow:0 2px 6px rgba(60,30,10,.15)}
+#emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 64px)}
+#emoTray{pointer-events:auto;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));display:flex;gap:2px;background:rgba(255,250,240,.92);border-radius:99px;padding:3px 6px;box-shadow:0 4px 14px rgba(60,30,10,.18);animation:pop 200ms cubic-bezier(.23,1,.32,1)}
+#emoTray[hidden]{display:none}#emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 110px)}
+#emoTray button{width:42px;height:42px;min-height:0;padding:0;font-size:24px;background:none;box-shadow:none;border-radius:50%}
+.emb{position:absolute;transform:translate(-50%,-100%);font-size:34px;line-height:1;background:#fffaf0;border-radius:20px;padding:5px 9px;box-shadow:0 3px 0 rgba(60,30,10,.18);pointer-events:none;animation:embpop 300ms cubic-bezier(.23,1,.32,1)}
+.emb::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+.emb.me{font-size:42px}
+@keyframes embpop{from{transform:translate(-50%,-80%) scale(.4);opacity:0}}
+#perk{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 40px);left:50%;transform:translateX(-50%);background:rgba(255,250,240,.88);color:#8a5a12;border-radius:99px;padding:3px 12px;font-size:14px;white-space:nowrap}
+#perk[hidden]{display:none}
+#bThrow.gold{background:radial-gradient(circle,#f2b21f 60%,transparent 61%),conic-gradient(#fff3c4 calc(var(--c)*360deg),#b37a0c 0);animation:goldglow 1s ease-in-out infinite alternate}
+@keyframes goldglow{to{box-shadow:0 4px 0 rgba(60,30,10,.18),0 0 0 7px rgba(255,210,63,.5)}}
+#newStk{font-size:15px;opacity:1;color:#c4502a;font-weight:700}#newStk[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.emb,#emoTray,#bThrow.gold{animation:none}}
 </style>
 </head>
 <body>
@@ -198,6 +223,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 <div id="hud" hidden>
   <div id="score"><span class="tm" id="t0"><i></i><b class="n" id="s0">0</b></span><span class="tm" id="t1"><i></i><b class="n" id="s1">0</b></span><span id="clock">1:00</span><span class="tm" id="t2"><i></i><b class="n" id="s2">0</b></span><span class="tm" id="t3"><i></i><b class="n" id="s3">0</b></span></div>
   <button id="pause" aria-label="Pause">II</button>
+  <button id="emo" aria-label="Picture emotes">😊</button><div id="emoTray" hidden></div><div id="perk" hidden></div>
   <button id="recenter" aria-label="Re-center gyro" hidden>🎯</button>
   <button id="gear" aria-label="Practice settings" hidden>⚙</button>
   <div id="stick"><div id="knob"></div></div>
@@ -257,18 +283,26 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
     <h1 id="res">Red team wins!</h1>
     <p id="resSub"></p>
     <div class="rank" id="rank"></div>
+    <p class="small" id="newStk" hidden></p>
     <div class="row"><button class="go" id="again">Snow more!</button><button id="toMenu">☕ Cocoa break</button></div>
   </div>
 </div>
 <div class="ov" id="menu" hidden>
   <div class="card home">
     <button id="optBtn" class="corner" aria-label="Cozy Controls">⚙</button>
+    <button id="bookBtn" class="corner left" aria-label="Sticker book">📒</button>
     <div class="logo" aria-hidden="true">❄</div>
     <h1>Snowball<br>Showdown</h1>
     <button class="go" id="play">Play</button>
     <button class="link" id="pickBtn" hidden>New game</button>
   </div>
 </div>
+<div class="ov" id="book" hidden><div class="card">
+  <button id="bookX" class="corner" aria-label="Close">✕</button>
+  <h2>📒 Sticker book</h2>
+  <p class="small" id="stkN" style="margin:-4px 0 10px"></p>
+  <div class="stks" id="stkGrid"></div>
+</div></div>
 <div class="ov" id="pick" hidden>
   <div class="card pick">
     <button id="pickBack" class="corner left" aria-label="Back">‹</button>
@@ -277,6 +311,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
       <button data-g="fight" class="on"><b>❄</b>Fight</button>
       <button data-g="ctf"><b>🚩</b>Flags</button>
       <button data-g="koth"><b>👑</b>Hill</button>
+      <button data-g="tramp"><b>🤸</b>Tramp</button>
       <button data-g="street"><b>🚧</b>Street</button>
       <button data-g="chaos"><b>🤪</b>Chaos</button>
       <button data-g="practice"><b>🎯</b>Practice</button>
@@ -285,7 +320,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
     <p class="desc" id="modeTip">Hit = 1 point. Headshot = 2. Keep hitting without a miss for x3, x4, x5!</p>
     <div class="chips" id="chapters" hidden><button class="on">1</button><button>2</button><button>3</button></div>
     <div class="chips" id="maps"><button data-m="yard" class="on">🏡 Backyards</button><button data-m="forest">🌲 Forest</button></div>
-    <div class="chips" id="diffs"><button data-d="easy" class="on">🧣 Cozy</button><button data-d="normal">⛄ Frisky</button><button data-d="hard">🌨 Blizzard</button></div>
+    <div class="chiprow"><div class="chips" id="diffs"><button data-d="easy" class="on">🧣 Cozy</button><button data-d="normal">⛄ Frisky</button><button data-d="hard">🌨 Blizzard</button></div><div class="chips" id="when"><button data-w="0" class="on" aria-label="Daytime">☀️</button><button data-w="1" aria-label="Evening round">🌙 Evening</button></div></div>
     <button class="go" id="pickGo">Let it snow!</button>
   </div>
 </div>
@@ -318,7 +353,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.
 const scene=new T.Scene();
 scene.fog=new T.Fog('#f7ead9',95,260);
 const cam=new T.PerspectiveCamera(38,1,.5,900);
-scene.add(new T.HemisphereLight('#fff3e0','#b9cfee',1.5),new T.AmbientLight('#c4d6f2',.55));
+const hemi=new T.HemisphereLight('#fff3e0','#b9cfee',1.5),amb=new T.AmbientLight('#c4d6f2',.55);scene.add(hemi,amb);let SKY=null;
 const sun=new T.DirectionalLight('#ffd9a8',2.6);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:170});
@@ -327,7 +362,7 @@ sun.shadow.bias=-.0006;scene.add(sun,sun.target);
   const g=new T.SphereGeometry(450,24,16),p=g.attributes.position,col=[],top=new T.Color('#7fbff0'),mid=new T.Color('#cfe8fb'),low=new T.Color('#ffe3c9');
   for(let i=0;i<p.count;i++){const y=p.getY(i)/450,c=y>.25?mid.clone().lerp(top,Math.min(1,(y-.25)/.6)):low.clone().lerp(mid,Math.max(0,(y+.05)/.3));col.push(c.r,c.g,c.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-  scene.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})));
+  scene.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})));SKY={g,day:Float32Array.from(g.attributes.color.array)};
 }
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -464,6 +499,13 @@ function buildFort(bx,bz,fv,ti){
   for(const mx of[-4.4,-1.4,1.4,4.4]){const c=new T.Mesh(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2),snowPieceM);c.scale.set(1.1,.35,.7);c.position.set(mx,FH,-.25);g.add(c);f.pieces.push(c)}
   for(const c of f.pieces){c.castShadow=true;c.userData.lx=c.position.x}
   f.snow=f.pieces.length;
+  { // the fort's snowball stack: walk up to it to refill
+    const S=[[new T.BoxGeometry(1.5,.14,1.5).translate(0,.07,0),'#a86f45'],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,.72),TEAMS[ti].col],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,-.72),TEAMS[ti].col]];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)S.push([new T.IcosahedronGeometry(.22,1).translate((i-1)*.44,.36,(j-1)*.44),j%2?'#f2f7ff':'#ffffff']);
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++)S.push([new T.IcosahedronGeometry(.22,1).translate((i-.5)*.44,.72,(j-.5)*.44),'#ffffff']);
+    S.push([new T.IcosahedronGeometry(.22,1).translate(0,1.08,0),'#ffffff']);
+    const sm=outline(new T.Mesh(merge(S),vmat));sm.castShadow=sm.receiveShadow=true;sm.position.set(3.6,0,-3.2);g.add(sm);f.stack=fortXZ(f,3.6,-3.2);
+  }
   fortBox(f,0,0,6,1.2,0,FH);for(const mx of MX)fortBox(f,mx,.9,.6,.3,FH,FH+1.15);
 }
 BASES.forEach(([bx,bz],ti)=>{const d=Math.hypot(bx,bz);buildFort(bx,bz,[-bx/d,-bz/d],ti)});
@@ -885,12 +927,21 @@ function batchWorld(G){G.updateMatrixWorld(true);const groups=new Map(),kill=[];
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.Float32BufferAttribute(col,3));
     const m=new T.Mesh(g,m0.material);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;if(m0.children.some(c=>c.material===outM))outline(m);G.add(m)}
   for(const o of kill)if(o.parent)o.parent.remove(o)}
+/* ---------- soft snowdrifts piled against trees, walls and fences ---------- */
+function addDrifts(W){const L=[],hemi=new T.SphereGeometry(1,9,4,0,Math.PI*2,0,Math.PI/2),open=(x,z)=>!W.walls.some(w=>Math.abs(x-w.x)<w.hx+.2&&Math.abs(z-w.z)<w.hz+.2)&&!W.tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!W.ponds.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.5)&&!W.ramps.some(q=>{const dx=x-q.x,dz=z-q.z,lx=dx*q.r[0]+dz*q.r[1],lz=dx*q.f[0]+dz*q.f[1];return Math.abs(lx)<q.hw+.6&&lz>q.l0-.8&&lz<q.l1+.6});
+  const put=(x,z,a,sx,sy,sz)=>{if(!open(x,z))return;L.push([hemi.clone().scale(sx,sy,sz).rotateY(a).translate(x,-.02,z),Math.random()<.5?'#f2f7ff':'#e6effc'])};
+  for(const t of W.trees){const s=Math.min(t.s,2.2),R=TR*t.s;for(let k=0,n=2+(Math.random()<.5?1:0);k<n;k++){const a=rnd(0,6.28),d=R+.35*s;put(t.x+Math.cos(a)*d,t.z+Math.sin(a)*d,-a,rnd(.5,.8)*s,rnd(.22,.38)*s,rnd(.9,1.5)*s)}}
+  for(const w of W.walls){if(w.fort||(w.y0||0)>.1||w.h<.8)continue;const ax=w.hx>=w.hz,len=(ax?w.hx:w.hz)*2;if(len<1.6||len>40)continue;
+    for(const sd of[-1,1]){const n=Math.min(5,Math.max(1,Math.floor(len/3.2)));for(let k=0;k<n;k++){if(Math.random()<.35)continue;const u=rnd(-.42,.42)*len,o=(ax?w.hz:w.hx)+.12,sy=rnd(.22,.42)*Math.min(1.2,w.h/1.4),sl=rnd(.8,1.6),sw=rnd(.45,.7);
+      if(ax)put(w.x+u,w.z+sd*o,0,sl,sy,sw);else put(w.x+sd*o,w.z+u,0,sw,sy,sl)}}}
+  if(!L.length)return;const m=new T.Mesh(merge(L),vmat);m.receiveShadow=true;W.group.add(m)}
+for(const k in WORLDS)addDrifts(WORLDS[k]);
 for(const f of WORLDS.yard.forts.concat(WORLDS.forest.forts))for(const c of f.pieces)c.userData.dyn=true;
 for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;batchWorld(WORLDS[k].group)}
 setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard';
-const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,chaos:90,war:240};
+const MODE_T={fight:60,ctf:120,koth:60,tramp:75,street:120,practice:99999,chaos:90,war:240};
 const flagMats=TEAMS.map(t=>new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tm.col],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
@@ -912,7 +963,7 @@ function updModes(){
   if(mode==='ctf'){
     for(const f of flags){
       if(f.state==='carried'){const c=f.carrier;f.pos.set(c.pts[2].x,c.pts[2].y+.35,c.pts[2].z);
-        if(inHomeZone(c)){scoreTeam(c.team,1);scoreTeam(f.team,-1);if(c===player){myPts++;floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1','#c8402f');tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
+        if(inHomeZone(c)){scoreTeam(c.team,1);scoreTeam(f.team,-1);if(c===player){myPts++;earn('flag');floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1','#c8402f');tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
           else floatText(f.pos.clone().add(new V(0,2.4,0)),TEAMS[c.team].name+' captured '+TEAMS[f.team].name+'!',TEAMS[c.team].col);
           confetti(f.pos,30);c.flag=null;flagHome(f)}}
       else{if(f.state==='dropped'){f.t+=STEP;if(f.t>9)flagHome(f)}
@@ -944,6 +995,7 @@ function hillNav(c,b){
   return{x:best.x+best.f[0]*(best.l0-.8),z:best.z+best.f[1]*(best.l0-.8)}}
 function modeGoal(c,b){
   if(mode==='practice'){if(c.ammo===0&&c.gr){c.scoopT=.3;return true}const[x,z]=pracSpot(c.team);if(PR.move){if(!b.ps||b.t<=0){b.t=rnd(.8,1.8);b.ps={x:x+rnd(-4,4),z:z+rnd(-1.5,1.5)}}b.goal=b.ps}else b.goal={x,z};b.phase='go';return true}
+  if(mode==='tramp'){if(c.job!=='hill')return false;if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.006){c.scoopT=.3;return true}if(!b.tk||b.t<=0){b.t=rnd(.8,1.8);const a=rnd(0,6.28),r=rnd(0,3.4);b.tk={x:Math.cos(a)*r,z:Math.sin(a)*r}}b.goal=b.tk;b.phase='go';return true}
   if(mode==='koth'){if(c.job!=='hill')return false;if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.006){c.scoopT=.3;return true}b.goal=hillNav(c,b);b.phase='go';return true}
   if(mode!=='ctf')return false;
   const own=forts[c.team];
@@ -962,7 +1014,7 @@ function modeGoal(c,b){
 
 
 /* ---------- puffy clouds and golden sparkles ---------- */
-const clouds=[];{const cm=new T.MeshBasicMaterial({color:'#ffffff',fog:false}),cs=new T.MeshBasicMaterial({color:'#f3e6f7',fog:false});
+const clouds=[],CLM=[];{const cm=new T.MeshBasicMaterial({color:'#ffffff',fog:false}),cs=new T.MeshBasicMaterial({color:'#f3e6f7',fog:false});CLM.push(cm,cs);
   for(let i=0;i<14;i++){const g=new T.Group(),a=i/14*Math.PI*2+rnd(-.2,.2),r=rnd(230,320);g.position.set(Math.cos(a)*r,rnd(70,140),Math.sin(a)*r);
     for(let k=0;k<6;k++){const m=new T.Mesh(unitSphG(),k<2?cs:cm);const sz=rnd(9,18);m.scale.set(sz,sz*.75,sz);m.position.set(rnd(-26,26),k<2?-4:rnd(0,8),rnd(-8,8));g.add(m)}
     g.lookAt(0,g.position.y,0);scene.add(g);clouds.push({g,a,r,s:rnd(.004,.01)})}}
@@ -971,13 +1023,27 @@ const SP=160,spp=new Float32Array(SP*3);for(let i=0;i<SP;i++){spp[i*3]=rnd(-25,2
 const spGeo=new T.BufferGeometry();spGeo.setAttribute('position',new T.BufferAttribute(spp,3));
 const sparkles=new T.Points(spGeo,new T.PointsMaterial({color:'#ffe08a',size:.16,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));sparkles.frustumCulled=false;scene.add(sparkles);
 
-/* ---------- falling snow ---------- */
-const FL=4500,flp=new Float32Array(FL*3);
+/* ---------- falling snow: big soft fluffy flakes, a winter wonderland ---------- */
+const FL=5200,flp=new Float32Array(FL*3);
 for(let i=0;i<FL;i++){flp[i*3]=rnd(-45,45);flp[i*3+1]=rnd(0,30);flp[i*3+2]=rnd(-45,45)}
 const flGeo=new T.BufferGeometry();flGeo.setAttribute('position',new T.BufferAttribute(flp,3));
-const flMat=new T.PointsMaterial({color:'#ffffff',size:.32,transparent:true,opacity:.95,depthWrite:false}),flU={value:0};
-flMat.onBeforeCompile=sh=>{sh.uniforms.uT=flU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float fi=float(gl_VertexID);transformed.y=mod(position.y-uT*(1.0+mod(fi,5.0)*.22),30.0);transformed.x+=sin(transformed.y*.7+fi)*.35;')};
+const flTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.95)');g.addColorStop(.75,'rgba(240,248,255,.45)');g.addColorStop(1,'rgba(230,242,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+const flMat=new T.PointsMaterial({color:'#ffffff',size:.46,map:flTex,transparent:true,opacity:1,depthWrite:false,alphaTest:.02}),flU={value:0};
+flMat.onBeforeCompile=sh=>{sh.uniforms.uT=flU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float fi=float(gl_VertexID);float fz=fract(fi*.6180339);transformed.y=mod(position.y-uT*(.55+fz*.9),30.0);transformed.x+=sin(transformed.y*.45+fi)*.6;transformed.z+=cos(transformed.y*.37+fi*1.3)*.45;')
+  .replace('gl_PointSize = size;','gl_PointSize = size*(.55+fract(fi*.3819)*1.25);')};
 const flakes=new T.Points(flGeo,flMat);flakes.frustumCulled=false;scene.add(flakes);
+/* ---------- glittering snow: tiny twinkles that stay put on the ground around you ---------- */
+const GLN=1500,glp=new Float32Array(GLN*3);for(let i=0;i<GLN;i++){glp[i*3]=rnd(0,64);glp[i*3+1]=Math.random();glp[i*3+2]=rnd(0,64)}
+const glGeo=new T.BufferGeometry();glGeo.setAttribute('position',new T.BufferAttribute(glp,3));
+const glU={uT:flU,uC:{value:new V()},uA:{value:1}};
+const glitter=new T.Points(glGeo,new T.ShaderMaterial({uniforms:glU,transparent:true,depthWrite:false,
+  vertexShader:'uniform float uT;uniform vec3 uC;uniform float uA;varying float vA;void main(){vec3 p=position;float r=p.y;p.x=uC.x-32.0+mod(p.x-uC.x+32.0,64.0);p.z=uC.z-32.0+mod(p.z-uC.z+32.0,64.0);p.y=.05;'+
+    'float tw=pow(max(0.0,sin(uT*(1.2+r*2.5)+r*61.0)),10.0);float e=1.0-smoothstep(24.0,32.0,max(abs(p.x-uC.x),abs(p.z-uC.z)));vA=tw*uA*e;'+
+    'vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=(2.0+7.0*tw)*clamp(55.0/-mv.z,.6,2.2);}',
+  fragmentShader:'varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float x=max(0.0,1.0-abs(q.x)*12.0)*max(0.0,1.0-abs(q.y)*2.2)+max(0.0,1.0-abs(q.y)*12.0)*max(0.0,1.0-abs(q.x)*2.2);float a=clamp(max(0.0,1.0-d*3.5)+x,0.0,1.0)*vA;if(a<.01)discard;gl_FragColor=vec4(mix(vec3(.45,.72,1.0),vec3(1.0),smoothstep(.12,0.0,d)),a);}'}));
+glitter.frustumCulled=false;scene.add(glitter);
 
 /* ---------- little dwarves with ragdoll skeletons ---------- */
 // 0 head,1 chest,2 hip,3 left elbow,4 left hand,5 right elbow,6 right hand,7 left knee,8 left foot,9 right knee,10 right foot
@@ -1037,6 +1103,7 @@ function mkDwarf(col){
   return k;
 }
 function pose(c){
+  if(c.angel>0)return angelPose(c);
   const w=c.walkAmt,t=c.walkT,s=Math.sin(t)*w,co=Math.cos(t)*w,air=c.y>.03,cr=c.crouch;
   const hipY=.55-.25*cr,cy=hipY+.42-.04*cr,lean=.28*cr;
   const L=new Array(11);
@@ -1097,11 +1164,11 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
 function reset(){
   kbReset();
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),LOOKS[0],false,0);player.ammo=MAXAMMO;
-  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?59:mode==='chaos'?27:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<29?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length)?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
+  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?59:mode==='chaos'?27:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<29?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length)?'def':'atk';c.job=mode==='koth'||mode==='tramp'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach(c=>c.lives=10);setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=MAXAMMO;
   for(const b of balls)scene.remove(b.m);balls=[];score=[0,0];playTime=0;camYaw=player.a;camPolar=.98;updScore();fts.forEach(o=>o.d.remove());fts.length=0;
-  chars.forEach(syncKid);
+  chars.forEach(syncKid);extrasReset();
 }
 
 /* ---------- movement and ragdoll ---------- */
@@ -1119,11 +1186,11 @@ function updChar(c){
   if(c.state==='up'){
     const busy=c.scoopT>0;
     if(c.duckT>0)c.duckT-=STEP;c.crouch+=((busy||c.duckT>0?1:0)-c.crouch)*Math.min(1,STEP*12);
-    const sp=(c.leaving?9:c.ai?DIFF[diff].speed+.5:10)*(c.flag?.8:1)*(c.duckT>0?.35:1)*(busy?.25:c.ai&&c.wind>0&&c.job!=='run'&&c.job!=='hill'&&!c.flag?0:c.wind>0?.7:1);
+    const sp=(c.leaving?9:c.ai?DIFF[diff].speed+.5:10)*(c.flag?.8:1)*(c.cocoa>0?1.35:1)*(c.duckT>0?.35:1)*(busy?.25:c.ai&&c.wind>0&&c.job!=='run'&&c.job!=='hill'&&!c.flag?0:c.wind>0?.7:1);
     c.vx+=(c.mx*sp-c.vx)*Math.min(1,STEP*16);c.vz+=(c.mz*sp-c.vz)*Math.min(1,STEP*16);
     const ox0=c.x,oz0=c.z;c.x+=c.vx*STEP;c.z+=c.vz*STEP;pushOut(c,.45);c.mv=Math.hypot(c.x-ox0,c.z-oz0)/STEP;
     c.vy-=G*STEP;c.y+=c.vy*STEP;{const g=groundAt(c.x,c.z,c.y+.3);if(c.y<=g||(c.vy<=0&&c.y-g<.25&&c.gr)){c.y=g;c.vy=0;c.gr=true}else c.gr=false;c.gh=g}
-    if(c.gr)for(const q of tramps)if(Math.abs(c.y-q.h)<.2&&Math.hypot(c.x-q.x,c.z-q.z)<q.r){c.vy=13.5;c.gr=false;q.wob=1;const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(300,700,.16,.07*v,'sine');break}
+    if(c.gr)for(const q of tramps)if(Math.abs(c.y-q.h)<.2&&Math.hypot(c.x-q.x,c.z-q.z)<q.r){c.vy=13.5;c.gr=false;q.wob=1;if(c===player)earn('bounce');const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(300,700,.16,.07*v,'sine');break}
     if(c.ai&&c.gr&&c.scoopT<=0){const want=Math.hypot(c.mx,c.mz),got=c.mv;if(want>.5&&got<2.2)c.stuckT=(c.stuckT||0)+STEP;else{c.stuckT=0;if(got>4)c.stuckN=0}if(c.stuckT>.18||(want>.5&&Math.random()<.006)){if(c.stuckT>.18&&++c.stuckN>=2){const sg=Math.random()<.5?-1:1;c.brain.det={x:c.x-c.mz*sg*4-c.mx*1.5,z:c.z+c.mx*sg*4-c.mz*1.5};c.brain.detT=.9;c.stuckN=0}c.vy=8.5;c.gr=false;c.stuckT=0}}
     const spd=Math.hypot(c.vx,c.vz);
     if(c.faceTo!=null)c.a+=angD(c.a,c.faceTo)*Math.min(1,STEP*14);
@@ -1132,7 +1199,9 @@ function updChar(c){
     if(c.throwT>0)c.throwT-=STEP;
     if(busy){c.scoopT-=STEP;const fa=c.scoopT<=0&&c.gh>.3?fortAt(c.x,c.z):null;if(c.scoopT<=0&&!(fa&&!fortTake(fa,c.x,c.z))){{const had=c.ammo;c.ammo=Math.min(MAXAMMO,c.ammo+2);if(had+2>c.ammo&&mode!=='practice')pileAdd(c,had+2-c.ammo)}if(c===player){sfx.scoop();updAmmo()}splat(new V(c.x+Math.sin(c.a)*.5,c.gh+.05,c.z+Math.cos(c.a)*.5),6,null,.5)}}
     if(spd>1&&c.gr){c.stepT-=STEP;if(c.stepT<=0){c.stepT=.13;if(c.gh<.05)footprint(c);if(spd>4&&vol(new V(c.x,0,c.z))>.2)splat(new V(c.x,.1,c.z),2,null,.35)}}
-    setPose(c,1);
+    if(c.cocoa>0){c.cocoa-=STEP;if(Math.random()<.1)poof(new V(c.x+rnd(-.2,.2),c.y+1.7,c.z+rnd(-.2,.2)),.4)}
+    stackRefill(c);if(c===player)angelStep(c);
+    setPose(c,c.angel>0||c.angOut>0?.16:1);
   }else if(c.state==='down'){
     ragdoll(c);c.downT-=STEP;
     if(c.downT<=0){if(mode==='street'&&c.lives<=0)callHome(c);else respawn(c)}
@@ -1149,7 +1218,7 @@ function respawn(c){
   else if(mode==='practice'){[x,z]=pracSpot(c.team)}
   else if(!f){const sp=SPAWNS[c.team];x=sp[0]+rnd(-2.5,2.5);z=sp[1]+rnd(-2.5,2.5)}
   else if(top){[x,z]=fortXZ(f,rnd(-4.5,4.5),-.3);y=FH}else{[x,z]=fortXZ(f,(Math.random()<.5?-1:1)*rnd(7.6,9.5),rnd(-1,2.5))}
-  c.x=x;c.z=z;c.y=y;c.gh=y;c.gr=true;c.vx=c.vz=c.vy=0;c.a=mode==='war'?(c.team===0?0:Math.PI):mode==='practice'?(c.team===0?Math.PI:0):mode==='chaos'?c.a:f?Math.atan2(f.f[0],f.f[1]):Math.atan2(-x,-z);c.crouch=1;c.wind=0;c.scoopT=0;c.state='up';c.inv=mode==='chaos'?.7:1.1;
+  c.x=x;c.z=z;c.y=y;c.gh=y;c.gr=true;c.vx=c.vz=c.vy=0;c.a=mode==='war'?(c.team===0?0:Math.PI):mode==='practice'?(c.team===0?Math.PI:0):mode==='chaos'?c.a:f?Math.atan2(f.f[0],f.f[1]):Math.atan2(-x,-z);c.crouch=1;c.wind=0;c.scoopT=0;c.state='up';c.idle=c.angel=c.angOut=0;c.inv=mode==='chaos'?.7:1.1;
   c.brain.phase=null;c.brain.goal=null;c.brain.t=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
   const pp=new V(x,y+1,z);if(mode!=='chaos')confetti(pp,10);if(c===player&&mode!=='chaos'&&mode!=='practice'){tone(500,900,.15,.1,'triangle');floatText(pp.clone().add(new V(0,.8,0)),'Back at your fort!','#c8402f')}
 }
@@ -1183,19 +1252,19 @@ const tvB=new V();let glints,poofs;
 function glint(p){const o=glints.objs[glints.i=(glints.i+1)%glints.objs.length];o.visible=true;o.position.set(p.x+rnd(-.12,.12),p.y+rnd(-.12,.12),p.z+rnd(-.12,.12));o.userData.life=rnd(.25,.45);o.userData.s=rnd(.5,1.1);o.userData.col=Math.random()<.7?glints.w:glints.g}
 function poof(p,size){const o=poofs.objs[poofs.i=(poofs.i+1)%poofs.objs.length];o.visible=true;o.position.copy(p);o.userData.t=0;o.userData.size=size;o.rotation.set(rnd(0,6),rnd(0,6),0)}
 const fastMat=new T.MeshBasicMaterial({color:'#dff4ff'});
-const BMAX=220;let ballIM=null,ballInkIM=null;const bM4=new T.Matrix4(),bInkS=new T.Matrix4().makeScale(1.28,1.28,1.28),bWhite=new T.Color('#ffffff'),bBlue=new T.Color('#bfe7ff');
+const BMAX=220;let ballIM=null,ballInkIM=null;const bM4=new T.Matrix4(),bInkS=new T.Matrix4().makeScale(1.28,1.28,1.28),bWhite=new T.Color('#ffffff'),bGold=new T.Color('#ffc21f'),bBlue=new T.Color('#bfe7ff');
 function ballObj(sc,fast){if(!ballIM){ballIM=new T.InstancedMesh(ballGeo,fluffM,BMAX);ballIM.castShadow=true;ballIM.frustumCulled=false;ballIM.count=0;ballIM.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<BMAX;i++)ballIM.setColorAt(i,bWhite);__add(ballIM);
     ballInkIM=new T.InstancedMesh(ballGeo,ballInk,BMAX);ballInkIM.frustumCulled=false;ballInkIM.count=0;ballInkIM.instanceMatrix.setUsage(T.DynamicDrawUsage);__add(ballInkIM)}
   const o=new T.Object3D();o.scale.setScalar(sc);o.userData.fast=!!fast;return o}
-function ballFlush(){if(!ballIM)return;let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
+function ballFlush(){if(!ballIM)return;let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.gold?bGold:o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
   for(const b of balls)put(b.m);for(const sh of SHELLS)if(sh.on)put(sh.m);
   ballIM.count=ballInkIM.count=k;ballIM.instanceMatrix.needsUpdate=ballInkIM.instanceMatrix.needsUpdate=true;if(ballIM.instanceColor)ballIM.instanceColor.needsUpdate=true}
 function throwBall(c,vel,fast){
   if(c.state!=='up'||c.ammo<1)return;
-  c.ammo--;c.throwT=.22;c.wind=0;c.a=Math.atan2(vel.x,vel.z);
-  const m=ballObj(fast?1.25:1.08,fast);
+  c.ammo--;c.throwT=.22;c.wind=0;c.a=Math.atan2(vel.x,vel.z);c.idle=0;
+  const gold=!!c.gold;c.gold=false;const m=ballObj(gold?1.75:fast?1.25:1.08,fast);m.userData.gold=gold;
   const p=launchPoint(c);m.position.copy(p);
-  balls.push({p,v:vel.clone(),m,owner:c,t:0,judged:new Set(),fast:!!fast});
+  balls.push({p,v:vel.clone(),m,owner:c,t:0,judged:new Set(),fast:!!fast,gold});if(gold&&vol(p)>.2)tone(500,1300,.3,.1,'triangle');
   if(c===player){sfx.throw();if(fast)tone(300,1200,.25,.12,'sawtooth');updAmmo()}else if(vol(p)>.3)sfx.throw();
 }
 // fast, fairly flat throws
@@ -1262,6 +1331,7 @@ function aiThink(c){
     const rx=c.x-ball.p.x,rz=c.z-ball.p.z,vv=ball.v.x*ball.v.x+ball.v.z*ball.v.z||1,t=(rx*ball.v.x+rz*ball.v.z)/vv;
     if(t>0&&t<.45){ball.judged.add(c);const cx=ball.p.x+ball.v.x*t-c.x,cz=ball.p.z+ball.v.z*t-c.z;
       if(Math.hypot(cx,cz)<1.1&&Math.random()<D.dodge){const rr=Math.random();if(rr<.35&&c.gr)c.duckT=.6;else if(rr<.55&&c.gr)c.vy=8;else if(c.gh<.3){const s=Math.random()<.5?2.5:-2.5,n=Math.sqrt(vv);b.goal={x:c.x-ball.v.z/n*s,z:c.z+ball.v.x/n*s};b.t=.6;b.dodgeT=.5}}}}
+  if(c.pkGo&&c.pkGo.alive&&!c.flag)b.goal={x:c.pkGo.x,z:c.pkGo.z};else if(c.ammo===0&&f&&f.stack&&c.role!=='def'&&!c.flag&&Math.hypot(f.stack[0]-c.x,f.stack[1]-c.z)<14)b.goal={x:f.stack[0],z:f.stack[1]};
   b.dodgeT=(b.dodgeT||0)-STEP;b.detT=(b.detT||0)-STEP;if(b.detT>0&&b.det)b.goal=b.det;
   if(b.goal){const gx=b.goal.x-c.x,gz=b.goal.z-c.z,gd=Math.hypot(gx,gz);if(gd>.5){c.mx=gx/gd;c.mz=gz/gd}else if(c.role!=='def'&&!b.cover)b.t=0}
   if(c.gh<.3){let sx=0,sz=0;for(const o of chars){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z,d=Math.hypot(ox,oz);if(d<4&&d>.01){const w=(4-d)/4*(o.team===c.team?1.2:.6);sx+=ox/d*w;sz+=oz/d*w}}
@@ -1321,14 +1391,14 @@ function onHit(c,ball,where){
     if(ball.plow){if(c===player)floatText(P[0].clone().add(new V(0,1.3,0)),'Whoosh! Back to start!','#2f6fd0');c.state='down';c.wind=0;c.scoopT=0;c.downT=.8;if(c.flag)dropFlag(c);
       const bv=ball.v.clone();for(let i=0;i<11;i++){Q[i].addScaledVector(bv,-STEP*.35);Q[i].y-=.06}splat(ball.p,20,ball.v);return}
     if(mode==='street'&&state==='play'){c.lives--;scoreTeam(c.team,-1);if(c===player)floatText(P[0].clone().add(new V(0,1.8,0)),c.lives>0?(c.lives===1?'1 life left!':c.lives+' lives left!'):'Uh oh, Mom\'s calling!','#2f6fd0')}
-    const th=ball.owner;th.streak=(th.streak||0)+1;const mult=th.streak>=2?th.streak+1:1,base=where==='head'?2:1,pts=base*mult;
+    const th=ball.owner;th.streak=(th.streak||0)+1;const mult=th.streak>=2?th.streak+1:1,base=where==='head'?2:1,pts=base*mult*(ball.gold?3:1);c.idle=0;c.angel=0;
     if(state==='play'&&(mode==='fight'||mode==='chaos')){teamScore[th.team]+=pts;th.score+=pts;updScore(th.team)}
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(mode==='chaos'&&th.team>=0){c.hits=(c.hits||0)+1;c.lastHitBy=th.team;if(c.hits>=3&&!c.mom)momFor(c)}
     if(th===player){score[0]++;if(mode==='fight'||mode==='chaos')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war')myPts++;
-      const msg=(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');
+      const msg=(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
       floatText(P[0].clone().add(new V(0,1.6,0)),msg,'#c8402f');confetti(P[0],mult>1?26:14);sfx.hit(1);setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
-    else if(c===player){score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
+    else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
     else if(v>.15){sfx.hit(v);if(v>.4)floatText(P[0].clone().add(new V(0,1.3,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#7a5a3c')}
     if(c.flag)dropFlag(c);c.state='down';c.wind=0;c.scoopT=0;
   }else if(c.state==='rise')c.state='down';
@@ -1522,11 +1592,11 @@ function update(){
     for(const c of npcs)aiThink(c);
     if(chars.some(c=>c.gone)){for(const c of chars)if(c.gone)writeKid(c.kid,true);chars=chars.filter(c=>!c.gone);npcs=npcs.filter(c=>!c.gone)}
     for(const c of chars)updChar(c);
-    separate();updBalls();updTip();updModes();pilesStep();
+    separate();updBalls();updTip();updModes();pilesStep();extrasStep();
     const was=Math.ceil(matchT);matchT-=STEP;const now=Math.max(0,Math.ceil(matchT));if(now!==was){$('clock').textContent=Math.floor(now/60)+':'+String(now%60).padStart(2,'0');$('clock').classList.toggle('hurry',now<=10);if(now<=5&&now>0)tone(660,660,.08,.08,'square')}
     if(matchT<=0)endMatch();
   }else menuT+=STEP;
-  if(streakT>0)streakT-=STEP;
+  if(streakT>0)streakT-=STEP;eveStep();
   for(const k of mks){if(k.t<=0)continue;k.t-=STEP;const f=Math.min(1,k.t/2);k.m.scale.set(k.sx*f,1,k.sz*f);if(k.t<=0)k.m.visible=false}
   for(const q of confs){if(q.life<=0)continue;q.life-=STEP;q.v.y-=9*STEP;q.v.multiplyScalar(.985);q.m.position.addScaledVector(q.v,STEP);q.m.rotation.x+=q.spin.x*STEP;q.m.rotation.y+=q.spin.y*STEP;if(q.m.position.y<.02){q.m.position.y=.02;q.v.set(0,0,0);q.spin.set(0,0,0)}if(q.life<=0)q.m.visible=false}
   for(const o of glints.objs){if(!o.visible)continue;o.userData.life-=STEP;o.position.y+=STEP*.4;o.rotation.y+=STEP*8;const s=Math.max(0,o.userData.life*2.6)*o.userData.s;o.scale.setScalar(s);if(o.userData.life<=0)o.visible=false}
@@ -1574,9 +1644,9 @@ function render(){
   renderer.shadowMap.needsUpdate=AQ.shadow&&(frameN%2===0||chars.length<20);
   const px=state==='menu'?0:player.x,pz=state==='menu'?0:player.z;
   sun.position.set(px+26,40,pz+14);sun.target.position.set(px,0,pz);
-  flakes.position.set(px,0,pz);sparkles.position.set(px,0,pz);
+  flakes.position.set(px,0,pz);sparkles.position.set(px,0,pz);glU.uC.value.set(px,0,pz);
   renderer.render(scene,cam);
-  if(state==='play')updFloat();
+  if(state==='play'){updFloat();embStep()}
 }
 let last=performance.now(),acc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[OPT.speed];let n=0;while(acc>=STEP&&n<3){if(!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;render();
@@ -1588,9 +1658,9 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/6
   requestAnimationFrame(frame)}
 
 /* ---------- menu ---------- */
-const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',koth:'Most dwarves on top of the tower scores. King of the chill!',street:'Red vs Blue down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',chaos:'28 dwarves, snowballs everywhere, and moms on the loose!',war:'30 vs 30 story battles. Follow Sgt. Sprinkles!'};
+const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',koth:'Most dwarves on top of the tower scores. King of the chill!',tramp:'Most dwarves on the big middle trampoline scores. Boing your way to the crown!',street:'Red vs Blue down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',chaos:'28 dwarves, snowballs everywhere, and moms on the loose!',war:'30 vs 30 story battles. Follow Sgt. Sprinkles!'};
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.g;for(const x of $('modes').children)x.classList.toggle('on',x===b);$('modeTip').textContent=MODE_TIP[mode];
-  $('maps').hidden=mode==='koth'||mode==='street'||mode==='practice'||mode==='chaos'||mode==='war';$('chapters').hidden=mode!=='war';if(mode==='war')$('modeTip').textContent=CHAPTERS[CH].title+': '+MODE_TIP.war;setMap(mode==='koth'?'park':mode==='street'?'alley':mode==='practice'?'field':mode==='chaos'?'chaos':mode==='war'?'trench':selMap);reset()});
+  $('maps').hidden=mode==='koth'||mode==='tramp'||mode==='street'||mode==='practice'||mode==='chaos'||mode==='war';$('chapters').hidden=mode!=='war';if(mode==='war')$('modeTip').textContent=CHAPTERS[CH].title+': '+MODE_TIP.war;setMap(mode==='tramp'?'yard':mode==='koth'?'park':mode==='street'?'alley':mode==='practice'?'field':mode==='chaos'?'chaos':mode==='war'?'trench':selMap);reset()});
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
 $('prGo').addEventListener('click',()=>{$('pready').hidden=true;pracShow(false)});$('prSet').addEventListener('click',()=>{$('pready').hidden=true;pracShow(true)});
 $('gear').addEventListener('click',e=>{e.stopPropagation();pracShow(true)});$('pdone').addEventListener('click',()=>pracShow(false));
@@ -1598,15 +1668,15 @@ $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selMap=b.dataset.m;setMap(b.dataset.m);for(const x of $('maps').children)x.classList.toggle('on',x===b);reset()});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;diff=b.dataset.d;for(const x of $('diffs').children)x.classList.toggle('on',x===b)});
-function start(){au();reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='chaos')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now()}
+function start(){au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='chaos')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now()}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now()}else{$('menu').hidden=true;$('pick').hidden=false}});
 $('pickBtn').addEventListener('click',()=>{$('menu').hidden=true;$('pick').hidden=false});$('pickBack').addEventListener('click',()=>{$('pick').hidden=true;$('menu').hidden=false});
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;start()});
 function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='over';holding=false;const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];
   $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].col;
-  {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===0&&!tie?'Ice work, your team won! '+did+'.':did+' for the Red team.'}
+  {const what=mode==='tramp'?' bounce points':mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===0&&!tie?'Ice work, your team won! '+did+'.':did+' for the Red team.'}
   $('rank').innerHTML=order.map((t,i)=>`<div class="${t===0?'me':''}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===0?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
-  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;
+  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===0&&!tie);for(const o of embs)o.d.remove();embs.length=0;
   if(w===0&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start()});
 $('toMenu').addEventListener('click',()=>{$('again').textContent='Snow more!';$('over').hidden=true;state='menu';reset();$('menu').hidden=false});
@@ -1677,7 +1747,7 @@ function lineLost(){W.pR=0;W.pB=0;W.fr--;for(const c of chars){c.rush=0;if(c.ai)
   [392,330].forEach((f,i)=>tone(f,f*.98,.2,.12,'triangle',i*.14));
   if(W.fr<CHAPTERS[CH].lose){warEnd(false);return}
   say(W.fr>=0?'Fall back to '+LN[W.fr]+'! Snow worries, regroup!':'Fall back!','#2f6fd0');updObj()}
-function warEnd(win){if(state!=='play')return;state='over';holding=false;W.won=win;const C=CHAPTERS[CH];
+function warEnd(win){if(state!=='play')return;state='over';holding=false;W.won=win;try{stickersAtEnd(win)}catch(e){}const C=CHAPTERS[CH];
   if(win){CAMP[CH]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}
   $('res').textContent=win?(CH===2?'You rule the neighborhood!':'Victory! '+C.title):'Snowed under!';$('res').style.color=win?'#c8402f':'#2f6fd0';
   $('resSub').textContent=(win?C.win:C.lost)+' You hit '+myPts+' Blue dwarves.';$('rank').innerHTML='';
@@ -1764,6 +1834,142 @@ document.querySelectorAll('.ov>.card:not(.home):not(.pick)').forEach(card=>{cons
   bar.addEventListener('dblclick',()=>{pos.x=pos.y=0;put();PANELS[id]=pos;saveLS('sbPanels',PANELS)})});
 for(const ov of['menu','over']){const o=$(ov);for(let k=0;k<14;k++){const f=document.createElement('span');f.className='flake';f.textContent=k%3?'❄':'❅';f.style.left=(k/14*100+Math.random()*6)+'%';f.style.fontSize=(14+Math.random()*18)+'px';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.opacity=.5+Math.random()*.5;o.prepend(f)}}
 optUI();if(OPT.gyro){const once=()=>{removeEventListener('pointerdown',once,true);gyroAsk()};addEventListener('pointerdown',once,true)}
+/* ---------- the free update: golden snowballs, hot cocoa, fort stacks, snow angels, picture emotes, stickers, King of the Trampoline, evening rounds ---------- */
+// sticker book (also brings over any stickers earned in Block Party Blizzard on this device)
+const STK=[['first','❄️','First Splat','Hit someone with a snowball'],['streak','🎩','Hat Trick','Hit 3 in a row without a miss'],['golden','🌟','Golden Arm','Land a golden snowball'],
+  ['cocoa','☕','Cocoa Rocket','Grab a hot cocoa'],['angel','😇','Snow Angel','Stand still to flop into a snow angel'],['refill','🏰','Fort Keeper','Refill at your fort\'s snowball stack'],
+  ['bounce','🤸','Boing Boing','Bounce on a trampoline'],['emote','👋','Snow Talker','Send a picture emote'],['flag','🚩','Flag Hero','Bring a flag home'],
+  ['king','👑','Trampoline Royalty','Win King of the Trampoline'],['hill','🏔️','King of the Chill','Win King of the Hill'],['win','🏆','Block Champ','Win any match'],
+  ['night','🦉','Night Owl','Win an evening round'],['street','🚧','Plow Dodger','Win a Street Fight'],['chaos','🤪','Chaos Champ','Win Max Chaos'],
+  ['story','📜','Sprinkles\' Star','Win a Story chapter'],['practice','🎯','Sharp Shooter','Hit 10 in one practice']];
+let STKS={},stkNew=[];
+try{STKS=JSON.parse(localStorage.getItem('sbStickers')||'{}')||{};const s2=JSON.parse(localStorage.getItem('sb2Stickers')||'{}')||{};for(const k in s2)if(!STKS[k]&&STK.some(s=>s[0]===k))STKS[k]=s2[k]}catch(e){STKS={}}
+function earn(id){if(STKS[id])return;const s=STK.find(x=>x[0]===id);if(!s)return;STKS[id]=Date.now();stkNew.push(id);try{localStorage.setItem('sbStickers',JSON.stringify(STKS))}catch(e){}
+  if(state==='play')say('New sticker! '+s[1]+' '+s[2],'#c4502a');[784,988,1175].forEach((f,i)=>tone(f,f,.14,.08,'triangle',i*.08));bookCount()}
+function bookCount(){const n=STK.filter(s=>STKS[s[0]]).length;$('bookBtn').dataset.n=n?n:'';return n}
+function bookPaint(){$('stkGrid').innerHTML=STK.map(([id,em,name,how])=>`<div class="stk${STKS[id]?' got':''}"><b>${em}</b><span>${STKS[id]?name:'???'}</span><small>${how}</small></div>`).join('');$('stkN').textContent=bookCount()+' of '+STK.length+' stickers. Collect them all!'}
+$('bookBtn').addEventListener('click',()=>{au();bookPaint();$('menu').hidden=true;$('book').hidden=false});
+$('bookX').addEventListener('click',()=>{$('book').hidden=true;$('menu').hidden=false});
+bookCount();
+
+// picture emotes: a bubble over your dwarf's head. The other dwarves sometimes answer.
+const EMOS=['👋','😂','❤️','⛄','😎','🎉'],embs=[];let emoCd=0;
+function emote(c,e){if(!c||c.gone||c.away)return;for(let i=embs.length-1;i>=0;i--)if(embs[i].c===c){embs[i].d.remove();embs.splice(i,1)}while(embs.length>=5){const o=embs.shift();o.d.remove()}
+  const d=document.createElement('div');d.className='emb'+(c===player?' me':'');d.textContent=e;$('hud').appendChild(d);embs.push({c,d,life:1.9});const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(640,1050,.09,.07*v,'sine')}
+function npcEmote(c,list){if(emoCd>0||!c||c===player)return;emoCd=2.2;emote(c,list[Math.floor(Math.random()*list.length)])}
+function embStep(){for(const o of embs){o.life-=1/60;const P=o.c.pts[0];pv.set(P.x,P.y+.7,P.z).project(cam);o.d.style.left=((pv.x+1)/2*innerWidth)+'px';o.d.style.top=((1-pv.y)/2*innerHeight)+'px';o.d.style.display=pv.z>1?'none':'block';o.d.style.opacity=Math.min(1,o.life*3)}
+  for(let i=embs.length-1;i>=0;i--)if(embs[i].life<=0){embs[i].d.remove();embs.splice(i,1)}}
+function playerEmote(e){if(state!=='play'||!player)return;emote(player,e);earn('emote');$('emoTray').hidden=true;
+  setTimeout(()=>{if(state!=='play')return;let best=null,bd=14;for(const c of npcs){if(c.state!=='up'||c.leaving||c.away)continue;const d=Math.hypot(c.x-player.x,c.z-player.z);if(d<bd){bd=d;best=c}}
+    if(best&&Math.random()<.6){emoCd=0;npcEmote(best,e==='❤️'?['❤️','😊']:e==='😂'?['😂','😜']:['👋','😜','⛄','🎉',e])}},650)}
+$('emo').addEventListener('click',e=>{e.stopPropagation();au();$('emoTray').hidden=!$('emoTray').hidden});
+$('emoTray').innerHTML=EMOS.map(e=>`<button data-e="${e}" aria-label="Emote ${e}">${e}</button>`).join('');
+$('emoTray').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();playerEmote(b.dataset.e)}});
+addEventListener('keydown',e=>{const n=+(e.code.match(/^Digit([1-6])$/)||[])[1];if(n&&state==='play')playerEmote(EMOS[n-1])});
+
+// golden snowballs (your next hit counts triple) and hot cocoa (a speedy few seconds) pop up around the field
+const PK=[],PK_MODES={fight:1,ctf:1,koth:1,tramp:1,street:1,chaos:1};let pkT=6;
+const PKT={gold:(()=>{const g=new T.Group(),m=new T.Mesh(ballGeo,lam({color:'#ffc93c',emissive:'#7a4d00'}));m.scale.setScalar(3.6);outline(m);m.castShadow=true;g.add(m);return g})(),
+  cocoa:(()=>{const g=new T.Group(),m=new T.Mesh(merge([[new T.CylinderGeometry(.2,.17,.36,14).translate(0,.18,0),'#e0412f'],[new T.CylinderGeometry(.206,.2,.07,14).translate(0,.22,0),'#ffffff'],
+    [new T.CylinderGeometry(.185,.185,.02,14).translate(0,.355,0),'#7a4325'],[new T.TorusGeometry(.1,.035,6,12).translate(.22,.19,0),'#e0412f'],
+    [new T.BoxGeometry(.1,.1,.1).rotateY(.5).translate(.05,.39,.03),'#ffffff'],[new T.BoxGeometry(.09,.09,.09).rotateY(1.1).translate(-.07,.38,-.05),'#ffe3ea']]),vmat);m.scale.setScalar(1.7);m.position.y=-.3;outline(m);m.castShadow=true;g.add(m);return g})()};
+const pkHaloG=new T.RingGeometry(.55,.85,28).rotateX(-Math.PI/2),pkHaloM={gold:new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.75,depthWrite:false}),cocoa:new T.MeshBasicMaterial({color:'#ff9f7a',transparent:true,opacity:.7,depthWrite:false})};
+const pkBeamG=new T.CylinderGeometry(.32,.32,14,12,1,true).translate(0,7,0),pkBeamM={gold:new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),cocoa:new T.MeshBasicMaterial({color:'#ff9f7a',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide})};
+function pkClear(){for(const p of PK){p.g.removeFromParent();p.h.removeFromParent()}PK.length=0;pkT=rnd(5,8)}
+function pkSpawn(){
+  for(let i=0;i<40;i++){const s=chars[Math.floor(Math.random()*chars.length)];if(!s||s.leaving||s.away||s.gone)continue;const a=rnd(0,6.28),r=rnd(5,13),x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;
+    if(curMap==='alley'?Math.abs(x)>7.5||Math.abs(z)>58:Math.hypot(x,z)>MATCH-3)continue;
+    if(groundAt(x,z,6)>.05||trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+1.2)||walls.some(w=>Math.abs(x-w.x)<w.hx+1&&Math.abs(z-w.z)<w.hz+1)||ponds.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)||tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+1)||PK.some(q=>Math.hypot(q.x-x,q.z-z)<6))continue;
+    const kind=Math.random()<.55?'gold':'cocoa',g=PKT[kind].clone(),h=new T.Mesh(pkHaloG,pkHaloM[kind]);h.add(new T.Mesh(pkBeamG,pkBeamM[kind]));g.position.set(x,.6,z);h.position.set(x,.04,z);__add(g);__add(h);
+    PK.push({kind,x,z,y:0,g,h,t:rnd(0,3),ct:0,alive:true});confetti(new V(x,.8,z),10);
+    if(Math.hypot(x-player.x,z-player.z)<30)floatText(new V(x,2.2,z),kind==='gold'?'Golden snowball!':'Hot cocoa!',kind==='gold'?'#c98a12':'#b5532c');return}}
+function pkGrab(c,p){p.alive=false;p.g.removeFromParent();p.h.removeFromParent();const at=new V(p.x,1.2,p.z);confetti(at,16);
+  if(p.kind==='gold'){c.gold=true;c.ammo=Math.max(c.ammo,1)}else c.cocoa=6;
+  if(c===player){if(p.kind==='gold'){floatText(at.clone().setY(2.4),'Golden snowball! Next hit x3!','#c98a12');[660,880,1320].forEach((f,i)=>tone(f,f,.16,.1,'triangle',i*.07))}
+    else{floatText(at.clone().setY(2.4),'Hot cocoa! Zoom zoom!','#b5532c');tone(300,900,.3,.1,'sine');earn('cocoa')}updAmmo()}
+  else if(p.kind==='gold'&&Math.hypot(c.x-player.x,c.z-player.z)<28)floatText(at.clone().setY(2.4),TEAMS[c.team].name+' got a golden snowball!',TEAMS[c.team].col)}
+function pkStep(){
+  if(!PK_MODES[mode])return;
+  if((pkT-=STEP)<=0){pkT=rnd(11,18);if(PK.length<(mode==='chaos'?3:2))pkSpawn()}
+  for(const p of PK){if(!p.alive)continue;p.t+=STEP;p.g.position.y=p.y+.75+Math.sin(p.t*3)*.15;p.g.rotation.y=p.t*2;p.h.scale.setScalar(1+Math.sin(p.t*5)*.12);
+    if(p.kind==='gold'&&Math.random()<.2)glint(p.g.position);if(p.kind==='cocoa'&&Math.random()<.04)poof(new V(p.x+rnd(-.1,.1),p.g.position.y+.6,p.z),.35);
+    if((p.ct-=STEP)<=0){p.ct=.5;let best=null,bd=16;for(const c of npcs){if(!c.ai||c.state!=='up'||c.flag||c.leaving||c.away||c.role==='def')continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;best=c}}if(best)best.pkGo=p}
+    for(const c of chars){if(c.state!=='up'||c.leaving||c.away||c.carried)continue;if(Math.hypot(c.x-p.x,c.z-p.z)>1.25||Math.abs(c.y-p.y)>1.5)continue;pkGrab(c,p);break}}
+  for(let i=PK.length-1;i>=0;i--)if(!PK[i].alive)PK.splice(i,1)}
+function updPerk(){const s=player?(player.gold?'🌟 Golden snowball ready!':'')+(player.gold&&player.cocoa>0?'  ':'')+(player.cocoa>0?'☕ Cocoa zoom!':''):'';const el=$('perk');if(el.textContent!==s){el.textContent=s;el.hidden=!s}bT.classList.toggle('gold',!!(player&&player.gold))}
+
+// fort snow slowly piles back up
+function fortGrow(){for(const f of forts){f.grow=(f.grow||0)+STEP;if(f.grow<7)continue;f.grow=0;if(f.snow>=f.pieces.length)continue;const hid=f.pieces.filter(c=>!c.visible);const c=hid[Math.floor(Math.random()*hid.length)];if(!c)continue;c.visible=true;f.snow++;const w=new V();c.getWorldPosition(w);poof(w,1.2)}}
+function stackRefill(c){if(c.refT>0){c.refT-=STEP;return}if(!forts.length||c.ammo>=MAXAMMO||c.gh>.3)return;const f=forts[c.team];if(!f||!f.stack||Math.hypot(c.x-f.stack[0],c.z-f.stack[1])>1.8)return;
+  c.ammo=MAXAMMO;c.refT=2;if(c===player){sfx.scoop();updAmmo();floatText(new V(c.x,c.y+2.2,c.z),'Fort refill! Snow-tally full!','#c8402f');earn('refill')}}
+
+// snow angels: stand still on the snow for a few seconds and your dwarf flops down and flaps
+const angelTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(95,135,200,.7)';
+  const fan=(cx,cy,r,a0,a1,sd)=>{x.beginPath();x.moveTo(cx,cy);for(let k=0;k<=16;k++){const a=a0+(a1-a0)*k/16;x.lineTo(cx+Math.sin(a)*r*sd,cy+Math.cos(a)*r)}x.closePath();x.fill()};
+  for(const sd of[-1,1]){fan(64+sd*12,46,36,.7,2.6,sd);fan(64+sd*5,76,36,.02,.65,sd)}x.beginPath();x.arc(64,22,13,0,6.3);x.fill();x.fillRect(52,38,24,40);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+const angels=[0,1,2].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(2.4,2.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:angelTex,transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.renderOrder=-1;__add(m);return m});let angelI=0;
+function angelPose(c){const s=(Math.sin(c.angel*7-1.57)+1)/2,F=[Math.sin(c.a),Math.cos(c.a)],R=[Math.cos(c.a),-Math.sin(c.a)],L=[[0,.4,-1.0],[0,.32,-.52],[0,.3,0]];
+  for(const sd of[-1,1]){const th=.8+s*1.6,dx=Math.sin(th)*sd,dz=Math.cos(th);L.push([sd*.26+dx*.3,.2,-.55+dz*.3],[sd*.26+dx*.62,.16,-.55+dz*.62])}
+  for(const sd of[-1,1]){const ph=.1+s*.5,dx=Math.sin(ph)*sd,dz=Math.cos(ph);L.push([sd*.12+dx*.32,.18,dz*.32],[sd*.12+dx*.64,.13,dz*.64])}
+  return L.map(([x,y,z])=>new V(c.x+R[0]*x+F[0]*z,c.y+y,c.z+R[1]*x+F[1]*z))}
+function angelStep(c){
+  const still=state==='play'&&c.gr&&c.gh<.05&&!c.mx&&!c.mz&&!holding&&c.scoopT<=0&&c.throwT<=0&&!c.flag&&!(c.duckT>0)&&Math.hypot(c.vx,c.vz)<.4;
+  if(still)c.idle=(c.idle||0)+STEP;else{if(c.angel>0)c.angOut=.4;c.idle=0}
+  const was=c.angel||0;c.angel=c.idle>4.5?c.idle-4.5:0;
+  if(c.angel>0&&!was){const m=angels[angelI=(angelI+1)%angels.length],F=[Math.sin(c.a),Math.cos(c.a)];m.position.set(c.x-F[0]*.2,.03,c.z-F[1]*.2);m.rotation.y=c.a;m.material.opacity=0;m.visible=true;c.angelM=m;
+    floatText(new V(c.x,c.y+2,c.z),'Snow angel! So cozy!','#7f9fd6');tone(523,784,.25,.08,'sine');tone(659,988,.25,.07,'sine',.15)}
+  if(c.angel>0){const m=c.angelM;if(m)m.material.opacity=Math.min(.85,c.angel/2.5);if(Math.random()<.12)glint(new V(c.x+rnd(-.8,.8),.3,c.z+rnd(-.8,.8)));if(c.angel>1.5)earn('angel')}
+  if(c.angOut>0)c.angOut-=STEP}
+
+// King of the Trampoline: the team with the most dwarves on and around the big middle trampoline scores
+const TK_R=4.3,tkRing=new T.Mesh(new T.RingGeometry(TK_R-.3,TK_R+.1,56).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.85,depthWrite:false}));tkRing.position.y=.06;tkRing.visible=false;__add(tkRing);
+const tkCrown=(()=>{const L=[[new T.CylinderGeometry(.82,.74,.5,14).translate(0,.25,0),'#ffcf3a'],[new T.TorusGeometry(.8,.1,6,20).rotateX(Math.PI/2).translate(0,.02,0),'#f2b929']];
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;L.push([new T.ConeGeometry(.2,.55,6).translate(Math.cos(a)*.74,.75,Math.sin(a)*.74),'#ffcf3a'],[new T.SphereGeometry(.09,8,6).translate(Math.cos(a)*.74,1.05,Math.sin(a)*.74),'#ffffff'],[new T.SphereGeometry(.11,8,6).translate(Math.cos(a+.52)*.81,.27,Math.sin(a+.52)*.81),i%2?'#e0412f':'#2f6fd0'])}
+  const m=new T.Mesh(merge(L),vmat);outline(m);m.position.set(0,6.4,0);m.scale.setScalar(1.3);m.visible=false;__add(m);return m})();
+function tkStep(){if(mode!=='tramp')return;const now=playTime,cnt=[0,0,0,0];let me=false;
+  for(const c of chars)if(c.state==='up'&&!c.leaving&&Math.hypot(c.x,c.z)<TK_R&&c.y<7){cnt[c.team]++;if(c===player)me=true}
+  const mx=Math.max(...cnt),owner=mx>0&&cnt.filter(n=>n===mx).length===1?cnt.indexOf(mx):-1;
+  tkRing.material.color.set(owner>=0?TEAMS[owner].col:'#ffffff');tkRing.material.opacity=owner<0&&mx>0?.45+Math.sin(now*14)*.3:.85;
+  tkCrown.position.y=6.4+Math.sin(now*2)*.3;tkCrown.rotation.y=now*.8;
+  if(owner!==tkStep.o){tkStep.o=owner;tkStep.t=0;if(owner===0)say('Red rules the trampoline! Boing!','#c8402f');else if(owner>0&&me)say(TEAMS[owner].name+' has more dwarves on! Bring friends!',TEAMS[owner].col)}
+  if(owner>=0&&(tkStep.t+=STEP)>=1){tkStep.t-=1;scoreTeam(owner,1);if(owner===0&&me){myPts++;floatText(player.pts[0].clone().add(new V(0,1.3,0)),'+1 Trampoline king!','#c8402f')}}}
+
+// evening rounds: a twilight sky, moonlight and twinkly string lights everywhere
+let eve=false;const EVE={},eveCols=['#ff5d5d','#ffd23f','#5be38f','#5d9dff','#ff9f43','#d68bff'].map(c=>new T.Color(c));
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const stars=(()=>{const n=420,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=rnd(0,6.28),y=rnd(.12,1),r=Math.sqrt(1-y*y);a[i*3]=Math.cos(t)*r*420;a[i*3+1]=y*420;a[i*3+2]=Math.sin(t)*r*420}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({color:'#fff6d8',size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));p.visible=false;p.frustumCulled=false;__add(p);return p})();
+function eveLights(name){if(EVE[name])return EVE[name];const W=WORLDS[name],P=[],add=(x,y,z)=>{if(P.length<9000)P.push(x,y,z)};
+  for(const w of W.walls){if((w.y0||0)>.1||w.h<.9)continue;const thin=Math.min(w.hx,w.hz)<.35,ax=w.hx>=w.hz;
+    if(thin){const len=(ax?w.hx:w.hz)*2;if(len<1.5)continue;for(let u=-len/2;u<=len/2;u+=.6){const sag=Math.sin(((u+len/2)%2.4)/2.4*Math.PI)*.14;if(ax)add(w.x+u,w.h+.08-sag,w.z);else add(w.x,w.h+.08-sag,w.z+u)}continue}
+    if(Math.max(w.hx,w.hz)<1.4||w.h<1.3)continue;const y=w.h+.06,ox=w.hx+.06,oz=w.hz+.06;
+    for(let u=-ox;u<=ox;u+=.65){add(w.x+u,y,w.z-oz);add(w.x+u,y,w.z+oz)}for(let u=-oz;u<=oz;u+=.65){add(w.x-ox,y,w.z+u);add(w.x+ox,y,w.z+u)}}
+  W.trees.forEach((t,i)=>{if(i%2||Math.hypot(t.x,t.z)>(name==='alley'?200:90))return;[[7,7],[5.8,10.2],[4.6,13.2],[3.4,16],[2.1,18.6]].forEach(([r,y],ti)=>{const n=Math.round(5+r*1.6);for(let k=0;k<n;k++){const a=k/n*Math.PI*2+ti+t.x,sg=Math.abs(Math.sin(k*Math.PI/2))*.35;add(t.x+Math.cos(a)*(r*.98+.2)*t.s,(y+.15-sg)*t.s,t.z+Math.sin(a)*(r*.98+.2)*t.s)}});add(t.x,23.2*t.s,t.z)});
+  const n=P.length/3,col=new Float32Array(n*3),base=[];for(let i=0;i<n;i++){const c=eveCols[i%eveCols.length];col.set([c.r,c.g,c.b],i*3);base.push(c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(col,3));
+  const pts=new T.Points(g,new T.PointsMaterial({size:1.7,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;W.group.add(pts);
+  return EVE[name]={pts,col,base,n}}
+const DAYL={hs:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity,ac:amb.color.clone(),ai:amb.intensity,sc:sun.color.clone(),si:sun.intensity,fc:scene.fog.color.clone(),fn:scene.fog.near,ff:scene.fog.far,cl:CLM.map(m=>m.color.clone())};
+const SKY_EVE=(()=>{const p=SKY.g.attributes.position,a=new Float32Array(p.count*3),top=new T.Color('#1c2660'),mid=new T.Color('#5a5aa3'),low=new T.Color('#f2a487');
+  for(let i=0;i<p.count;i++){const y=p.getY(i)/450,c=y>.18?mid.clone().lerp(top,Math.min(1,(y-.18)/.5)):low.clone().lerp(mid,Math.max(0,(y+.05)/.23));a.set([c.r,c.g,c.b],i*3)}return a})();
+function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(eve?SKY_EVE:SKY.day);sc.needsUpdate=true;
+  hemi.color.set(eve?'#a9b4ff':DAYL.hs);hemi.groundColor.set(eve?'#5a5f9e':DAYL.hg);hemi.intensity=eve?1.3:DAYL.hi;amb.color.set(eve?'#8790d8':DAYL.ac);amb.intensity=eve?.5:DAYL.ai;
+  sun.color.set(eve?'#d4dcff':DAYL.sc);sun.intensity=eve?1.15:DAYL.si;scene.fog.color.set(eve?'#7370ad':DAYL.fc);scene.fog.near=eve?80:DAYL.fn;scene.fog.far=eve?250:DAYL.ff;
+  CLM.forEach((m,i)=>m.color.set(eve?(i?'#e7a6c0':'#b9a9e0'):DAYL.cl[i]));stars.visible=eve;
+  for(const k in WORLDS){const L=eve?eveLights(k):EVE[k];if(L)L.pts.visible=eve}
+  for(const b of $('when').children)b.classList.toggle('on',+b.dataset.w===+eve)}
+function eveStep(){if(!eve)return;const L=EVE[curMap];if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
+  for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true}
+$('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
+
+// glue: called from the main loop
+function extrasReset(){pkClear();for(const m of angels)m.visible=false;for(const o of embs)o.d.remove();embs.length=0;emoCd=0;$('emoTray').hidden=true;
+  tkRing.visible=tkCrown.visible=mode==='tramp';tkStep.o=-2;tkStep.t=0;$('emo').classList.toggle('low',mode==='war');updPerk()}
+function extrasStep(){pkStep();fortGrow();tkStep();if(emoCd>0)emoCd-=STEP;updPerk()}
+function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({tramp:'king',koth:'hill',street:'street',chaos:'chaos',war:'story'})[mode];if(k)earn(k)}}
+  const el=$('newStk');el.textContent=stkNew.length?'New stickers: '+stkNew.map(id=>STK.find(s=>s[0]===id)[1]).join(' '):'';el.hidden=!stkNew.length}
 /*HOOK*/
 const ccLoad=(async()=>{for(const u of['https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/dist/camera-controls.module.min.js','./camera-controls.module.min.js']){try{return(await import(u)).default}catch(e){}}return null})();
 ccLoad.then(C=>{
