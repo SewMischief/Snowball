@@ -347,7 +347,8 @@ let diff='easy';
 /* ---------- renderer, scene, warm light ---------- */
 const cv=$('c');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
-const AQ={max:Math.min(window.devicePixelRatio||1,1.5),pr:0,ft:16,t:0,shadow:true,low:0};AQ.pr=AQ.max;
+const LOWDEV=matchMedia('(pointer:coarse)').matches; // phones and iPads
+const AQ={max:Math.min(window.devicePixelRatio||1,LOWDEV?1.25:1.5),pr:0,ft:16,t:0,shadow:true,low:0};AQ.pr=AQ.max;
 renderer.setPixelRatio(AQ.pr);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene();
@@ -355,7 +356,7 @@ scene.fog=new T.Fog('#f7ead9',95,260);
 const cam=new T.PerspectiveCamera(38,1,.5,900);
 const hemi=new T.HemisphereLight('#fff3e0','#b9cfee',1.5),amb=new T.AmbientLight('#c4d6f2',.55);scene.add(hemi,amb);let SKY=null;
 const sun=new T.DirectionalLight('#ffd9a8',2.6);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.castShadow=true;sun.shadow.mapSize.set(LOWDEV?1024:2048,LOWDEV?1024:2048);
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:170});
 sun.shadow.bias=-.0006;scene.add(sun,sun.target);
 { // storybook sky: blue overhead, peach glow at the horizon
@@ -405,7 +406,7 @@ const __add=scene.add.bind(scene),G_FOREST=new T.Group();__add(G_FOREST);scene.a
 /* ---------- giant pines ---------- */
 const trees=[],walls=[];
 const TR=1.15; // trunk collision radius at scale 1
-function treeGeo(){
+function treeGeo(lo){
   const L=[[new T.CylinderGeometry(1.0,1.3,10,12).translate(0,5,0),'#8b5a3c'],[new T.CylinderGeometry(1.3,2.1,1.2,12).translate(0,.6,0),'#7a4c31'],
     [new T.SphereGeometry(3.6,16,6,0,Math.PI*2,0,Math.PI/2).scale(1,.4,1),'#ffffff'],[new T.CylinderGeometry(1.08,1.2,.6,12).translate(0,6.6,0),'#ffffff']];
   for(let i=0;i<6;i++){const a=i*1.05,r=.12;L.push([new T.BoxGeometry(.08,3+i%3,.08).translate(Math.cos(a)*1.12,4+i,Math.sin(a)*1.12),'#6e4429'])}
@@ -413,18 +414,18 @@ function treeGeo(){
   const greens=['#2f7a5c','#348563','#3a8f6b','#419a73','#48a47b'];
   const C=[];
   tiers.forEach(([r,h,y],i)=>{const L0=L;{const L=C;
-    L.push([new T.ConeGeometry(r,h,12).translate(0,y+h/2,0),greens[i]]);
-    L.push([new T.ConeGeometry(r*.9,h*.55,12).translate(0,y+h*.73,0),'#ffffff']);
-    for(let k=0;k<9;k++){const a=k/9*Math.PI*2+i;L.push([new T.SphereGeometry(r*.17,6,4).scale(1.3,.55,1).translate(Math.cos(a)*r*.86,y+.25,Math.sin(a)*r*.86),'#ffffff'])}
-    L.push([new T.CylinderGeometry(r*.99,r*1.03,.14,12).translate(0,y-.07,0),'#f6fbff']);
+    const sg=lo?7:10,nb=lo?0:7;L.push([new T.ConeGeometry(r,h,sg).translate(0,y+h/2,0),greens[i]]);
+    L.push([new T.ConeGeometry(r*.9,h*.55,sg).translate(0,y+h*.73,0),'#ffffff']);
+    for(let k=0;k<nb;k++){const a=k/nb*Math.PI*2+i;L.push([new T.SphereGeometry(r*.17,5,3).scale(1.3,.55,1).translate(Math.cos(a)*r*.86,y+.25,Math.sin(a)*r*.86),'#ffffff'])}
+    if(!lo)L.push([new T.CylinderGeometry(r*.99,r*1.03,.14,sg,1,true).translate(0,y-.07,0),'#f6fbff']);
   }});
   return[merge(L),merge(C)];
 }
-const[TGT,TGC]=treeGeo();
+const[TGT,TGC]=treeGeo(),[TGTlo,TGClo]=treeGeo(true);
 const CAN0=7,CAN1=22.4,CANR=7; // canopy bottom, top, radius at scale 1
 function addTree(x,z,s,inner,y){
   const g=new T.Group();g.position.set(x,y||0,z);g.scale.setScalar(s);g.rotation.y=Math.random()*6;scene.add(g);
-  const tr=new T.Mesh(TGT,inner?lam({vertexColors:true}):vflat),m=new T.Mesh(TGC,inner?lam({vertexColors:true}):vflat);tr.castShadow=m.castShadow=true;g.add(tr,m);
+  const tr=new T.Mesh(inner?TGT:TGTlo,inner?lam({vertexColors:true}):vflat),m=new T.Mesh(inner?TGC:TGClo,inner?lam({vertexColors:true}):vflat);tr.castShadow=m.castShadow=!!inner;g.add(tr,m);
   if(inner)trees.push({x,z,s,m,tr,fade:1});
 }
 
@@ -539,13 +540,13 @@ function groundAt(x,z,y){let g=0;
 { // snow drifts, snowy bushes and snowy rocks all over the forest (instanced so the iPad stays smooth)
   const ok=(x,z)=>!forts.some(f=>{const[lx,lz]=fortLocal(f,x,z);return Math.abs(lx)<8&&lz>-10&&lz<4})&&!walls.some(w=>Math.abs(x-w.x)<w.hx+1&&Math.abs(z-w.z)<w.hz+1)&&!ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.5);
   const place=(mesh,n,fn)=>{const o=new T.Object3D();let k=0;for(let t=0;t<n*4&&k<n;t++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*(ARENA+8),x=Math.cos(a)*r,z=Math.sin(a)*r;if(!ok(x,z))continue;fn(o,x,z);o.updateMatrix();mesh.setMatrixAt(k++,o.matrix)}mesh.count=k;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh)};
-  const drift=new T.InstancedMesh(new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),lam({color:'#ffffff'}),700);drift.receiveShadow=true;drift.castShadow=true;
+  const drift=new T.InstancedMesh(new T.SphereGeometry(1,10,4,0,Math.PI*2,0,Math.PI/2),lam({color:'#ffffff'}),700);drift.receiveShadow=true;
   place(drift,700,(o,x,z)=>{const w=rnd(1.2,4.5);o.position.set(x,-.05,z);o.scale.set(w,rnd(.25,.7),w*rnd(.5,1));o.rotation.set(0,rnd(0,6.28),0)});
-  const bushG=merge([[new T.SphereGeometry(1,10,8),'#3a8f6b'],[new T.SphereGeometry(.75,10,8).translate(.55,-.1,.2),'#348563'],[new T.SphereGeometry(.95,10,8,0,Math.PI*2,0,Math.PI/2).scale(1.08,.6,1.08).translate(0,.28,0),'#ffffff'],[new T.SphereGeometry(.6,10,8,0,Math.PI*2,0,Math.PI/2).scale(1.1,.6,1.1).translate(.55,.2,.2),'#ffffff']]);
+  const bushG=merge([[new T.SphereGeometry(1,8,6),'#3a8f6b'],[new T.SphereGeometry(.75,8,6).translate(.55,-.1,.2),'#348563'],[new T.SphereGeometry(.95,10,8,0,Math.PI*2,0,Math.PI/2).scale(1.08,.6,1.08).translate(0,.28,0),'#ffffff'],[new T.SphereGeometry(.6,10,8,0,Math.PI*2,0,Math.PI/2).scale(1.1,.6,1.1).translate(.55,.2,.2),'#ffffff']]);
   const bush=new T.InstancedMesh(bushG,lam({vertexColors:true}),160);bush.castShadow=true;
   place(bush,160,(o,x,z)=>{const s=rnd(.5,1.1);o.position.set(x,s*.5,z);o.scale.setScalar(s);o.rotation.set(0,rnd(0,6.28),0)});
   const rockG=merge([[new T.DodecahedronGeometry(1,0),'#9a96a8'],[new T.SphereGeometry(.92,10,6,0,Math.PI*2,0,Math.PI/2).scale(1,.55,1).translate(0,.35,0),'#ffffff']]);
-  const rock=new T.InstancedMesh(rockG,lam({vertexColors:true}),70);rock.castShadow=true;
+  const rock=new T.InstancedMesh(rockG,lam({vertexColors:true}),70);
   place(rock,70,(o,x,z)=>{const s=rnd(.4,1);o.position.set(x,s*.3,z);o.scale.set(s,s*.8,s);o.rotation.set(0,rnd(0,6.28),0)});
 }
 
@@ -634,7 +635,7 @@ const G_YARD=new T.Group();__add(G_YARD);scene.add=(...o)=>{G_YARD.add(...o);ret
   for(let i=0;i<110;i++){const a=Math.random()*Math.PI*2,r=rnd(56,190),x=Math.cos(a)*r,z=Math.sin(a)*r;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
   // snow drifts and snowy bushes everywhere that is free
   const free=(x,z)=>!walls.some(w=>Math.abs(x-w.x)<w.hx+.8&&Math.abs(z-w.z)<w.hz+.8)&&!ramps.some(q=>Math.hypot(x-q.x,z-q.z)<Math.abs(q.l0)+1.5)&&!tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+1);
-  const drift=new T.InstancedMesh(new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),lam({color:'#ffffff'}),320);drift.castShadow=true;drift.receiveShadow=true;
+  const drift=new T.InstancedMesh(new T.SphereGeometry(1,10,4,0,Math.PI*2,0,Math.PI/2),lam({color:'#ffffff'}),320);drift.receiveShadow=true;
   const o=new T.Object3D();let k=0;for(let t=0;t<3000&&k<320;t++){const x=rnd(-48,48),z=rnd(-48,48);if(!free(x,z))continue;const w=rnd(.7,2.4);o.position.set(x,-.05,z);o.scale.set(w,rnd(.2,.5),w*rnd(.5,1));o.rotation.set(0,rnd(0,6.28),0);o.updateMatrix();drift.setMatrixAt(k++,o.matrix)}
   drift.count=k;scene.add(drift);
   window.__Y={sbox,ramp,tramp,fence,hedge,present,crate,bush,mesh,hill};
@@ -1054,7 +1055,7 @@ const spGeo=new T.BufferGeometry();spGeo.setAttribute('position',new T.BufferAtt
 const sparkles=new T.Points(spGeo,new T.PointsMaterial({color:'#ffe08a',size:.16,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));sparkles.frustumCulled=false;scene.add(sparkles);
 
 /* ---------- falling snow: big soft fluffy flakes, a winter wonderland ---------- */
-const FL=5200,flp=new Float32Array(FL*3);
+const FL=LOWDEV?2800:5200,flp=new Float32Array(FL*3);
 for(let i=0;i<FL;i++){flp[i*3]=rnd(-45,45);flp[i*3+1]=rnd(0,30);flp[i*3+2]=rnd(-45,45)}
 const flGeo=new T.BufferGeometry();flGeo.setAttribute('position',new T.BufferAttribute(flp,3));
 const flTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
@@ -1090,7 +1091,7 @@ const LOOKS=[
   {coat:'#c8402f',pants:'#3a4a3f',skin:'#f6c8a8',hat:'#7b5bd6',beard:'#b5b5b5',mitt:'#7b5bd6',boot:'#2e2e33',belt:'#2e2e33'},
   {coat:'#5b8bd9',pants:'#5a4636',skin:'#e0aa82',hat:'#e0412f',beard:'#a0522d',mitt:'#e0412f',boot:'#4a2e1c',belt:'#4a2e1c'}
 ];
-const unitCyl=new T.CylinderGeometry(1,1,1,10),unitSph=new T.SphereGeometry(1,12,8);
+const unitCyl=new T.CylinderGeometry(1,1,1,10),unitSph=new T.SphereGeometry(1,11,7);
 const eyeM=lam({color:'#2a1d16'}),whiteM=lam({color:'#ffffff'}),pinkM=lam({color:'#ff9fb0'}),goldM=lam({color:'#ffcc4d'});
 const KB={},KMAX=64,ZM=new T.Matrix4().makeScale(0,0,0);
 function kbMake(name,geo,per,mat,olPer,cast){const cap=KMAX*per,m=new T.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=!!cast;m.count=0;
@@ -1098,9 +1099,9 @@ function kbMake(name,geo,per,mat,olPer,cast){const cap=KMAX*per,m=new T.Instance
   if(olPer){o=new T.InstancedMesh(geo,outM,KMAX*olPer);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.count=0;scene.add(o)}
   KB[name]={m,o,n:0,on:0,dirty:true}}
 function kbInit(){if(KB.sph)return;
-  kbMake('sph',unitSph,4,lam({color:'#ffffff'}),4,true);kbMake('sphS',new T.SphereGeometry(1,8,5),15,lam({color:'#ffffff'}),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'}),0,true);
-  kbMake('cap',new T.CapsuleGeometry(.31,.18,4,10),1,lam({color:'#ffffff'}),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,6,16).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);
-  kbMake('torH',new T.TorusGeometry(.4,.07,8,18).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);kbMake('cone',new T.ConeGeometry(.43,1.05,12).translate(0,.52,0),1,lam({color:'#ffffff'}),1,true);
+  kbMake('sph',unitSph,4,lam({color:'#ffffff'}),4,true);kbMake('sphS',new T.SphereGeometry(1,6,4),15,lam({color:'#ffffff'}),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'}),0,true);
+  kbMake('cap',new T.CapsuleGeometry(.31,.18,3,9),1,lam({color:'#ffffff'}),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,5,12).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);
+  kbMake('torH',new T.TorusGeometry(.4,.07,6,14).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);kbMake('cone',new T.ConeGeometry(.43,1.05,12).translate(0,.52,0),1,lam({color:'#ffffff'}),1,true);
   kbMake('star',starGeo,3,new T.MeshBasicMaterial({color:'#ffffff',side:T.DoubleSide}),0,false);
   kbMake('ring',new T.RingGeometry(.55,.78,24).rotateX(-Math.PI/2),1,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false}),0,false)}
 function kbReset(){kbInit();for(const k in KB){KB[k].n=0;KB[k].on=0}}
@@ -1194,7 +1195,7 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
 function reset(){
   kbReset();
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),LOOKS[0],false,0);player.ammo=MAXAMMO;
-  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?59:mode==='chaos'?27:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<29?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length)?'def':'atk';c.job=mode==='koth'||mode==='tramp'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
+  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:mode==='chaos'?27:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length)?'def':'atk';c.job=mode==='koth'||mode==='tramp'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach(c=>c.lives=10);setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=MAXAMMO;
   for(const b of balls)scene.remove(b.m);balls=[];score=[0,0];playTime=0;camYaw=player.a;camPolar=.98;updScore();fts.forEach(o=>o.d.remove());fts.length=0;
@@ -1613,7 +1614,12 @@ function playerInput(){
     const was=charge;charge=OPT.power?.75:clamp((holdT-.1)/.8,0,1);bT.style.setProperty('--c',charge.toFixed(3));if(charge>=1&&was<1){bT.classList.add('full');tone(880,1320,.12,.1,'triangle')}
     player.wind=player.ammo>0?1:0;player.faceTo=camYaw}
 }
+// far-away trees swap to a lighter model (same look from a distance), near ones get the full detail
+function treeLOD(){if(++treeLOD.k<15)return;treeLOD.k=0;const cx=cam.position.x,cz=cam.position.z,px=player?player.x:cx,pz=player?player.z:cz;
+  for(const t of trees){const lo=Math.hypot(t.x-px,t.z-pz)>48&&Math.hypot(t.x-cx,t.z-cz)>40;if(t.lo===lo)continue;t.lo=lo;t.tr.geometry=lo?TGTlo:TGT;t.m.geometry=lo?TGClo:TGC}}
+treeLOD.k=0;
 function update(){
+  treeLOD();
   if(state==='play'){
     playTime+=STEP;
     if(mode==='chaos')chaosStep();
@@ -1688,7 +1694,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/6
   requestAnimationFrame(frame)}
 
 /* ---------- menu ---------- */
-const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',koth:'Most dwarves on top of the tower scores. King of the chill!',tramp:'Most dwarves on the big middle trampoline scores. Boing your way to the crown!',street:'Red vs Blue down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',chaos:'28 dwarves, snowballs everywhere, and moms on the loose!',war:'30 vs 30. Dash cover to cover and take the posts!'};
+const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',koth:'Most dwarves on top of the tower scores. King of the chill!',tramp:'Most dwarves on the big middle trampoline scores. Boing your way to the crown!',street:'Red vs Blue down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',chaos:'28 dwarves, snowballs everywhere, and moms on the loose!',war:'24 vs 24. Dash cover to cover and take the posts!'};
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.g;for(const x of $('modes').children)x.classList.toggle('on',x===b);$('modeTip').textContent=MODE_TIP[mode];
   $('maps').hidden=mode==='koth'||mode==='tramp'||mode==='street'||mode==='practice'||mode==='chaos'||mode==='war';$('chapters').hidden=mode!=='war';if(mode==='war')$('modeTip').textContent=CHAPTERS[CH].title+': '+MODE_TIP.war;setMap(mode==='tramp'?'yard':mode==='koth'?'park':mode==='street'?'alley':mode==='practice'?'field':mode==='chaos'?'chaos':mode==='war'?'trench':selMap);reset()});
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
