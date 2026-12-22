@@ -17,6 +17,14 @@ On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen"
 - New mode: King of the Trampoline.
 - Evening rounds with twinkly string lights (🌙 on the Pick a game card).
 
+## Play together
+
+Up to 4 people on iPads, iPhones, and computers. One person taps **Play together**, then **Start a game**, and the others tap the same 4 pictures (or open the link). The host lets each person in. It needs the internet to connect; playing alone still works offline.
+
+On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, 1 to 6 for emotes, and P or Esc to pause.
+
+The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection.
+
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 
-Uses [three.js](https://threejs.org) (MIT) and [camera-controls](https://github.com/yomotsu/camera-controls) (MIT, see `camera-controls-LICENSE`).
+Uses [three.js](https://threejs.org) (MIT), [camera-controls](https://github.com/yomotsu/camera-controls) (MIT, see `camera-controls-LICENSE`), and [Trystero](https://github.com/dmotz/trystero) (MIT, bundled as `link.js`, see `trystero-LICENSE`).
