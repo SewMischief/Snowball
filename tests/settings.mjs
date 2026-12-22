@@ -36,7 +36,14 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   const hold=await demo('aim','power',0,5.4),strong=await demo('aim','power',1,5.4);ok(name+' throw power: throws go far',hold.far>15&&strong.far>10,[hold.far,strong.far]);
   const cam=await demo('aim','face',0,3.4),me=await demo('aim','face',1,3.4);ok(name+' aim follows: view turns only with you',cam.yaw<.01&&me.yaw>.5,[cam.yaw,me.yaw]);
   const slow=await demo('aim','look',0,1.2),fast=await demo('aim','look',2,1.2);ok(name+' turn speed: fast turns more',fast.yaw>slow.yaw*2,[slow.yaw,fast.yaw]);
-  const g0=await demo('aim','gyro',0,2),g2=await demo('aim','gyro',2,2);ok(name+' gyro: view sways only when on',g0.yaw<.01&&g2.yaw>.1,[g0.yaw,g2.yaw]);await snap('gyro');
+  // tilt aim: pretend tilts of 12 degrees, once before Throw is held and once while it is
+  await tab('aim');await row('aimTilt');ok(name+' tilt strength hides while tilt is off',await p.locator('#tiltRow').isHidden());
+  const t0=await demo('aim','aimTilt',0,4.4);const w=[];for(const v of[1,2]){await demo('aim','aimTilt',v,0);w.push((await run(1.5)).yaw);if(v===1){w.push((await run(1.1)).yaw);await run(.5);await snap('tilt')}}
+  ok(name+' tilt off: view stays still',t0.yaw<.01,t0.yaw);ok(name+' tilt while throwing: only moves with Throw held, always: moves before',w[0]<.01&&w[1]>.6&&w[2]>.15,w);
+  ok(name+' aim follows hides while tilt is on',await p.locator('#faceRow').isHidden()&&await p.locator('#tiltRow').isVisible());
+  const k=[];for(const v of[0,1,2])k.push((await demo('aim','aimTiltK',v,1.5)).yaw);ok(name+' tilt strength: half, same, and double',Math.abs(k[1]/k[0]-2)<.1&&Math.abs(k[2]/k[1]-2)<.1,k);await snap('tilt-strength');
+  const fits=await p.evaluate(()=>{const c=document.querySelector('#opts .card');return{fit:c.scrollHeight-c.clientHeight,wide:[...c.querySelectorAll('button')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)}});ok(name+' tilt rows fit',fits.fit<=1&&!fits.wide.length,fits);
+  await demo('aim','aimTilt',0,.1);
   const f0=await demo('buttons','flick',0,3),f1=await demo('buttons','flick',1,3);ok(name+' flick: hops and ducks only when on',f0.top<.1&&f1.top>.5&&f0.low>.9&&f1.low<.5,[f0,f1]);
   for(const[k,v,s]of[['stick',0,.6],['layout',1,1],['hand',1,.6],['size',2,1.6]]){await demo('buttons',k,v,s);await snap(k)}
   const under=await p.evaluate(()=>{const l=document.querySelector('#opts .card').getBoundingClientRect().left;return['bThrow','bScoop','bJump','stick'].filter(i=>{const b=document.getElementById(i).getBoundingClientRect();return b.right>l+1||b.left<0})});ok(name+' biggest buttons, other thumb: still clear',!under.length,under);

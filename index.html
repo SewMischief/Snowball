@@ -146,7 +146,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
  #prac .pr{margin:3px 0;font-size:14px}#prac button{min-height:32px;font-size:13px;padding:4px 8px}
 }
 @media (max-height:900px){.playrow{position:sticky;bottom:-16px;background:linear-gradient(rgba(255,250,240,0),#fffaf0 30%);padding:10px 0 6px;margin:0;z-index:2}}
-#recenter{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 124px);width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94);font-size:24px}#recenter[hidden]{display:none}
+
 
 /* ---- clean & compact UI ---- */
 .card{border-width:3px;box-shadow:0 8px 0 #e9d5b4,0 18px 40px rgba(60,30,10,.18);border-radius:26px;padding:16px 20px;max-width:440px}
@@ -196,9 +196,8 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 /* while the panel is open, the stick and buttons squeeze into the space beside it */
 body.tune #menu{visibility:hidden}body.tune #hud{right:calc(var(--pw) + 10px)}
 body.tune #pause,body.tune #emo,body.tune #emoTray,body.tune #gear,body.tune #tip,body.tune #banner{display:none}
-body.tune #recenter{right:12px}
 body.stage #score,body.stage #obj,body.stage #perk{display:none}
-#finger{position:fixed;left:0;top:0;z-index:12;font-size:46px;line-height:1;pointer-events:none;transition:translate .22s ease-out,opacity .15s;opacity:0;filter:drop-shadow(0 2px 3px rgba(60,30,10,.4))}
+.ghost{position:fixed;left:0;top:0;z-index:12;font-size:46px;line-height:1;pointer-events:none;transition:translate .22s ease-out,opacity .15s;opacity:0;filter:drop-shadow(0 2px 3px rgba(60,30,10,.4))}
 #tryMe{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);white-space:nowrap;background:rgba(74,46,28,.75);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px}body:not(.stage) #tryMe{display:none}
 #story .card{max-width:480px}#story h1{font-size:28px}#story p{font-size:15px}
 #over .card{max-width:380px}#over h1{font-size:30px}.rank div{font-size:16px;padding:7px 12px}
@@ -206,12 +205,12 @@ body.stage #score,body.stage #obj,body.stage #perk{display:none}
 /* HUD: small, see-through essentials */
 #score{background:rgba(255,250,240,.72);border:0;padding:3px 12px;font-size:15px;gap:6px;box-shadow:0 2px 8px rgba(60,30,10,.12)}
 #score .n{font-size:20px}#clock{font-size:20px;min-width:52px}.tm{padding:1px 8px 1px 4px}.tm i{width:13px;height:13px}#t0{outline-width:2px}
-#pause,#gear,#recenter{width:40px;height:40px;min-height:0;font-size:16px;background:rgba(255,250,240,.7);box-shadow:0 2px 6px rgba(60,30,10,.15)}
-#gear{right:calc(max(12px,env(safe-area-inset-right)) + 70px)}#recenter{right:calc(max(12px,env(safe-area-inset-right)) + 118px)}
+#pause,#gear{width:40px;height:40px;min-height:0;font-size:16px;background:rgba(255,250,240,.7);box-shadow:0 2px 6px rgba(60,30,10,.15)}
+#gear{right:calc(max(12px,env(safe-area-inset-right)) + 70px)}
 /* pause: red mitten button, easy to spot on snow */
 #pause{display:flex;align-items:center;justify-content:center;gap:6px;width:60px;height:60px;font-size:0;background:#c8402f;border:4px solid #fffaf0;box-shadow:0 4px 0 rgba(60,30,10,.3)}
 #pause i{display:block;width:7px;height:22px;border-radius:3px;background:#fffaf0}
-@media (max-height:560px){#pause{gap:5px;width:50px;height:50px;border-width:3px}#pause i{width:6px;height:18px}#gear{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}#recenter{right:calc(max(12px,env(safe-area-inset-right)) + 106px)}}
+@media (max-height:560px){#pause{gap:5px;width:50px;height:50px;border-width:3px}#pause i{width:6px;height:18px}#gear{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}}
 .btn{opacity:.88;border-width:3px;font-size:13px;box-shadow:0 4px 0 rgba(60,30,10,.18)}.btn i{font-size:28px}
 #ammo{background:rgba(74,46,28,.45);padding:4px 0}#ammo span{width:12px;height:12px}
 #stick{background:rgba(74,46,28,.18);border-width:3px;border-color:rgba(255,250,240,.8)}
@@ -268,7 +267,6 @@ body.stage #score,body.stage #obj,body.stage #perk{display:none}
   <div id="score"><span class="tm" id="t0"><i></i><b class="n" id="s0">0</b></span><span class="tm" id="t1"><i></i><b class="n" id="s1">0</b></span><span id="clock">1:00</span><span class="tm" id="t2"><i></i><b class="n" id="s2">0</b></span><span class="tm" id="t3"><i></i><b class="n" id="s3">0</b></span></div>
   <button id="pause" aria-label="Pause"><i></i><i></i></button>
   <button id="emo" aria-label="Picture emotes">😊</button><div id="emoTray" hidden></div><div id="perk" hidden></div>
-  <button id="recenter" aria-label="Re-center gyro" hidden>🎯</button>
   <button id="gear" aria-label="Practice settings" hidden>⚙</button>
   <div id="stick"><div id="knob"></div></div>
   <div id="ammo"><span></span><span></span><span></span><span></span><span></span></div>
@@ -305,9 +303,10 @@ body.stage #score,body.stage #obj,body.stage #perk{display:none}
   <div data-tab="aim">
     <div class="set" data-k="aim"><button class="sh"><span>Aiming help</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="aim"><button data-h="Throws go right where you point.">All me</button><button data-h="Aim close to someone and your throw bends to them.">A nudge</button><button data-h="Even a loose aim finds someone.">Helper elf</button></div></div></div>
     <div class="set" data-k="power"><button class="sh"><span>Throw power</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="power"><button data-h="Hold Throw longer to throw harder and further.">Hold to charge</button><button data-h="Every throw is a strong one. No holding.">Always strong</button></div></div></div>
-    <div class="set" data-k="face"><button class="sh"><span>Aim follows</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="face"><button data-h="The view stays put. Drag the screen to turn it.">Camera</button><button data-h="The view turns with you as you run.">Where I face</button></div></div></div>
+    <div class="set" id="faceRow" data-k="face"><button class="sh"><span>Aim follows</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="face"><button data-h="The view stays put. Drag the screen to turn it.">Camera</button><button data-h="The view turns with you as you run.">Where I face</button></div></div></div>
     <div class="set" data-k="look"><button class="sh"><span>Turn speed</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="look"><button data-h="How fast the view turns when you drag.">Slow</button><button data-h="How fast the view turns when you drag.">Normal</button><button data-h="How fast the view turns when you drag.">Fast</button></div></div></div>
-    <div class="set" data-k="gyro"><button class="sh"><span>Gyro aim</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="gyro"><button data-h="Turn this on to aim by moving your device.">Off</button><button data-h="Turn or tilt your device to aim. Tap 🎯 to face forward again.">Gentle</button><button data-h="Turn or tilt your device to aim. Tap 🎯 to face forward again.">Strong</button></div><p id="gyroMsg" style="color:#c8402f;margin:8px 0 0"></p></div></div>
+    <div class="set" data-k="aimTilt"><button class="sh"><span>Tilt aim</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="aimTilt"><button data-h="Turn this on to fine-tune your aim by moving your device.">Off</button><button data-h="Drag for big turns. Tilt a little while you hold Throw to fine-tune.">While throwing</button><button data-h="Drag for big turns. Tilt a little any time to fine-tune.">Always</button></div><p id="tiltMsg" style="color:#c8402f;margin:8px 0 0"></p></div></div>
+    <div class="set" id="tiltRow" hidden data-k="aimTiltK"><button class="sh"><span>Tilt strength</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="aimTiltK"><button data-h="The view turns half as far as your device.">Calm</button><button data-h="The view turns just as far as your device.">Normal</button><button data-h="The view turns twice as far as your device.">Strong</button></div></div></div>
   </div>
   <div data-tab="buttons">
     <div class="set" data-k="size"><button class="sh"><span>Button size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="size"><button data-h="Shrink or grow the stick and buttons.">Small</button><button data-h="Shrink or grow the stick and buttons.">Medium</button><button data-h="Shrink or grow the stick and buttons.">Big</button></div></div></div>
@@ -322,7 +321,7 @@ body.stage #score,body.stage #obj,body.stage #perk{display:none}
     <div class="set"><button class="sh act" id="oreset"><span>Reset all settings</span><em></em></button></div>
   </div>
 </div></div>
-<div id="finger" aria-hidden="true"></div>
+<div id="finger" class="ghost" aria-hidden="true">👆</div><div id="phone" class="ghost" aria-hidden="true">📱</div>
 <div id="adjBar" hidden>🧤 Drag the stick and buttons somewhere comfy <button id="adjReset">↺ Reset</button><button class="go" id="adjDone" style="font-size:18px;padding:6px 18px">Done</button></div>
 <div class="ov" id="pready" hidden><div class="card">
   <h1 style="font-size:40px">⛄ Practice Patch</h1>
@@ -962,9 +961,9 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={zoom:0,fov:100,face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={zoom:0,fov:100,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
+let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
 const PR_RATE=[1.8,1.1,.55],PR_AIM=[2.8,1.4,.6],PR_SPD=[.7,1,1.4];
@@ -1634,10 +1633,10 @@ bT.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au(
 let scoopPid=null;$('bScoop').addEventListener('pointerdown',e=>{scoopPid=e.pointerId},true);
 addEventListener('pointermove',e=>{if(e.pointerId===scoopPid&&tj.id===null&&!adjusting){const r=bT.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){scoopHeld=false;$('bScoop').classList.remove('press');tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;tj.slid=1;bT.classList.add('press','hold');tj.reload=0;throwDown()}}else if(tj.slid&&e.pointerId===tj.id)tjMove(e)});
 addEventListener('pointerup',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});addEventListener('pointercancel',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});
-function tjMove(e){if(e.pointerId!==tj.id)return;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+function tjMove(e){if(e.pointerId!==tj.id)return;if(OPT.aimTilt&&holding){camYaw-=(e.clientX-(tj.px??tj.sx))*.005*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-(tj.py??tj.sy))*.06/aimStretch(),6,42)}tj.px=e.clientX;tj.py=e.clientY;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
   tj.dx=dx/R;tj.dy=dy/R;tKnob.style.transform=`translate(${dx}px,${dy}px)`}
 bT.addEventListener('pointermove',tjMove);
-function tjEnd(e){if(e.pointerId!==tj.id)return;tj.id=null;tj.dx=tj.dy=0;bT.classList.remove('press','hold');tKnob.style.transform='';if(tj.reload){tj.reload=0;return}throwUp()}
+function tjEnd(e){if(e.pointerId!==tj.id)return;tj.id=tj.px=tj.py=null;tj.dx=tj.dy=0;bT.classList.remove('press','hold');tKnob.style.transform='';if(tj.reload){tj.reload=0;return}throwUp()}
 bT.addEventListener('pointerup',tjEnd);bT.addEventListener('pointercancel',tjEnd);
 const tipEl=$('tip'),tipDone={scoop:false,throw:false,fast:false};let tipT=0;
 const dirHist=[];
@@ -1666,7 +1665,8 @@ function aimSolve(){
 // tap = short, neat toss; hold = faster and further, but wilder the harder and further you throw
 function maxReach(pw){return 11+pw*43}
 function throwReach(){return maxReach(OPT.power?.75:charge)}
-function aimReach(){return Math.min(aimDist*(1+1.6*charge),throwReach())}
+function aimStretch(){return 1+1.6*charge}
+function aimReach(){return Math.min(aimDist*aimStretch(),throwReach())}
 function throwWobble(pw){return .05+.055*pw}
 function fire(fast,pw){
   if(player.ammo<1)return;pw=pw===undefined?(fast?1:0):pw;
@@ -1724,7 +1724,7 @@ let menuT=0;
 function playerInput(){
   let jx=joy.dx,jy=joy.dy;
   if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
-  gyroStep();if(OPT.face&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
+  if(OPT.face&&!OPT.aimTilt&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
   const mag=Math.min(1,Math.hypot(jx,jy));
   if(mag<.15){player.mx=player.mz=0}
   else{const F=[Math.sin(camYaw),Math.cos(camYaw)],R=[-Math.cos(camYaw),Math.sin(camYaw)];
@@ -1737,8 +1737,8 @@ function playerInput(){
   if(pendingThrow&&player.scoopT<=0&&player.ammo>0){pendingThrow=false;fire(false)}
   if(holding){holdT+=STEP;
     const m=Math.hypot(tj.dx,tj.dy);
-    if(Math.abs(tj.dx)>.08)camYaw-=Math.sign(tj.dx)*(Math.abs(tj.dx)-.08)*STEP*5.5*LOOKS_SP[OPT.look];
-    if(Math.abs(tj.dy)>.08)aimDist=clamp(aimDist-Math.sign(tj.dy)*(Math.abs(tj.dy)-.08)*STEP*48,6,42);
+    if(!OPT.aimTilt){if(Math.abs(tj.dx)>.08)camYaw-=Math.sign(tj.dx)*(Math.abs(tj.dx)-.08)*STEP*5.5*LOOKS_SP[OPT.look];
+    if(Math.abs(tj.dy)>.08)aimDist=clamp(aimDist-Math.sign(tj.dy)*(Math.abs(tj.dy)-.08)*STEP*48,6,42)}
     const was=charge;charge=OPT.power?.75:clamp((holdT-.1)/.8,0,1);bT.style.setProperty('--c',charge.toFixed(3));if(charge>=1&&was<1){bT.classList.add('full');tone(880,1320,.12,.1,'triangle')}
     player.wind=player.ammo>0?1:0;player.faceTo=camYaw}
 }
@@ -1753,6 +1753,7 @@ function update(){
     playTime+=STEP;
     if(mode==='chaos')chaosStep();
     if(mode==='war')warStep();
+    tiltStep();
     if(player.state==='up'&&!player.leaving)playerInput();else if(player.leaving&&mode==='street'){player.mx=player.mz=0;leaveStep(player)}else{player.mx=player.mz=0}
     for(const c of npcs)aiThink(c);
     if(chars.some(c=>c.gone)){for(const c of chars)if(c.gone)writeKid(c.kid,true);chars=chars.filter(c=>!c.gone);npcs=npcs.filter(c=>!c.gone)}
@@ -2051,22 +2052,32 @@ function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stT').textContent=C.
 $('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say('Sgt. Sprinkles: Let it snow, troops!','#c8402f')});
 campUI();
 
-/* ---------- gyro aiming: turn the device to look, tilt it to aim nearer or farther ---------- */
-const GY={on:false,yr:0,pr:0,got:false};
-function gyroListen(){if(GY.on)return;GY.on=true;addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r||r.beta==null)return;GY.got=true;
-  const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);
-  if(ang===90){GY.yr=-r.beta;GY.pr=-r.gamma}else if(ang===270||ang===-90){GY.yr=r.beta;GY.pr=r.gamma}else{GY.yr=r.gamma;GY.pr=r.beta}})}
-function gyroStep(){if(!OPT.gyro||!GY.got||state!=='play')return;const k=[0,.6,1.2][OPT.gyro];
-  const y=Math.abs(GY.yr)>3?GY.yr:0,p=Math.abs(GY.pr)>4?GY.pr:0;camYaw+=y*Math.PI/180*STEP*k;aimDist=clamp(aimDist+p*STEP*.25*k,6,42)}
-function gyroAsk(){const msg=t=>{$('gyroMsg').textContent=t?' '+t:''};msg('');
-  const go=()=>{gyroListen();setTimeout(()=>{if(OPT.gyro&&!GY.got)msg('No motion data here. This viewer may block motion sensors. It will work once the game has its own web page.')},1500)};
-  const DM=window.DeviceMotionEvent;if(!DM){msg('This device has no motion sensors.');return}
-  if(typeof DM.requestPermission==='function')DM.requestPermission().then(r=>{if(r==='granted')go();else msg('Motion access was turned down. This viewer may block it. It will work once the game has its own web page.')}).catch(()=>msg('Motion sensors are blocked in this viewer. It will work once the game has its own web page.'));else go()}
-$('recenter').addEventListener('click',e=>{e.stopPropagation();camYaw=player.a;aimDist=13;sfx.scoop()});
+/* ---------- tilt aim, the way phone shooters do it: the thumb makes big turns, turning or tipping the device fine-tunes ---------- */
+// rotationRate alpha/beta/gamma are the device's own x/y/z axes (deviceorientation's alpha/beta/gamma are z/x/y).
+const TILT={on:false,got:false,up:null,ev:0,yaw:0,pit:0};
+// strength 1 turns the view exactly as far as the device turns; tipping moves the landing spot half a meter per degree
+const TILT_K=[.5,1,2],TILT_M=.5,TILT_STEADY=5,DEG=Math.PI/180;
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function tiltListen(){if(TILT.on)return;TILT.on=true;
+  addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const b=e.beta*DEG,g=e.gamma*DEG;TILT.got=true;TILT.up=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)]});
+  addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r||r.alpha==null||!TILT.up)return;const dt=Math.min(.1,(e.timeStamp-TILT.ev)/1000);TILT.ev=e.timeStamp;
+    // turn the sensor's axes to match the picture, whichever way up the device is
+    const a=(typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0)*DEG,right=[Math.cos(a),-Math.sin(a),0],up=[Math.sin(a),Math.cos(a),0];
+    const w=[r.alpha,r.beta,r.gamma],pit=dot3(w,right),wy=dot3(w,up),wz=w[2],turn=wy*dot3(TILT.up,up)+wz*TILT.up[2];
+    // a turn counts fully whether you swivel the screen or your whole body, at any holding angle
+    const yaw=Math.sign(turn)*Math.min(Math.abs(turn)*1.41,Math.hypot(wy,wz)),steady=Math.min(1,Math.hypot(yaw,pit)/TILT_STEADY);
+    TILT.yaw+=yaw*steady*dt;TILT.pit+=pit*steady*dt})}
+function tiltStep(){const yaw=TILT.yaw,pit=TILT.pit;TILT.yaw=TILT.pit=0;if(!OPT.aimTilt||(OPT.aimTilt===1&&!holding))return;
+  const k=TILT_K[OPT.aimTiltK];camYaw+=yaw*DEG*k;aimDist=clamp(aimDist+pit*TILT_M*k/aimStretch(),6,42)} // a charged throw stretches the aim; this keeps the pace the same
+function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'&&!stage)say(t,'#c8402f')};$('tiltMsg').textContent='';
+  const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent;if(!DM||!DO){msg('This device has no motion sensors.');return}
+  const go=()=>{tiltListen();setTimeout(()=>{if(OPT.aimTilt&&!TILT.got)msg('No tilt data from this device.')},1500)};
+  if(typeof DM.requestPermission!=='function'){go();return}
+  Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
-  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
   say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''))}
 for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
@@ -2104,16 +2115,16 @@ function stageOff(){if(!stage)return;const w=stage.was;demoStop();
 function stageStep(){const S=stage;playTime+=STEP;
   if(S.auto){quiet=true;if(!S.run||S.run.next().done){demoHome();S.run=(DEMO[S.k]||DEMO.play)()}}
   else if(joy.id!==null||tj.id!==null||look.id!==null)S.seen=playTime;else if(playTime-S.seen>4)demoPlay(setK);
-  player.idle=0;playerInput();
+  player.idle=0;tiltStep();playerInput();
   chars.forEach((c,i)=>{if(i&&c.state==='down'&&c.downT<=STEP*2){c.state='up';c.inv=0;c.vx=c.vz=c.vy=0;[c.x,c.z]=FOES[i-1];c.y=0;c.a=0;setPose(c,1)}updChar(c)});
   separate();updBalls();quiet=false}
 // touch the game while the panel is open and you take over. Let go for a bit and the demo carries on.
 addEventListener('pointerdown',e=>{if(stage&&!e.target.closest('#opts')){if(stage.auto){demoStop();stage.auto=false;if(!player.ammo){player.ammo=MAXAMMO;updAmmo()}}stage.seen=playTime}},true);
 /* ---------- the demos: a pretend thumb works the real controls ---------- */
-const finger=$('finger');
-function point(x,y,t='👆'){finger.textContent=t;finger.style.opacity=1;finger.style.translate=(x-(t==='👆'?20:23))+'px '+(y-(t==='👆'?4:23))+'px'}
+const finger=$('finger'),phone=$('phone');
+function point(x,y,el=finger){el.style.opacity=1;el.style.translate=(x-(el===finger?20:23))+'px '+(y-(el===finger?4:23))+'px'}
 const mid=el=>{const b=el.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-function demoLift(){joy.dx=joy.dy=0;stickHome();for(const b of[bT,bS])b.classList.remove('press','hold');finger.style.opacity=0;finger.style.rotate=''}
+function demoLift(){joy.dx=joy.dy=0;stickHome();if(tj.id==='demo')tj.id=null;tj.dx=tj.dy=0;tKnob.style.transform='';for(const b of[bT,bS])b.classList.remove('press','hold');finger.style.opacity=phone.style.opacity=0;phone.style.rotate=''}
 function demoStop(){quiet=true;holding=false;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');quiet=false;stage.run=null;demoLift()}
 function demoPlay(k){if(!stage)return;demoStop();stage.auto=true;stage.k=k;demoHome()}
 function demoHome(){if(Math.hypot(player.x-HOME[0],player.z-HOME[1])>1)poof(new V(HOME[0],1,HOME[1]),1.2);
@@ -2123,6 +2134,7 @@ function*push(dx,dy,s,at){demoLift();yield*wait(.1);if(at&&!OPT.stick)stickAt(..
   const[x,y]=mid(stick),R=stick.offsetWidth*.42;point(x,y);yield*wait(.2);joy.dx=dx;joy.dy=dy;knob.style.transform=`translate(${dx*R}px,${dy*R}px)`;point(x+dx*R,y+dy*R);yield*wait(s);demoLift()}
 function*toss(s){point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(s);throwUp();demoLift()}
 function*turn(to,s){const from=camYaw;for(let t=0;t<s;t+=STEP){camYaw=from+(to-from)*(t/s);yield}camYaw=to}
+function*rock(){for(let t=0,was=0;t<1.6;t+=STEP){const now=Math.sin(t/1.6*Math.PI*2)*12;TILT.yaw+=now-was;was=now;phone.style.rotate=-now*1.5+'deg';yield}phone.style.rotate=''}
 const DEMO={
   *play(){yield*push(1,0,.8);yield*toss(.3);yield*wait(.5);yield*push(-1,0,.8);yield*wait(.3);yield*toss(.3);yield*wait(.9)},
   // first throw is a near miss, the second is a wide one, so each kind of help shows
@@ -2131,11 +2143,16 @@ const DEMO={
   *face(){yield*push(1,0,1.1);yield*wait(.4);yield*push(1,0,1.1);yield*wait(.8)},
   *look(){const[x,y]=[mid($('hud'))[0],innerHeight*.45];for(const d of[-1,1]){point(x-d*110,y);yield*wait(.35);finger.style.transition='none';
       for(let t=0;t<.7;t+=STEP){point(x-d*110+d*220*t/.7,y);camYaw-=d*220*STEP/.7*.008*LOOKS_SP[OPT.look];yield}finger.style.transition='';yield*wait(.4)}},
-  *gyro(){for(let t=0;t<4;t+=STEP){if(GY.got&&OPT.gyro){finger.style.opacity=0;yield;continue} // a real device moves the aim by itself
-      const w=Math.sin(t*Math.PI);point(mid($('hud'))[0],innerHeight*.8,'📱');finger.style.rotate=w*18+'deg';if(OPT.gyro)camYaw+=Math.cos(t*Math.PI)*STEP*OPT.gyro*.8;yield}},
+  // the thumb makes the big turn, then the device rocks a little. Both go through the real tilt code, so mode and strength show as they are.
+  *aimTilt(){const at=()=>point(mid($('hud'))[0],innerHeight*.8,phone);aimDist=8;
+    at();yield*rock();phone.style.opacity=0;const[x,y]=mid(bT);point(x,y);yield*wait(.25);bT.classList.add('press','hold');throwDown();
+    if(OPT.aimTilt){Object.assign(tj,{id:'demo',sx:x,sy:y,px:x,py:y});finger.style.transition='none';const far=(OPT.hand?1:-1)*.85/.005/LOOKS_SP[OPT.look];
+      for(let t=0;t<.6;t+=STEP){const u=x+far*Math.min(1,(t+STEP)/.6);point(u,y);tjMove({pointerId:'demo',clientX:u,clientY:y});yield}finger.style.transition=''}
+    yield*wait(.3);at();yield*rock();yield*wait(.2);throwUp();demoLift();yield*wait(1.4)},
   *layout(){player.ammo=0;updAmmo();yield*wait(.4);point(...mid(bS));yield*wait(.3);bS.classList.add('press');doScoop();yield*wait(.5);bS.classList.remove('press');
     if(!OPT.layout){finger.style.opacity=0;yield*wait(.5)}yield*toss(.4);yield*wait(1.2)},
   *stick(){const w=$('hud').clientWidth,x=OPT.hand?w-190:190;yield*push(1,0,.8,[x,innerHeight*.55]);yield*wait(.4);yield*push(-1,0,.8,[x-70,innerHeight*.72]);yield*wait(.6)},
+  aimTiltK(){return DEMO.aimTilt()},
   *flick(){for(const d of[-1,1]){yield*push(0,d,.12);if(OPT.flick){if(d<0)swipeJump();else doDuck()}yield*wait(1.1)}}
 };
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
@@ -2163,7 +2180,7 @@ document.querySelectorAll('.ov>.card:not(.home):not(.pick):not(.side)').forEach(
   const up=()=>{if(!d)return;d=null;card.classList.remove('lift');PANELS[id]=pos;saveLS('sbPanels',PANELS)};bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   bar.addEventListener('dblclick',()=>{pos.x=pos.y=0;put();PANELS[id]=pos;saveLS('sbPanels',PANELS)})});
 for(const ov of['menu','over']){const o=$(ov);for(let k=0;k<14;k++){const f=document.createElement('span');f.className='flake';f.textContent=k%3?'❄':'❅';f.style.left=(k/14*100+Math.random()*6)+'%';f.style.fontSize=(14+Math.random()*18)+'px';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.opacity=.5+Math.random()*.5;o.prepend(f)}}
-optUI();if(OPT.gyro){const once=()=>{removeEventListener('pointerdown',once,true);gyroAsk()};addEventListener('pointerdown',once,true)}
+optUI();if(OPT.aimTilt)addEventListener('click',()=>{if(OPT.aimTilt&&!TILT.on)tiltAsk()},{capture:true,once:true}); // iOS only asks from a finished tap
 /* ---------- the free update: golden snowballs, hot cocoa, fort stacks, snow angels, picture emotes, stickers, King of the Trampoline, evening rounds ---------- */
 // sticker book (also brings over any stickers earned in Block Party Blizzard on this device)
 const STK=[['first','❄️','First Splat','Hit someone with a snowball'],['streak','🎩','Hat Trick','Hit 3 in a row without a miss'],['golden','🌟','Golden Arm','Land a golden snowball'],
