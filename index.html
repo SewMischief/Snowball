@@ -105,7 +105,7 @@ body.adjusting .lift{animation:none;outline-color:#fff}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
 #adjBar[hidden]{display:none}#adjBar button{min-height:42px;padding:6px 14px;font-size:16px}
 #opts{z-index:11}#opts .card{max-width:600px;padding:18px 20px}#opts .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700;text-align:left}#opts .pr div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#opts button{min-height:40px;padding:6px 11px;font-size:15px}
-#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#zoom{width:200px;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
+#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:26px;text-align:center}#opts .zm input{width:200px;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
 body.peek #menu{visibility:hidden}body.peek #opts,body.peek #opts .card{background:none;box-shadow:none;border-color:transparent}body.peek #opts .card>*{visibility:hidden}body.peek #opts .zm{visibility:visible;background:#fffaf0;border-radius:99px;padding:0 12px}
 #opts .pr small{display:block;font-weight:400;font-size:13px;opacity:.7}
 .flake{position:absolute;top:-30px;color:#fff;font-size:22px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(120,170,220,.6)}
@@ -258,6 +258,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <h2 style="margin:0 0 4px">⚙ Cozy Controls</h2>
   <p class="small" style="margin:0 0 8px">Make it feel just right. Settings stay snug for next time.</p>
   <div class="pr"><span>Zoom<small>Slide right for bigger dwarves</small></span><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div>
+  <div class="pr"><span>FOV <b id="fovN"></b><small>Slide left to lower it</small></span><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div>
   <div class="pr"><span>Button layout<small>Quick thumb: Scoop hugs Throw, slide from Scoop onto Throw, and an empty Throw tap reloads. Great on phones!</small></span><div data-o="layout"><button>🎮 Classic</button><button>👍 Quick thumb</button></div></div>
   <div class="pr"><span>Aim follows<small>Where I face: aim turns with your dwarf. Hold Throw to fine-tune.</small></span><div data-o="face"><button>👀 Camera</button><button>🧭 Where I face</button></div></div>
   <div class="pr"><span>Aiming<small>How much the game helps your throws</small></span><div data-o="aim"><button>🎯 All me</button><button>🤏 A nudge</button><button>🧲 Helper elf</button></div></div>
@@ -901,7 +902,7 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={zoom:0,face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={zoom:0,fov:100,face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*innerWidth)+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
@@ -1655,10 +1656,13 @@ function update(){
 }
 const camTarget=new V(),camPos=new V();
 let camDt=1/60;
-// Zoom: the camera moves in while the FOV widens, so dwarves get up to 2.6x bigger but you still see most of the yard
-const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null;
+// Zoom: the camera moves in while the FOV widens, so dwarves get up to 2.6x bigger but you still see most of the yard.
+// The FOV slider lowers that automatic FOV (down to 28); the camera backs up to match, so dwarves stay the same size
+const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null;
+const fovAt=(z,low)=>{const auto=FOV0+22*z;return auto-(auto-28)*low};
 function zoomView(){const want=state==='menu'?0:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
-  const fov=FOV0+22*zoomNow;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+  const lw=state==='menu'?0:1-OPT.fov/100;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
+  const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   return{dist:DIST0*halfTan(FOV0)/halfTan(fov)/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
 function placeCamera(){
   const zv=zoomView();
@@ -1666,7 +1670,7 @@ function placeCamera(){
   {const ah=Math.min(aimDist*.4,9)*zv.ahead;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
   if(CC){
     if(state==='menu'){CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(0,3,0,true);CC.rotateTo(menuT*.05,.95,true);CC.dollyTo(45,true);CC.colliderMeshes=[]}
-    else{CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar,true);CC.dollyTo(zv.dist,true);
+    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar,true);CC.dollyTo(zv.dist,true);
       CC.colliderMeshes=[]}
     CC.update(camDt);
   }else{
@@ -1922,11 +1926,12 @@ function gyroAsk(){const msg=t=>{$('gyroMsg').textContent=t?' '+t:''};msg('');
 $('recenter').addEventListener('click',e=>{e.stopPropagation();camYaw=player.a;aimDist=13;sfx.scoop()});
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const k in OPT){const g=document.querySelector('#opts [data-o='+k+']');if(g)[...g.children].forEach((b,i)=>b.classList.toggle('on',i===OPT[k]))}
-  $('zoom').value=OPT.zoom;document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;fovUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
-$('zoom').addEventListener('input',e=>{OPT.zoom=+e.target.value;saveLS('sbOpts',OPT)});
-// while the slider is held mid-game, the rest of the card hides so you can watch your dwarf grow
-$('zoom').addEventListener('pointerdown',()=>{if(state!=='menu')document.body.classList.add('peek')});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>document.body.classList.remove('peek'));
+function fovUI(){$('fovN').textContent=Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'}
+for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;fovUI();saveLS('sbOpts',OPT)});
+// while a slider is held mid-game, the rest of the card hides so you can watch your dwarf grow
+for(const k of['zoom','fov'])$(k).addEventListener('pointerdown',()=>{if(state!=='menu')document.body.classList.add('peek')});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>document.body.classList.remove('peek'));
 $('optBtn').addEventListener('click',()=>{$('opts').hidden=false});$('odone').addEventListener('click',()=>{$('opts').hidden=true});
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI()});
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
