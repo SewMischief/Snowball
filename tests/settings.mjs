@@ -5,11 +5,11 @@ const{chromium}=createRequire(import.meta.url)('playwright');
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.argv[2];
 // the page's own loop is off: run(n) steps the game and draws without the slow software renderer
 const HOOK=`const draw=renderer.render.bind(renderer);renderer.render=()=>{};window.G={
- go(m,n){mode=m;setMap(m==='chaos'?'chaos':m==='practice'?'field':m==='war'?'trench':'yard');start();pracOpen=storyOpen=false;$('pready').hidden=$('story').hidden=true;for(let i=0;i<n;i++){update();render()}$('pause').click();for(let i=0;i<60;i++)update()},
+ go(m,n,k){mode=m;setMap(k);start();pracOpen=storyOpen=false;$('pready').hidden=$('story').hidden=true;for(let i=0;i<n;i++){update();render()}$('pause').click();for(let i=0;i<60;i++)update()},
  run(s){let hits=0,yaw=0,y0=camYaw,top=0,low=1,far=0,was=player;const n=Math.round(s/STEP);for(let i=0;i<n;i++){const d=chars.filter(c=>c.state==='down').length;update();if(chars.filter(c=>c.state==='down').length>d)hits++;render();
    yaw=Math.max(yaw,Math.abs(angD(y0,camYaw)));top=Math.max(top,player.y);low=Math.min(low,1-player.crouch);for(const b of balls)far=Math.max(far,Math.hypot(b.p.x-player.x,b.p.z-player.z))}return{hits,yaw,top,low,far}},
  draw(){camDt=1/60;for(let i=0;i<120;i++)render();draw(scene,cam)},set(k,v){OPT[k]=v;optUI();demoPlay(k)},reset(){OPT=Object.assign({},OPT0);optUI()},
- get s(){return JSON.stringify({state,mode,curMap,matchT,teamScore,myPts,score,camYaw,aimDist,playTime,balls:balls.length,plows:plows.length,words:fts.length,walls:walls.length,ammo:$('ammo').querySelectorAll('.full').length,shown:[0,1,2,3].map(i=>$('s'+i).textContent),
+ get s(){return JSON.stringify({state,mode,curMap,matchT,teamScore,myPts,score,camYaw,aimDist,playTime,balls:balls.length,plows:plows.length,words:fts.length,walls:walls.length,lights:['pond','market'].map(k=>{const W=WORLDS[k];return W&&[W.mark.visible,W.mark.material.color.getHex(),W.star&&W.star.material.color.getHex()]}),ammo:$('ammo').querySelectorAll('.full').length,shown:[0,1,2,3].map(i=>$('s'+i).textContent),
   props:scene.children.map(o=>o.visible?1:0).join(''),kb:Object.values(KB).map(K=>[K.n,K.on]),stk:Object.keys(STKS),chars:chars.map(c=>[c.x,c.y,c.z,c.a,c.state,c.ammo,c.team])})},
  get auto(){return stage&&stage.auto},get on(){return!!stage},get x(){return player.x}};window.requestAnimationFrame=()=>0;`;
 const types={'.html':'text/html','.js':'text/javascript'};
@@ -52,13 +52,13 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   await p.mouse.move(vp.width*.3,vp.height*.5);await p.mouse.down();ok(name+' touch takes over',await p.evaluate(()=>G.auto===false));await p.mouse.up();await run(4.5);ok(name+' demo carries on after a rest',await p.evaluate(()=>G.auto));
   await p.click('#oreset');await p.click('#odone');const back=await p.evaluate(()=>G.s);ok(name+' front page comes back the same',back===front,[front,back]);
   // paused matches come back untouched, down to the picture
-  for(const m of['fight','chaos','war','practice']){await p.evaluate(m=>G.go(m,500),m);
+  for(const[m,k]of[['fight','yard'],['chaos','chaos'],['war','trench'],['practice','field'],['koth','park'],['koth','pond'],['koth','market'],['fight','pond'],['ctf','market'],['ctf','castle'],['fight','train']]){const at=m+' on '+k;await p.evaluate(([m,k])=>G.go(m,k==='train'?1100:500,k),[m,k]);
     const pic=()=>p.evaluate(()=>{G.draw();const c=document.getElementById('c'),k=document.createElement('canvas');k.width=236;k.height=164;const x=k.getContext('2d');x.drawImage(c,0,0,236,164);return[...x.getImageData(0,0,236,164).data]});
     const pa=await pic(),a=await p.evaluate(()=>G.s);
-    await p.click('#optBtn');await tab('view');ok(`${name} ${m}: View shows your own match`,!await p.evaluate(()=>G.on));if(m==='fight'){await p.evaluate(()=>{document.getElementById('zoom').value=55;document.getElementById('zoom').dispatchEvent(new Event('input'))});await snap('paused-zoom');await p.evaluate(()=>G.reset())}
-    await tab('aim');await run(6);await tab('view');ok(`${name} ${m}: back to the match for View`,!await p.evaluate(()=>G.on));await tab('buttons');await run(3);await p.click('#odone');
-    const pb=await pic(),b=await p.evaluate(()=>G.s);ok(`${name} ${m}: match is the same after settings`,a===b,'\n'+a.slice(0,900)+'\n'+b.slice(0,900));
-    const off=pa.filter((v,i)=>Math.abs(v-pb[i])>40).length/pa.length;ok(`${name} ${m}: picture is the same after settings`,off<.03,off);await p.evaluate(()=>{document.getElementById('play').click()});await run(1)}
+    await p.click('#optBtn');await tab('view');ok(`${name} ${at}: View shows your own match`,!await p.evaluate(()=>G.on));if(at==='fight on yard'){await p.evaluate(()=>{document.getElementById('zoom').value=55;document.getElementById('zoom').dispatchEvent(new Event('input'))});await snap('paused-zoom');await p.evaluate(()=>G.reset())}
+    await tab('aim');await run(6);await tab('view');ok(`${name} ${at}: back to the match for View`,!await p.evaluate(()=>G.on));await tab('buttons');await run(3);await p.click('#odone');
+    const pb=await pic(),b=await p.evaluate(()=>G.s);ok(`${name} ${at}: match is the same after settings`,a===b,'\n'+a.slice(0,900)+'\n'+b.slice(0,900));
+    const off=pa.filter((v,i)=>Math.abs(v-pb[i])>40).length/pa.length;ok(`${name} ${at}: picture is the same after settings`,off<.03,off);await p.evaluate(()=>{document.getElementById('play').click()});await run(1)}
   // move my buttons returns to the panel
   await p.evaluate(()=>document.getElementById('pause').click());await p.click('#optBtn');await tab('buttons');await p.click('#adjBtn');ok(name+' move my buttons hides the panel',await p.locator('#opts').isHidden());await p.click('#adjDone');ok(name+' then brings it back',await p.locator('#opts').isVisible());
   await c.close()}));
