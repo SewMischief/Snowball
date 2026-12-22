@@ -145,6 +145,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
  #opts .pr,#prac .pr{margin:3px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 8px}#opts .pr small{display:none}
 }
 @media (max-height:900px){.playrow{position:sticky;bottom:-16px;background:linear-gradient(rgba(255,250,240,0),#fffaf0 30%);padding:10px 0 6px;margin:0;z-index:2}}
+#tiltMsg{display:block!important}#tiltRow[hidden]{display:none!important}#opts [data-o=tilt]{flex-wrap:nowrap;flex:none}
 #recenter{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 124px);width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94);font-size:24px}#recenter[hidden]{display:none}
 
 /* ---- clean & compact UI ---- */
@@ -228,7 +229,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div id="score"><span class="tm" id="t0"><i></i><b class="n" id="s0">0</b></span><span class="tm" id="t1"><i></i><b class="n" id="s1">0</b></span><span id="clock">1:00</span><span class="tm" id="t2"><i></i><b class="n" id="s2">0</b></span><span class="tm" id="t3"><i></i><b class="n" id="s3">0</b></span></div>
   <button id="pause" aria-label="Pause"><i></i><i></i></button>
   <button id="emo" aria-label="Picture emotes">😊</button><div id="emoTray" hidden></div><div id="perk" hidden></div>
-  <button id="recenter" aria-label="Re-center gyro" hidden>🎯</button>
+  <button id="recenter" aria-label="Reset tilt" hidden>🎯</button>
   <button id="gear" aria-label="Practice settings" hidden>⚙</button>
   <div id="stick"><div id="knob"></div></div>
   <div id="ammo"><span></span><span></span><span></span><span></span><span></span></div>
@@ -260,7 +261,8 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div class="pr"><span>Aiming<small>How much the game helps your throws</small></span><div data-o="aim"><button>🎯 All me</button><button>🤏 A nudge</button><button>🧲 Helper elf</button></div></div>
   <div class="pr"><span>Throw power<small>Hold to charge, or always a good strong toss</small></span><div data-o="power"><button>⏳ Hold to charge</button><button>💪 Always strong</button></div></div>
   <div class="pr"><span>Game speed<small>Cozy is gentler, Zippy is a blizzard</small></span><div data-o="speed"><button>🐢 Cozy</button><button>❄ Normal</button><button>🐇 Zippy</button></div></div>
-  <div class="pr"><span>Gyro aim<small>Turn or tilt the iPad to look and aim. Tap 🎯 Re-center to face forward again.</small><small id="gyroMsg" style="color:#c8402f;opacity:1"></small></span><div data-o="gyro"><button>Off</button><button>Gentle</button><button>Strong</button></div></div>
+  <div class="pr"><span>Tilt controls<small>Aim: turn to look, tip to throw near or far. Steer: lean to run. Tap 🎯 in the game to reset.</small><small id="tiltMsg" style="color:#c8402f;opacity:1"></small></span><div data-o="tilt"><button>Off</button><button>🎯 Aim</button><button>🛷 Steer</button><button>✨ Both</button></div></div>
+  <div class="pr" id="tiltRow" hidden><span>Tilt strength</span><div data-o="tiltK"><button>Gentle</button><button>Normal</button><button>Strong</button></div></div>
   <div class="pr"><span>Look &amp; turn speed</span><div data-o="look"><button>Slow</button><button>Normal</button><button>Fast</button></div></div>
   <div class="pr"><span>Move stick<small>Pops up under your thumb, or stays put</small></span><div data-o="stick"><button>🫧 Floating</button><button>📌 Fixed</button></div></div>
   <div class="pr"><span>Flick up to hop, down to duck</span><div data-o="flick"><button>Off</button><button>On</button></div></div>
@@ -898,9 +900,9 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={face:0,tilt:0,tiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
+let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false;if(OPT.gyro){OPT.tilt=1;OPT.tiltK=OPT.gyro===2?2:0}delete OPT.gyro;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*innerWidth)+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
 const PR_RATE=[1.8,1.1,.55],PR_AIM=[2.8,1.4,.6],PR_SPD=[.7,1,1.4];
@@ -1598,9 +1600,9 @@ function updFloat(){for(const f of fts){f.life-=1/60;f.p.y+=.012;pv.copy(f.p).pr
 /* ---------- main loop ---------- */
 let menuT=0;
 function playerInput(){
-  let jx=joy.dx,jy=joy.dy;
+  let jx=joy.dx,jy=joy.dy;if(joy.id===null){jx=TILT.jx;jy=TILT.jy}
   if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
-  gyroStep();if(OPT.face&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
+  if(OPT.face&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
   const mag=Math.min(1,Math.hypot(jx,jy));
   if(mag<.15){player.mx=player.mz=0}
   else{const F=[Math.sin(camYaw),Math.cos(camYaw)],R=[-Math.cos(camYaw),Math.sin(camYaw)];
@@ -1628,6 +1630,7 @@ function update(){
     playTime+=STEP;
     if(mode==='chaos')chaosStep();
     if(mode==='war')warStep();
+    tiltStep();
     if(player.state==='up'&&!player.leaving)playerInput();else if(player.leaving&&mode==='street'){player.mx=player.mz=0;leaveStep(player)}else{player.mx=player.mz=0}
     for(const c of npcs)aiThink(c);
     if(chars.some(c=>c.gone)){for(const c of chars)if(c.gone)writeKid(c.kid,true);chars=chars.filter(c=>!c.gone);npcs=npcs.filter(c=>!c.gone)}
@@ -1899,22 +1902,42 @@ function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stT').textContent=C.
 $('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say('Sgt. Sprinkles: Let it snow, troops!','#c8402f')});
 campUI();
 
-/* ---------- gyro aiming: turn the device to look, tilt it to aim nearer or farther ---------- */
-const GY={on:false,yr:0,pr:0,got:false};
-function gyroListen(){if(GY.on)return;GY.on=true;addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r||r.beta==null)return;GY.got=true;
-  const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);
-  if(ang===90){GY.yr=-r.beta;GY.pr=-r.gamma}else if(ang===270||ang===-90){GY.yr=r.beta;GY.pr=r.gamma}else{GY.yr=r.gamma;GY.pr=r.beta}})}
-function gyroStep(){if(!OPT.gyro||!GY.got||state!=='play')return;const k=[0,.6,1.2][OPT.gyro];
-  const y=Math.abs(GY.yr)>3?GY.yr:0,p=Math.abs(GY.pr)>4?GY.pr:0;camYaw+=y*Math.PI/180*STEP*k;aimDist=clamp(aimDist+p*STEP*.25*k,6,42)}
-function gyroAsk(){const msg=t=>{$('gyroMsg').textContent=t?' '+t:''};msg('');
-  const go=()=>{gyroListen();setTimeout(()=>{if(OPT.gyro&&!GY.got)msg('No motion data here. This viewer may block motion sensors. It will work once the game has its own web page.')},1500)};
-  const DM=window.DeviceMotionEvent;if(!DM){msg('This device has no motion sensors.');return}
-  if(typeof DM.requestPermission==='function')DM.requestPermission().then(r=>{if(r==='granted')go();else msg('Motion access was turned down. This viewer may block it. It will work once the game has its own web page.')}).catch(()=>msg('Motion sensors are blocked in this viewer. It will work once the game has its own web page.'));else go()}
-$('recenter').addEventListener('click',e=>{e.stopPropagation();camYaw=player.a;aimDist=13;sfx.scoop()});
+/* ---------- tilt controls: turn the device to look, tip it to aim nearer or farther, lean it to run ---------- */
+// rotationRate alpha/beta/gamma are the device's own x/y/z axes (deviceorientation's alpha/beta/gamma are z/x/y).
+const TILT={on:false,got:false,up:null,ev:0,yaw:0,pit:0,last:0,wait:0,zero:null,jx:0,jy:0};
+const TILT_TURN=[1,1.8,2.8],TILT_DIST=[.7,1.2,1.8],TILT_FULL=[26,18,12],DEG=Math.PI/180;
+// how far the picture is turned on the device, so tilting always matches what you see
+function tiltAxes(){const a=typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0,c=Math.cos(a*DEG),s=Math.sin(a*DEG);return{a,right:[c,-s,0],up:[s,c,0]}}
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function tiltListen(){if(TILT.on)return;TILT.on=true;
+  addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const b=e.beta*DEG,g=e.gamma*DEG;TILT.got=true;TILT.up=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)]});
+  addEventListener('devicemotion',e=>{const r=e.rotationRate;if(!r||r.alpha==null||!TILT.up)return;const dt=Math.min(.1,(e.timeStamp-TILT.ev)/1000);TILT.ev=e.timeStamp;
+    const w=[r.alpha,r.beta,r.gamma],calm=v=>v*Math.min(1,Math.abs(v)/3);TILT.yaw+=calm(dot3(w,TILT.up))*dt;TILT.pit+=calm(dot3(w,tiltAxes().right))*dt})}
+// runs every game step; the way you hold the device when play starts (or resumes) counts as level
+function tiltStep(){const now=performance.now(),yaw=TILT.yaw,pit=TILT.pit;TILT.yaw=TILT.pit=0;
+  if(!OPT.tilt||!TILT.got){TILT.jx=TILT.jy=0;return}
+  if(now-TILT.last>600)tiltLevel();TILT.last=now;
+  const k=OPT.tiltK,ax=tiltAxes(),side=Math.asin(clamp(-dot3(TILT.up,ax.right),-1,1))/DEG,tip=Math.atan2(dot3(TILT.up,ax.up),TILT.up[2])/DEG;
+  if(TILT.zero&&TILT.zero.a!==ax.a)tiltLevel();
+  if(!TILT.zero){TILT.jx=TILT.jy=0;if((TILT.wait-=STEP)<=0)TILT.zero={a:ax.a,side,tip};return}
+  if(OPT.tilt&1)camYaw+=yaw*DEG*TILT_TURN[k];
+  if(OPT.tilt===1)aimDist=clamp(aimDist+pit*TILT_DIST[k],6,42);
+  if(OPT.tilt&2){const x=side-TILT.zero.side,y=((tip-TILT.zero.tip+540)%360+360)%360-180,m=Math.hypot(x,y),v=m<4?0:Math.min(1,(m-4)/(TILT_FULL[k]-4))/m;
+    TILT.jx+=(x*v-TILT.jx)*.25;TILT.jy+=(y*v-TILT.jy)*.25;
+    // steering on its own also swings the view round gently, so leaning feels like a sled
+    if(OPT.tilt===2&&!OPT.face&&!holding&&joy.id===null)camYaw-=TILT.jx*STEP*1.2}
+  else TILT.jx=TILT.jy=0}
+function tiltLevel(){TILT.zero=null;TILT.wait=.35}
+function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play')say(t,'#c8402f')};$('tiltMsg').textContent='';
+  const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent;if(!DM||!DO){msg('This device has no motion sensors.');return}
+  const go=()=>{tiltListen();setTimeout(()=>{if(OPT.tilt&&!TILT.got)msg('No tilt data from this device.')},1500)};
+  if(typeof DM.requestPermission!=='function'){go();return}
+  Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt needs motion access. Tap 🎯 to ask again.'))}
+$('recenter').addEventListener('click',e=>{e.stopPropagation();sfx.scoop();if(!TILT.got){tiltAsk();return}tiltLevel();if(OPT.tilt&1){camYaw=player.a;aimDist=13}});
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const k in OPT){const g=document.querySelector('#opts [data-o='+k+']');if(g)[...g.children].forEach((b,i)=>b.classList.toggle('on',i===OPT[k]))}
-  document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
+  document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=$('tiltRow').hidden=!OPT.tilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='tilt'&&OPT.tilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
 $('optBtn').addEventListener('click',()=>{$('opts').hidden=false});$('odone').addEventListener('click',()=>{$('opts').hidden=true});
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI()});
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
@@ -1942,7 +1965,7 @@ document.querySelectorAll('.ov>.card:not(.home):not(.pick)').forEach(card=>{cons
   const up=()=>{if(!d)return;d=null;card.classList.remove('lift');PANELS[id]=pos;saveLS('sbPanels',PANELS)};bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   bar.addEventListener('dblclick',()=>{pos.x=pos.y=0;put();PANELS[id]=pos;saveLS('sbPanels',PANELS)})});
 for(const ov of['menu','over']){const o=$(ov);for(let k=0;k<14;k++){const f=document.createElement('span');f.className='flake';f.textContent=k%3?'❄':'❅';f.style.left=(k/14*100+Math.random()*6)+'%';f.style.fontSize=(14+Math.random()*18)+'px';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.opacity=.5+Math.random()*.5;o.prepend(f)}}
-optUI();if(OPT.gyro){const once=()=>{removeEventListener('pointerdown',once,true);gyroAsk()};addEventListener('pointerdown',once,true)}
+optUI();if(OPT.tilt)addEventListener('click',()=>{if(OPT.tilt&&!TILT.on)tiltAsk()},{capture:true,once:true}); // iOS only asks from a finished tap
 /* ---------- the free update: golden snowballs, hot cocoa, fort stacks, snow angels, picture emotes, stickers, King of the Trampoline, evening rounds ---------- */
 // sticker book (also brings over any stickers earned in Block Party Blizzard on this device)
 const STK=[['first','❄️','First Splat','Hit someone with a snowball'],['streak','🎩','Hat Trick','Hit 3 in a row without a miss'],['golden','🌟','Golden Arm','Land a golden snowball'],
