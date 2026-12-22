@@ -105,6 +105,8 @@ body.adjusting .lift{animation:none;outline-color:#fff}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
 #adjBar[hidden]{display:none}#adjBar button{min-height:42px;padding:6px 14px;font-size:16px}
 #opts{z-index:11}#opts .card{max-width:600px;padding:18px 20px}#opts .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700;text-align:left}#opts .pr div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#opts button{min-height:40px;padding:6px 11px;font-size:15px}
+#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:26px;text-align:center}#opts .zm input{width:200px;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
+body.peek #menu{visibility:hidden}body.peek #opts,body.peek #opts .card{background:none;box-shadow:none;border-color:transparent}body.peek #opts .card>*{visibility:hidden}body.peek #opts .zm{visibility:visible;background:#fffaf0;border-radius:99px;padding:0 12px}
 #opts .pr small{display:block;font-weight:400;font-size:13px;opacity:.7}
 .flake{position:absolute;top:-30px;color:#fff;font-size:22px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(120,170,220,.6)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -173,7 +175,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .pbar .grip{display:block;width:36px;height:5px;margin:5px auto 0;padding:0;border-radius:9px;background:#e6d3b3}
 .pbar .fold{position:absolute;top:-2px;left:calc(50% + 0px);display:none}
 .ov>.card:not(.home):not(.pick){position:relative;padding-top:20px}
-#opts .card,#prac .card{max-width:470px;padding:18px 16px 14px}#opts .pr,#prac .pr{margin:5px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
+#opts .card,#prac .card{max-width:470px;padding:18px 16px 14px}#opts .card{max-width:540px}#opts .pr,#prac .pr{margin:5px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
 #opts .pr small{font-size:11.5px}#opts h2{font-size:20px}
 #story .card{max-width:480px}#story h1{font-size:28px}#story p{font-size:15px}
 #over .card{max-width:380px}#over h1{font-size:30px}.rank div{font-size:16px;padding:7px 12px}
@@ -258,6 +260,8 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 <div class="ov" id="opts" hidden><div class="card">
   <h2 style="margin:0 0 4px">⚙ Cozy Controls</h2>
   <p class="small" style="margin:0 0 8px">Make it feel just right. Settings stay snug for next time.</p>
+  <div class="pr"><span>Zoom<small>Slide right for bigger dwarves</small></span><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div>
+  <div class="pr"><span>FOV <b id="fovN"></b><small>Slide left to lower it</small></span><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div>
   <div class="pr"><span>Button layout<small>Quick thumb: Scoop hugs Throw, slide from Scoop onto Throw, and an empty Throw tap reloads. Great on phones!</small></span><div data-o="layout"><button>🎮 Classic</button><button>👍 Quick thumb</button></div></div>
   <div class="pr"><span>Aim follows<small>Where I face: aim turns with your dwarf. Hold Throw to fine-tune.</small></span><div data-o="face"><button>👀 Camera</button><button>🧭 Where I face</button></div></div>
   <div class="pr"><span>Aiming<small>How much the game helps your throws</small></span><div data-o="aim"><button>🎯 All me</button><button>🤏 A nudge</button><button>🧲 Helper elf</button></div></div>
@@ -710,7 +714,7 @@ function setMap(name){if(curMap===name)return;curMap=name;const W=WORLDS[name];M
 /* ---------- Snowy Street: a narrow alley with buried cars, cross streets and snow plows ---------- */
 trees.length=walls.length=forts.length=ponds.length=ramps.length=tramps.length=0;
 const G_ALLEY=new T.Group();__add(G_ALLEY);scene.add=(...o)=>{G_ALLEY.add(...o);return scene};
-const MOUNDS=[],MOUND0=[],DOORS=[],XSTREETS=[-30,0,30],AW=9;
+const AHOUSES=[],MOUNDS=[],MOUND0=[],DOORS=[],XSTREETS=[-30,0,30],AW=9;
 const moundGeo=new T.SphereGeometry(1,18,9,0,Math.PI*2,0,Math.PI/2),moundMat=lam({color:'#ffffff'});
 function addMound(x,z,r,h){const m=new T.Mesh(moundGeo,moundMat);m.position.set(x,-.02,z);m.scale.set(r,h,r);m.castShadow=true;m.receiveShadow=true;G_ALLEY.add(m);const o={x,z,r,h,m};MOUNDS.push(o);return o}
 function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqrt(1-(d/o.r)**2):0}
@@ -736,7 +740,7 @@ function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqr
   // team houses at each end of the alley
   for(const[sz,t]of[[1,0],[-1,1]]){const col=TEAMS[t].col,L=[[new T.BoxGeometry(2*AW+14,9,6).translate(0,4.5,0),'#f0dcb4'],[new T.BoxGeometry(2*AW+15,.5,6.6).translate(0,9.2,0),'#ffffff'],
       [new T.BoxGeometry(3.2,3,.2).translate(0,1.5,-sz*3.05),col],[new T.BoxGeometry(3.6,.3,.6).translate(0,3.15,-sz*3.2),'#ffffff'],[new T.BoxGeometry(5,.6,1).translate(0,5,-sz*3.2),col]];
-    mesh(L,0,sz*64,0);walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false});
+    {const m=mesh(L,0,sz*64,0);m.userData.dyn=true;AHOUSES.push({m,x:0,z:sz*64,hx:AW+7.5,hz:3.3,h:9.5})}walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false});
     mesh([[new T.CircleGeometry(3.4,24).rotateX(-Math.PI/2).translate(0,.03,0),col]],0,sz*55,0,{noInk:true});
     for(const dx of[-4,4])mesh([[new T.CylinderGeometry(.07,.07,3,6).translate(0,1.5,0),'#6b4a2e'],[new T.BoxGeometry(1.2,.75,.05).translate(.6,2.6,0),col]],dx,sz*58,0)}
   // cross streets: closed off with barricades a little way out, plows come through the gap
@@ -906,7 +910,7 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={zoom:0,fov:100,face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*innerWidth)+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
@@ -930,7 +934,10 @@ function momFor(c){let bd=1e9,door=null;for(const d of CDOORS){const q=Math.hypo
   M.on=true;M.kid=c;M.state='chase';M.t=M.y=M.blk=M.over=0;M.x=door[0];M.z=door[1];M.door=door;M.g.visible=true;M.g.position.set(M.x,0,M.z);M.said=0;c.mom=M;
   momSay(M,c===player?'Mom: Come here, you!':'Mom: '+MOMSAY[Math.floor(Math.random()*MOMSAY.length)]);if(c===player){tone(330,660,.25,.12,'triangle');floatText(c.pts[0].clone().add(new V(0,1.6,0)),'Uh oh! Mom\'s coming! Run!','#2f6fd0')}}
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
-function houseFade(){if(curMap!=='chaos')return;const cp=cam.position;for(const h of CHOUSES){const hide=seg2box(player.x,player.z,cp.x,cp.z,h);for(const m of h.hs)m.visible=!hide}}
+function houseFade(){const cp=cam.position;
+  // Street Fight: hide an end house while it blocks the view of your dwarf (only the part of the view below its roof counts)
+  if(curMap==='alley'){for(const h of AHOUSES){const y=player.y+.3,k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}return}
+  if(curMap!=='chaos')return;for(const h of CHOUSES){const hide=seg2box(player.x,player.z,cp.x,cp.z,h);for(const m of h.hs)m.visible=!hide}}
 // moms only speak up when they are after you or close by, so their words don't cover the screen
 function momSay(M,s){if(M.kid===player||Math.hypot(M.x-player.x,M.z-player.z)<9)floatText(new V(M.x,2.9,M.z),s,'#c8402f')}
 function momsReset(){for(const M of moms){M.on=false;M.g.visible=false;M.kid=null}}
@@ -1643,7 +1650,7 @@ function updTip(){
   tipEl.style.opacity=s?1:0;if(s)tipEl.textContent=s;
 }
 const pv=new V();
-function updFloat(){for(const f of fts){f.life-=1/60;f.p.y+=.012;pv.copy(f.p).project(cam);f.d.style.left=((pv.x+1)/2*innerWidth)+'px';f.d.style.top=((1-pv.y)/2*innerHeight)+'px';f.d.style.opacity=Math.min(1,f.life*2);f.d.style.display=pv.z>1?'none':'block';if(f.life<=0)f.d.remove()}
+function updFloat(){for(const f of fts){f.life-=1/60;f.p.y+=.012;pv.copy(f.p).project(cam);f.d.style.left=((pv.x+1)/2*innerWidth)+'px';{const y=(1-pv.y)/2*innerHeight;f.d.style.top=(y>0?Math.max(66,y):y)+'px'};f.d.style.opacity=Math.min(1,f.life*2);f.d.style.display=pv.z>1?'none':'block';if(f.life<=0)f.d.remove()}
   for(let i=fts.length-1;i>=0;i--)if(fts[i].life<=0)fts.splice(i,1)}
 
 /* ---------- main loop ---------- */
@@ -1704,17 +1711,28 @@ function update(){
 }
 const camTarget=new V(),camPos=new V();
 let camDt=1/60;
+// Zoom: the camera moves in while the FOV widens, so dwarves get up to 2.6x bigger but you still see most of the yard.
+// The FOV slider lowers that automatic FOV (down to 28); the camera backs up to match, so dwarves stay the same size
+const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null,ringCap=1;
+const fovAt=(z,low)=>{const auto=FOV0+22*z;return auto-(auto-28)*low};
+function zoomView(){const want=state==='menu'?0:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
+  // while you hold Throw, a lowered FOV widens just enough to keep the aim ring on screen
+  if(holding&&state==='play'){if(pv.copy(aimGoal).project(cam).y>.84)ringCap=Math.max(0,ringCap-camDt*3)}else ringCap=Math.min(1,ringCap+camDt*1.5);
+  const lw=state==='menu'?0:(1-OPT.fov/100)*ringCap;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
+  const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+  return{dist:DIST0*halfTan(FOV0)/halfTan(fov)/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
 function placeCamera(){
+  const zv=zoomView();
   const p=state==='menu'?new V(0,0,0):player.state==='up'?new V(player.x,player.y,player.z):player.pts[2].clone().setY(0);
-  {const ah=Math.min(aimDist*.4,9);camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
+  {const ah=Math.min(aimDist*.4,9)*zv.ahead;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
   if(CC){
     if(state==='menu'){CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(0,3,0,true);CC.rotateTo(menuT*.05,.95,true);CC.dollyTo(45,true);CC.colliderMeshes=[]}
-    else{CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar,true);CC.dollyTo(46,true);
+    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar,true);CC.dollyTo(zv.dist,true);
       CC.colliderMeshes=[]}
     CC.update(camDt);
   }else{
     if(state==='menu'){const a=menuT*.06;cam.position.set(Math.sin(a)*20,7,Math.cos(a)*20);cam.lookAt(0,2,0);return}
-    const F=new V(Math.sin(camYaw),0,Math.cos(camYaw)),D=27;
+    const F=new V(Math.sin(camYaw),0,Math.cos(camYaw)),D=27*zv.dist/DIST0;
     camPos.copy(camTarget).addScaledVector(F,-Math.sin(camPolar)*D);camPos.y+=Math.cos(camPolar)*D;
     cam.position.lerp(camPos,.3);cam.lookAt(camTarget);
   }
@@ -1974,8 +1992,12 @@ function gyroAsk(){const msg=t=>{$('gyroMsg').textContent=t?' '+t:''};msg('');
 $('recenter').addEventListener('click',e=>{e.stopPropagation();camYaw=player.a;aimDist=13;sfx.scoop()});
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const k in OPT){const g=document.querySelector('#opts [data-o='+k+']');if(g)[...g.children].forEach((b,i)=>b.classList.toggle('on',i===OPT[k]))}
-  document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;fovUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
+function fovUI(){$('fovN').textContent=Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'}
+for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;fovUI();saveLS('sbOpts',OPT)});
+// while a slider is held mid-game, the rest of the card hides so you can watch your dwarf grow
+for(const k of['zoom','fov'])$(k).addEventListener('pointerdown',()=>{if(state!=='menu')document.body.classList.add('peek')});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>document.body.classList.remove('peek'));
 $('optBtn').addEventListener('click',()=>{$('opts').hidden=false});$('odone').addEventListener('click',()=>{$('opts').hidden=true});
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI()});
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
