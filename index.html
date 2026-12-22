@@ -87,6 +87,7 @@ button:active{transform:scale(.97) translateY(2px)}
 
 :root{--bs:1}
 .btn,#stick,#ammo{scale:var(--bs)}#bThrow,#bScoop,#bJump,#ammo{transform-origin:100% 100%}#stick{transform-origin:0 100%}
+body.lefty #bThrow,body.lefty #bScoop,body.lefty #bJump,body.lefty #ammo{transform-origin:0 100%}body.lefty #stick{transform-origin:100% 100%}
 body.lefty #bThrow{right:auto;left:max(26px,env(safe-area-inset-left))}
 body.lefty #bScoop{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 136px)}
 body.lefty #bJump{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 22px)}
@@ -104,10 +105,8 @@ body.adjusting .lift{animation:none;outline-color:#fff}
 @keyframes wiggle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
 #adjBar[hidden]{display:none}#adjBar button{min-height:42px;padding:6px 14px;font-size:16px}
-#opts{z-index:11}#opts .card{max-width:600px;padding:18px 20px}#opts .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700;text-align:left}#opts .pr div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#opts button{min-height:40px;padding:6px 11px;font-size:15px}
-#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:26px;text-align:center}#opts .zm input{width:200px;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
-body.peek #menu{visibility:hidden}body.peek #opts,body.peek #opts .card{background:none;box-shadow:none;border-color:transparent}body.peek #opts .card>*{visibility:hidden}body.peek #opts .zm{visibility:visible;background:#fffaf0;border-radius:99px;padding:0 12px}
-#opts .pr small{display:block;font-weight:400;font-size:13px;opacity:.7}
+#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:28px;text-align:center}#opts .zm input{flex:1;min-width:0;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
+
 .flake{position:absolute;top:-30px;color:#fff;font-size:22px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(120,170,220,.6)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.flake,body.adjusting .btn{animation:none}}
@@ -144,7 +143,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
  h1{font-size:24px}p{font-size:13px;margin:2px 0 6px}.small{font-size:12px;margin:4px 0 0}
  button{min-height:34px;font-size:14px;padding:5px 11px;border-radius:14px}button.go{font-size:19px;padding:7px 26px}.row{margin:4px 0;gap:6px}
  .card{padding:10px 14px 12px;border-radius:22px}
- #opts .pr,#prac .pr{margin:3px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 8px}#opts .pr small{display:none}
+ #prac .pr{margin:3px 0;font-size:14px}#prac button{min-height:32px;font-size:13px;padding:4px 8px}
 }
 @media (max-height:900px){.playrow{position:sticky;bottom:-16px;background:linear-gradient(rgba(255,250,240,0),#fffaf0 30%);padding:10px 0 6px;margin:0;z-index:2}}
 #recenter{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 124px);width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94);font-size:24px}#recenter[hidden]{display:none}
@@ -175,8 +174,32 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .pbar .grip{display:block;width:36px;height:5px;margin:5px auto 0;padding:0;border-radius:9px;background:#e6d3b3}
 .pbar .fold{position:absolute;top:-2px;left:calc(50% + 0px);display:none}
 .ov>.card:not(.home):not(.pick){position:relative;padding-top:20px}
-#opts .card,#prac .card{max-width:470px;padding:18px 16px 14px}#opts .card{max-width:540px}#opts .pr,#prac .pr{margin:5px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
-#opts .pr small{font-size:11.5px}#opts h2{font-size:20px}
+#prac .card{max-width:470px;padding:18px 16px 14px}#prac .pr{margin:5px 0;font-size:14px}#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
+/* ---- Cozy Controls: a side panel, so the game stays in view and shows what each setting does ---- */
+:root{--pw:min(340px,44vw)}@media (orientation:portrait){:root{--pw:min(340px,62vw)}}
+#opts{z-index:11;background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding-right:max(12px,env(safe-area-inset-right))}
+#opts .card{pointer-events:auto;position:relative;width:var(--pw);padding:14px;text-align:left}
+#opts h2{font-size:21px;margin:4px 40px 12px 2px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+#tabs button{padding:6px 0;font-size:14px;border-radius:15px;background:#f6e6cc}#tabs b{display:block;font-size:21px;line-height:1.15}
+#opts #tabs button.on,#opts .ch button.on{background:#c8402f;color:#fff;box-shadow:0 3px 0 #8a2519}
+.set{margin-top:6px;border-radius:16px;background:#fbf0dd;border:3px solid transparent}.set[hidden]{display:none}
+.set.open{border-color:#e2a23b;padding-bottom:11px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 11px;font-size:16px;text-align:left;background:none;box-shadow:none}
+.sh em{font-style:normal;font-weight:500;color:#85532f;text-align:right}.sh em::after{content:" ▾"}.sh.act em::after{content:" ›"}.open .sh em{visibility:hidden}
+.sb{display:none;padding:0 11px}.open .sb{display:block}
+.sb p{margin:-4px 0 9px;font-size:14px;line-height:1.3}
+.sb .ch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sb .ch button{padding:6px 2px;min-height:42px;font-size:14px;line-height:1.1;background:#fffaf0}
+#fsTip{margin:0;padding:0 11px 10px;font-size:14px;line-height:1.3}
+@media (max-height:560px){#opts .card{padding:9px}#opts h2{display:none}#opts .corner{top:11px;right:8px;width:34px;height:34px}#tabs{margin:0 40px 4px 0;gap:4px}#tabs button{font-size:12px;padding:3px 0}#tabs b{font-size:16px}
+ .set{margin-top:3px;border-width:2px;border-radius:13px}.set.open{padding-bottom:7px}.sh{min-height:33px;font-size:14px;padding:2px 9px}.sb{padding:0 9px}.sb p{font-size:12.5px;margin:-3px 0 6px}.sb .ch button{min-height:36px;font-size:13px}#opts .zm input{height:32px}}
+/* while the panel is open, the stick and buttons squeeze into the space beside it */
+body.tune #menu{visibility:hidden}body.tune #hud{right:calc(var(--pw) + 10px)}
+body.tune #pause,body.tune #emo,body.tune #emoTray,body.tune #gear,body.tune #tip,body.tune #banner{display:none}
+body.tune #recenter{right:12px}
+body.stage #score,body.stage #obj,body.stage #perk{display:none}
+#finger{position:fixed;left:0;top:0;z-index:12;font-size:46px;line-height:1;pointer-events:none;transition:translate .22s ease-out,opacity .15s;opacity:0;filter:drop-shadow(0 2px 3px rgba(60,30,10,.4))}
+#tryMe{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);white-space:nowrap;background:rgba(74,46,28,.75);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px}body:not(.stage) #tryMe{display:none}
 #story .card{max-width:480px}#story h1{font-size:28px}#story p{font-size:15px}
 #over .card{max-width:380px}#over h1{font-size:30px}.rank div{font-size:16px;padding:7px 12px}
 #pready .card{max-width:340px}#pready h1{font-size:28px!important}#prGo{font-size:24px!important;padding:10px 40px!important}
@@ -242,6 +265,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div class="btn" id="bThrow"><i>❄</i>Throw<b id="tKnob"></b></div>
   <div id="banner"></div>
   <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini"></canvas></div>
+  <div id="tryMe">Watch, or try it yourself!</div>
   <div id="tip">Tap Scoop to make a snowball</div>
 </div>
 <div id="rot">Turn the iPad sideways</div>
@@ -257,24 +281,36 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div class="pr"><span>They move</span><div id="pmove"><button>Off</button><button>On</button></div></div>
   <div class="row"><button class="go" id="pdone">Go!</button></div>
 </div></div>
-<div class="ov" id="opts" hidden><div class="card">
-  <h2 style="margin:0 0 4px">⚙ Cozy Controls</h2>
-  <p class="small" style="margin:0 0 8px">Make it feel just right. Settings stay snug for next time.</p>
-  <div class="pr"><span>Zoom<small>Slide right for bigger dwarves</small></span><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div>
-  <div class="pr"><span>FOV <b id="fovN"></b><small>Slide left to lower it</small></span><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div>
-  <div class="pr"><span>Button layout<small>Quick thumb: Scoop hugs Throw, slide from Scoop onto Throw, and an empty Throw tap reloads. Great on phones!</small></span><div data-o="layout"><button>🎮 Classic</button><button>👍 Quick thumb</button></div></div>
-  <div class="pr"><span>Aim follows<small>Where I face: aim turns with your dwarf. Hold Throw to fine-tune.</small></span><div data-o="face"><button>👀 Camera</button><button>🧭 Where I face</button></div></div>
-  <div class="pr"><span>Aiming<small>How much the game helps your throws</small></span><div data-o="aim"><button>🎯 All me</button><button>🤏 A nudge</button><button>🧲 Helper elf</button></div></div>
-  <div class="pr"><span>Throw power<small>Hold to charge, or always a good strong toss</small></span><div data-o="power"><button>⏳ Hold to charge</button><button>💪 Always strong</button></div></div>
-  <div class="pr"><span>Game speed<small>Cozy is gentler, Zippy is a blizzard</small></span><div data-o="speed"><button>🐢 Cozy</button><button>❄ Normal</button><button>🐇 Zippy</button></div></div>
-  <div class="pr"><span>Gyro aim<small>Turn or tilt the iPad to look and aim. Tap 🎯 Re-center to face forward again.</small><small id="gyroMsg" style="color:#c8402f;opacity:1"></small></span><div data-o="gyro"><button>Off</button><button>Gentle</button><button>Strong</button></div></div>
-  <div class="pr"><span>Look &amp; turn speed</span><div data-o="look"><button>Slow</button><button>Normal</button><button>Fast</button></div></div>
-  <div class="pr"><span>Move stick<small>Pops up under your thumb, or stays put</small></span><div data-o="stick"><button>🫧 Floating</button><button>📌 Fixed</button></div></div>
-  <div class="pr"><span>Flick up to hop, down to duck</span><div data-o="flick"><button>Off</button><button>On</button></div></div>
-  <div class="pr"><span>Button size</span><div data-o="size"><button>Small</button><button>Medium</button><button>Big</button></div></div>
-  <div class="pr"><span>Which hand moves?<small>Swaps the stick and buttons</small></span><div data-o="hand"><button>🫲 Left thumb</button><button>🫱 Right thumb</button></div></div>
-  <div class="row"><button id="adjBtn">✥ Move my buttons</button><button id="oreset">↺ Reset all</button><button class="go" id="odone">Snow good!</button></div>
+<div class="ov" id="opts" hidden><div class="card side">
+  <button id="odone" class="corner" aria-label="Close">✕</button>
+  <h2>⚙ Cozy Controls</h2>
+  <div id="tabs"><button data-t="view"><b>👀</b>View</button><button data-t="aim"><b>🎯</b>Aim</button><button data-t="buttons"><b>🎮</b>Buttons</button><button data-t="game"><b>❄</b>Game</button></div>
+  <div data-tab="view">
+    <div class="set" data-k="zoom"><button class="sh"><span>Zoom</span><em></em></button><div class="sb"><p>Slide right to make everyone bigger.</p><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div></div>
+    <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>How wide the view is. Slide left to lower it.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
+    <div class="set" id="fsSet" hidden><button class="sh act" id="fsBtn"><span>Full screen</span><em>Off</em></button><p id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p></div>
+  </div>
+  <div data-tab="aim">
+    <div class="set" data-k="aim"><button class="sh"><span>Aiming help</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="aim"><button data-h="Throws go right where you point.">All me</button><button data-h="Aim close to someone and your throw bends to them.">A nudge</button><button data-h="Even a loose aim finds someone.">Helper elf</button></div></div></div>
+    <div class="set" data-k="power"><button class="sh"><span>Throw power</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="power"><button data-h="Hold Throw longer to throw harder and further.">Hold to charge</button><button data-h="Every throw is a strong one. No holding.">Always strong</button></div></div></div>
+    <div class="set" data-k="face"><button class="sh"><span>Aim follows</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="face"><button data-h="The view stays put. Drag the screen to turn it.">Camera</button><button data-h="The view turns with you as you run.">Where I face</button></div></div></div>
+    <div class="set" data-k="look"><button class="sh"><span>Turn speed</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="look"><button data-h="How fast the view turns when you drag.">Slow</button><button data-h="How fast the view turns when you drag.">Normal</button><button data-h="How fast the view turns when you drag.">Fast</button></div></div></div>
+    <div class="set" data-k="gyro"><button class="sh"><span>Gyro aim</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="gyro"><button data-h="Turn this on to aim by moving your device.">Off</button><button data-h="Turn or tilt your device to aim. Tap 🎯 to face forward again.">Gentle</button><button data-h="Turn or tilt your device to aim. Tap 🎯 to face forward again.">Strong</button></div><p id="gyroMsg" style="color:#c8402f;margin:8px 0 0"></p></div></div>
+  </div>
+  <div data-tab="buttons">
+    <div class="set" data-k="size"><button class="sh"><span>Button size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="size"><button data-h="Shrink or grow the stick and buttons.">Small</button><button data-h="Shrink or grow the stick and buttons.">Medium</button><button data-h="Shrink or grow the stick and buttons.">Big</button></div></div></div>
+    <div class="set" data-k="layout"><button class="sh"><span>Button layout</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="layout"><button data-h="Tap Scoop, then tap Throw.">Classic</button><button data-h="Slide from Scoop onto Throw. Tap an empty Throw to reload.">Quick thumb</button></div></div></div>
+    <div class="set" data-k="stick"><button class="sh"><span>Move stick</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="stick"><button data-h="The stick pops up where your thumb lands.">Floating</button><button data-h="The stick stays in one spot.">Fixed</button></div></div></div>
+    <div class="set" data-k="flick"><button class="sh"><span>Flick to hop and duck</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="flick"><button data-h="Flicks do nothing. Jump has its own button.">Off</button><button data-h="Flick the stick up to hop, down to duck.">On</button></div></div></div>
+    <div class="set" data-k="hand"><button class="sh"><span>Moving thumb</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="hand"><button data-h="Stick on the left, buttons on the right.">Left</button><button data-h="Stick on the right, buttons on the left.">Right</button></div></div></div>
+    <div class="set"><button class="sh act" id="adjBtn"><span>Move my buttons</span><em></em></button></div>
+  </div>
+  <div data-tab="game">
+    <div class="set" data-k="speed"><button class="sh"><span>Game speed</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="speed"><button data-h="Everything moves a little slower.">Cozy</button><button data-h="The regular pace.">Normal</button><button data-h="Everything moves a little faster.">Zippy</button></div></div></div>
+    <div class="set"><button class="sh act" id="oreset"><span>Reset all settings</span><em></em></button></div>
+  </div>
 </div></div>
+<div id="finger" aria-hidden="true"></div>
 <div id="adjBar" hidden>🧤 Drag the stick and buttons somewhere comfy <button id="adjReset">↺ Reset</button><button class="go" id="adjDone" style="font-size:18px;padding:6px 18px">Done</button></div>
 <div class="ov" id="pready" hidden><div class="card">
   <h1 style="font-size:40px">⛄ Practice Patch</h1>
@@ -306,8 +342,6 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
     <h1>Snowball<br>Showdown</h1>
     <button class="go" id="play">Play</button>
     <button class="link" id="pickBtn" hidden>New game</button>
-    <button class="link" id="fsBtn" hidden>⛶ Full screen</button>
-    <p class="small" id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p>
   </div>
 </div>
 <div class="ov" id="book" hidden><div class="card">
@@ -385,10 +419,10 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=inne
 addEventListener('resize',resize);resize();
 
 /* ---------- sound (made in code) ---------- */
-let ac=null;
+let ac=null,quiet=false; // quiet: the settings demo plays without sound
 function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
-function noise(dur,freq,vol){if(!ac)return;const n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;const g=ac.createGain();g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}
-function tone(f1,f2,dur,vol,type,delay){if(!ac)return;const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+function noise(dur,freq,vol){if(!ac||quiet)return;const n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;const g=ac.createGain();g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}
+function tone(f1,f2,dur,vol,type,delay){if(!ac||quiet)return;const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
 const sfx={throw(){noise(.12,1500,.1)},splat(v){noise(.16,700,.16*(v||1))},scoop(){noise(.25,300,.16)},
   hit(v){tone(320,110,.25,.25*(v||1),'triangle');noise(.18,500,.2*(v||1))},boing(){tone(240,560,.18,.1,'sine')},
   giggle(){[660,780,700,840].forEach((f,i)=>tone(f,f*1.05,.07,.06,'triangle',i*.07))}};
@@ -912,8 +946,8 @@ scene.add=__add;
 /* ---------- Practice: 1v1 with easy settings ---------- */
 const OPT0={zoom:0,fov:100,face:0,gyro:0,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
-function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*innerWidth)+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
+let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
+function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
 const PR_RATE=[1.8,1.1,.55],PR_AIM=[2.8,1.4,.6],PR_SPD=[.7,1,1.4];
 function pracSpot(team){return[team===0?0:0,team===0?PR.dist/2:-PR.dist/2]}
@@ -1482,7 +1516,7 @@ function onHit(c,ball,where){
     if(mode==='chaos'&&th.team>=0){c.hits=(c.hits||0)+1;c.lastHitBy=th.team;if(c.hits>=MOM_HITS&&!c.mom)momFor(c)}
     if(th===player){score[0]++;if(mode==='fight'||mode==='chaos')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war')myPts++;
       const msg=(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
-      floatText(P[0].clone().add(new V(0,1.6,0)),msg,'#c8402f');confetti(P[0],mult>1?26:14);sfx.hit(1);setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
+      floatText(P[0].clone().add(new V(0,1.6,0)),msg,'#c8402f');confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
     else if(v>.15){sfx.hit(v);if(v>.4)floatText(P[0].clone().add(new V(0,1.3,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#7a5a3c')}
     if(c.flag)dropFlag(c);c.state='down';c.wind=0;c.scoopT=0;
@@ -1523,12 +1557,13 @@ const joy={id:null,sx:0,sy:0,dx:0,dy:0},look={id:null,lx:0,ly:0};
 const keys={};
 addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=true;if(state!=='play')return;if(e.code==='Space')doJump();if(e.code==='KeyC')doDuck();if(e.code==='KeyE')doScoop();if(e.code==='KeyF'||e.code==='Enter')throwDown()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF'||e.code==='Enter')throwUp()});
+function stickAt(x,y){const r=stick.offsetWidth/2;stick.style.left=(x-r)+'px';stick.style.top=(y-r)+'px';stick.style.right='auto';stick.style.bottom='auto';stick.style.opacity='1'}
 function stickHome(){stick.style.left='';stick.style.top='';stick.style.right='';stick.style.bottom='';stick.style.opacity='.6';knob.style.transform='';placeEl('stick')}
 stickHome();
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();au();if(state!=='play'||adjusting)return;
   if((OPT.hand?e.clientX>innerWidth*.55:e.clientX<innerWidth*.45)&&joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.dx=joy.dy=0;joy.h=[{t:performance.now(),y:e.clientY}];
-    if(OPT.stick){const b=stick.getBoundingClientRect();joy.sx=b.left+b.width/2;joy.sy=b.top+b.height/2;stick.style.opacity='1'}else{const r=stick.offsetWidth/2;stick.style.left=(e.clientX-r)+'px';stick.style.top=(e.clientY-r)+'px';stick.style.right='auto';stick.style.bottom='auto';stick.style.opacity='1'}}
+    if(OPT.stick){const b=stick.getBoundingClientRect();joy.sx=b.left+b.width/2;joy.sy=b.top+b.height/2;stick.style.opacity='1'}else stickAt(e.clientX,e.clientY)}
   else if(look.id===null){look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -1608,7 +1643,7 @@ function fire(fast,pw){
   let to;
   if(assist&&assist.state==='up'){const d=Math.hypot(assist.x-player.x,assist.z-player.z),t=myFlightT(d,pw);to=new V(assist.x+assist.vx*t*.6,assist.y+.82,assist.z+assist.vz*t*.6)}
   else to=new V(aimSpot.x,groundAt(aimSpot.x,aimSpot.z,99)+.8,aimSpot.z);
-  {const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz),sp=throwWobble(pw)*(mode==='practice'&&!PR.help?1.2:1),a=Math.atan2(dx,dz)+rnd(-sp,sp)+rnd(-sp,sp)*.5,dd=d*(1+rnd(-1,1)*(.05+.05*pw));to.x=from.x+Math.sin(a)*dd;to.z=from.z+Math.cos(a)*dd;to.y+=rnd(-.25,.25)*(.5+pw*.5)}
+  {const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz),sp=(stage&&stage.auto?0:throwWobble(pw))*(mode==='practice'&&!PR.help?1.2:1),a=Math.atan2(dx,dz)+rnd(-sp,sp)+rnd(-sp,sp)*.5,dd=d*(1+rnd(-1,1)*(sp?.05+.05*pw:0));to.x=from.x+Math.sin(a)*dd;to.z=from.z+Math.cos(a)*dd;to.y+=rnd(-.25,.25)*(.5+pw*.5)}
   if(player.flag){const d=Math.hypot(to.x-player.x,to.z-player.z),w=1+d*.14;to.x+=rnd(-w,w);to.z+=rnd(-w,w);to.y+=rnd(-.4,.6)}
   throwBall(player,ballistic(from,to,pw,myFlightT),pw>=1,pw);tipDone.throw=true;if(fast)tipDone.fast=true;
 }
@@ -1682,7 +1717,8 @@ function treeLOD(){if(++treeLOD.k<15)return;treeLOD.k=0;const cx=cam.position.x,
 treeLOD.k=0;
 function update(){
   treeLOD();
-  if(state==='play'){
+  if(stage)stageStep();
+  else if(state==='play'){
     playTime+=STEP;
     if(mode==='chaos')chaosStep();
     if(mode==='war')warStep();
@@ -1721,7 +1757,13 @@ function zoomView(){const want=state==='menu'?0:OPT.zoom/100;zoomNow=zoomNow===n
   const lw=state==='menu'?0:(1-OPT.fov/100)*ringCap;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
   const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   return{dist:DIST0*halfTan(FOV0)/halfTan(fov)/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
+// with the settings panel open, slide the picture over so your dwarf stands in the middle of the free part
+let shiftNow=0;
+function panelShift(){const want=document.body.classList.contains('tune')?$('opts').firstElementChild.offsetWidth/2:0;if(!want&&!shiftNow)return;
+  shiftNow+=(want-shiftNow)*Math.min(1,camDt*10);if(Math.abs(want-shiftNow)<.5)shiftNow=want;
+  if(shiftNow)cam.setViewOffset(innerWidth,innerHeight,shiftNow,0,innerWidth,innerHeight);else cam.clearViewOffset()}
 function placeCamera(){
+  panelShift();
   const zv=zoomView();
   const p=state==='menu'?new V(0,0,0):player.state==='up'?new V(player.x,player.y,player.z):player.pts[2].clone().setY(0);
   {const ah=Math.min(aimDist*.4,9)*zv.ahead;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
@@ -1759,7 +1801,7 @@ function render(){
   if(state==='play'){updFloat();embStep()}
 }
 let last=performance.now(),acc=0;
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[OPT.speed];let n=0;while(acc>=STEP&&n<3){if(!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;render();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[OPT.speed];let n=0;while(acc>=STEP&&n<3){if(stage||!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;render();
   AQ.ft=AQ.ft*.9+dt*1000*.1;AQ.t+=dt;if(AQ.t>.5&&state==='play'){AQ.t=0;
     if(AQ.ft>19&&AQ.pr>.75){AQ.good=0;AQ.pr=Math.max(.75,AQ.pr-.15);renderer.setPixelRatio(AQ.pr);resize()}
     else if(AQ.ft>21&&AQ.shadow){AQ.good=0;AQ.shadow=false;sun.castShadow=false}
@@ -1783,8 +1825,8 @@ $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$
 $('pickBtn').addEventListener('click',()=>{$('menu').hidden=true;$('pick').hidden=false});$('pickBack').addEventListener('click',()=>{$('pick').hidden=true;$('menu').hidden=false});
 // full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
 {const D=document,R=D.documentElement,go=R.requestFullscreen||R.webkitRequestFullscreen,on=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('fsBtn'),tip=$('fsTip');
-  b.hidden=window.top!==window||navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-  const label=()=>{b.textContent=on()?'⛶ Leave full screen':'⛶ Full screen'};D.addEventListener('fullscreenchange',label);D.addEventListener('webkitfullscreenchange',label);
+  $('fsSet').hidden=window.top!==window||navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+  const label=()=>{b.lastChild.textContent=on()?'On':'Off'};D.addEventListener('fullscreenchange',label);D.addEventListener('webkitfullscreenchange',label);
   b.addEventListener('click',()=>{if(on()){(D.exitFullscreen||D.webkitExitFullscreen).call(D);return}if(!go){tip.hidden=!tip.hidden;return}
     try{const q=go.call(R);if(q&&q.catch)q.catch(()=>{tip.hidden=false})}catch(e){tip.hidden=false}})}
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;start()});
@@ -1991,20 +2033,85 @@ function gyroAsk(){const msg=t=>{$('gyroMsg').textContent=t?' '+t:''};msg('');
   if(typeof DM.requestPermission==='function')DM.requestPermission().then(r=>{if(r==='granted')go();else msg('Motion access was turned down. This viewer may block it. It will work once the game has its own web page.')}).catch(()=>msg('Motion sensors are blocked in this viewer. It will work once the game has its own web page.'));else go()}
 $('recenter').addEventListener('click',e=>{e.stopPropagation();camYaw=player.a;aimDist=13;sfx.scoop()});
 /* ---------- options, button layout, movable panels ---------- */
-function optUI(){for(const k in OPT){const g=document.querySelector('#opts [data-o='+k+']');if(g)[...g.children].forEach((b,i)=>b.classList.toggle('on',i===OPT[k]))}
-  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;fovUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
-function fovUI(){$('fovN').textContent=Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'}
-for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;fovUI();saveLS('sbOpts',OPT)});
-// while a slider is held mid-game, the rest of the card hides so you can watch your dwarf grow
-for(const k of['zoom','fov'])$(k).addEventListener('pointerdown',()=>{if(state!=='menu')document.body.classList.add('peek')});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>document.body.classList.remove('peek'));
-$('optBtn').addEventListener('click',()=>{$('opts').hidden=false});$('odone').addEventListener('click',()=>{$('opts').hidden=true});
-$('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI()});
+function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('recenter').hidden=!OPT.gyro;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='gyro'&&OPT.gyro)gyroAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
+function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
+  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''))}
+for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
+/* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
+let tab='view',setK='zoom';
+function tuneOn(on){document.body.classList.toggle('tune',on);$('opts').hidden=!on;if(on)showSet(tab,setK);else stageOff();for(const id of ADJ)placeEl(id)}
+function showSet(t,k){tab=t;setK=k;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===t);
+  for(const d of document.querySelectorAll('#opts [data-tab]'))d.hidden=d.dataset.tab!==t;
+  for(const d of document.querySelectorAll('#opts .set'))d.classList.toggle('open',d.dataset.k===k);
+  // the View group shows your own paused match. Everything else plays out on the practice patch.
+  if(t==='view'&&(stage?stage.was.state:state)==='paused')stageOff();else{stageOn();demoPlay(k)}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.scoop();showSet(b.dataset.t,document.querySelector('#opts [data-tab='+b.dataset.t+'] .set').dataset.k)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.sh:not(.act)');if(b){sfx.scoop();showSet(tab,b.parentElement.dataset.k)}});
+$('optBtn').addEventListener('click',()=>{au();tuneOn(true)});$('odone').addEventListener('click',()=>tuneOn(false));
+$('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI();sfx.scoop()});
+/* ---------- the stage: sets the match aside, puts you on the practice patch, and puts every bit back after ---------- */
+const FOES=[[1.3,4.1],[-9,8.1]],HOME=[0,16];
+function stageOn(){if(stage)return;
+  const was={state,mode,map:curMap,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD,help:PR.help,tips:{...tipDone},spot:aimSpot.clone(),hud:$('hud').hidden};
+  was.kids=Object.values(KB).map(K=>[K,K.n,K.on,K.m.instanceMatrix.array.slice(),K.o&&K.o.instanceMatrix.array.slice()]);
+  was.words=[...fts.splice(0).map(o=>[fts,o]),...embs.splice(0).map(o=>[embs,o])];for(const[,o]of was.words)o.d.style.display='none';
+  // match things that live outside the layouts
+  was.props=[pileIM,pileIM&&pileIM.ol,tkRing,tkCrown,...angels,...moms.map(m=>m.g),...plows.map(q=>q.g),...PK.flatMap(q=>[q.g,q.h]),...flags.flatMap(f=>[f.g,f.ring])].filter(o=>o&&o.visible);for(const o of was.props)o.visible=false;
+  was.plows=plows.splice(0);for(const c of chars)writeKid(c.kid,true);
+  stage={was,auto:true,run:null,seen:0};
+  setMap('field');mode='practice';PR.help=true;BALLSPD=1;state='play';playTime=0;teamScore=[0,0,0,0];score=[0,0];balls=[];npcs=[];assist=null;shake=0;
+  player=mkChar(0,0,Math.PI,LOOKS[0],false,0);chars=[player,...FOES.map((f,i)=>mkChar(f[0],f[1],0,LOOKS[i+1],true,1))];
+  document.body.classList.add('stage');$('hud').hidden=false;demoHome()}
+function stageOff(){if(!stage)return;const w=stage.was;demoStop();
+  for(const l of[fts,embs])for(const o of l.splice(0))o.d.remove();
+  for(const[K,n,on,a,b]of w.kids){K.n=n;K.on=on;K.m.instanceMatrix.array.set(a);if(b)K.o.instanceMatrix.array.set(b)}
+  for(const[l,o]of w.words){o.d.style.display='';l.push(o)}for(const o of w.props)o.visible=true;plows.push(...w.plows);
+  setMap(w.map);({state,mode,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD}=w);shake=0;PR.help=w.help;Object.assign(tipDone,w.tips);aimSpot.copy(w.spot);
+  stage=null;document.body.classList.remove('stage');$('hud').hidden=w.hud;updAmmo();updScore()}
+function stageStep(){const S=stage;playTime+=STEP;
+  if(S.auto){quiet=true;if(!S.run||S.run.next().done){demoHome();S.run=(DEMO[S.k]||DEMO.play)()}}
+  else if(joy.id!==null||tj.id!==null||look.id!==null)S.seen=playTime;else if(playTime-S.seen>4)demoPlay(setK);
+  player.idle=0;playerInput();
+  chars.forEach((c,i)=>{if(i&&c.state==='down'&&c.downT<=STEP*2){c.state='up';c.inv=0;c.vx=c.vz=c.vy=0;[c.x,c.z]=FOES[i-1];c.y=0;c.a=0;setPose(c,1)}updChar(c)});
+  separate();updBalls();quiet=false}
+// touch the game while the panel is open and you take over. Let go for a bit and the demo carries on.
+addEventListener('pointerdown',e=>{if(stage&&!e.target.closest('#opts')){if(stage.auto){demoStop();stage.auto=false;if(!player.ammo){player.ammo=MAXAMMO;updAmmo()}}stage.seen=playTime}},true);
+/* ---------- the demos: a pretend thumb works the real controls ---------- */
+const finger=$('finger');
+function point(x,y,t='👆'){finger.textContent=t;finger.style.opacity=1;finger.style.translate=(x-(t==='👆'?20:23))+'px '+(y-(t==='👆'?4:23))+'px'}
+const mid=el=>{const b=el.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+function demoLift(){joy.dx=joy.dy=0;stickHome();for(const b of[bT,bS])b.classList.remove('press','hold');finger.style.opacity=0;finger.style.rotate=''}
+function demoStop(){quiet=true;holding=false;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');quiet=false;stage.run=null;demoLift()}
+function demoPlay(k){if(!stage)return;demoStop();stage.auto=true;stage.k=k;demoHome()}
+function demoHome(){if(Math.hypot(player.x-HOME[0],player.z-HOME[1])>1)poof(new V(HOME[0],1,HOME[1]),1.2);
+  [player.x,player.z]=HOME;player.y=player.vx=player.vy=player.vz=0;player.a=camYaw=Math.PI;player.state='up';player.ammo=MAXAMMO;aimDist=13;setPose(player,1);updAmmo()}
+function*wait(s){for(let t=0;t<s;t+=STEP)yield}
+function*push(dx,dy,s,at){demoLift();yield*wait(.1);if(at&&!OPT.stick)stickAt(...at);else stick.style.opacity='1';
+  const[x,y]=mid(stick),R=stick.offsetWidth*.42;point(x,y);yield*wait(.2);joy.dx=dx;joy.dy=dy;knob.style.transform=`translate(${dx*R}px,${dy*R}px)`;point(x+dx*R,y+dy*R);yield*wait(s);demoLift()}
+function*toss(s){point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(s);throwUp();demoLift()}
+function*turn(to,s){const from=camYaw;for(let t=0;t<s;t+=STEP){camYaw=from+(to-from)*(t/s);yield}camYaw=to}
+const DEMO={
+  *play(){yield*push(1,0,.8);yield*toss(.3);yield*wait(.5);yield*push(-1,0,.8);yield*wait(.3);yield*toss(.3);yield*wait(.9)},
+  // first throw is a near miss, the second is a wide one, so each kind of help shows
+  *aim(){aimDist=8;yield*wait(.5);yield*toss(.45);yield*wait(1.3);yield*turn(Math.PI+.57,.6);yield*wait(.3);yield*toss(.45);yield*wait(1.3);yield*turn(Math.PI,.6)},
+  *power(){yield*turn(Math.PI+.25,.4);yield*toss(.12);yield*wait(1);yield*toss(1.1);yield*wait(1.6)},
+  *face(){yield*push(1,0,1.1);yield*wait(.4);yield*push(1,0,1.1);yield*wait(.8)},
+  *look(){const[x,y]=[mid($('hud'))[0],innerHeight*.45];for(const d of[-1,1]){point(x-d*110,y);yield*wait(.35);finger.style.transition='none';
+      for(let t=0;t<.7;t+=STEP){point(x-d*110+d*220*t/.7,y);camYaw-=d*220*STEP/.7*.008*LOOKS_SP[OPT.look];yield}finger.style.transition='';yield*wait(.4)}},
+  *gyro(){for(let t=0;t<4;t+=STEP){if(GY.got&&OPT.gyro){finger.style.opacity=0;yield;continue} // a real device moves the aim by itself
+      const w=Math.sin(t*Math.PI);point(mid($('hud'))[0],innerHeight*.8,'📱');finger.style.rotate=w*18+'deg';if(OPT.gyro)camYaw+=Math.cos(t*Math.PI)*STEP*OPT.gyro*.8;yield}},
+  *layout(){player.ammo=0;updAmmo();yield*wait(.4);point(...mid(bS));yield*wait(.3);bS.classList.add('press');doScoop();yield*wait(.5);bS.classList.remove('press');
+    if(!OPT.layout){finger.style.opacity=0;yield*wait(.5)}yield*toss(.4);yield*wait(1.2)},
+  *stick(){const w=$('hud').clientWidth,x=OPT.hand?w-190:190;yield*push(1,0,.8,[x,innerHeight*.55]);yield*wait(.4);yield*push(-1,0,.8,[x-70,innerHeight*.72]);yield*wait(.6)},
+  *flick(){for(const d of[-1,1]){yield*push(0,d,.12);if(OPT.flick){if(d<0)swipeJump();else doDuck()}yield*wait(1.1)}}
+};
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
 let drag=null;
-function adjustOn(on){adjusting=on;document.body.classList.toggle('adjusting',on);$('adjBar').hidden=!on;
-  if(on){$('opts').hidden=true;$('menu').hidden=true;$('hud').hidden=false;if(state==='play')state='paused';stick.style.opacity='1'}
-  else{$('hud').hidden=state==='menu';$('menu').hidden=false;stickHome()}}
+function adjustOn(on){if(on)tuneOn(false);adjusting=on;document.body.classList.toggle('adjusting',on);$('adjBar').hidden=!on;
+  if(on){$('menu').hidden=true;$('hud').hidden=false;if(state==='play')state='paused';stick.style.opacity='1'}
+  else{$('hud').hidden=state==='menu';$('menu').hidden=false;stickHome();tuneOn(true)}}
 $('adjBtn').addEventListener('click',()=>adjustOn(true));$('adjDone').addEventListener('click',()=>adjustOn(false));
 $('adjReset').addEventListener('click',()=>{LAYOUT={};saveLS('sbLayout',LAYOUT);for(const id of ADJ){const el=$(id);el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}stickHome()});
 addEventListener('pointerdown',e=>{if(!adjusting)return;const el=e.target.closest(ADJ.map(i=>'#'+i).join(','));if(!el)return;e.preventDefault();e.stopPropagation();
@@ -2014,7 +2121,7 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const 
 addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;drag.el.classList.remove('lift');drag=null;saveLS('sbLayout',LAYOUT);sfx.scoop()},true);
 addEventListener('resize',()=>{for(const id of ADJ)placeEl(id)});
 // every card gets a grip to drag it around and a fold button to tuck it away
-document.querySelectorAll('.ov>.card:not(.home):not(.pick)').forEach(card=>{const id=card.parentElement.id,bar=document.createElement('div');bar.className='pbar';
+document.querySelectorAll('.ov>.card:not(.home):not(.pick):not(.side)').forEach(card=>{const id=card.parentElement.id,bar=document.createElement('div');bar.className='pbar';
   bar.innerHTML='<span class="grip" aria-hidden="true"></span><button class="fold" aria-label="Fold panel">▾</button>';card.prepend(bar);
   const pos=PANELS[id]||{x:0,y:0};const put=()=>{card.style.translate=pos.x+'px '+pos.y+'px'};put();
   if(pos.f)card.classList.add('folded');
@@ -2036,7 +2143,7 @@ const STK=[['first','❄️','First Splat','Hit someone with a snowball'],['stre
   ['story','📜','Sprinkles\' Star','Win a Story chapter'],['practice','🎯','Sharp Shooter','Hit 10 in one practice']];
 let STKS={},stkNew=[];
 try{STKS=JSON.parse(localStorage.getItem('sbStickers')||'{}')||{};const s2=JSON.parse(localStorage.getItem('sb2Stickers')||'{}')||{};for(const k in s2)if(!STKS[k]&&STK.some(s=>s[0]===k))STKS[k]=s2[k]}catch(e){STKS={}}
-function earn(id){if(STKS[id])return;const s=STK.find(x=>x[0]===id);if(!s)return;STKS[id]=Date.now();stkNew.push(id);try{localStorage.setItem('sbStickers',JSON.stringify(STKS))}catch(e){}
+function earn(id){if(stage||STKS[id])return;const s=STK.find(x=>x[0]===id);if(!s)return;STKS[id]=Date.now();stkNew.push(id);try{localStorage.setItem('sbStickers',JSON.stringify(STKS))}catch(e){}
   if(state==='play')say('New sticker! '+s[1]+' '+s[2],'#c4502a');[784,988,1175].forEach((f,i)=>tone(f,f,.14,.08,'triangle',i*.08));bookCount()}
 function bookCount(){const n=STK.filter(s=>STKS[s[0]]).length;$('bookBtn').dataset.n=n?n:'';return n}
 function bookPaint(){$('stkGrid').innerHTML=STK.map(([id,em,name,how])=>`<div class="stk${STKS[id]?' got':''}"><b>${em}</b><span>${STKS[id]?name:'???'}</span><small>${how}</small></div>`).join('');$('stkN').textContent=bookCount()+' of '+STK.length+' stickers. Collect them all!'}
