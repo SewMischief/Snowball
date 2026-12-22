@@ -919,7 +919,7 @@ for(let i=0;i<MOMC.length;i++){const col=MOMC[i],hair=['#6b4a2e','#2a1d16','#c87
     [new T.CylinderGeometry(.08,.08,.8,6).rotateZ(.3).translate(-.48,1.5,.1),col],[new T.CylinderGeometry(.08,.08,.8,6).rotateZ(-.3).translate(.48,1.5,.1),col]];
   const m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);const g=new T.Group();g.add(m);g.visible=false;scene.add(g);moms.push({g,m,on:false})}
 function momFor(c){let bd=1e9,door=null;for(const d of CDOORS){const q=Math.hypot(d[0]-c.x,d[1]-c.z);if(q<bd){bd=q;door=d}}const idle=moms.filter(m=>!m.on),M=idle[Math.floor(Math.random()*idle.length)];if(!door||c!==player&&moms.length-idle.length>=MOM_MAX)return;
-  M.on=true;M.kid=c;M.state='chase';M.t=0;M.x=door[0];M.z=door[1];M.door=door;M.g.visible=true;M.g.position.set(M.x,0,M.z);M.said=0;c.mom=M;
+  M.on=true;M.kid=c;M.state='chase';M.t=M.y=M.blk=M.over=0;M.x=door[0];M.z=door[1];M.door=door;M.g.visible=true;M.g.position.set(M.x,0,M.z);M.said=0;c.mom=M;
   momSay(M,c===player?'Mom: Come here, you!':'Mom: '+MOMSAY[Math.floor(Math.random()*MOMSAY.length)]);if(c===player){tone(330,660,.25,.12,'triangle');floatText(c.pts[0].clone().add(new V(0,1.6,0)),'Uh oh! Mom\'s coming! Run!','#2f6fd0')}}
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
 function houseFade(){if(curMap!=='chaos')return;const cp=cam.position;for(const h of CHOUSES){const hide=seg2box(player.x,player.z,cp.x,cp.z,h);for(const m of h.hs)m.visible=!hide}}
@@ -939,9 +939,13 @@ function momStep(){
       if(d<.6){if(M.state==='carry'&&c){c.away=true;c.awayT=c===player?1.5:3;c.backDoor=c===player?M.door:null;c.carried=false;c.mom=null;if(c.lastHitBy!==undefined&&state==='play'){scoreTeam(c.lastHitBy,3);if(c.lastHitBy===0&&c!==player){myPts+=3}}}
         M.on=false;M.g.visible=false;continue}
       M.x+=dx/d*sp;M.z+=dz/d*sp;M.a=Math.atan2(dx,dz);
-      if(M.state==='carry'&&c){const r=[Math.cos(M.a),-Math.sin(M.a)];c.x=M.x+r[0]*.75;c.z=M.z+r[1]*.75;c.y=0;c.a=M.a;c.mx=Math.sin(M.a);c.mz=Math.cos(M.a);c.vx=c.vz=0}}
+      if(M.state==='carry'&&c){const r=[Math.cos(M.a),-Math.sin(M.a)];c.x=M.x+r[0]*.75;c.z=M.z+r[1]*.75;c.y=M.y;c.a=M.a;c.mx=Math.sin(M.a);c.mz=Math.cos(M.a);c.vx=c.vz=0}}
     if(M.state==='chase'&&c!==player){const px=M.x-player.x,pz=M.z-player.z,d=Math.hypot(px,pz);if(d<2.6&&d>.01){M.x+=px/d*(2.6-d)*.3;M.z+=pz/d*(2.6-d)*.3}} // busy with someone else: walk around you
-    const o={x:M.x,z:M.z,y:0};pushOut(o,.6);M.x=o.x;M.z=o.z;M.g.position.set(M.x,bob,M.z);M.g.rotation.y=M.a||0;M.g.rotation.z=Math.sin(M.t*9)*.05}}
+    const o={x:M.x,z:M.z,y:0};pushOut(o,.6);const push=Math.hypot(o.x-M.x,o.z-M.z);
+    // heading home and something is in the way: climb over it, so nobody gets held for the rest of the match
+    if(M.over>0){M.over-=STEP;if(M.over<=0&&push>.001)M.over=STEP}
+    else{M.x=o.x;M.z=o.z;M.blk=M.state!=='chase'&&push>STEP?M.blk+STEP:Math.max(0,M.blk-STEP*.25);if(M.blk>.25){M.blk=0;M.over=.5}}
+    M.y+=((M.over>0?Math.max(1,groundAt(M.x,M.z,99)):0)-M.y)*.2;M.g.position.set(M.x,M.y+bob,M.z);M.g.rotation.y=M.a||0;M.g.rotation.z=Math.sin(M.t*9)*.05}}
 function holdIfPlayer(c){if(c===player){holding=false;floatText(c.pts[0].clone().add(new V(0,1.6,0)),'Aww, Mom!','#2f6fd0')}}
 function chaosStep(){
   momStep();
