@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Snowball Showdown</title>
 <meta name="claude:search" content="A fast, cozy 3D third-person snowball game for kids on a tablet, in a bright cartoon fantasy style. You play a little fairytale dwarf in a snowy forest of giant pine trees with snug cottages, scooping snowballs and throwing them at other dwarves, who tumble over in floppy, harmless ragdoll falls. Bright, warm storybook look with big touch buttons. Similar to a gentle sandbox snowball fight."
 >
@@ -81,7 +81,7 @@ button:active{transform:scale(.97) translateY(2px)}
 #tip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(74,46,28,.85);color:#fff;border-radius:99px;padding:8px 18px;font-size:18px;white-space:nowrap;transition:opacity .4s;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 #rot{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#4a2e1c;color:#fff;padding:8px 16px;border-radius:99px;font-size:16px;display:none;pointer-events:none;z-index:20}
 @media (orientation:portrait){#rot{display:block}}
-@media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:24px;bottom:24px}#knob{width:54px;height:54px;left:28px;top:28px}}
+@media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}#knob{width:54px;height:54px;left:28px;top:28px}}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:30;background:#bfe3ff}
 #bScoop.nudge{animation:nudge .45s}@keyframes nudge{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}}
 
@@ -91,7 +91,7 @@ body.lefty #bThrow{right:auto;left:max(26px,env(safe-area-inset-left))}
 body.lefty #bScoop{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 136px)}
 body.lefty #bJump{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 22px)}
 body.lefty #ammo{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 136px)}
-body.lefty #stick{left:auto;right:40px}
+body.lefty #stick{left:auto;right:max(40px,env(safe-area-inset-right))}
 .pbar{display:flex;justify-content:space-between;align-items:center;margin:-14px -14px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .pbar .grip{font-size:13px;font-weight:700;color:#b59a78;letter-spacing:.5px;padding:6px 10px;border-radius:12px;background:#f7ead3}
 .pbar .fold{min-height:36px;width:40px;padding:0;font-size:18px;border-radius:12px}
@@ -124,11 +124,11 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
 #banner{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:50%;transform:translate(-50%,-8px);background:rgba(255,250,240,.96);border:3px solid #f2dfbf;border-radius:18px;padding:6px 16px;font-weight:700;font-size:17px;max-width:66vw;text-align:center;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
 #banner.show{opacity:1;transform:translate(-50%,0)}
 #obj{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(255,250,240,.94);border:3px solid #f2dfbf;border-radius:16px;padding:6px 10px;font-weight:700;font-size:14px;display:grid;gap:4px;min-width:190px}
-#obj{max-width:196px}#obj span{line-height:1.2}#obj #mini{display:block;position:static;width:88px;height:176px;margin:2px auto 0;justify-self:center}#obj i.cap{background:#2f6fd0}#obj i.cap b{background:#e0412f;transition:none}#obj[hidden]{display:none}#obj div{display:grid;gap:3px}#obj i{display:block;height:8px;border-radius:9px;background:#efe2c8;overflow:hidden}#obj b{display:block;height:100%;width:0;background:#e0412f;border-radius:9px;transition:width .2s}#obj #barB{background:#e0412f}
+#obj{max-width:196px}#obj span{line-height:1.2}#obj #mini{display:block;position:static;width:var(--mw);height:var(--mh);margin:3px auto 0;justify-self:center}#obj i.cap{background:#2f6fd0}#obj i.cap b{background:#e0412f;transition:none}#obj[hidden]{display:none}#obj div{display:grid;gap:3px}#obj i{display:block;height:8px;border-radius:9px;background:#efe2c8;overflow:hidden}#obj b{display:block;height:100%;width:0;background:#e0412f;border-radius:9px;transition:width .2s}#obj #barB{background:#e0412f}
 #story .card{max-width:620px}
 
 .ov{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-.card{max-height:calc(var(--vvh,100dvh) - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.card{max-height:calc(var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #hud{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
 .minihow{display:none}
 @media (max-height:900px){
@@ -191,7 +191,10 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 #ammo{background:rgba(74,46,28,.45);padding:4px 0}#ammo span{width:12px;height:12px}
 #stick{background:rgba(74,46,28,.18);border-width:3px;border-color:rgba(255,250,240,.8)}
 #tip{font-size:15px;padding:6px 14px;background:rgba(74,46,28,.7)}
-#obj{background:rgba(255,250,240,.75);border:0;font-size:12.5px;min-width:160px;padding:5px 9px}#obj #mini{width:62px;height:124px}#obj{max-width:168px}
+#obj{background:rgba(255,250,240,.75);border:0;font-size:12.5px;min-width:0;max-width:none;width:var(--ow);padding:6px 9px}
+/* story minimap: tap it to grow or shrink. --ow is the whole panel, the emote button sits just past it */
+#hud{--mh:330px;--mw:154px;--ow:178px}#hud.bigmap{--mh:min(580px,calc(var(--vvh,100dvh) - 120px));--mw:calc(var(--mh)*.467);--ow:max(178px,calc(var(--mw) + 18px))}
+@media (max-height:560px){#hud{--mh:196px;--mw:92px;--ow:158px}#hud.bigmap{--mh:calc(var(--vvh,100dvh) - 110px);--ow:max(158px,calc(var(--mw) + 18px))}#obj{font-size:12px;gap:2px}}
 #banner{font-size:15px;border:0;background:rgba(255,250,240,.88)}
 @media (max-height:560px){.home h1{font-size:28px;margin-bottom:12px}.card.home{padding:16px}.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
 /* ---- free update: stickers, emotes, perks ---- */
@@ -205,9 +208,9 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 @media (max-width:560px){.stks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #bookBtn{font-size:20px}#bookBtn[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#c8402f;color:#fff;font-size:11px;line-height:18px;padding:0 4px}
 #emo{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px;background:rgba(255,250,240,.7);box-shadow:0 2px 6px rgba(60,30,10,.15)}
-#emo.low{left:calc(max(12px,env(safe-area-inset-left)) + 222px)}
+#emo.low{left:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 8px)}
 #emoTray{pointer-events:auto;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));display:flex;gap:2px;background:rgba(255,250,240,.92);border-radius:99px;padding:3px 6px;box-shadow:0 4px 14px rgba(60,30,10,.18);animation:pop 200ms cubic-bezier(.23,1,.32,1)}
-#emoTray[hidden]{display:none}#emo.low+#emoTray{left:calc(max(8px,env(safe-area-inset-left)) + 214px)}
+#emoTray[hidden]{display:none}#emo.low+#emoTray{left:calc(max(8px,env(safe-area-inset-left)) + var(--ow) + 4px)}
 #emoTray button{width:42px;height:42px;min-height:0;padding:0;font-size:24px;background:none;box-shadow:none;border-radius:50%}
 .emb{position:absolute;transform:translate(-50%,-100%);font-size:34px;line-height:1;background:#fffaf0;border-radius:20px;padding:5px 9px;box-shadow:0 3px 0 rgba(60,30,10,.18);pointer-events:none;animation:embpop 300ms cubic-bezier(.23,1,.32,1)}
 .emb::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0;border-bottom:0}
@@ -236,7 +239,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div class="btn" id="bScoop"><i>✋</i>Scoop</div>
   <div class="btn" id="bThrow"><i>❄</i>Throw<b id="tKnob"></b></div>
   <div id="banner"></div>
-  <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini" width="88" height="176"></canvas></div>
+  <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini"></canvas></div>
   <div id="tip">Tap Scoop to make a snowball</div>
 </div>
 <div id="rot">Turn the iPad sideways</div>
@@ -299,6 +302,8 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
     <h1>Snowball<br>Showdown</h1>
     <button class="go" id="play">Play</button>
     <button class="link" id="pickBtn" hidden>New game</button>
+    <button class="link" id="fsBtn" hidden>⛶ Full screen</button>
+    <p class="small" id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p>
   </div>
 </div>
 <div class="ov" id="book" hidden><div class="card">
@@ -369,6 +374,9 @@ sun.shadow.bias=-.0006;scene.add(sun,sun.target);
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));
   scene.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})));SKY={g,day:Float32Array.from(g.attributes.color.array)};
 }
+// iPhones and iPads can report the old size for a moment after a turn or a full screen switch, so measure again a little later
+function settle(){for(const t of[80,400,1000])setTimeout(()=>dispatchEvent(new Event('resize')),t)}
+for(const e of['orientationchange','pageshow','fullscreenchange','webkitfullscreenchange'])addEventListener(e,settle);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -979,6 +987,21 @@ function addDrifts(W){const L=[],hemi=new T.SphereGeometry(1,9,4,0,Math.PI*2,0,M
       if(ax)put(w.x+u,w.z+sd*o,0,sl,sy,sw);else put(w.x+sd*o,w.z+u,0,sw,sy,sl)}}}
   if(!L.length)return;const m=new T.Mesh(merge(L),vmat);m.receiveShadow=true;W.group.add(m)}
 for(const k in WORLDS)addDrifts(WORLDS[k]);
+/* ---------- candy cane boundary lines: they show where each layout ends ---------- */
+// half width and half depth of the layouts with straight sides. Anything not listed (the forest) ends in a circle at MATCH.
+const EDGE={yard:[34.4,34.4],park:[29.4,29.4],field:[14.4,29.9],chaos:[20.9,20.9],trench:[35,83.5]};
+function edgeLine(k){const e=EDGE[k],P=[],L=[],G=WORLDS[k].group;
+  if(k==='alley'){const q=8.4,o=15.3,c=XSTREETS.flatMap(z=>[[q,z-3.8],[o,z-3.8],[o,z+3.8],[q,z+3.8]]),R=[[q,-60.6],...c,[q,60.6]];P.push(...R,...R.map(([x,z])=>[-x,z]).reverse())}
+  else if(e)P.push([-e[0],-e[1]],[e[0],-e[1]],[e[0],e[1]],[-e[0],e[1]]);
+  else for(let i=0;i<72;i++){const a=i/72*Math.PI*2;P.push([Math.cos(a)*46.6,Math.sin(a)*46.6])}
+  let n=0;P.forEach(([x0,z0],i)=>{const[x1,z1]=P[(i+1)%P.length],len=Math.hypot(x1-x0,z1-z0),m=Math.max(1,Math.round(len/1.35)),ry=Math.atan2(x1-x0,z1-z0);
+    for(let j=0;j<m;j++){const u=(j+.5)/m;L.push([new T.BoxGeometry(.5,.16,len/m).rotateY(ry).translate(x0+(x1-x0)*u,.08,z0+(z1-z0)*u),n++%2?'#ffffff':'#d8232f'])}
+    // the forest has no hedge, so candy canes stand along the line
+    if(!e&&k!=='alley'&&i%3===0&&!WORLDS[k].trees.some(t=>Math.hypot(t.x-x0,t.z-z0)<TR*t.s+.6)&&!WORLDS[k].walls.some(w=>Math.abs(x0-w.x)<w.hx+.6&&Math.abs(z0-w.z)<w.hz+.6)){
+      for(let h=0;h<5;h++)L.push([new T.CylinderGeometry(.16,.16,.42,8).translate(x0,.21+h*.42,z0),h%2?'#ffffff':'#d8232f']);
+      for(let h=0;h<4;h++)L.push([new T.TorusGeometry(.38,.16,6,4,Math.PI/4).rotateZ(h*Math.PI/4).translate(.38,2.1,0).rotateY(-Math.atan2(z0,x0)+Math.PI/2).translate(x0,0,z0),h%2?'#d8232f':'#ffffff'])}});
+  const m=new T.Mesh(merge(L),vmat);m.receiveShadow=true;G.add(m)}
+for(const k in WORLDS)edgeLine(k);
 for(const f of WORLDS.yard.forts.concat(WORLDS.forest.forts))for(const c of f.pieces)c.userData.dyn=true;
 for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;batchWorld(WORLDS[k].group)}
 setMap('yard');
@@ -1220,6 +1243,7 @@ function pushOut(o,pad){
   const oy=o.y||0;for(const w of wallsNear(o.x,o.z)){if(w.stand&&oy>=w.h-.45)continue;if(oy+1.4<(w.y0||0))continue;const dx=o.x-w.x,dz=o.z-w.z,ox=w.hx+pad-Math.abs(dx),oz=w.hz+pad-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)o.x+=Math.sign(dx)*ox;else o.z+=Math.sign(dz)*oz}}
   for(const q of ramps){const dx=o.x-q.x,dz=o.z-q.z,lx=dx*q.r[0]+dz*q.r[1],lz=dx*q.f[0]+dz*q.f[1];if(Math.abs(lx)<q.hw+pad&&lz>q.l0&&lz<q.l1){const h=q.h0+(q.h1-q.h0)*(lz-q.l0)/(q.l1-q.l0);if(oy<h-1.1&&oy<Math.max(q.h0,q.h1)-.45){const sg=Math.sign(lx)||1,m=(q.hw+pad)*sg-lx;o.x+=q.r[0]*m;o.z+=q.r[1]*m}}}
   for(const q of plows){const dx=o.x-q.x,dz=o.z-q.z;if(Math.abs(dx)<2.9+pad&&Math.abs(dz)<1.7+pad&&oy<3.4){const s2=Math.sign(dz)||1;o.z=q.z+s2*(1.7+pad);if(o.vz!==undefined)o.vz+=s2*.6}}
+  const e=EDGE[curMap];if(e){o.x=clamp(o.x,-e[0]-1,e[0]+1);o.z=clamp(o.z,-e[1]-1,e[1]+1);return}
   const r=Math.hypot(o.x,o.z);if(r>MATCH){o.x*=MATCH/r;o.z*=MATCH/r}
 }
 function updChar(c){
@@ -1511,6 +1535,11 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endP
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t.closest&&t.closest('button,input,select,textarea,a,label')))e.preventDefault();lt=n},{passive:false})}
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
+// tap the minimap to grow or shrink it. It never catches the touch, so the move stick still works on top of it.
+{let d=null;const hit=e=>{const m=$('mini'),b=m.getBoundingClientRect();return b.width&&e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom},big=on=>{$('hud').classList.toggle('bigmap',on);drawMini()};
+  try{if(localStorage.getItem('sbBigMap')==='1')$('hud').classList.add('bigmap')}catch(e){}
+  addEventListener('pointerdown',e=>{if(state==='play'&&e.target===cv&&hit(e))d={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}},true);
+  addEventListener('pointerup',e=>{if(!d||d.id!==e.pointerId)return;const q=d;d=null;if(performance.now()-q.t>300||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)return;const on=!$('hud').classList.contains('bigmap');big(on);try{localStorage.setItem('sbBigMap',on?'1':'0')}catch(x){}},true)}
 let scoopHeld=false;
 function btn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();el.classList.add('press');down()});
   const u=()=>{el.classList.remove('press');if(up)up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
@@ -1734,6 +1763,12 @@ $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function start(){au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='chaos')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now()}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now()}else{$('menu').hidden=true;$('pick').hidden=false}});
 $('pickBtn').addEventListener('click',()=>{$('menu').hidden=true;$('pick').hidden=false});$('pickBack').addEventListener('click',()=>{$('pick').hidden=true;$('menu').hidden=false});
+// full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
+{const D=document,R=D.documentElement,go=R.requestFullscreen||R.webkitRequestFullscreen,on=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('fsBtn'),tip=$('fsTip');
+  b.hidden=window.top!==window||navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+  const label=()=>{b.textContent=on()?'⛶ Leave full screen':'⛶ Full screen'};D.addEventListener('fullscreenchange',label);D.addEventListener('webkitfullscreenchange',label);
+  b.addEventListener('click',()=>{if(on()){(D.exitFullscreen||D.webkitExitFullscreen).call(D);return}if(!go){tip.hidden=!tip.hidden;return}
+    try{const q=go.call(R);if(q&&q.catch)q.catch(()=>{tip.hidden=false})}catch(e){tip.hidden=false}})}
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;start()});
 function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='over';holding=false;const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];
   $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].col;
@@ -1853,15 +1888,18 @@ function warEnd(win){if(state!=='play')return;state='over';holding=false;W.won=w
   $('again').textContent=win&&CH<2?'Next chapter ▶':win?'Play it again':'Try again';
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;
   if(win){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
-// the little map in the corner: posts, who holds them, where everybody is
-function drawMini(){const cv=$('mini');if(!cv||$('obj').hidden||$('hud').hidden)return;const g=cv.getContext('2d'),Wd=cv.width,Hd=cv.height,sx=Wd/80,sz=Hd/176,X=x=>Wd/2+x*sx,Z=z=>Hd/2-z*sz;
-  g.clearRect(0,0,Wd,Hd);g.fillStyle='rgba(238,246,255,.9)';g.beginPath();g.roundRect(0,0,Wd,Hd,10);g.fill();
-  g.strokeStyle='#c9d6ea';g.lineWidth=3;for(const[a,b]of PLINK){g.beginPath();g.moveTo(X(POSTS[a].x),Z(POSTS[a].z));g.lineTo(X(POSTS[b].x),Z(POSTS[b].z));g.stroke()}
-  for(const c of chars){if(c.state==='down'||c.leaving||c===player||c.team>1)continue;g.fillStyle=c.team===0?'rgba(224,65,47,.75)':'rgba(47,111,208,.75)';g.fillRect(X(c.x)-1.5,Z(c.z)-1.5,3,3)}
-  const t=performance.now()*.006;POSTS.forEach((p,i)=>{const R=i===6?9:7;if(canTake(0,i)){g.strokeStyle='#ffc21f';g.lineWidth=2.5;g.beginPath();g.arc(X(p.x),Z(p.z),R+3+Math.sin(t)*1.2,0,7);g.stroke()}
-    g.fillStyle=p.own===0?TCOL[0]:p.own===1?TCOL[1]:'#ffffff';g.strokeStyle='#4a2e1c';g.lineWidth=1.5;g.beginPath();g.arc(X(p.x),Z(p.z),R,0,7);g.fill();g.stroke();
-    if(p.own===-1||Math.abs(p.v)<1){g.fillStyle=p.v>0?TCOL[0]:TCOL[1];g.beginPath();g.moveTo(X(p.x),Z(p.z));g.arc(X(p.x),Z(p.z),R,-Math.PI/2,-Math.PI/2+Math.abs(p.v)*6.283);g.fill()}});
-  const a=player.a;g.save();g.translate(X(player.x),Z(player.z));g.rotate(-a+Math.PI);g.fillStyle='#ffd23f';g.strokeStyle='#4a2e1c';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,4.5);g.lineTo(-4.5,4.5);g.closePath();g.fill();g.stroke();g.restore();
+// the little map in the corner: posts, who holds them, where everybody is. Up is north, and left on the map is left on the screen when you face north.
+function drawMini(){const cv=$('mini');if(!cv||$('obj').hidden||$('hud').hidden)return;const Wd=cv.clientWidth,Hd=cv.clientHeight,dp=Math.min(3,window.devicePixelRatio||1);if(!Wd)return;
+  if(cv.width!==Math.round(Wd*dp)||cv.height!==Math.round(Hd*dp)){cv.width=Math.round(Wd*dp);cv.height=Math.round(Hd*dp)}
+  const g=cv.getContext('2d'),sx=Wd/76,sz=Hd/174,k=Wd/92,big=Wd>145,fs=Math.max(11,Math.min(14,Wd*.066)),X=x=>Wd/2-x*sx,Z=z=>Hd/2-z*sz,dot=(x,z,R)=>{g.beginPath();g.arc(X(x),Z(z),R,0,7)};
+  g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,Wd,Hd);g.fillStyle='#dfeafa';g.strokeStyle='#4a2e1c';g.lineWidth=2;g.beginPath();g.roundRect(1,1,Wd-2,Hd-2,10);g.fill();g.stroke();
+  g.strokeStyle='#8fa6c9';g.lineWidth=2.5*k;for(const[a,b]of PLINK){g.beginPath();g.moveTo(X(POSTS[a].x),Z(POSTS[a].z));g.lineTo(X(POSTS[b].x),Z(POSTS[b].z));g.stroke()}
+  for(const c of chars){if(c.state==='down'||c.leaving||c===player||c.team>1)continue;g.fillStyle=c.team===0?'#f08a7e':'#7ba6ea';dot(c.x,c.z,1.7*Math.sqrt(k));g.fill()}
+  const t=performance.now()*.006;POSTS.forEach((p,i)=>{const R=(i===6?10:8)*Math.min(k,2);if(canTake(0,i)){g.strokeStyle='#4a2e1c';g.lineWidth=6;dot(p.x,p.z,R+4+Math.sin(t));g.stroke();g.strokeStyle='#ffc21f';g.lineWidth=4;g.stroke()}
+    g.fillStyle=p.own===0?TCOL[0]:p.own===1?TCOL[1]:'#ffffff';g.strokeStyle='#ffffff';g.lineWidth=2;dot(p.x,p.z,R);g.fill();g.stroke();
+    if(p.own===-1||Math.abs(p.v)<1){g.fillStyle=p.v>0?TCOL[0]:TCOL[1];g.beginPath();g.moveTo(X(p.x),Z(p.z));g.arc(X(p.x),Z(p.z),R,-Math.PI/2,-Math.PI/2+Math.abs(p.v)*6.283);g.fill()}
+    if(big){g.font='700 '+fs+'px Fredoka,system-ui,sans-serif';g.textAlign='center';g.lineWidth=3.5;g.lineJoin='round';g.fillStyle='#4a2e1c';p.n.split(' ').forEach((w,j)=>{const y=Z(p.z)+R+fs+3+j*fs,m=g.measureText(w).width/2+4,x=clamp(X(p.x),m,Wd-m);g.strokeText(w,x,y);g.fillText(w,x,y)})}});
+  g.save();g.translate(X(player.x),Z(player.z));g.rotate(-player.a);g.scale(Math.min(k,1.6),Math.min(k,1.6));g.fillStyle='#ffd23f';g.strokeStyle='#4a2e1c';g.lineWidth=2.2;g.lineJoin='round';g.beginPath();g.moveTo(0,-10);g.lineTo(7.5,8);g.lineTo(0,4);g.lineTo(-7.5,8);g.closePath();g.stroke();g.fill();g.restore();
   // where am I: the post I am standing in, or the closest one to take
   const [ni,nd]=nearPost(player.x,player.z),np=POSTS[ni],me=$('objB'),bar=$('barB');
   if(nd<PRAD){me.textContent=np.r&&np.b?'📍 '+np.n+': contested! Hit them!':np.own===0&&np.v>=1?'📍 Holding '+np.n:canTake(0,ni)?'📍 Claiming '+np.n+'!':'📍 '+np.n+' (take a post next to it first)';bar.style.width=((np.v+1)*50)+'%'}
@@ -2010,7 +2048,7 @@ const pkBeamG=new T.CylinderGeometry(.32,.32,14,12,1,true).translate(0,7,0),pkBe
 function pkClear(){for(const p of PK){p.g.removeFromParent();p.h.removeFromParent()}PK.length=0;pkT=rnd(5,8)}
 function pkSpawn(){
   for(let i=0;i<40;i++){const s=chars[Math.floor(Math.random()*chars.length)];if(!s||s.leaving||s.away||s.gone)continue;const a=rnd(0,6.28),r=rnd(5,13),x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;
-    if(curMap==='alley'?Math.abs(x)>7.5||Math.abs(z)>58:Math.hypot(x,z)>MATCH-3)continue;
+    if(curMap==='alley'?Math.abs(x)>7.5||Math.abs(z)>58:EDGE[curMap]?Math.abs(x)>EDGE[curMap][0]-1||Math.abs(z)>EDGE[curMap][1]-1:Math.hypot(x,z)>MATCH-3)continue;
     if(groundAt(x,z,6)>.05||trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+1.2)||walls.some(w=>Math.abs(x-w.x)<w.hx+1&&Math.abs(z-w.z)<w.hz+1)||ponds.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)||tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+1)||PK.some(q=>Math.hypot(q.x-x,q.z-z)<6))continue;
     const kind=Math.random()<.55?'gold':'cocoa',g=PKT[kind].clone(),h=new T.Mesh(pkHaloG,pkHaloM[kind]);h.add(new T.Mesh(pkBeamG,pkBeamM[kind]));g.position.set(x,.6,z);h.position.set(x,.04,z);__add(g);__add(h);
     PK.push({kind,x,z,y:0,g,h,t:rnd(0,3),ct:0,alive:true});confetti(new V(x,.8,z),10);
@@ -2099,7 +2137,8 @@ $('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 // glue: called from the main loop
 function extrasReset(){pkClear();for(const m of angels)m.visible=false;for(const o of embs)o.d.remove();embs.length=0;emoCd=0;$('emoTray').hidden=true;
   tkRing.visible=tkCrown.visible=mode==='tramp';tkStep.o=-2;tkStep.t=0;$('emo').classList.toggle('low',mode==='war');updPerk()}
-function extrasStep(){pkStep();fortGrow();tkStep();if(emoCd>0)emoCd-=STEP;updPerk()}
+let edgeT=0;function edgeStep(){if(edgeT>0)edgeT-=STEP;else if(curMap==='forest'&&player.state==='up'&&Math.hypot(player.x,player.z)>MATCH-.1){edgeT=8;say('That\'s the candy cane line! The snow fight is back this way.','#c8402f')}}
+function extrasStep(){edgeStep();pkStep();fortGrow();tkStep();if(emoCd>0)emoCd-=STEP;updPerk()}
 function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({tramp:'king',koth:'hill',street:'street',chaos:'chaos',war:'story'})[mode];if(k)earn(k)}}
   const el=$('newStk');el.textContent=stkNew.length?'New stickers: '+stkNew.map(id=>STK.find(s=>s[0]===id)[1]).join(' '):'';el.hidden=!stkNew.length}
 /*HOOK*/
