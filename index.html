@@ -147,7 +147,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
  #opts .pr,#prac .pr{margin:3px 0;font-size:14px}#opts button,#prac button{min-height:32px;font-size:13px;padding:4px 8px}#opts .pr small{display:none}
 }
 @media (max-height:900px){.playrow{position:sticky;bottom:-16px;background:linear-gradient(rgba(255,250,240,0),#fffaf0 30%);padding:10px 0 6px;margin:0;z-index:2}}
-#tiltMsg{display:block!important}#tiltRow[hidden]{display:none!important}#opts [data-o=aimTilt]{flex-wrap:nowrap;flex:none}
+#tiltMsg{display:block!important}#tiltRow[hidden],#faceRow[hidden]{display:none!important}#opts [data-o=aimTilt]{flex-wrap:nowrap;flex:none}
 
 
 /* ---- clean & compact UI ---- */
@@ -263,7 +263,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <div class="pr"><span>Zoom<small>Slide right for bigger dwarves</small></span><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div>
   <div class="pr"><span>FOV <b id="fovN"></b><small>Slide left to lower it</small></span><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div>
   <div class="pr"><span>Button layout<small>Quick thumb: Scoop hugs Throw, slide from Scoop onto Throw, and an empty Throw tap reloads. Great on phones!</small></span><div data-o="layout"><button>🎮 Classic</button><button>👍 Quick thumb</button></div></div>
-  <div class="pr"><span>Aim follows<small>Where I face: aim turns with your dwarf. Hold Throw to fine-tune.</small></span><div data-o="face"><button>👀 Camera</button><button>🧭 Where I face</button></div></div>
+  <div class="pr" id="faceRow"><span>Aim follows<small>Where I face: aim turns with your dwarf. Hold Throw to fine-tune.</small></span><div data-o="face"><button>👀 Camera</button><button>🧭 Where I face</button></div></div>
   <div class="pr"><span>Aiming<small>How much the game helps your throws</small></span><div data-o="aim"><button>🎯 All me</button><button>🤏 A nudge</button><button>🧲 Helper elf</button></div></div>
   <div class="pr"><span>Throw power<small>Hold to charge, or always a good strong toss</small></span><div data-o="power"><button>⏳ Hold to charge</button><button>💪 Always strong</button></div></div>
   <div class="pr"><span>Game speed<small>Cozy is gentler, Zippy is a blizzard</small></span><div data-o="speed"><button>🐢 Cozy</button><button>❄ Normal</button><button>🐇 Zippy</button></div></div>
@@ -1660,7 +1660,7 @@ let menuT=0;
 function playerInput(){
   let jx=joy.dx,jy=joy.dy;
   if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
-  if(OPT.face&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
+  if(OPT.face&&!OPT.aimTilt&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
   const mag=Math.min(1,Math.hypot(jx,jy));
   if(mag<.15){player.mx=player.mz=0}
   else{const F=[Math.sin(camYaw),Math.cos(camYaw)],R=[-Math.cos(camYaw),Math.sin(camYaw)];
@@ -2005,7 +2005,7 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const k in OPT){const g=document.querySelector('#opts [data-o='+k+']');if(g)[...g.children].forEach((b,i)=>b.classList.toggle('on',i===OPT[k]))}
-  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;fovUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;fovUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop()});
 function fovUI(){$('fovN').textContent=Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'}
 for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;fovUI();saveLS('sbOpts',OPT)});

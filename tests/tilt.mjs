@@ -5,6 +5,7 @@ const{chromium}=createRequire(import.meta.url)('playwright');
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.argv[2];
 const HOOK=`window.G={get s(){return{yaw:camYaw,dist:aimDist,reach:aimReach(),max:maxReach(1),charge,opt:{...OPT}}},set(o){Object.assign(OPT,o);optUI()},
  go(){mode='practice';setMap('field');start();pracOpen=storyOpen=false;$('pready').hidden=true;chars=[player];npcs=[];matchT=9999;aimDist=20},
+ walk(face,t){this.set({aimTilt:t,face,aim:0});this.go();this.hold(false);const a=this.s,x=player.x,z=player.z;let far=0,off=0;for(let i=0;i<240;i++){joy.id=1;joy.dx=Math.cos(i/25);joy.dy=Math.sin(i/25);window.S.rest(1);far=Math.max(far,Math.hypot(player.x-x,player.z-z));off=Math.max(off,Math.abs(camYaw-a.yaw),Math.abs(aimDist-a.dist))}joy.id=null;joy.dx=joy.dy=0;this.set({face:0,aim:1});return{far,off}},
  run(n){for(let i=0;i<n;i++)update()},hold(v){holding=v;holdT=0;charge=0},render};window.requestAnimationFrame=()=>0;`;
 const types={'.html':'text/html','.js':'text/javascript','.png':'image/png'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url==='/'?'index.html':q.url.split('?')[0]);let b;try{b=fs.readFileSync(f)}catch{r.writeHead(404).end();return}
@@ -50,6 +51,9 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
     ok(at+' always: works without Throw, calm is half',near(deg(r.c,r.always),20,1)&&near(deg(r.d,r.calm),10,1));
     ok(at+' small hand shakes barely show',Math.abs(deg(r.e,r.shaky))<.05);
     ok(at+' off: nothing moves',r.off.yaw===r.f.yaw&&r.off.dist===r.f.dist)}
+  // the move stick only moves the dwarf: it never turns the view or shifts the aim while tilt aim is on
+  for(const t of[1,2])for(const face of[0,1]){const w=await p.evaluate(([f,t])=>G.walk(f,t),[face,t]);ok(`${name} moving leaves the aim alone (tilt ${t}, aim follows ${face?'where I face':'camera'})`,w.far>2&&w.off===0,`moved ${w.far.toFixed(1)} m`)}
+  {const w=await p.evaluate(()=>G.walk(1,0));ok(name+' with tilt off, "Where I face" still works',w.off>.1)}
   // the thumb on Throw drags the view like a shooter's fire button: it moves with the thumb and stops with it
   for(const on of[1,0]){await p.evaluate(on=>{G.set({aimTilt:on});G.go();document.getElementById('hud').hidden=false},on);const b=await p.locator('#bThrow').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;
     await p.mouse.move(x,y);await p.mouse.down();const a=await p.evaluate(()=>G.s);await p.mouse.move(x-30,y,{steps:3});const m=await p.evaluate(()=>G.s),e=await p.evaluate(()=>{G.run(30);return G.s});await p.mouse.up();
