@@ -27,7 +27,7 @@ async function open(name,vp,ls){const c=await br.newContext({viewport:vp,hasTouc
   await p.route(/jsdelivr/,r=>r.abort());if(ls)await p.addInitScript(l=>localStorage.setItem('sbOpts',l),JSON.stringify(ls));
   // stand-in for the iOS question: only a finished tap may ask
   await p.addInitScript(()=>{window.asked=[];for(const E of[DeviceMotionEvent,DeviceOrientationEvent])E.requestPermission=()=>{const t=window.event&&event.type;asked.push(t);return t==='click'?Promise.resolve('granted'):Promise.reject(new Error('NotAllowedError'))}});
-  await p.goto(url);await p.waitForFunction(()=>window.G&&!document.getElementById('load'),null,{timeout:120000});await p.evaluate(SENSOR);return p}
+  await p.goto(url);await p.waitForFunction(()=>window.G&&!document.getElementById('load'),null,{timeout:120000,polling:100});await p.evaluate(SENSOR);return p}
 const near=(a,b,e)=>Math.abs(a-b)<e,deg=(a,b)=>Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw))*180/Math.PI;
 await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:390}]].map(async([name,vp])=>{
   const p=await open(name,vp),o=await p.evaluate(()=>G.s.opt);ok(name+' starts off',o.aimTilt===0&&!('gyro'in o));
