@@ -31,10 +31,10 @@ async function open(name,vp,ls){const c=await br.newContext({viewport:vp,hasTouc
 const near=(a,b,e)=>Math.abs(a-b)<e,deg=(a,b)=>Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw))*180/Math.PI;
 await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:390}]].map(async([name,vp])=>{
   const p=await open(name,vp),o=await p.evaluate(()=>G.s.opt);ok(name+' starts off',o.aimTilt===0&&!('gyro'in o));
-  await p.evaluate(()=>{document.getElementById('opts').hidden=false});ok(name+' strength row tucked away while off',await p.locator('#tiltRow').isHidden());
+  await p.click('#optBtn');await p.click('#tabs [data-t=aim]');await p.click('.set[data-k=aimTilt] .sh');ok(name+' strength row tucked away while off',await p.locator('#tiltRow').isHidden());
   await p.locator('[data-o=aimTilt] button').nth(1).click();ok(name+' asks for motion on the tap',(await p.evaluate(()=>asked.length))>=2);ok(name+' strength row shows',await p.locator('#tiltRow').isVisible());
-  if(shots){await p.locator('#tiltRow').scrollIntoViewIfNeeded();await p.screenshot({path:`${shots}/options-${name}.png`})}
-  await p.evaluate(()=>{document.getElementById('opts').hidden=true});
+  if(shots){await p.screenshot({path:`${shots}/options-${name}.png`})}
+  await p.click('#odone');
   for(const ang of[90,-90,0])for(const lean of[25,50,85]){const at=`${name} ${ang}° held at ${lean}°`;
     const r=await p.evaluate(([ang,lean])=>{const o={},go=(t,h,k=1)=>{G.set({aimTilt:t,aimTiltK:k});S.hold(ang,lean);G.go();G.hold(h);S.rest(80);return G.s};
       o.i=go(1,false);S.move('turn',20);S.move('tip',10);o.idle=G.s;
