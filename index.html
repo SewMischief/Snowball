@@ -279,7 +279,7 @@ body.desk #stick,body.desk #rot{display:none}body.desk .btn{zoom:.72}body.desk.a
 /* ---- big text ---- */
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
 :root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
-body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.big .ft{font-size:min(42px,8.4vw)}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
+body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:min(42px,8.4vw)}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:21px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}@media (orientation:landscape){body.big #tip{font-size:20px;max-width:56vw;white-space:normal;text-align:center;border-radius:22px}}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}body.big #rot{font-size:20px}
 @media (max-height:560px){body.big .ft{font-size:33px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:19px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
@@ -1997,10 +1997,11 @@ function updFloat(){
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
     for(const id of WORD_CLEAR){const el=$(id);if(id==='banner'&&!el.classList.contains('show')||id==='tip'&&getComputedStyle(el).opacity<.05)continue;const b=el.getBoundingClientRect();if(b.width)wordBoxes.push([b.left,b.top,b.right,b.bottom])}
     for(const f of fts)if(!f.w){f.w=f.d.offsetWidth/2+5;f.h=f.d.offsetHeight/2}}
+  const W=$('opts').hidden?innerWidth:$('opts').firstElementChild.getBoundingClientRect().left; // the side panel covers the rest
   const taken=meBox?[...wordBoxes,meBox]:wordBoxes.slice();
   for(let i=fts.length-1;i>=0;i--){const f=fts[i];f.life-=1/60;f.p.y+=.012;if(f.life<=0){f.d.remove();fts.splice(i,1);continue}
-    pv.copy(f.p).project(cam);let x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;const on=pv.z<1&&x>0&&x<innerWidth&&y>0&&y<innerHeight;f.d.style.display=on?'block':'none';if(!on)continue;
-    x=clamp(x,f.w,Math.max(f.w,innerWidth-f.w));
+    pv.copy(f.p).project(cam);let x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;const on=pv.z<1&&x>0&&x<W&&y>0&&y<innerHeight;f.d.style.display=on?'block':'none';if(!on)continue;
+    x=clamp(x,f.w,Math.max(f.w,W-f.w));
     const free=(o,m)=>{const t=y+o-f.h,b=y+o+f.h;return t>4&&b<innerHeight-4&&!taken.some(q=>(m||q!==meBox)&&x-f.w<q[2]&&x+f.w>q[0]&&t<q[3]&&b>q[1])};
     let ok=free(f.off,1);for(const m of[1,0])for(let k=0;k<=innerHeight&&!ok;k+=8)for(const o of[-k,k])if(!ok&&free(o,m)){f.off=o;ok=true}
     if(!ok){f.d.style.display='none';continue}   // a tiny screen with no room left: the older words wait
