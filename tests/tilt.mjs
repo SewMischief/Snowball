@@ -3,7 +3,7 @@
 import{createRequire}from'node:module';import http from'node:http';import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';
 const{chromium}=createRequire(import.meta.url)('playwright');
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.argv[2];
-const HOOK=`window.G={get s(){return{yaw:camYaw,dist:aimDist,state,x:player.x,z:player.z,mx:player.mx,mz:player.mz,jx:TILT.jx,jy:TILT.jy,zero:TILT.zero,opt:{...OPT}}},set(o){Object.assign(OPT,o);optUI()},
+const HOOK=`window.G={get s(){return{yaw:camYaw,dist:aimDist,reach:aimReach(),max:maxReach(1),charge,state,x:player.x,z:player.z,mx:player.mx,mz:player.mz,jx:TILT.jx,jy:TILT.jy,zero:TILT.zero,opt:{...OPT}}},set(o){Object.assign(OPT,o);optUI()},
  // the wait is how the game tells a fresh start from play that never stopped
  go(){mode='practice';setMap('field');start();pracOpen=false;storyOpen=false;$('pready').hidden=true;npcs.forEach(c=>{c.x=40;c.z=40});matchT=9999;aimDist=13;return new Promise(r=>setTimeout(r,650))},
  run(n){for(let i=0;i<n;i++)update()},lone(){chars=[player];npcs=[]},hold(v){holding=v;holdT=0}};window.requestAnimationFrame=()=>0;`;
@@ -46,7 +46,10 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
     ok(at+' leaning forward runs forward',r.fwd.jy<-.9&&Math.abs(r.fwd.jx)<.1&&Math.hypot(r.fwd.mx,r.fwd.mz)>.9,r.fwd.jy.toFixed(2));
     ok(at+' both: turn aims while tip runs',near(wrap(r.both.yaw-r.by),.628,.06)&&r.both.jy<-.8);
     ok(at+' off = nothing moves',r.off.yaw===r.off0.yaw&&r.off.dist===r.off0.dist&&r.off.jx===0&&r.off.jy===0)}
-  if(shots){await p.evaluate(()=>G.set({tilt:3}));await p.screenshot({path:`${shots}/play-${name}.png`})}
+  // the longer, charged throws: tipping moves the landing spot at the same pace, all the way out, at any zoom
+  for(const zoom of[0,100]){const c=await p.evaluate(async zoom=>{const o={};G.set({tilt:1,tiltK:1,zoom,aim:0});S.hold(90,50);await G.go();G.lone();S.rest(30);G.hold(true);S.rest(80);o.a=G.s;S.rest(40);o.still=G.s;S.move('tip',-5);o.near=G.s;S.move('tip',5);S.move('tip',30);o.far=G.s;G.hold(false);G.set({zoom:0,aim:1});return o},zoom),at=`${name} full power, zoom ${zoom}`;
+    ok(at+' holds still',c.a.charge===1&&c.still.reach===c.a.reach);ok(at+' tipping 5° nearer moves it 6 m',near(c.a.reach-c.near.reach,6,.6),(c.a.reach-c.near.reach).toFixed(1));ok(at+' reaches the farthest throw',c.far.reach===c.far.max,c.far.reach)}
+  if(shots){await p.evaluate(()=>{G.set({tilt:3});render()});await p.screenshot({path:`${shots}/play-${name}.png`})}
   await p.context().close()}));
 {const p=await open('old setting',{width:1180,height:820},{gyro:2,look:2});const o=(await S(p)).opt;ok('old Strong gyro aim carries over',o.tilt===1&&o.tiltK===2&&o.look===2&&!('gyro'in o));
   await p.mouse.move(590,5);await p.mouse.down();ok('no motion question before the tap finishes',(await p.evaluate(()=>asked.length))===0);await p.mouse.up();ok('asks again on the first finished tap',(await p.evaluate(()=>asked.join()))==='click,click')}
