@@ -23,9 +23,6 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 .card{background:#fffaf0;border-radius:30px;padding:26px 30px;text-align:center;max-width:560px;width:100%;box-shadow:0 14px 0 #e9d5b4,0 24px 60px rgba(60,30,10,.25);border:4px solid #f2dfbf}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;color:#c8402f}
 p{margin:6px 0 14px;font-size:18px;line-height:1.4}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
-.how div{background:#fbeed8;border-radius:18px;padding:10px 6px;font-size:16px;line-height:1.25}
-.how b{display:block;font-size:30px;line-height:1.1}
 .row[hidden]{display:none!important}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 button{font:inherit;font-weight:700;font-size:19px;border:0;border-radius:18px;min-height:50px;padding:10px 20px;background:#f6e6cc;color:#4a2e1c;cursor:pointer;box-shadow:0 4px 0 #dcc29b}
@@ -77,7 +74,7 @@ button:active{transform:scale(.97) translateY(2px)}
 #ammo span{border-width:2px}
 #stick{position:absolute;width:150px;height:150px;border-radius:50%;border:5px solid #fffaf0;background:rgba(74,46,28,.3);left:40px;bottom:40px}
 #knob{position:absolute;width:66px;height:66px;border-radius:50%;background:#fffaf0;left:37px;top:37px;box-shadow:0 4px 0 rgba(60,30,10,.2)}
-.ft{position:absolute;font-weight:700;font-size:min(32px,8.4vw);transform:translate(-50%,-50%);white-space:nowrap;-webkit-text-stroke:6px #fffaf0;paint-order:stroke fill}
+.ft{position:absolute;font-weight:700;font-size:min(32px,8.4vw);transform:translate(-50%,-50%);width:max-content;max-width:94vw;text-align:center;line-height:1.15;-webkit-text-stroke:6px #fffaf0;paint-order:stroke fill}
 #tip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(74,46,28,.85);color:#fff;border-radius:99px;padding:8px 18px;font-size:18px;white-space:nowrap;transition:opacity .4s;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 #rot{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#4a2e1c;color:#fff;padding:8px 16px;border-radius:99px;font-size:16px;display:none;pointer-events:none;z-index:20}
 @media (orientation:portrait){#rot{display:block}}
@@ -131,9 +128,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
 .ov{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .card{max-height:calc(var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #hud{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
-.minihow{display:none}
 @media (max-height:900px){
- .how{display:none}.minihow{display:block;margin:0 0 6px}
  .card{padding:14px 20px 16px}h1{font-size:clamp(28px,5vh,40px);margin:0 0 4px}
  p{font-size:15px;margin:4px 0 8px}.row{margin:6px 0;gap:8px}
  button{min-height:40px;font-size:16px;padding:7px 14px}button.go{font-size:22px;padding:9px 34px}
@@ -159,6 +154,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .home h1{font-size:34px;line-height:1;margin:6px 0 16px;letter-spacing:.3px}
 .home #play{font-size:24px;padding:12px 0;width:100%}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
+.links{display:flex;justify-content:center}.links .link{padding:6px 8px;white-space:nowrap}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
@@ -180,9 +176,10 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 #opts{z-index:11;background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding-right:max(12px,env(safe-area-inset-right))}
 #opts .card{pointer-events:auto;position:relative;width:var(--pw);padding:14px;text-align:left}
 #opts h2{font-size:21px;margin:4px 40px 12px 2px}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-#tabs button{padding:6px 0;font-size:14px;border-radius:15px;background:#f6e6cc}#tabs b{display:block;font-size:21px;line-height:1.15}
-#opts #tabs button.on,#opts .ch button.on{background:#c8402f;color:#fff;box-shadow:0 3px 0 #8a2519}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#howTabs{grid-template-columns:repeat(3,1fr)}
+#opts.how .forSet,#opts:not(.how) .forHow{display:none}
+.tabs button{padding:6px 0;font-size:14px;border-radius:15px;background:#f6e6cc}.tabs b{display:block;font-size:21px;line-height:1.15}
+#opts .tabs button.on,#opts .ch button.on{background:#c8402f;color:#fff;box-shadow:0 3px 0 #8a2519}
 .set{margin-top:6px;border-radius:16px;background:#fbf0dd;border:3px solid transparent}.set[hidden]{display:none}
 .set.open{border-color:#e2a23b;padding-bottom:11px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 11px;font-size:16px;text-align:left;background:none;box-shadow:none}
@@ -191,12 +188,16 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .sb p{margin:-4px 0 9px;font-size:14px;line-height:1.3}
 .sb .ch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sb .ch button{padding:6px 2px;min-height:42px;font-size:14px;line-height:1.1;background:#fffaf0}
 #fsTip{margin:0;padding:0 11px 10px;font-size:14px;line-height:1.3}
-@media (max-height:560px){#opts .card{padding:9px}#opts h2{display:none}#opts .corner{top:11px;right:8px;width:34px;height:34px}#tabs{margin:0 40px 4px 0;gap:4px}#tabs button{font-size:12px;padding:3px 0}#tabs b{font-size:16px}
- .set{margin-top:3px;border-width:2px;border-radius:13px}.set.open{padding-bottom:7px}.sh{min-height:33px;font-size:14px;padding:2px 9px}.sb{padding:0 9px}.sb p{font-size:12.5px;margin:-3px 0 6px}.sb .ch button{min-height:36px;font-size:13px}#opts .zm input{height:32px}}
+@media (max-height:560px){#opts .card{padding:9px}#opts h2{display:none}#opts .corner{top:11px;right:8px;width:34px;height:34px}.tabs{margin:0 40px 4px 0;gap:4px}.tabs button{font-size:12px;padding:3px 0}.tabs b{font-size:16px}
+ .set{margin-top:3px;border-width:2px;border-radius:13px}.set.open{padding-bottom:7px}.sh{min-height:33px;font-size:14px;padding:2px 9px}.sb{padding:0 9px}.sb p{font-size:12.5px;margin:-3px 0 6px}.sb .ch button{min-height:36px;font-size:13px}#opts .zm input{height:32px}
+ /* the how-to has more rows, so on phones the closed ones sit two by two */
+ .forHow[data-tab]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:3px;grid-auto-flow:dense}.forHow .set{margin:0}.forHow .set.open{grid-column:1/-1}.forHow .sh{padding:2px 7px;font-size:13px;gap:0}.forHow .sh em{display:none}}
+body:not(.desk) .forHow .keys,body.desk .forHow .touch{display:none}
+.forHow .sh i{font-style:normal;display:inline-block;width:27px}.forHow .sb p{margin-bottom:2px}.forHow .sb button{margin:6px 0 3px;background:#fffaf0;min-height:36px}
 /* while the panel is open, the stick and buttons squeeze into the space beside it */
 body.tune #menu{visibility:hidden}body.tune #hud{right:calc(var(--pw) + 10px)}
 body.tune #pause,body.tune #emo,body.tune #emoTray,body.tune #gear,body.tune #tip,body.tune #banner{display:none}
-body.stage #score,body.stage #obj,body.stage #perk{display:none}
+body.stage:not(.tally) #score,body.stage #clock,body.stage #obj,body.stage #perk{display:none}body.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 40px)}
 .ghost{position:fixed;left:0;top:0;z-index:12;font-size:46px;line-height:1;pointer-events:none;transition:translate .22s ease-out,opacity .15s;opacity:0;filter:drop-shadow(0 2px 3px rgba(60,30,10,.4))}
 #tryMe{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);white-space:nowrap;background:rgba(74,46,28,.75);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px}body:not(.stage) #tryMe{display:none}
 #story .card{max-width:480px}#story h1{font-size:28px}#story p{font-size:15px}
@@ -279,7 +280,7 @@ body.desk #stick,body.desk #rot{display:none}body.desk .btn{zoom:.72}body.desk.a
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
 :root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
 body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.big .ft{font-size:min(42px,8.4vw)}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
-body.big #banner{font-size:21px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}@media (orientation:landscape){body.big #tip{font-size:20px;max-width:56vw;white-space:normal;text-align:center;border-radius:22px}}body.big #tryMe{font-size:20px}
+body.big #banner{font-size:21px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}@media (orientation:landscape){body.big #tip{font-size:20px;max-width:56vw;white-space:normal;text-align:center;border-radius:22px}}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}body.big #rot{font-size:20px}
 @media (max-height:560px){body.big .ft{font-size:33px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:19px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
@@ -320,8 +321,10 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #obj{font-size:17
 </div></div>
 <div class="ov" id="opts" hidden><div class="card side">
   <button id="odone" class="corner" aria-label="Close">✕</button>
-  <h2>⚙ Cozy Controls</h2>
-  <div id="tabs"><button data-t="view"><b>👀</b>View</button><button data-t="aim"><b>🎯</b>Aim</button><button data-t="buttons"><b>🎮</b>Buttons</button><button data-t="game"><b>❄</b>Game</button></div>
+  <h2><span class="forSet">⚙ Cozy Controls</span><span class="forHow">❓ How to play</span></h2>
+  <div class="tabs forHow" id="howTabs"><button data-t="moves"><b>🧤</b>Moves</button><button data-t="games"><b>❄</b>Games</button><button data-t="extras"><b>✨</b>Extras</button></div>
+  <div class="forHow" data-tab="moves"></div><div class="forHow" data-tab="games"></div><div class="forHow" data-tab="extras"></div>
+  <div class="tabs forSet" id="tabs"><button data-t="view"><b>👀</b>View</button><button data-t="aim"><b>🎯</b>Aim</button><button data-t="buttons"><b>🎮</b>Buttons</button><button data-t="game"><b>❄</b>Game</button></div>
   <div data-tab="view">
     <div class="set" data-k="zoom"><button class="sh"><span>Zoom</span><em></em></button><div class="sb"><p>Slide right to make everyone bigger.</p><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div></div>
     <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>How wide the view is. Slide left to lower it.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
@@ -382,7 +385,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #obj{font-size:17
     <div class="logo" aria-hidden="true">❄</div>
     <h1>Snowball<br>Showdown</h1>
     <button class="go" id="play">Play</button>
-    <button class="link" id="lookBtn">🧙 My gnome</button>
+    <div class="links"><button class="link" id="lookBtn">🧙 My gnome</button><button class="link" id="howBtn">❓ How to play</button></div>
     <button id="crewBtn">👋 Play together</button>
     <p class="small" id="crewNote" hidden></p>
     <button class="link" id="pickBtn" hidden>New game</button>
@@ -1988,7 +1991,7 @@ function updTip(){
 }
 const pv=new V();
 // floating words stay on screen and slide up or down until they clear each other, the score, the buttons, and your own gnome
-const WORD_CLEAR=['score','perk','banner','obj','pause','emo','emoTray','bThrow','bScoop','bJump','ammo','tip'];let wordBoxes=[],meBox=null;
+const WORD_CLEAR=['score','perk','banner','obj','pause','emo','emoTray','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
 function updFloat(){
   if(!fts.length)return;
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
@@ -2073,7 +2076,7 @@ let camDt=1/60;
 // The FOV slider lowers that automatic FOV (down to 28); the camera backs up to match, so dwarves stay the same size
 const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null,ringCap=1;
 const fovAt=(z,low)=>{const auto=FOV0+22*z;return auto-(auto-28)*low};
-function zoomView(){const want=state==='menu'?0:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
+function zoomView(){const want=state==='menu'?0:stage&&stage.zoom!==undefined?stage.zoom:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
   // while you hold Throw, a lowered FOV widens just enough to keep the aim ring on screen
   if(holding&&state==='play'){if(pv.copy(aimGoal).project(cam).y>.84)ringCap=Math.max(0,ringCap-camDt*3)}else ringCap=Math.min(1,ringCap+camDt*1.5);
   const lw=state==='menu'?0:(1-OPT.fov/100)*ringCap;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
@@ -2375,42 +2378,68 @@ function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+']
   say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''))}
 for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
 /* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
-let tab='view',setK='zoom';
-function tuneOn(on){document.body.classList.toggle('tune',on);$('opts').hidden=!on;if(on)showSet(tab,setK);else stageOff();for(const id of ADJ)placeEl(id)}
-function showSet(t,k){tab=t;setK=k;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===t);
+// The same panel also holds How to play (how = true), and each half remembers where you were
+let tab='view',setK='zoom',other=['moves','hRun'],how=false;
+function tuneOn(on,h){if(on&&!!h!==how){how=!how;[[tab,setK],other]=[other,[tab,setK]]}$('opts').classList.toggle('how',how);
+  document.body.classList.toggle('tune',on);$('opts').hidden=!on;if(on)showSet(tab,setK);else stageOff();for(const id of ADJ)placeEl(id)}
+function showSet(t,k){tab=t;setK=k;for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===t);
   for(const d of document.querySelectorAll('#opts [data-tab]'))d.hidden=d.dataset.tab!==t;
   for(const d of document.querySelectorAll('#opts .set'))d.classList.toggle('open',d.dataset.k===k);
   // In a linked match the others are still there, so no demo. The View group shows your own paused match. Everything else plays out on the practice patch.
   if(NET.on||t==='view'&&(stage?stage.was.state:state)==='paused')stageOff();else{stageOn();demoPlay(k)}}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.scoop();showSet(b.dataset.t,document.querySelector('#opts [data-tab='+b.dataset.t+'] .set').dataset.k)});
+for(const id of['tabs','howTabs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.scoop();showSet(b.dataset.t,document.querySelector('#opts [data-tab='+b.dataset.t+'] .set').dataset.k)});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.sh:not(.act)');if(b){sfx.scoop();showSet(tab,b.parentElement.dataset.k)}});
-$('optBtn').addEventListener('click',()=>{au();tuneOn(true)});$('odone').addEventListener('click',()=>tuneOn(false));
+$('optBtn').addEventListener('click',()=>{au();tuneOn(true)});$('howBtn').addEventListener('click',()=>{au();tuneOn(true,true)});$('odone').addEventListener('click',()=>tuneOn(false));
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI();sfx.scoop()});
 /* ---------- the stage: sets the match aside, puts you on the practice patch, and puts every bit back after ---------- */
-const FOES=[[1.3,4.1],[-9,8.1]],HOME=[0,16];
+const PATCH={map:'field',mode:'practice',me:[0,16,Math.PI],cast:[[1.3,4.1,1,1],[-9,8.1,1,1]]};
 function stageOn(){if(stage)return;
   const was={state,mode,map:curMap,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD,help:PR.help,tips:{...tipDone},spot:aimSpot.clone(),hud:$('hud').hidden};
   was.kids=Object.values(KB).map(K=>[K,K.n,K.on,K.m.instanceMatrix.array.slice(),K.o&&K.o.instanceMatrix.array.slice()]);
   was.words=[...fts.splice(0).map(o=>[fts,o]),...embs.splice(0).map(o=>[embs,o])];for(const[,o]of was.words)o.d.style.display='none';
   // match things that live outside the layouts
-  was.props=[pileIM,pileIM&&pileIM.ol,tkRing,tkCrown,...angels,...moms.map(m=>m.g),...plows.map(q=>q.g),...PK.flatMap(q=>[q.g,q.h]),...flags.flatMap(f=>[f.g,f.ring])].filter(o=>o&&o.visible);for(const o of was.props)o.visible=false;
-  was.plows=plows.splice(0);for(const c of chars)writeKid(c.kid,true);
-  stage={was,auto:true,run:null,seen:0};
-  setMap('field');mode='practice';PR.help=true;BALLSPD=1;state='play';playTime=0;teamScore=[0,0,0,0];score=[0,0];balls=[];npcs=[];assist=null;shake=0;
-  player=mkChar(0,0,Math.PI,myLook(),false,0);player.mine=true;chars=[player,...FOES.map((f,i)=>mkChar(f[0],f[1],0,LOOKS[i+1],true,1))];
-  document.body.classList.add('stage');$('hud').hidden=false;demoHome()}
-function stageOff(){if(!stage)return;const w=stage.was;demoStop();
-  for(const l of[fts,embs])for(const o of l.splice(0))o.d.remove();
-  for(const[K,n,on,a,b]of w.kids){K.n=n;K.on=on;K.m.instanceMatrix.array.set(a);if(b)K.o.instanceMatrix.array.set(b)}
-  for(const[l,o]of w.words){o.d.style.display='';l.push(o)}for(const o of w.props)o.visible=true;plows.push(...w.plows);
+  was.props=[tkRing,tkCrown,...angels,...moms.map(m=>m.g),...plows.map(q=>q.g),...PK.flatMap(q=>[q.g,q.h]),...flags.flatMap(f=>[f.g,f.ring])].filter(o=>o&&o.visible);for(const o of was.props)o.visible=false;
+  was.plows=plows.splice(0);was.pk=PK.splice(0);was.pkT=pkT;was.piles=PILES.splice(0);pileFlush();for(const c of chars)writeKid(c.kid,true);
+  was.flags=flags.map(f=>({pos:f.pos.clone(),home:f.home.clone(),carrier:f.carrier,state:f.state,t:f.t,beam:f.beam.visible}));was.moms=moms.map(m=>({...m}));momsReset();
+  was.modes={...updModes};was.tk={...tkStep};was.pills=[2,3].map(i=>$('t'+i).style.display);
+  {const p=POSTS[1];was.post=[{own:p.own,v:p.v},p.flag.position.y,p.beam.visible]}
+  stage={was,auto:true,run:null,seen:0};state='play';BALLSPD=1;PR.help=true;shake=0;
+  document.body.classList.add('stage');$('hud').hidden=false}
+// put a scene on the stage: its layout, its game, you, and a few other gnomes
+function stageSet(P){const S=stage;if(S.P!==P){stageClear();S.P=P;setMap(P.map);mode=P.mode;
+    player=mkChar(...P.me,myLook(),false,0);player.mine=true;player.home=P.me;
+    chars=[player,...(P.cast||[]).map(([x,z,t,still],i)=>Object.assign(mkChar(x,z,Math.atan2(P.me[0]-x,P.me[1]-z),LOOKS[1+i%6],true,t),{home:[x,z],still,lives:10}))];
+    document.body.classList.toggle('tally',!!P.tally);for(const i of[2,3])$('t'+i).style.display=P.tally===2?'none':'';
+    if(P.set)P.set();for(const c of chars)c.kid.g.visible=true;goHome(player);for(const c of chars)goHome(c)}
+  demoHome()}
+function stageClear(){for(const[K,n,on]of stage.was.kids){K.n=n;K.on=on}for(const l of[fts,embs])for(const o of l.splice(0))o.d.remove();
+  pkClear();clearPlows();momsReset();PILES.length=0;pileFlush();for(const f of flags)f.g.visible=f.ring.visible=false;tkRing.visible=tkCrown.visible=false;balls=[];npcs=[];assist=null;score=[0,0];teamScore=[0,0,0,0]}
+function stageOff(){if(!stage)return;const w=stage.was;demoStop();stageClear();
+  for(const[K,,,a,b]of w.kids){K.m.instanceMatrix.array.set(a);if(b)K.o.instanceMatrix.array.set(b)}
+  for(const[l,o]of w.words){o.d.style.display='';l.push(o)}for(const o of w.props)o.visible=true;plows.push(...w.plows);PK.push(...w.pk);pkT=w.pkT;PILES.push(...w.piles);pileFlush();
+  flags.forEach((f,i)=>{const{beam,...o}=w.flags[i];Object.assign(f,o);f.beam.visible=beam;f.g.position.copy(f.pos)});
+  moms.forEach((m,i)=>{Object.assign(m,w.moms[i]);if(m.on){m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.a||0}});
+  {const p=POSTS[1];Object.assign(p,w.post[0]);p.flag.position.y=w.post[1];p.beam.visible=w.post[2];postCol(p)}
   setMap(w.map);({state,mode,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD}=w);shake=0;PR.help=w.help;Object.assign(tipDone,w.tips);aimSpot.copy(w.spot);
-  stage=null;document.body.classList.remove('stage');$('hud').hidden=w.hud;updAmmo();updScore()}
+  if(mode==='koth'){updModes.kt=0;hillStep(playTime)}else hillReset(); // paint the hill the way it was
+  Object.assign(updModes,w.modes);Object.assign(tkStep,w.tk);[2,3].forEach((i,k)=>{$('t'+i).style.display=w.pills[k]});
+  stage=null;document.body.classList.remove('stage','tally');$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
+function goHome(c){const[x,z,a]=c.home;if(c.flag)flagHome(c.flag);Object.assign(c,{x,z,y:groundAt(x,z,99),vx:0,vz:0,vy:0,mx:0,mz:0,state:'up',downT:0,inv:0,wind:0,scoopT:0,duckT:0,slideT:0,crouch:0,hits:0,streak:0,idle:0,angel:0,cocoa:0,gold:false,flag:null,mom:null,carried:false,leaving:false,away:false,gr:true,faceTo:null});c.gh=c.y;if(a!==undefined)c.a=a;setPose(c,1)}
+// every run of a demo starts from the same spot
+function demoHome(){const P=stage.P,[x,z,a]=P.me;if(Math.hypot(player.x-x,player.z-z)>1)poof(new V(x,1,z),1.2);
+  if(P!==PATCH)for(const c of chars)goHome(c);else goHome(player);camYaw=a;player.ammo=MAXAMMO;aimDist=13;stage.zoom=P.zoom===undefined?undefined:Math.max(P.zoom,OPT.zoom/100);
+  teamScore=P.tally===2?[60,60,0,0]:[0,0,0,0];updScore();if(P.home)P.home();updAmmo()}
+// the other gnomes on stage: stroll around their spot and throw at each other, never at you
+function castStep(c){if(c.still||c.state!=='up'||c.away||c.carried)return;const b=c.brain,[hx,hz]=c.home;
+  if(!b.goal||(b.t-=STEP)<=0){b.t=rnd(.8,1.8);b.goal=[hx+rnd(-2,2),hz+rnd(-2,2)]}
+  const dx=b.goal[0]-c.x,dz=b.goal[1]-c.z,d=Math.hypot(dx,dz);c.mx=d>.4?dx/d*.7:0;c.mz=d>.4?dz/d*.7:0;
+  if((b.cd-=STEP)<=0){b.cd=rnd(1.2,2.6);const f=chars.filter(o=>o.team!==c.team&&o!==player&&!o.still&&o.state==='up'&&!o.away&&Math.hypot(o.x-c.x,o.z-c.z)<17);if(f.length){c.ammo=3;aiThrow(c,f[Math.random()*f.length|0])}}}
 function stageStep(){const S=stage;playTime+=STEP;
-  if(S.auto){quiet=true;if(!S.run||S.run.next().done){demoHome();S.run=(DEMO[S.k]||DEMO.play)()}}
+  if(S.auto){quiet=true;if(!S.run||S.run.next().done){if(S.run)demoHome();S.run=(DEMO[S.k]||DEMO.play)()}}
   else if(joy.id!==null||tj.id!==null||look.id!==null||holding||player.mx||player.mz)S.seen=playTime;else if(playTime-S.seen>4)demoPlay(setK);
-  player.idle=0;tiltStep();playerInput();
-  chars.forEach((c,i)=>{if(i&&c.state==='down'&&c.downT<=STEP*2){c.state='up';c.inv=0;c.vx=c.vz=c.vy=0;[c.x,c.z]=FOES[i-1];c.y=0;c.a=0;setPose(c,1)}updChar(c)});
-  separate();updBalls();quiet=false}
+  player.idle=0;tiltStep();if(player.state==='up'&&!player.carried&&!player.away)playerInput();if(S.P.step)S.P.step();
+  for(const c of chars){if(c!==player)castStep(c);if(c.state==='down'&&c.downT<=STEP*2)goHome(c);updChar(c)}
+  separate();updBalls();pilesStep();updPerk();quiet=false}
 // touch the game while the panel is open and you take over. Let go for a bit and the demo carries on.
 addEventListener('pointerdown',e=>{if(stage&&!e.target.closest('#opts')){if(stage.auto){demoStop();stage.auto=false;if(!player.ammo){player.ammo=MAXAMMO;updAmmo()}}stage.seen=playTime}},true);
 /* ---------- the demos: a pretend thumb works the real controls ---------- */
@@ -2419,15 +2448,14 @@ function point(x,y,el=finger){el.style.opacity=1;el.style.translate=(x-(el===fin
 const mid=el=>{const b=el.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function demoLift(){joy.dx=joy.dy=0;stickHome();if(tj.id==='demo')tj.id=null;tj.dx=tj.dy=0;tKnob.style.transform='';for(const b of[bT,bS])b.classList.remove('press','hold');finger.style.opacity=phone.style.opacity=0;phone.style.rotate=''}
 function demoStop(){quiet=true;holding=false;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');quiet=false;stage.run=null;demoLift()}
-function demoPlay(k){if(!stage)return;demoStop();stage.auto=true;stage.k=k;demoHome()}
-function demoHome(){if(Math.hypot(player.x-HOME[0],player.z-HOME[1])>1)poof(new V(HOME[0],1,HOME[1]),1.2);
-  [player.x,player.z]=HOME;player.y=player.vx=player.vy=player.vz=0;player.a=camYaw=Math.PI;player.state='up';player.ammo=MAXAMMO;aimDist=13;setPose(player,1);updAmmo()}
+function demoPlay(k){if(!stage)return;demoStop();stage.auto=true;stage.k=k;stageSet(PLAYS[k]||PATCH)}
 function*wait(s){for(let t=0;t<s;t+=STEP)yield}
 function*push(dx,dy,s,at){demoLift();yield*wait(.1);if(at&&!OPT.stick)stickAt(...at);else stick.style.opacity='1';
   const[x,y]=mid(stick),R=stick.offsetWidth*.42;point(x,y);yield*wait(.2);joy.dx=dx;joy.dy=dy;knob.style.transform=`translate(${dx*R}px,${dy*R}px)`;point(x+dx*R,y+dy*R);yield*wait(s);demoLift()}
 function*toss(s){point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(s);throwUp();demoLift()}
 function*turn(to,s){const from=camYaw;for(let t=0;t<s;t+=STEP){camYaw=from+(to-from)*(t/s);yield}camYaw=to}
-function*rock(){for(let t=0,was=0;t<1.6;t+=STEP){const now=Math.sin(t/1.6*Math.PI*2)*12;TILT.yaw+=now-was;was=now;phone.style.rotate=-now*1.5+'deg';yield}phone.style.rotate=''}
+// show: always turn the view, even when tilt aim is off
+function*rock(show){for(let t=0,was=0;t<1.6;t+=STEP){const now=Math.sin(t/1.6*Math.PI*2)*12;if(show)camYaw+=(now-was)*DEG;else TILT.yaw+=now-was;was=now;phone.style.rotate=-now*1.5+'deg';yield}phone.style.rotate=''}
 const DEMO={
   *play(){yield*push(1,0,.8);yield*toss(.3);yield*wait(.5);yield*push(-1,0,.8);yield*wait(.3);yield*toss(.3);yield*wait(.9)},
   // first throw is a near miss, the second is a wide one, so each kind of help shows
@@ -2448,6 +2476,78 @@ const DEMO={
   aimTiltK(){return DEMO.aimTilt()},
   *flick(){for(const d of[-1,1]){yield*push(0,d,.12);if(OPT.flick){if(d<0)swipeJump();else doDuck()}yield*wait(1.1)}}
 };
+/* ---------- How to play: every move, game, and extra acts itself out in the real game ---------- */
+// a | splits the words for touch from the words for mouse and keyboard
+// to add a row: put it in HOWTO, give it a demo in DEMO, and a scene in PLAYS if the practice patch won't do
+const HOWTO={
+  moves:[['hRun','🏃','Run','Slide your thumb on the snow.|Use W, A, S, and D, or the arrow keys.'],['hLook','👀','Look around','Drag the other side of the screen. You throw where you look.|Move the mouse. You throw where you look.'],['hScoop','✋','Scoop','Tap Scoop to make snowballs. You can carry 5.|Right-click or press E to make snowballs. You can carry 5.'],
+    ['hThrow','❄','Throw','Tap Throw for a short toss. A red arrow means you are on target.|Click for a short toss. A red arrow means you are on target.'],['hFar','💪','Throw far','Hold Throw, then let go. The longer you hold, the farther and wobblier it flies.|Hold the mouse button, then let go. The longer you hold, the farther and wobblier it flies.'],['hHop','⤒','Hop and duck','Tap Jump to hop. Flick the stick down to duck.|Press Space to hop and C to duck.']],
+  games:[['hFight','❄','Fight','Hit the other teams to score. Hits in a row score more!'],['hFlags','🚩','Flags','Grab a flag from another fort and run it home.'],['hHill','👑','Hill','Get on top and stay there. The team with the most gnomes up there scores.'],
+    ['hTramp','🤸','Tramp','Hop on the big one in the middle. The team with the most gnomes there scores.'],['hStreet','🚧','Street','Red against Blue. Every hit costs a life. Watch out for snow plows!'],['hChaos','🤪','Chaos','Everybody throws at once! After 5 hits, a mom comes for you. Run!'],
+    ['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hStory','📜','Story','Stand in a ring until its flag turns red.'],['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Start a game, and friends tap your 4 pictures.','crew']],
+  extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
+    ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a hat, coat, beard, and skin.','looks']]};
+for(const t in HOWTO)document.querySelector('#opts [data-tab='+t+']').innerHTML=HOWTO[t].map(([k,em,name,txt,go])=>`<div class="set" data-k="${k}"><button class="sh"><span><i>${em}</i>${name}</span><em></em></button><div class="sb">${txt.split('|').map((s,i,a)=>`<p${a[1]?` class="${i?'keys':'touch'}"`:''}>${s}</p>`).join('')}${go?`<button data-go="${go}">${go==='crew'?'Link up':'Change it'} ›</button>`:''}</div></div>`).join('');
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx.scoop();const to={looks:'lookBtn',crew:'crewBtn'}[b.dataset.go];if(to){tuneOn(false);$(to).click();return}other=b.dataset.go.split(',');tuneOn(true)});
+const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),MOVES={...PATCH,zoom:.3};
+const put=(kind,x,z)=>{pkClear();const g=PKT[kind].clone(),h=new T.Mesh(pkHaloG,pkHaloM[kind]);h.add(new T.Mesh(pkBeamG,pkBeamM[kind]));g.position.set(x,.6,z);h.position.set(x,.04,z);__add(g);__add(h);PK.push({kind,x,z,y:0,g,h,t:0,ct:0,alive:true})};
+const pkOnly=()=>{pkT=9;pkStep()}; // nothing new pops up on stage
+const PLAYS={hRun:MOVES,hLook:MOVES,hScoop:MOVES,hThrow:MOVES,hFar:{...MOVES,cast:[[0,-12,1,1]]},hHop:MOVES,hTilt:MOVES,hZoom:{...PATCH,zoom:0},hGnome:{...PATCH,cast:[],zoom:1},
+  hFight:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,14,-2.4],cast:[[5.5,9,1,1],[12,4,3,1],[17,8,3],[4,17,0],[-6,8,2],[-6,14,1],[20,15,0]]},
+  hFlags:{map:'yard',mode:'ctf',tally:1,zoom:.2,me:[-17,33,Math.PI],cast:[[-12,16,2],[-12,24,1],[8,16,3],[14,14,0]],
+    set(){for(const f of flags){flagHome(f);f.g.visible=true}},home(){for(const f of flags)flagHome(f)},step(){updModes()}},
+  hHill:{map:'pond',mode:'koth',tally:1,zoom:.35,me:[0,11.5,Math.PI],cast:[[2.6,.4,0,1],[-9,3,1],[-10,-4,1],[9,-4,2],[10,5,3],[1,-10,3]],
+    set(){hillReset()},home(){updModes.ko=-1;updModes.kt=0},step(){hillStep(playTime)}},
+  hTramp:{map:'yard',mode:'tramp',tally:1,zoom:.35,me:[-7,8,2.42],cast:[[2,-1,0,1],[-3,1,1,1],[-10,4,1],[10,-5,3],[-8,-8,2]],set(){tkRing.visible=tkCrown.visible=true},home(){tkStep.o=-2;tkStep.t=0},step(){tkStep()}},
+  hStreet:{map:'alley',mode:'street',tally:2,zoom:.35,me:[0,14,Math.PI],cast:[[.5,6,1,1],[-4,-8,1],[4,-9,1],[-4,17,0],[5,11,0]],
+    set(){mkPlow(0,1)},home(){plows[0].x=-13},step(){const p=plows[0];p.x+=p.dir*5*STEP;p.g.position.x=p.x;p.lt.material.color.set(playTime*4%2<1?'#ffb300':'#fff3c4');if(p.x<26&&Math.random()<.3)poof(new V(p.x-2.6,.5,rnd(-1,1)),1)}},
+  hChaos:{map:'chaos',mode:'chaos',tally:1,zoom:.35,me:[4,9,Math.PI],cast:[[-4,9,1],[-9,5,2],[-8,-8,3],[8,-8,1],[9,3,2],[0,-10,0],[-13,12,3],[13,13,0],[14,-2,3]],home(){momsReset()},step(){chaosStep()}},
+  hPractice:{map:'field',mode:'practice',zoom:.2,me:[0,10,Math.PI],cast:[[0,-2,1,1]]},
+  hStory:{map:'trench',mode:'war',zoom:.3,me:[-28.7,-32.7,.785],cast:[[-26,-30,0],[-18,-23,0],[-23,-15,1],[-14,-14,1]],
+    home(){const p=POSTS[1];p.own=1;p.v=-1;p.beam.visible=true;postCol(p)},
+    step(){const p=POSTS[1];if(p.own&&inPost(player,p)){p.v+=STEP*.75;p.own=-1;p.fm.color.set(p.v>0?'#f3a093':'#97b6ea');if(p.v>=1){p.own=0;p.v=1;postCol(p);confetti(new V(p.x,2.5,p.z),30);floatText(new V(p.x,3,p.z),p.n+' is ours!','#c8402f')}}p.flag.position.y=.9+Math.abs(p.v)*2.1}},
+  hCrew:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,14,-2.4],cast:[[13,12,0,1],[7.5,16.5,0,1],[5.5,9,1,1],[12,4,3,1]]},
+  hGold:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,17,-2.4],cast:[[9.8,7,1,1]],home(){put('gold',8.2,14.6)},step:pkOnly},
+  hCocoa:{map:'yard',mode:'fight',zoom:.35,me:[10,17,-2.4],cast:[],home(){put('cocoa',8.2,14.6)},step:pkOnly},
+  hStack:{map:'yard',mode:'fight',zoom:.35,me:[13.4,33.5,Math.PI],cast:[]},
+  hPile:{map:'yard',mode:'fight',zoom:.35,me:[10,14,-2.4],cast:[],home(){pilesReset();pileFlush()}},
+  hTour:{map:'pond',mode:'fight',zoom:0,me:[0,0,0],cast:[]}};
+// steer the stick toward a spot, the way a thumb would
+function*walk(x,z,s=4){demoLift();if(OPT.stick)stick.style.opacity='1';else stickAt((OPT.hand?.78:.22)*$('hud').clientWidth,innerHeight*.66);const[sx,sy]=mid(stick),R=stick.offsetWidth*.42;finger.style.transition='none';
+  for(let t=0;t<s;t+=STEP){const dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,dz);if(d<.45||player.state!=='up'||player.carried)break;const f=Math.min(1,d);joy.dx=(-Math.cos(camYaw)*dx+Math.sin(camYaw)*dz)/d*f;joy.dy=-(Math.sin(camYaw)*dx+Math.cos(camYaw)*dz)/d*f;
+    knob.style.transform=`translate(${joy.dx*R}px,${joy.dy*R}px)`;point(sx+joy.dx*R,sy+joy.dy*R);yield}
+  finger.style.transition='';demoLift()}
+function*press(el,fn){point(...mid(el));yield*wait(.25);el.classList.add('press');fn();yield*wait(.2);el.classList.remove('press');finger.style.opacity=0}
+// face a gnome and toss: the aim is set by hand, so it lands whatever aiming help is on
+function*tossAt(c,s=.12){const a=Math.atan2(c.x-player.x,c.z-player.z);yield*turn(camYaw+angD(camYaw,a),.35);aimDist=clamp(near(c,player),6,42);yield*wait(.3);yield*toss(s)}
+// change into another look for a moment. The parts from the last look are handed back first
+function dressUp(o){player.look=Object.assign(myLook(),o);for(const[K,n,on]of stage.was.kids){K.n=n;K.on=on}for(const c of chars)dress(c)}
+Object.assign(DEMO,{
+  *hRun(){yield*push(1,0,.7);yield*push(0,-1,.7);yield*push(-1,0,.7);yield*push(0,1,.7);yield*wait(.5)},
+  hLook(){return DEMO.look()},
+  *hScoop(){player.ammo=0;updAmmo();yield*wait(.5);for(let i=0;i<3;i++){yield*press(bS,doScoop);yield*wait(.35)}yield*wait(1)},
+  *hThrow(){yield*wait(.4);yield*walk(0,12);yield*tossAt(chars[1]);yield*wait(1.8)},
+  *hFar(){yield*tossAt(chars[1],1.1);yield*wait(2.2)},
+  *hHop(){yield*press($('bJump'),doJump);yield*wait(.8);yield*push(0,1,.12);doDuck();yield*wait(1.1)},
+  *hFight(){yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.1);yield*tossAt(chars[2]);yield*wait(1.8)},
+  *hFlags(){yield*walk(-17,24.3);yield*wait(.3);yield*walk(-17,33);yield*turn(Math.PI/2,.4);for(const[x,z]of[[-4.3,31],[-1.8,25],[1.8,25],[4.3,31],[17,31]])yield*walk(x,z);yield*wait(1.6)},
+  *hHill(){yield*wait(.3);yield*walk(0,0);yield*wait(3.6)},
+  *hTramp(){yield*wait(.3);yield*walk(-2.6,3);yield*press($('bJump'),doJump);yield*walk(0,0);yield*wait(3.8)},
+  *hStreet(){yield*wait(.5);yield*tossAt(chars[1]);yield*wait(3)},
+  *hChaos(){yield*wait(.4);yield*tossAt(chars[1]);yield*wait(.5);player.hits=MOM_HITS;momFor(player);yield*wait(.6);for(const[x,z]of[[3,2],[4,-6],[-3,-8],[-5,2],[3,9]])yield*walk(x,z,2);yield*wait(1.5)},
+  *hPractice(){yield*tossAt(chars[1],.5);yield*wait(.6);yield*push(1,0,.5);yield*tossAt(chars[1],.5);yield*wait(1.6)},
+  *hStory(){yield*wait(.4);yield*walk(-22.8,-26.8);yield*wait(4.6)},
+  *hCrew(){yield*wait(.5);emote(chars[1],'🐻');yield*wait(.4);emote(chars[2],'🦊');yield*wait(.8);yield*tossAt(chars[3]);for(const i of[1,2]){chars[i].ammo=3;aiThrow(chars[i],chars[4]);yield*wait(.4)}yield*wait(1.8)},
+  *hGold(){yield*wait(.6);yield*walk(8,14.3);yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.9)},
+  *hCocoa(){yield*wait(.6);yield*walk(8,14.3);for(const[x,z]of[[5,8],[12,8],[12,15],[6,15]])yield*walk(x,z,2);yield*wait(.6)},
+  *hStack(){player.ammo=0;updAmmo();yield*wait(.6);yield*walk(...forts[0].stack,3);yield*wait(1.6)},
+  *hPile(){yield*wait(.4);for(let i=0;i<2;i++){yield*press(bS,doScoop);yield*wait(.35)}const{x,z}=player;yield*walk(x+4,z);player.ammo=1;updAmmo();yield*wait(.6);yield*walk(PILES[0]?PILES[0].x:x,PILES[0]?PILES[0].z:z);yield*wait(1.3)},
+  *hTour(){for(const k of['pond','market','castle','train']){setMap(k);hillReset();const f=forts[0],[x,z]=fortXZ(f,0,-.3);player.home=[x,z];goHome(player);player.a=camYaw=Math.atan2(f.f[0],f.f[1]);
+    floatText(new V(player.x,player.y+3,player.z),document.querySelector('#maps [data-m='+k+']').textContent,'#c8402f');yield*turn(camYaw+.35,2.2)}},
+  *hZoom(){yield*wait(.8);for(let t=0;t<1.2;t+=STEP){stage.zoom=t/1.2;yield}yield*wait(1.4);for(let t=0;t<1;t+=STEP){stage.zoom=1-t;yield}},
+  *hTilt(){aimDist=8;point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(.3);point(mid($('hud'))[0],innerHeight*.8,phone);yield*rock(true);yield*wait(.2);throwUp();demoLift();yield*wait(1.3)},
+  *hGnome(){player.a=0;for(const[hatStyle,beardStyle,c]of[[1,1,1],[2,2,3],[3,3,2],[0,0,5]]){dressUp({hatStyle,beardStyle,coat:MINE.coat.cols[c][1]});poof(new V(player.x,1.2,player.z),1.4);yield*wait(1.2)}dressUp()}
+});
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
 let drag=null;
 function adjustOn(on){if(on)tuneOn(false);adjusting=on;document.body.classList.toggle('adjusting',on);$('adjBar').hidden=!on;
