@@ -11,7 +11,9 @@ const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-
 const games=[...['yard','forest','pond','market','castle','train'].flatMap(m=>[[m,'fight'],[m,'ctf']]),['park','koth'],['pond','koth'],['market','koth']];
 await Promise.all([0,1,2].map(async k=>{const p=await b.newPage();p.on('pageerror',e=>{failed++;console.log('FAIL page error',e.message)});
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});
+  // every page plays with a different gnome, drawn on every layout
+  await p.evaluate(k=>window.__E(`for(const n in MINE)ME[n]=1+${k}`),k);
   for(const[m,g]of games.filter((_,i)=>i%3===k)){
-    const r=await p.evaluate(([m,g])=>window.__E(`(()=>{setMap('${m}');mode='${g}';start();let n=0,stuck=0,lost=0;for(let i=0;i<3500;i++){update();if(i%6)continue;for(const c of npcs){if(c.state!=='up')continue;n++;if(Math.hypot(c.mx,c.mz)>.5&&c.mv<1)stuck++;const e=EDGE[curMap];if(!isFinite(c.x+c.y+c.z)||(e&&(Math.abs(c.x)>e[0]+1.1||Math.abs(c.z)>e[1]+1.1)))lost++}}return{stuck:100*stuck/n,lost,score:teamScore.reduce((a,b)=>a+b,0)}})()`),[m,g]);
+    const r=await p.evaluate(([m,g])=>window.__E(`(()=>{setMap('${m}');mode='${g}';start();let n=0,stuck=0,lost=0;for(let i=0;i<3500;i++){update();if(i%6)continue;for(const c of npcs){if(c.state!=='up')continue;n++;if(Math.hypot(c.mx,c.mz)>.5&&c.mv<1)stuck++;const e=EDGE[curMap];if(!isFinite(c.x+c.y+c.z)||(e&&(Math.abs(c.x)>e[0]+1.1||Math.abs(c.z)>e[1]+1.1)))lost++}}render();if(!player.mine||player.look.coat!==myLook().coat)lost++;return{stuck:100*stuck/n,lost,score:teamScore.reduce((a,b)=>a+b,0)}})()`),[m,g]);
     const ok=r.stuck<9&&!r.lost&&(g==='ctf'||r.score>0);if(!ok)failed++;console.log(ok?'ok  ':'FAIL',m,g,`stuck ${r.stuck.toFixed(1)}%, lost ${r.lost}, score ${r.score}`)}}));
 await b.close();srv.close();process.exit(failed?1:0);

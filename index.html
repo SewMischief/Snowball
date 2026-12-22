@@ -224,6 +224,18 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 @keyframes goldglow{to{box-shadow:0 4px 0 rgba(60,30,10,.18),0 0 0 7px rgba(255,210,63,.5)}}
 #newStk{font-size:15px;opacity:1;color:#c4502a;font-weight:700}#newStk[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.emb,#emoTray,#bThrow.gold{animation:none}}
+/* ---- my gnome: hat, coat, beard, skin ---- */
+#looks .card{max-width:560px;padding:18px 18px 14px}#looks h2{margin:0 0 8px}
+.lk{display:flex;gap:14px;align-items:center}
+#lkView{position:static;flex:none;width:170px;height:236px;border-radius:20px;background:#cfe6fa}
+#lkRows{flex:1;min-width:0;display:grid;gap:9px;text-align:left}
+#lkRows .lb{font-size:13px;font-weight:700;color:#6b4a2f;margin:0 0 3px}#lkRows .ch{display:flex;gap:6px;flex-wrap:wrap}
+#lkRows button{font-size:13px;min-height:36px;padding:4px 11px;border-radius:12px}
+#lkRows button.sw{width:38px;height:38px;padding:0;border-radius:50%;background:var(--sw);border:3px solid #fffaf0;box-shadow:0 0 0 2px #dcc29b}
+#lkRows button.sw.on{background:var(--sw);box-shadow:0 0 0 4px #4a2e1c}
+#lkRows .dim{opacity:.35;pointer-events:none}
+@media (max-width:480px){.lk{flex-direction:column;gap:8px}#lkView{width:150px;height:170px}#lkRows{width:100%;gap:7px}#lkRows .lb{text-align:center}#lkRows .ch{justify-content:center}}
+@media (max-height:480px){#looks .card{padding:14px 14px 10px}#looks h2{font-size:17px;margin:0 0 4px}#lkRows{grid-template-columns:1fr 1fr;gap:6px 12px}#lkRows .ch{gap:4px}#lkRows button{min-height:32px;font-size:12px;padding:3px 5px}#lkRows button.sw{width:32px;height:32px}#lkView{height:210px;width:150px}#looks .card{max-width:720px}}
 </style>
 </head>
 <body>
@@ -305,6 +317,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
     <div class="logo" aria-hidden="true">❄</div>
     <h1>Snowball<br>Showdown</h1>
     <button class="go" id="play">Play</button>
+    <button class="link" id="lookBtn">🧙 My gnome</button>
     <button class="link" id="pickBtn" hidden>New game</button>
     <button class="link" id="fsBtn" hidden>⛶ Full screen</button>
     <p class="small" id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p>
@@ -315,6 +328,11 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
   <h2>📒 Sticker book</h2>
   <p class="small" id="stkN" style="margin:-4px 0 10px"></p>
   <div class="stks" id="stkGrid"></div>
+</div></div>
+<div class="ov" id="looks" hidden><div class="card">
+  <button id="lookX" class="corner" aria-label="Close">✕</button>
+  <h2>My gnome</h2>
+  <div class="lk"><canvas id="lkView" width="340" height="472" aria-label="Your gnome"></canvas><div id="lkRows"></div></div>
 </div></div>
 <div class="ov" id="pick" hidden>
   <div class="card pick">
@@ -1330,6 +1348,15 @@ const LOOKS=[
   {coat:'#c8402f',pants:'#3a4a3f',skin:'#f6c8a8',hat:'#7b5bd6',beard:'#b5b5b5',mitt:'#7b5bd6',boot:'#2e2e33',belt:'#2e2e33'},
   {coat:'#5b8bd9',pants:'#5a4636',skin:'#e0aa82',hat:'#e0412f',beard:'#a0522d',mitt:'#e0412f',boot:'#4a2e1c',belt:'#4a2e1c'}
 ];
+// your own gnome: a few simple choices, saved for next time. Hat and mittens always stay your team's color.
+const MINE={
+  hat:{label:'Hat',opts:['Pointy','Bobble','Top hat','Bunny']},
+  coat:{label:'Coat',cols:[['Pine','#3f8f5a'],['Plum','#8a5fbf'],['Berry','#d96c8a'],['Lagoon','#2f9e9e'],['Cocoa','#8a5a3c'],['Midnight','#3d4668']]},
+  beard:{label:'Beard',opts:['Fluffy','Long','Mustache','None']},
+  hair:{label:'Beard color',cols:[['Snow','#ffffff'],['Silver','#b5b5b5'],['Honey','#e8c069'],['Ginger','#d9822b'],['Chestnut','#7a4526'],['Coal','#2b2320']]},
+  skin:{label:'Skin',cols:[['Light','#ffd8bd'],['Peach','#f1c09a'],['Tan','#e0aa82'],['Bronze','#c68a5e'],['Brown','#a86f4c'],['Deep','#74472f']]}};
+const ME={};{const L=loadLS('sbLook',{});for(const k in MINE){const n=(MINE[k].opts||MINE[k].cols).length,v=L&&L[k];ME[k]=Number.isInteger(v)&&v>=0&&v<n?v:0}}
+const myLook=()=>Object.assign({},LOOKS[0],{coat:MINE.coat.cols[ME.coat][1],skin:MINE.skin.cols[ME.skin][1],beard:MINE.hair.cols[ME.hair][1],hatStyle:ME.hat,beardStyle:ME.beard});
 const unitCyl=new T.CylinderGeometry(1,1,1,10),unitSph=new T.SphereGeometry(1,11,7);
 const eyeM=lam({color:'#2a1d16'}),whiteM=lam({color:'#ffffff'}),pinkM=lam({color:'#ff9fb0'}),goldM=lam({color:'#ffcc4d'});
 const KB={},KMAX=64,ZM=new T.Matrix4().makeScale(0,0,0);
@@ -1338,7 +1365,7 @@ function kbMake(name,geo,per,mat,olPer,cast){const cap=KMAX*per,m=new T.Instance
   if(olPer){o=new T.InstancedMesh(geo,outM,KMAX*olPer);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.count=0;scene.add(o)}
   KB[name]={m,o,n:0,on:0,dirty:true}}
 function kbInit(){if(KB.sph)return;
-  kbMake('sph',unitSph,4,lam({color:'#ffffff'}),4,true);kbMake('sphS',new T.SphereGeometry(1,6,4),15,lam({color:'#ffffff'}),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'}),0,true);
+  kbMake('sph',unitSph,4,lam({color:'#ffffff'}),4,true);kbMake('sphS',new T.SphereGeometry(1,6,4),15,lam({color:'#ffffff'}),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'}),1,true);
   kbMake('cap',new T.CapsuleGeometry(.31,.18,3,9),1,lam({color:'#ffffff'}),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,5,12).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);
   kbMake('torH',new T.TorusGeometry(.4,.07,6,14).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);kbMake('cone',new T.ConeGeometry(.43,1.05,12).translate(0,.52,0),1,lam({color:'#ffffff'}),1,true);
   kbMake('star',starGeo,3,new T.MeshBasicMaterial({color:'#ffffff',side:T.DoubleSide}),0,false);
@@ -1349,8 +1376,8 @@ function writeKid(k,hide){k.g.updateMatrixWorld(true);const vis=!hide&&k.g.visib
   for(const o of k.parts){const K=KB[o.userData.kind],show=vis&&o.visible&&o.parent.visible,M=show?o.matrixWorld:ZM;K.m.setMatrixAt(o.userData.s,M);if(o.userData.o!==undefined)K.o.setMatrixAt(o.userData.o,M)}}
 function mkDwarf(col){
   kbInit();const g=new T.Object3D(),k={g,parts:[]};
-  const C={};for(const key in col)C[key]=new T.Color(col[key]);C.nose=new T.Color(col.skin).lerp(new T.Color('#ff6f6f'),.35);C.eye=new T.Color('#2a1d16');C.pink=new T.Color('#ff9fb0');C.gold=new T.Color('#ffcc4d');C.white=new T.Color('#ffffff');C.star=new T.Color('#ffd23f');
-  const part=(kind,c,ol,par)=>{const o=new T.Object3D();(par||g).add(o);const K=KB[kind];o.userData.kind=kind;o.userData.s=K.n++;K.m.setColorAt(o.userData.s,c);K.dirty=true;if(ol)o.userData.o=K.on++;k.parts.push(o);return o};
+  const hatS=col.hatStyle||0,brdS=col.beardStyle||0,C={};for(const key of['coat','pants','skin','hat','beard','mitt','boot','belt'])C[key]=new T.Color(col[key]);C.nose=new T.Color(col.skin).lerp(new T.Color('#ff6f6f'),.35);C.eye=new T.Color('#2a1d16');C.smile=new T.Color('#8a3b32');C.pink=new T.Color('#ff9fb0');C.gold=new T.Color('#ffcc4d');C.white=new T.Color('#ffffff');C.star=new T.Color('#ffd23f');
+  const part=(kind,c,ol,par)=>{const o=new T.Object3D();(par||g).add(o);const K=KB[kind];o.userData.kind=kind;o.userData.s=K.n++;K.m.setColorAt(o.userData.s,c);o.userData.c=c;K.dirty=true;if(ol)o.userData.o=K.on++;k.parts.push(o);return o};
   k.torso=part('cap',C.coat,true);
   k.belt=part('torB',C.belt);
   k.segs=SEGS.map(s=>part('cyl',C[s[3]]));
@@ -1360,14 +1387,17 @@ function mkDwarf(col){
   const h=new T.Object3D();g.add(h);k.head=h;
   const hm=(kind,c,x,y,z,sc,par,ol)=>{if(kind==='sph'&&sc&&Math.max(...sc)<.2)kind='sphS';const m=part(kind,c,ol,par||h);m.position.set(x,y,z);if(sc)m.scale.set(...sc);return m};
   hm('sph',C.skin,0,0,0,[.4,.4,.4],null,true);
-  hm('sph',C.beard,0,-.22,.16,[.34,.32,.26],null,true);
-  hm('sph',C.beard,-.1,-.08,.33,[.13,.06,.06]);hm('sph',C.beard,.1,-.08,.33,[.13,.06,.06]);
+  if(brdS<2)hm('sph',C.beard,0,brdS?-.36:-.22,brdS?.2:.16,brdS?[.3,.5,.24]:[.34,.32,.26],null,true);
+  if(brdS<3)for(const sx of[-1,1])hm('sph',C.beard,sx*.1,-.08,brdS===2?.36:.33,brdS===2?[.16,.07,.07]:[.13,.06,.06]);
+  if(brdS>1)hm('sph',C.smile,0,-.2,.345,[.075,.035,.03]);
   hm('sph',C.nose,0,.0,.4,[.12,.11,.11]);
   for(const sx of[-.14,.14]){hm('sph',C.eye,sx,.12,.35,[.045,.055,.03]);hm('sph',C.pink,sx*1.6,-.02,.31,[.07,.045,.04])}
   const hat=new T.Object3D();hat.position.set(0,.16,-.02);hat.rotation.x=-.28;h.add(hat);
-  hm('cone',C.hat,0,0,0,null,hat,true);
-  hm('torH',C.hat,0,.02,0,null,hat);
-  hm('sph',C.gold,0,1.07,0,[.09,.09,.09],hat);
+  if(hatS===0){hm('cone',C.hat,0,0,0,null,hat,true);hm('torH',C.hat,0,.02,0,null,hat);hm('sph',C.gold,0,1.07,0,[.09,.09,.09],hat)}
+  else if(hatS===2){hm('cyl',C.hat,0,.34,0,[.33,.6,.33],hat,true);hm('cyl',C.hat,0,.03,0,[.56,.07,.56],hat);hm('torB',C.gold,0,.13,0,[1.1,1.1,1.1],hat)}
+  else{hm('sph',C.hat,0,.06,0,[.44,.4,.44],hat,true);hm('torH',hatS===1?C.white:C.hat,0,.04,0,[1.02,1.25,1.02],hat);
+    if(hatS===1)hm('sph',C.white,0,.52,0,[.2,.2,.2],hat,true);
+    else for(const sx of[-1,1]){const e=hm('sph',C.hat,sx*.2,.72,0,[.12,.42,.09],hat,true);e.rotation.z=-sx*.2;const i=hm('sph',C.pink,sx*.2,.72,.05,[.065,.32,.06],hat);i.rotation.z=-sx*.2}}
   k.snowball=part('sphS',C.white);k.snowball.scale.setScalar(.13);
   k.stars=[0,1,2].map(()=>part('star',C.star));
   return k;
@@ -1396,14 +1426,15 @@ function pose(c){
   return L.map(([x,y,z])=>new V(c.x+R[0]*x+F[0]*z,c.y+y*dk,c.z+R[1]*x+F[1]*z));
 }
 function mkChar(x,z,a,look,ai,team){
-  look=Object.assign({},look,{hat:TEAMS[team].col,mitt:TEAMS[team].col});
   const c={x,z,a,y:0,vx:0,vz:0,vy:0,walkT:0,walkAmt:0,crouch:0,state:'up',downT:0,riseT:0,inv:0,ammo:ai?1:1,scoopT:0,wind:0,throwT:0,ai,mx:0,mz:0,faceTo:null,
-    brain:{t:0,cd:rnd(1,3),goal:null,target:null,tt:0},stepT:0,team,streak:0,score:0};
+    brain:{t:0,cd:rnd(1,3),goal:null,target:null,tt:0},stepT:0,team,look,streak:0,score:0};
   c.pts=pose(c);c.prev=c.pts.map(p=>p.clone());
   c.lens=STICKS.map(([i,j])=>c.pts[i].distanceTo(c.pts[j]));
-  c.kid=mkDwarf(look);
-  {const o=new T.Object3D();c.kid.g.add(o);const K=KB.ring;o.userData.kind='ring';o.userData.s=K.n++;K.m.setColorAt(o.userData.s,new T.Color(TEAMS[team].col));K.dirty=true;c.kid.parts.push(o);c.kid.ring=o}
+  dress(c);
   return c;
+}
+function dress(c){const col=TEAMS[c.team].col;c.kid=mkDwarf(Object.assign({},c.look,{hat:col,mitt:col}));
+  {const o=new T.Object3D();c.kid.g.add(o);const K=KB.ring;o.userData.kind='ring';o.userData.s=K.n++;K.m.setColorAt(o.userData.s,new T.Color(col));K.dirty=true;c.kid.parts.push(o);c.kid.ring=o}
 }
 let player,npcs=[],chars=[],balls=[],score=[0,0],state='menu',playTime=0;
 let camYaw=Math.PI,camPolar=.98,CC=null,trunkCols=[];
@@ -1433,7 +1464,7 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
   if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+2))continue;if(walls.some(w=>Math.abs(x-w.x)<w.hx+1.5&&Math.abs(z-w.z)<w.hz+1.5))continue;if(ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;if(Math.hypot(x-near[0],z-near[1])>spread||Math.hypot(x,z)>MATCH-2)continue;return[x,z]}return[0,0]}
 function reset(){
   kbReset();
-  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),LOOKS[0],false,0);player.ammo=MAXAMMO;
+  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=MAXAMMO;
   const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:mode==='chaos'?27:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'||mode==='tramp'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach(c=>c.lives=10);setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=MAXAMMO;
@@ -1962,7 +1993,7 @@ function render(){
   if(state==='play'){updFloat();embStep()}
 }
 let last=performance.now(),acc=0;
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[OPT.speed];let n=0;while(acc>=STEP&&n<3){if(!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;render();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[OPT.speed];let n=0;while(acc>=STEP&&n<3){if(!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;gnDraw(now);render();
   AQ.ft=AQ.ft*.9+dt*1000*.1;AQ.t+=dt;if(AQ.t>.5&&state==='play'){AQ.t=0;
     if(AQ.ft>19&&AQ.pr>.75){AQ.good=0;AQ.pr=Math.max(.75,AQ.pr-.15);renderer.setPixelRatio(AQ.pr);resize()}
     else if(AQ.ft>21&&AQ.shadow){AQ.good=0;AQ.shadow=false;sun.castShadow=false}
@@ -2360,6 +2391,28 @@ function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(ev
 function eveStep(){if(!eve)return;const L=EVE[curMap];if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
   for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true}
 $('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
+// my gnome: pick a hat, coat, beard and skin, and see it right away
+const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
+function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight('#ffe6c4',2.4);l.position.set(2.5,4,5);
+  s.add(new T.HemisphereLight('#fff3e0','#b9cfee',1.5),new T.AmbientLight('#c4d6f2',.55),l,GN.g);
+  const m=new T.Mesh(new T.CylinderGeometry(1.05,1.15,.12,28).translate(0,-.06,0),lam({color:'#ffffff'}));s.add(m);GN.cam.position.set(0,1.9,7.2);GN.cam.lookAt(0,1.34,0)}
+// borrow the game's own gnome builder, then copy its parts into the little preview scene
+function gnBuild(){gnInit();kbInit();const n={};for(const k in KB)n[k]=[KB[k].n,KB[k].on];
+  const c=mkChar(0,0,0,myLook(),true,0);c.ammo=0;c.away=true;c.kid.ring.visible=false;syncKid(c);for(const k in KB)[KB[k].n,KB[k].on]=n[k];
+  for(const m of GN.mats)m.dispose();GN.mats=[];GN.g.clear();
+  const add=(geo,mat,M)=>{const m=new T.Mesh(geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(M);GN.g.add(m)};
+  for(const o of c.kid.parts){if(!o.visible||o===c.kid.ring)continue;const geo=KB[o.userData.kind].m.geometry,mat=lam({color:o.userData.c});GN.mats.push(mat);add(geo,mat,o.matrixWorld);if(o.userData.o!==undefined)add(geo,outM,o.matrixWorld)}}
+// drawn with the game's renderer just before the real frame, only while the card is open
+function gnDraw(now){if(!GN.on)return;const v=$('lkView'),pr=renderer.getPixelRatio(),h=Math.min(v.height,cv.height),w=Math.min(cv.width,Math.round(h*v.width/v.height));
+  GN.g.rotation.y=Math.sin(now*.0009)*.65;renderer.setViewport(0,0,w/pr,h/pr);renderer.render(GN.scene,GN.cam);
+  GN.ctx.drawImage(cv,0,cv.height-h,w,h,0,0,v.width,v.height);renderer.setViewport(0,0,cv.width/pr,cv.height/pr)}
+function gnUI(){$('lkRows').innerHTML=Object.keys(MINE).map(k=>{const m=MINE[k];return`<div class="${k==='hair'&&ME.beard===3?'dim':''}"><p class="lb">${m.label}</p><div class="ch" data-k="${k}">`+
+  (m.opts?m.opts.map((n,i)=>`<button class="${i===ME[k]?'on':''}">${n}</button>`):m.cols.map(([n,c],i)=>`<button class="sw${i===ME[k]?' on':''}" style="--sw:${c}" aria-label="${n}"></button>`)).join('')+'</div></div>'}).join('')}
+$('lkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
+  // redo everybody's parts so your new look is there right away, even in a paused game
+  kbReset();for(const c of chars){if(c.mine)c.look=myLook();dress(c)}chars.forEach(syncKid)});
+$('lookBtn').addEventListener('click',()=>{au();gnUI();gnBuild();GN.on=true;$('menu').hidden=true;$('looks').hidden=false});
+$('lookX').addEventListener('click',()=>{GN.on=false;$('looks').hidden=true;$('menu').hidden=false});
 
 // glue: called from the main loop
 function extrasReset(){pkClear();for(const m of angels)m.visible=false;for(const o of embs)o.d.remove();embs.length=0;emoCd=0;$('emoTray').hidden=true;
