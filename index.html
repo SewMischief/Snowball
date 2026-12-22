@@ -706,7 +706,7 @@ function setMap(name){if(curMap===name)return;curMap=name;const W=WORLDS[name];M
 /* ---------- Snowy Street: a narrow alley with buried cars, cross streets and snow plows ---------- */
 trees.length=walls.length=forts.length=ponds.length=ramps.length=tramps.length=0;
 const G_ALLEY=new T.Group();__add(G_ALLEY);scene.add=(...o)=>{G_ALLEY.add(...o);return scene};
-const MOUNDS=[],MOUND0=[],DOORS=[],XSTREETS=[-30,0,30],AW=9;
+const AHOUSES=[],MOUNDS=[],MOUND0=[],DOORS=[],XSTREETS=[-30,0,30],AW=9;
 const moundGeo=new T.SphereGeometry(1,18,9,0,Math.PI*2,0,Math.PI/2),moundMat=lam({color:'#ffffff'});
 function addMound(x,z,r,h){const m=new T.Mesh(moundGeo,moundMat);m.position.set(x,-.02,z);m.scale.set(r,h,r);m.castShadow=true;m.receiveShadow=true;G_ALLEY.add(m);const o={x,z,r,h,m};MOUNDS.push(o);return o}
 function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqrt(1-(d/o.r)**2):0}
@@ -732,7 +732,7 @@ function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqr
   // team houses at each end of the alley
   for(const[sz,t]of[[1,0],[-1,1]]){const col=TEAMS[t].col,L=[[new T.BoxGeometry(2*AW+14,9,6).translate(0,4.5,0),'#f0dcb4'],[new T.BoxGeometry(2*AW+15,.5,6.6).translate(0,9.2,0),'#ffffff'],
       [new T.BoxGeometry(3.2,3,.2).translate(0,1.5,-sz*3.05),col],[new T.BoxGeometry(3.6,.3,.6).translate(0,3.15,-sz*3.2),'#ffffff'],[new T.BoxGeometry(5,.6,1).translate(0,5,-sz*3.2),col]];
-    mesh(L,0,sz*64,0);walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false});
+    {const m=mesh(L,0,sz*64,0);m.userData.dyn=true;AHOUSES.push({m,x:0,z:sz*64,hx:AW+7.5,hz:3.3,h:9.5})}walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false});
     mesh([[new T.CircleGeometry(3.4,24).rotateX(-Math.PI/2).translate(0,.03,0),col]],0,sz*55,0,{noInk:true});
     for(const dx of[-4,4])mesh([[new T.CylinderGeometry(.07,.07,3,6).translate(0,1.5,0),'#6b4a2e'],[new T.BoxGeometry(1.2,.75,.05).translate(.6,2.6,0),col]],dx,sz*58,0)}
   // cross streets: closed off with barricades a little way out, plows come through the gap
@@ -925,7 +925,10 @@ function momFor(c){let bd=1e9,door=null;for(const d of CDOORS){const q=Math.hypo
   M.on=true;M.kid=c;M.state='chase';M.t=0;M.x=door[0];M.z=door[1];M.door=door;M.g.visible=true;M.g.position.set(M.x,0,M.z);M.said=0;c.mom=M;
   floatText(new V(M.x,2.9,M.z),c===player?'Mom: Come here, you!':'Mom: '+MOMSAY[Math.floor(Math.random()*MOMSAY.length)],'#c8402f');if(c===player){tone(330,660,.25,.12,'triangle');floatText(c.pts[0].clone().add(new V(0,1.6,0)),'Uh oh! Mom\'s coming! Run!','#2f6fd0')}}
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
-function houseFade(){if(curMap!=='chaos')return;const cp=cam.position;for(const h of CHOUSES){const hide=seg2box(player.x,player.z,cp.x,cp.z,h);for(const m of h.hs)m.visible=!hide}}
+function houseFade(){const cp=cam.position;
+  // Street Fight: hide an end house while it blocks the view of your dwarf (only the part of the view below its roof counts)
+  if(curMap==='alley'){for(const h of AHOUSES){const y=player.y+.3,k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}return}
+  if(curMap!=='chaos')return;for(const h of CHOUSES){const hide=seg2box(player.x,player.z,cp.x,cp.z,h);for(const m of h.hs)m.visible=!hide}}
 function momsReset(){for(const M of moms){M.on=false;M.g.visible=false;M.kid=null}}
 function momStep(){
   for(const M of moms){if(!M.on)continue;const c=M.kid;M.t+=STEP;const bob=Math.abs(Math.sin(M.t*9))*.12;
