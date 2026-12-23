@@ -13,7 +13,7 @@ On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen"
 - Every fort has a snowball stack: walk up to it to refill. Fort snow slowly piles back up too.
 - Stand still for a few seconds and your dwarf flops into a snow angel.
 - Picture emotes (the 😊 button, or keys 1 to 6).
-- A sticker book with 17 stickers to collect (📒 on the home screen).
+- A sticker book with stickers to collect (📒 on the home screen).
 - New mode: King of the Trampoline.
 - Evening rounds with twinkly string lights (🌙 on the Pick a game card).
 
@@ -24,6 +24,10 @@ Up to 4 people on iPads, iPhones, and computers. One person taps **Play together
 On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, 1 to 6 for emotes, and P or Esc to pause.
 
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
+
+## Games to play on your own
+
+- **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 
