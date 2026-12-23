@@ -28,9 +28,9 @@ const pad={width:1180,height:820},phone={width:844,height:390},tall={width:390,h
 {const p=await open(pad,{v:1,zoom:70,face:1});let o=await p.opt();ok('default: aim follows the camera, and nothing else moves',o.face===0&&o.zoom===70&&o.angle===50,o);
   await p.evaluate(()=>{document.querySelectorAll('[data-o=face] button')[1].click()});await p.load();ok('default: Where I face stays once you pick it',(await p.opt()).face===1);await p.context().close()}
 // who gets the closer view
-for(const[n,saved,zoom,fov]of[['new player',null,50,100],['saved with the old far view',{zoom:0,fov:40,text:1},50,100],['saved with a picked zoom',{zoom:80,fov:100},80,100],['saved far view, picked on purpose',{v:1,zoom:0,fov:30},0,30]]){
+for(const[n,saved,zoom,fov]of[['new player',null,50,50],['saved with the old far view',{zoom:0,fov:40,text:1},50,50],['saved with a picked zoom',{zoom:80,fov:100},80,50],['saved with FOV untouched',{v:2,zoom:50,fov:100},50,50],['saved with a picked FOV',{v:2,zoom:50,fov:20},50,20],['picked wide on purpose',{v:3,zoom:50,fov:100},50,100],['saved far view, picked on purpose',{v:1,zoom:0,fov:30},0,30]]){
   const p=await open(pad,saved),o=await p.opt();ok('default: '+n,o.zoom===zoom&&o.fov===fov&&(!saved||!saved.text||o.text===1),o);
-  if(!saved){await p.set('zoom',0);await p.load();ok('default: the far view stays once you pick it',(await p.opt()).zoom===0);await p.evaluate(()=>document.getElementById('oreset').click());ok('default: Reset goes to the closer view',(await p.opt()).zoom===50)}await p.context().close()}
+  if(!saved){await p.set('zoom',0);await p.load();ok('default: the far view stays once you pick it',(await p.opt()).zoom===0);await p.evaluate(()=>document.getElementById('oreset').click());ok('default: Reset puts every View slider in the middle',(o=>['zoom','fov','angle'].every(k=>o[k]===50))(await p.opt()))}await p.context().close()}
 await Promise.all([['iPad',pad],['iPhone',phone],['iPhone tall',tall]].map(async([name,vp])=>{const p=await open(vp);
   for(const[m,k]of[['fight','yard'],['war','trench']]){await p.evaluate(([m,k])=>G.go(m,k),[m,k]);
     for(const z of[0,50,100]){let last=0;const at=`${name} ${m} zoom ${z}`;await p.set('zoom',z);

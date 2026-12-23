@@ -330,7 +330,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
   <div class="tabs forSet" id="tabs"><button data-t="view"><b>👀</b>View</button><button data-t="aim"><b>🎯</b>Aim</button><button data-t="buttons"><b>🎮</b>Buttons</button><button data-t="game"><b>❄</b>Game</button></div>
   <div data-tab="view">
     <div class="set" data-k="zoom"><button class="sh"><span>Zoom</span><em></em></button><div class="sb"><p>Slide right to make everyone bigger.</p><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div></div>
-    <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>Slide left for a narrower, closer look.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
+    <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>Slide left for a narrower, closer look.</p><label class="zm"><i>near</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>wide</i></label></div></div>
     <div class="set" data-k="angle"><button class="sh"><span>Camera angle</span><em></em></button><div class="sb"><p>Slide right to see farther ahead.</p><label class="zm"><i>high</i><input type="range" id="angle" min="0" max="100" step="5" aria-label="Camera angle"><i>low</i></label></div></div>
     <div class="set" data-k="text"><button class="sh"><span>Text size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="text"><button data-h="The regular size.">Normal</button><button data-h="Bigger words in the menus and in the game.">Big</button></div></div></div>
     <div class="set" id="fsSet" hidden><button class="sh act" id="fsBtn"><span>Full screen</span><em>Off</em></button><p id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p></div>
@@ -1031,13 +1031,15 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={v:2,zoom:50,fov:100,angle:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={v:3,zoom:50,fov:50,angle:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',{...OPT0,v:0}),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;
-// settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider at auto
-if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=100}
+// settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider in the middle
+if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=OPT0.fov}
 // before the camera angle slider (v 1): everyone starts with the aim following the camera
-if(OPT.v<2){OPT.face=0;OPT.v=2}
+if(OPT.v<2)OPT.face=0;
+// every View slider starts in the middle (v 3): move an untouched FOV there, keep one that was picked
+if(OPT.v<3){if(OPT.fov===100)OPT.fov=OPT0.fov;OPT.v=3}
 const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
@@ -2401,7 +2403,7 @@ function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){co
   $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;$('angle').value=OPT.angle;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
-  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''));say('angle',OPT.angle?OPT.angle+'%':'High')}
+  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°');say('angle',OPT.angle?OPT.angle+'%':'High')}
 for(const k of['zoom','fov','angle'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
 /* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
 // The same panel also holds How to play (how = true), and each half remembers where you were
