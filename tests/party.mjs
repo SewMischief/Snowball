@@ -1,5 +1,5 @@
 // The party games: a computer plays each one from start to finish, on every difficulty.
-// Run: node tests/party.mjs [bowl|zom]
+// Run: node tests/party.mjs [bowl|zom|amb]
 import{createRequire}from'node:module';import{execSync}from'node:child_process';import http from'node:http';import fs from'node:fs';
 const{chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
 const root=new URL('..',import.meta.url).pathname,only=process.argv[2];
@@ -32,6 +32,22 @@ const TESTS={
     r=await play('normal',0);ok('zombies: standing still loses',r.over&&r.cook===0&&!r.odd,r);
     // looking at How to play in the middle of a game keeps your stacks solid
     r=await p.E(`start();build(0,4);const n=walls.length;$('pause').click();tuneOn(true,true);const m=walls.length;tuneOn(false);$('menu').hidden=true;return[n,m,walls.length,GM.stacks.size]`);ok('zombies: stacks survive How to play',r[0]===r[2]&&r[1]!==r[0]&&r[3]===1,r);
-    await p.E(`state='play';GM.cook=0;update()`);await leave(p,'zom');ok('zombies: no stacks left in other games',await p.E(`mode='zom';setMap('zed');const n=WORLDS.zed.walls.length;reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===n`))}};
+    await p.E(`state='play';GM.cook=0;update()`);await leave(p,'zom');ok('zombies: no stacks left in other games',await p.E(`mode='zom';setMap('zed');const n=WORLDS.zed.walls.length;reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===n`))},
+  async amb(){const p=await open('amb');await p.E(`for(let i=0;i<20;i++){update();render()}`);
+    // where a spot on the snow is on the screen
+    const at=(x,z)=>p.E(`const v=new V(${x},0,${z}).project(cam),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]`),tap=async(x,z)=>{await p.touchscreen.tap(...await at(x,z));await p.E('update();render()')};
+    const n=()=>p.E(`return GM.items.map(o=>[o.k,+o.x.toFixed(1),+o.z.toFixed(1),o.hid])`);
+    await tap(7.8,-1);let r=await n();ok('ambush: tap puts you down',r.length===1&&r[0][0]==='you'&&Math.abs(r[0][1]-7.8)<.3&&Math.abs(r[0][2]+1)<.3&&!r[0][3],r);
+    await tap(0,5);r=await n();ok('ambush: nothing goes on the road',r.length===1,r);
+    await p.tap('#tray [data-k=wall]');await tap(6.4,-1);r=await n();ok('ambush: a wall hides you',r.length===2&&r[1][0]==='wall'&&r[0][3],r);
+    ok('ambush: no throwing or running while you plan',await p.E(`throwDown();keys.KeyW=true;for(let i=0;i<20;i++)update();keys.KeyW=false;return !holding&&Math.abs(player.x-7.8)<.3`)&&await p.locator('#bThrow').isHidden());
+    const w0=await p.E('return walls.length');await p.tap('#ready');r=await p.E(`update();return{plan:GM.plan,left:AMB_KIT.map(k=>ambLeft(k[0])),up:chars.filter(c=>!c.ride&&!c.leaving).length,walls:walls.length}`);ok('ambush: Ready fills in the rest',!r.plan&&r.left.every(n=>!n)&&r.up===5&&r.walls===w0+3,r);ok('ambush: the buttons come back',await p.locator('#bThrow').isVisible()&&await p.locator('#tray').isHidden());
+    const play=(d,aim,open)=>p.E(`diff='${d}';start();let n=0,t=0,odd=0;while(state==='play'&&n++<60*400){const Q=GM;if(Q.phase==='plan'){if(${open}&&!Q.round)for(const z of[-6,-2,2,6])ambPut('pal',6.5,z);ambGo()}
+      if(${aim}&&Q.phase==='go'&&player.state==='up'){t-=STEP;let f=null,bd=12;for(const o of[...Q.riders.filter(c=>c.ride&&!c.leaving&&c.state==='up'),...Q.foes.filter(f=>f.state==='up')]){const e=Math.hypot(o.x-player.x,o.z-player.z);if(e<bd){bd=e;f=o}}
+        if(player.ammo<1)doScoop();else if(f&&t<=0){t=1/${aim};camYaw=Math.atan2(f.x-player.x,f.z-player.z);assist=f;fire(false,.3)}}
+      update();if(n%10===0)render();if(chars.some(c=>!isFinite(c.x+c.y+c.z)))odd++}return{over:state==='over',stars:GM.stars,rounds:GM.done.length,s:n/60,odd}`);
+    r=await play('normal',.8,false);ok('ambush: hidden and throwing wins',r.over&&r.rounds===4&&r.stars>=2&&!r.odd,r);
+    r=await play('normal',0,true);ok('ambush: out in the open and idle loses',r.over&&r.stars<2&&!r.odd,r);
+    await leave(p,'amb');ok('ambush: no walls left behind',await p.E(`mode='amb';setMap('road');reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===WORLDS.road.walls.length&&document.getElementById('tray').hidden&&!document.body.classList.contains('plan')`))}};
 await Promise.all(Object.keys(TESTS).filter(k=>!only||k===only).map(k=>TESTS[k]()));
 await b.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);
