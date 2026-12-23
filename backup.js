@@ -1,7 +1,7 @@
 /* The backup way to play together, for when a Wi-Fi or router won't let two devices talk directly.
    The match goes, encrypted, through free public message boards (MQTT brokers) that need no account and no card.
    Slower than a direct link: news goes out up to 10 times a second, and takes the trip over the internet.
-   Used by netOpen() in index.html, only after the direct link didn't work. */
+   Used by netOpen() in index.html: the host listens here while a game is open, a friend comes here only when the direct link did not work. */
 export const BOARDS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const GAP=100,AGAIN=1200,ALIVE=3000,GONE=12000,ROUNDS=200000,te=new TextEncoder(),td=new TextDecoder();
 const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
