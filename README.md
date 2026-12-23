@@ -28,6 +28,7 @@ The host's device runs the match. Devices find each other through free public re
 ## Games to play on your own
 
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
+- **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 
