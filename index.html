@@ -331,6 +331,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
   <div data-tab="view">
     <div class="set" data-k="zoom"><button class="sh"><span>Zoom</span><em></em></button><div class="sb"><p>Slide right to make everyone bigger.</p><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div></div>
     <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>Slide left for a narrower, closer look.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
+    <div class="set" data-k="angle"><button class="sh"><span>Camera angle</span><em></em></button><div class="sb"><p>Slide right to see farther ahead.</p><label class="zm"><i>high</i><input type="range" id="angle" min="0" max="100" step="5" aria-label="Camera angle"><i>low</i></label></div></div>
     <div class="set" data-k="text"><button class="sh"><span>Text size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="text"><button data-h="The regular size.">Normal</button><button data-h="Bigger words in the menus and in the game.">Big</button></div></div></div>
     <div class="set" id="fsSet" hidden><button class="sh act" id="fsBtn"><span>Full screen</span><em>Off</em></button><p id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p></div>
   </div>
@@ -1030,11 +1031,13 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={v:1,zoom:50,fov:100,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={v:2,zoom:50,fov:100,angle:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',{...OPT0,v:0}),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;
 // settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider at auto
-if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=100;OPT.v=1}
+if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=100}
+// before the camera angle slider (v 1): everyone starts with the aim following the camera
+if(OPT.v<2){OPT.face=0;OPT.v=2}
 const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
@@ -2088,13 +2091,21 @@ function zoomView(){const want=state==='menu'?0:stage&&stage.zoom!==undefined?st
   const lw=state==='menu'?0:1-OPT.fov/100;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
   const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   return{fov,dist:DIST0*halfTan(FOV0)/halfTan(autoFov(zoomNow))/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
+// Camera angle: tip the camera down toward the snow to see farther ahead. When a wall would then hide you, it rises until you show again
+const LOWEST=1.36;let lowCam=0,lowGoal=0;
+function wallHides(p,ah,D,ang){const s=Math.sin(ang)*D-ah,c=Math.cos(ang)*D,fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),y0=p.y+1.3;
+  for(let i=1;i<=16;i++){const t=i/16,x=p.x+fx*s*t,z=p.z+fz*s*t,y=y0+(p.y+.9+c-y0)*t;if(y>12)break;if(groundAt(x,z,99)>y)return true; // a ramp, a slide, or a hill
+    for(const w of wallsNear(x,z))if(Math.abs(x-w.x)<w.hx+.2&&Math.abs(z-w.z)<w.hz+.2&&y<w.h+.2&&y>(w.y0||0)-.2)return true}
+  return false}
+function angleView(p,ah,D){if(frameN%4===0){const top=Math.max(0,LOWEST-camPolar)*OPT.angle/100;lowGoal=top;while(lowGoal>0&&wallHides(p,ah,D,camPolar+lowGoal))lowGoal=Math.max(0,lowGoal-.06)}
+  lowCam+=(lowGoal-lowCam)*Math.min(1,camDt*6);return camPolar+lowCam}
 // While you hold Throw, look up and ahead just enough to keep both you and the aim ring on screen. If that is not enough, back up a little
 const EYE={a:0,p:0,k:1};
-function throwView(p,ah,zv){let a=0,tilt=0,k=1;
+function throwView(p,ah,zv,ang){let a=0,tilt=0,k=1;
   if(state!=='menu'){const R=holding&&state==='play'?(aimGoal.x-p.x)*Math.sin(camYaw)+(aimGoal.z-p.z)*Math.cos(camYaw):0,hi=.8*halfTan(zv.fov),lo=.65*halfTan(zv.fov);let far,near;
     // the farthest and nearest snow in view, measured from the spot the camera looks at
-    const span=()=>{const c=Math.cos(camPolar+tilt),s=Math.sin(camPolar+tilt),D=zv.dist*k+.9*c;far=c>hi*s?(hi*D+.9*s)/(c-hi*s):1e3;near=(.9*s-lo*D)/(c+lo*s);return far-near};
-    while(span()<R&&camPolar+tilt<1.2)tilt+=.02;while(span()<R&&k<2)k+=.05;a=Math.min(Math.max(0,R-far-ah),-near-ah)}
+    const span=()=>{const c=Math.cos(ang+tilt),s=Math.sin(ang+tilt),D=zv.dist*k+.9*c;far=c>hi*s?(hi*D+.9*s)/(c-hi*s):1e3;near=(.9*s-lo*D)/(c+lo*s);return far-near};
+    while(span()<R&&ang+tilt<1.2)tilt+=.02;while(span()<R&&k<2)k+=.05;a=Math.min(Math.max(0,R-far-ah),-near-ah)}
   const f=Math.min(1,camDt*7);EYE.a+=(a-EYE.a)*f;EYE.p+=(tilt-EYE.p)*f;EYE.k+=(k-EYE.k)*f}
 // with the settings panel open, slide the picture over so your dwarf stands in the middle of the free part
 let shiftNow=0;
@@ -2105,16 +2116,17 @@ function placeCamera(){
   panelShift();
   const zv=zoomView();
   const p=state==='menu'?new V(0,0,0):player.state==='up'?new V(player.x,player.y,player.z):player.pts[2].clone().setY(0);
-  {let ah=Math.min(aimDist*.4,9)*zv.ahead;throwView(p,ah,zv);ah+=EYE.a;zv.dist*=EYE.k;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
+  let ang=camPolar;
+  {let ah=Math.min(aimDist*.4,9)*zv.ahead;ang=angleView(p,ah,zv.dist);throwView(p,ah,zv,ang);ah+=EYE.a;ang+=EYE.p;zv.dist*=EYE.k;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
   if(CC){
     if(state==='menu'){CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(0,3,0,true);CC.rotateTo(menuT*.05,.95,true);CC.dollyTo(45,true);CC.colliderMeshes=[]}
-    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar+EYE.p,true);CC.dollyTo(zv.dist,false); // already eased in zoomView, in step with the FOV
+    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,ang,true);CC.dollyTo(zv.dist,false); // already eased in zoomView, in step with the FOV
       CC.colliderMeshes=[]}
     CC.update(camDt);
   }else{
     if(state==='menu'){const a=menuT*.06;cam.position.set(Math.sin(a)*20,7,Math.cos(a)*20);cam.lookAt(0,2,0);return}
     const F=new V(Math.sin(camYaw),0,Math.cos(camYaw)),D=27*zv.dist/DIST0;
-    camPos.copy(camTarget).addScaledVector(F,-Math.sin(camPolar+EYE.p)*D);camPos.y+=Math.cos(camPolar+EYE.p)*D;
+    camPos.copy(camTarget).addScaledVector(F,-Math.sin(ang)*D);camPos.y+=Math.cos(ang)*D;
     cam.position.lerp(camPos,.3);cam.lookAt(camTarget);
   }
   if(shake>0)cam.position.add(new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shake*.3));
@@ -2386,11 +2398,11 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
-  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;$('angle').value=OPT.angle;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
-  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''))}
-for(const k of['zoom','fov'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
+  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°'+(OPT.fov===100?' auto':''));say('angle',OPT.angle?OPT.angle+'%':'High')}
+for(const k of['zoom','fov','angle'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
 /* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
 // The same panel also holds How to play (how = true), and each half remembers where you were
 let tab='view',setK='zoom',other=['moves','hRun'],how=false;
