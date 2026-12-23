@@ -100,7 +100,7 @@ body.adjusting .lift{animation:none;outline-color:#fff}
 @keyframes wiggle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
 #adjBar[hidden]{display:none}#adjBar button{min-height:42px;padding:6px 14px;font-size:16px}
-#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:28px;text-align:center}#opts .zm input{flex:1;min-width:0;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
+#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:28px;text-align:center}#opts .zm input{flex:1;min-width:0;height:40px;margin:0;accent-color:#c8402f;touch-action:pan-y}
 
 .flake{position:absolute;top:-30px;color:#fff;font-size:22px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(120,170,220,.6)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -413,7 +413,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
     <p class="desc">Up to 4 people on iPads, phones, and computers. Who are you?</p>
     <div class="who" id="crWho"></div>
     <div class="row"><button class="go" id="crStart">Start a game</button><button id="crFind">Join a game</button></div>
-    <p class="small" id="crHint">It all runs between your devices. Only share your pictures with people you know.</p>
+    <p class="small" id="crHint">It runs between your devices. If they can't link directly, the match goes scrambled through a free public message service. Only share your pictures with people you know.</p>
   </div>
   <div id="crHost" hidden>
     <p class="desc">Friends tap Join a game, then these 4 pictures:</p>
@@ -427,6 +427,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
     <div class="code" id="crCodeJ"></div>
     <div class="pad" id="crPad"></div>
     <p class="desc" id="crMsg" role="status"></p>
+    <p class="small" id="crWhy" hidden></p>
     <button class="link" id="crRedo">↺ Try other pictures</button>
   </div>
 </div></div>
@@ -1896,6 +1897,15 @@ function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;stickHom
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t.closest&&t.closest('button,input,select,textarea,a,label')))e.preventDefault();lt=n},{passive:false})}
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
+// Browsers skip the tap and the scroll while another finger is down, like a thumb resting on the stick, so do both here
+{const on=new Map();let done=0;
+  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;if(e.isPrimary)on.clear();const t=e.target;
+    on.set(e.pointerId,{b:t.closest('button'),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true},true);
+  addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.ly=e.clientY},true);
+  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q||!q.two||q.moved||!q.b||!q.b.isConnected)return;q.b.click();done=performance.now()},true);
+  addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
+  // if a browser does send its own tap as well, one is enough
+  addEventListener('click',e=>{if(e.isTrusted&&done&&performance.now()-done<500){done=0;e.preventDefault();e.stopImmediatePropagation()}},true)}
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
 // tap the minimap to grow or shrink it. It never catches the touch, so the move stick still works on top of it.
 {let d=null;const hit=e=>{const m=$('mini'),b=m.getBoundingClientRect();return b.width&&e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom},big=on=>{$('hud').classList.toggle('bigmap',on);drawMini()};
@@ -2408,7 +2418,9 @@ function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){co
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
   say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°');say('angle',OPT.angle?OPT.angle+'%':'High')}
-for(const k of['zoom','fov','angle'])$(k).addEventListener('input',e=>{OPT[k]=+e.target.value;viewUI();saveLS('sbOpts',OPT)});
+for(const k of['zoom','fov','angle']){const el=$(k),set=v=>{OPT[k]=v;viewUI();saveLS('sbOpts',OPT)};let was=0;el.addEventListener('input',()=>set(+el.value));
+  // a swipe that turns out to be a scroll must not move the slider it started on
+  el.addEventListener('pointerdown',()=>{was=OPT[k]});el.addEventListener('pointercancel',()=>{if(OPT[k]!==was){el.value=was;set(was)}})}
 /* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
 // The same panel also holds How to play (how = true), and each half remembers where you were
 let tab='view',setK='zoom',other=['moves','hRun'],how=false;
@@ -2771,6 +2783,7 @@ function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({
    The host's device runs the whole match. Friends run their own dwarf (so moving feels instant), tell the host
    where they are and what they throw, and draw everybody else from the host's snapshots.
    link.js (Trystero, MIT) finds the other devices through free public relays, then they talk directly, encrypted.
+   If a direct link won't work, backup.js passes the match through free public message boards instead, encrypted.
    No accounts, no typed names, no chat: people are pictures, and the host lets each person in. */
 const PICS=['⛄','🧤','🛷','☕','⭐','🌲','🔔','🎁','🌙','🍪','🧣','🎩','🍎','🚀','🌈','🎈'],WHO=['🐻','🐧','🦊','🦉','🐰','🐸','🦄','🐼'];
 const NET_V=3,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
@@ -2780,17 +2793,28 @@ NET.pic=NET.own=WHO.includes(localStorage.getItem('sbWho'))?localStorage.getItem
 // no two people are the same animal: the host gives a newcomer a free one if theirs is taken. NET.own is your own pick, back again after the game
 function freePic(want){const used=[NET.pic,...[...NET.peers.values()].map(p=>p.pic)];return used.includes(want)&&WHO.find(w=>!used.includes(w))||want}
 async function netOpen(code){
-  const{joinRoom}=await import('./link.js'),name='snow-'+code.join('-');
-  const room=joinRoom({appId:'sewmischief-snowball-showdown',password:name,identity:'none',...(window.SB_RELAYS?{relayConfig:{urls:window.SB_RELAYS}}:{})},name);
-  const J=room.makeAction('j'),S=room.makeAction('s'),I=room.makeAction('i'),quiet=p=>p.catch(()=>{});
-  J.onMessage((m,c)=>{if(NET.room===R&&m&&typeof m==='object')netGot(m,c.peerId)});
-  S.onMessage((d,c)=>{if(NET.room===R&&NET.role===2&&c.peerId===NET.host)netSnap(netBytes(d))});
-  I.onMessage((d,c)=>{const p=NET.room===R&&NET.role===1&&NET.peers.get(c.peerId);if(p&&p.ok)netInput(p,new Float32Array(netBytes(d)))});
-  const R={j:(m,to)=>quiet(J.send(m,{target:to})),s:(d,to)=>quiet(S.send(d,{target:to})),i:(d,to)=>quiet(I.send(d,{target:to})),leave:()=>quiet(room.leave())};
-  NET.room=R;
-  room.onPeerJoin(c=>{if(NET.room===R&&NET.role===1)R.j({k:'host',v:NET_V,pic:NET.pic},c.peerId)});
-  room.onPeerLeave(c=>{if(NET.room===R)netGone(c.peerId)});
-  room.onError(e=>{if(NET.room===R&&NET.role===2&&!NET.host&&e.code==='peer-connect-failed')crewMsg('Found the game, but your two internets won\'t shake hands. Try the same Wi-Fi.')});
+  const[{joinRoom},BK]=await Promise.all([import('./link.js'),import('./backup.js')]),name='snow-'+code.join('-');BK.seenReset();
+  const room=joinRoom({appId:'sewmischief-snowball-showdown',password:name,identity:'none',rtcPolyfill:BK.watchedPeer(),...(window.SB_RELAYS?{relayConfig:{urls:window.SB_RELAYS}}:{})},name);
+  const J=room.makeAction('j'),S=room.makeAction('s'),I=room.makeAction('i'),quiet=p=>p.catch(()=>{}),host=NET.role===1;
+  // a friend uses one way at a time: whichever finds the host first. Backup ids start with ~
+  let via=null,bk=null,bkGo=null,shut=false,met=false;const isB=id=>id[0]==='~',live=()=>NET.room===R;
+  const got=(m,id)=>{if(!live()||!m||typeof m!=='object')return;if(!host){if(m.k==='host'&&!via){via=id;NET.way=isB(id)?'backup':'direct';if(bk&&!isB(id))bk.look(false)}if(id!==via)return}netGot(m,id)};
+  const snap=(d,id)=>{if(live()&&!host&&id===NET.host)netSnap(netBytes(d))},input=(d,id)=>{const p=live()&&host&&NET.peers.get(id);if(p&&p.ok)netInput(p,new Float32Array(netBytes(d)))};
+  const hello=id=>{if(live()&&host)R.j({k:'host',v:NET_V,pic:NET.pic},id)};
+  const gone=id=>{if(!live())return;netGone(id);if(!host&&id===via){via=null;NET.way='';later(3000)}};
+  const plan=()=>bkGo=bkGo||BK.backup(name,{host,join:hello,leave:gone,msg:(k,d,id)=>k==='j'?got(d,id):k==='s'?snap(d,id):input(d,id)}).then(b=>{if(shut)b.leave();else bk=b;return b}).catch(()=>{bkGo=null});
+  const tryB=()=>{clearTimeout(R.t);if(!live()||host||via)return;if(!NET.lostT)crewMsg(met?'Found the game! Trying another way in…':'Still looking for the game…');plan().then(b=>{if(b&&live()&&!via)b.look(true)})};
+  const later=ms=>{clearTimeout(R.t);R.t=setTimeout(tryB,ms)};
+  J.onMessage((m,c)=>got(m,c.peerId));S.onMessage((d,c)=>snap(d,c.peerId));I.onMessage((d,c)=>input(d,c.peerId));
+  const R={t:0,j:(m,to)=>isB(to)?bk&&bk.j(m,to):quiet(J.send(m,{target:to})),s:(d,to)=>isB(to)?bk&&bk.news(d,to):quiet(S.send(d,{target:to})),i:(d,to)=>isB(to)?bk&&bk.news(d,to):quiet(I.send(d,{target:to})),
+    leave:()=>{shut=true;clearTimeout(R.t);if(bk)bk.leave();quiet(room.leave())},
+    // one short line that says what was tried: how many addresses each side offered (home = same Wi-Fi, net = internet), and how many backup boards answered
+    why:()=>{const a=BK.seen.me,b=BK.seen.them,n=bk?bk.boards():[0,0];return`Link check: you ${a.home} home, ${a.net} net. Them ${b.home} home, ${b.net} net. Backup ${n[0]} of ${n[1]}.`}};
+  NET.room=R;NET.way='';
+  room.onPeerJoin(c=>hello(c.peerId));
+  room.onPeerLeave(c=>gone(c.peerId));
+  room.onError(e=>{if(e.code==='peer-connect-failed'){met=true;if(!via)tryB()}});
+  if(host)plan();else later(7000);
 }
 const netFriends=()=>[...NET.peers].filter(([,p])=>p.ok&&!p.lost);
 function netAll(m,skip){for(const[id]of netFriends())if(id!==skip)NET.room.j(m,id)}
@@ -2818,7 +2842,7 @@ function netGot(m,id){
   if(NET.role!==2)return;
   if(m.k==='host'&&!NET.host){if(m.v!==NET_V){crewMsg('One of you has an older game. Close it and open it again on both.');return}
     NET.cand=id;NET.hpic=WHO.includes(m.pic)?m.pic:'🐻';clearTimeout(NET.wait);NET.room.j({k:'knock',v:NET_V,pic:NET.pic,look:lookPack(),tok:NET.tok},id);if(!NET.lostT)crewMsg('Knock knock! Waiting for '+NET.hpic+' to let you in…');return}
-  if(m.k==='yes'&&id===NET.cand){NET.host=id;NET.tok=m.tok;NET.lostT=0;const was=NET.pic;if(WHO.includes(m.pic))NET.pic=m.pic;crewMsg('You\'re in! '+(NET.pic===was?'':was+' was taken, so you are '+NET.pic+'. ')+'Waiting for '+NET.hpic+' to pick a game…');crewPaint();tone(660,1320,.2,.1,'triangle');return}
+  if(m.k==='yes'&&id===NET.cand){NET.host=id;NET.tok=m.tok;NET.lostT=0;const was=NET.pic;if(WHO.includes(m.pic))NET.pic=m.pic;crewMsg('You\'re in! '+(NET.pic===was?'':was+' was taken, so you are '+NET.pic+'. ')+'Waiting for '+NET.hpic+' to pick a game…');crewWhy(NET.way==='backup'?'Backup link: your devices couldn\'t link directly, so friends may look a little behind.':'Direct link: the fast one.');crewPaint();tone(660,1320,.2,.1,'triangle');return}
   if(m.k==='no'&&id===NET.cand){netLeave();crewShow();crewMsg('That game is full or closed. Try another!');return}
   if(id!==NET.host)return;
   if(m.k==='bye'){netEnded(NET.hpic+' closed the game.');return}
@@ -2936,7 +2960,7 @@ function netArrive(c,r){const was=c.state;c.ep=r.ep;c.state='up';c.x=r.x;c.y=r.y
   setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);if(was==='down'&&mode!=='chaos'){const p=new V(c.x,c.y+1,c.z);confetti(p,10);if(c===player){tone(500,900,.15,.1,'triangle');floatText(p.add(new V(0,.8,0)),'Back at your fort!','#c8402f')}}
   if(c===player){c.ammo=Math.max(c.ammo,r.ammo);updAmmo();if(NET.face){NET.face=false;camYaw=c.a}}}
 function netGuestStep(){
-  const S=NET.snaps;if(!S.length)return;playTime+=STEP;const now=S[S.length-1],to=now.t-.1;NET.rt+=STEP;{const d=to-NET.rt;if(Math.abs(d)>.6)NET.rt=to;else NET.rt+=d*.05}
+  const S=NET.snaps;if(!S.length)return;playTime+=STEP;const now=S[S.length-1],to=now.t-(NET.way==='backup'?.25:.1);NET.rt+=STEP;{const d=to-NET.rt;if(Math.abs(d)>.6)NET.rt=to;else NET.rt+=d*.05}
   let A=S[0],B=S[0];for(const s of S){if(s.t<=NET.rt)A=s;B=s;if(s.t>NET.rt)break}const u=B.t>A.t?clamp((NET.rt-A.t)/(B.t-A.t),0,1):1;
   for(const c of[...chars]){const n=now.m.get(c.id);
     if(!n){writeKid(c.kid,true);if(c!==player){chars.splice(chars.indexOf(c),1);const i=npcs.indexOf(c);if(i>=0)npcs.splice(i,1)}continue}
@@ -2978,7 +3002,8 @@ function updMine(){for(let i=0;i<4;i++)$('t'+i).classList.toggle('mine',!!player
 
 /* the Play together card */
 function crewView(v){for(const x of['crHome','crHost','crJoin'])$(x).hidden=x!==v}
-function crewMsg(t){$('crMsg').textContent=t}
+function crewMsg(t){$('crMsg').textContent=t;crewWhy('')}
+function crewWhy(t){$('crWhy').textContent=t;$('crWhy').hidden=!t}
 function crewHome(){crewView('crHome');$('crewBtn').textContent='👋 Play together'}
 function crewShow(){$('crewNote').hidden=true;$('menu').hidden=true;$('crew').hidden=false;crewView(NET.role===1?'crHost':NET.role===2?'crJoin':'crHome');crewPaint()}
 function crewPaint(){for(const b of $('crWho').children)b.classList.toggle('on',b.textContent===NET.pic);
@@ -2991,7 +3016,7 @@ function crewPaint(){for(const b of $('crWho').children)b.classList.toggle('on',
   if(!NET.peers.size){const d=document.createElement('p');d.className='small';d.textContent='Waiting for friends to tap your pictures…';L.append(d)}
   const n=netFriends().length;$('crewBtn').textContent=n?'👋 Crew of '+(n+1):'👋 Play together'}
 async function crewHost(){NET.role=1;NET.code=[0,1,2,3].map(()=>Math.floor(Math.random()*PICS.length));crewShow();try{await netOpen(NET.code)}catch(e){netLeave();crewShow();crewMsg('');$('crHint').textContent='No internet right now. Playing together needs it.'}}
-async function crewJoin(){NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand)crewMsg('No game found yet. Check the pictures, and that the other game is open.')},15000);
+async function crewJoin(){NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand&&NET.room){crewMsg('Can\'t get in yet, still trying. Check the pictures, and that both games are open and up to date.');crewWhy(NET.room.why())}},20000);
   try{await netOpen(NET.code)}catch(e){netLeave();NET.code=[];crewView('crJoin');crewPaint();crewMsg('No internet right now. Playing together needs it.')}}
 $('crWho').innerHTML=WHO.map(w=>`<button>${w}</button>`).join('');$('crPad').innerHTML=PICS.map((p,i)=>`<button data-i="${i}">${p}</button>`).join('');
 $('crWho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NET.pic=NET.own=b.textContent;try{localStorage.setItem('sbWho',NET.pic)}catch(_){}crewPaint();sfx.scoop()});

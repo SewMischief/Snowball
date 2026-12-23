@@ -23,7 +23,7 @@ Up to 4 people on iPads, iPhones, and computers. One person taps **Play together
 
 On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, 1 to 6 for emotes, and P or Esc to pause.
 
-The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection.
+The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 
