@@ -330,7 +330,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
   <div class="tabs forSet" id="tabs"><button data-t="view"><b>👀</b>View</button><button data-t="aim"><b>🎯</b>Aim</button><button data-t="buttons"><b>🎮</b>Buttons</button><button data-t="game"><b>❄</b>Game</button></div>
   <div data-tab="view">
     <div class="set" data-k="zoom"><button class="sh"><span>Zoom</span><em></em></button><div class="sb"><p>Slide right to make everyone bigger.</p><label class="zm">🔭<input type="range" id="zoom" min="0" max="100" step="5" aria-label="Zoom">🔍</label></div></div>
-    <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>How wide the view is. Slide left to lower it.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
+    <div class="set" data-k="fov"><button class="sh"><span>FOV</span><em></em></button><div class="sb"><p>Slide left for a narrower, closer look.</p><label class="zm"><i>low</i><input type="range" id="fov" min="0" max="100" step="5" aria-label="FOV"><i>auto</i></label></div></div>
     <div class="set" data-k="text"><button class="sh"><span>Text size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="text"><button data-h="The regular size.">Normal</button><button data-h="Bigger words in the menus and in the game.">Big</button></div></div></div>
     <div class="set" id="fsSet" hidden><button class="sh act" id="fsBtn"><span>Full screen</span><em>Off</em></button><p id="fsTip" hidden>Tap Share in Safari, then Add to Home Screen. Open Snowball from its new icon and it fills the whole screen!</p></div>
   </div>
@@ -1030,9 +1030,12 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-const OPT0={zoom:0,fov:100,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+const OPT0={v:1,zoom:50,fov:100,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let OPT=loadLS('sbOpts',Object.assign({},OPT0)),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
+let OPT=loadLS('sbOpts',{...OPT0,v:0}),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;
+// settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider at auto
+if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=100;OPT.v=1}
+const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
 const PR_RATE=[1.8,1.1,.55],PR_AIM=[2.8,1.4,.6],PR_SPD=[.7,1,1.4];
@@ -2078,15 +2081,21 @@ function update(){
 const camTarget=new V(),camPos=new V();
 let camDt=1/60;
 // Zoom: the camera moves in while the FOV widens, so dwarves get up to 2.6x bigger but you still see most of the yard.
-// The FOV slider lowers that automatic FOV (down to 28); the camera backs up to match, so dwarves stay the same size
-const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null,ringCap=1;
-const fovAt=(z,low)=>{const auto=FOV0+22*z;return auto-(auto-28)*low};
+// The FOV slider narrows that automatic FOV by up to 40% and the camera stays where it is, so everything looks closer
+const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null;
+const autoFov=z=>FOV0+22*z,fovAt=(z,low)=>autoFov(z)*(1-.4*low);
 function zoomView(){const want=state==='menu'?0:stage&&stage.zoom!==undefined?stage.zoom:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
-  // while you hold Throw, a lowered FOV widens just enough to keep the aim ring on screen
-  if(holding&&state==='play'){if(pv.copy(aimGoal).project(cam).y>.84)ringCap=Math.max(0,ringCap-camDt*3)}else ringCap=Math.min(1,ringCap+camDt*1.5);
-  const lw=state==='menu'?0:(1-OPT.fov/100)*ringCap;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
+  const lw=state==='menu'?0:1-OPT.fov/100;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
   const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
-  return{dist:DIST0*halfTan(FOV0)/halfTan(fov)/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
+  return{fov,dist:DIST0*halfTan(FOV0)/halfTan(autoFov(zoomNow))/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
+// While you hold Throw, look up and ahead just enough to keep both you and the aim ring on screen. If that is not enough, back up a little
+const EYE={a:0,p:0,k:1};
+function throwView(p,ah,zv){let a=0,tilt=0,k=1;
+  if(state!=='menu'){const R=holding&&state==='play'?(aimGoal.x-p.x)*Math.sin(camYaw)+(aimGoal.z-p.z)*Math.cos(camYaw):0,hi=.8*halfTan(zv.fov),lo=.65*halfTan(zv.fov);let far,near;
+    // the farthest and nearest snow in view, measured from the spot the camera looks at
+    const span=()=>{const c=Math.cos(camPolar+tilt),s=Math.sin(camPolar+tilt),D=zv.dist*k+.9*c;far=c>hi*s?(hi*D+.9*s)/(c-hi*s):1e3;near=(.9*s-lo*D)/(c+lo*s);return far-near};
+    while(span()<R&&camPolar+tilt<1.2)tilt+=.02;while(span()<R&&k<2)k+=.05;a=Math.min(Math.max(0,R-far-ah),-near-ah)}
+  const f=Math.min(1,camDt*7);EYE.a+=(a-EYE.a)*f;EYE.p+=(tilt-EYE.p)*f;EYE.k+=(k-EYE.k)*f}
 // with the settings panel open, slide the picture over so your dwarf stands in the middle of the free part
 let shiftNow=0;
 function panelShift(){const want=document.body.classList.contains('tune')?$('opts').firstElementChild.offsetWidth/2:0;if(!want&&!shiftNow)return;
@@ -2096,16 +2105,16 @@ function placeCamera(){
   panelShift();
   const zv=zoomView();
   const p=state==='menu'?new V(0,0,0):player.state==='up'?new V(player.x,player.y,player.z):player.pts[2].clone().setY(0);
-  {const ah=Math.min(aimDist*.4,9)*zv.ahead;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
+  {let ah=Math.min(aimDist*.4,9)*zv.ahead;throwView(p,ah,zv);ah+=EYE.a;zv.dist*=EYE.k;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)};
   if(CC){
     if(state==='menu'){CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(0,3,0,true);CC.rotateTo(menuT*.05,.95,true);CC.dollyTo(45,true);CC.colliderMeshes=[]}
-    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar,true);CC.dollyTo(zv.dist,true);
+    else{CC.maxDistance=70;CC.minPolarAngle=.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,camPolar+EYE.p,true);CC.dollyTo(zv.dist,false); // already eased in zoomView, in step with the FOV
       CC.colliderMeshes=[]}
     CC.update(camDt);
   }else{
     if(state==='menu'){const a=menuT*.06;cam.position.set(Math.sin(a)*20,7,Math.cos(a)*20);cam.lookAt(0,2,0);return}
     const F=new V(Math.sin(camYaw),0,Math.cos(camYaw)),D=27*zv.dist/DIST0;
-    camPos.copy(camTarget).addScaledVector(F,-Math.sin(camPolar)*D);camPos.y+=Math.cos(camPolar)*D;
+    camPos.copy(camTarget).addScaledVector(F,-Math.sin(camPolar+EYE.p)*D);camPos.y+=Math.cos(camPolar+EYE.p)*D;
     cam.position.lerp(camPos,.3);cam.lookAt(camTarget);
   }
   if(shake>0)cam.position.add(new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shake*.3));
@@ -2432,7 +2441,7 @@ function stageOff(){if(!stage)return;const w=stage.was;demoStop();stageClear();
 function goHome(c){const[x,z,a]=c.home;if(c.flag)flagHome(c.flag);Object.assign(c,{x,z,y:groundAt(x,z,99),vx:0,vz:0,vy:0,mx:0,mz:0,state:'up',downT:0,inv:0,wind:0,scoopT:0,duckT:0,slideT:0,crouch:0,hits:0,streak:0,idle:0,angel:0,cocoa:0,gold:false,flag:null,mom:null,carried:false,leaving:false,away:false,gr:true,faceTo:null});c.gh=c.y;if(a!==undefined)c.a=a;setPose(c,1)}
 // every run of a demo starts from the same spot
 function demoHome(){const P=stage.P,[x,z,a]=P.me;if(Math.hypot(player.x-x,player.z-z)>1)poof(new V(x,1,z),1.2);
-  if(P!==PATCH)for(const c of chars)goHome(c);else goHome(player);camYaw=a;player.ammo=MAXAMMO;aimDist=13;stage.zoom=P.zoom===undefined?undefined:Math.max(P.zoom,OPT.zoom/100);
+  if(P!==PATCH)for(const c of chars)goHome(c);else goHome(player);camYaw=a;player.ammo=MAXAMMO;aimDist=13;stage.zoom=P.zoom?Math.max(P.zoom,OPT.zoom/100):P.zoom; // 0 = the far view, whatever you picked
   teamScore=P.tally===2?[60,60,0,0]:[0,0,0,0];updScore();if(P.home)P.home();updAmmo()}
 // the other gnomes on stage: stroll around their spot and throw at each other, never at you
 function castStep(c){if(c.still||c.state!=='up'||c.away||c.carried)return;const b=c.brain,[hx,hz]=c.home;
