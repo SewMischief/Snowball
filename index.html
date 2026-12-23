@@ -76,8 +76,6 @@ button:active{transform:scale(.97) translateY(2px)}
 #knob{position:absolute;width:66px;height:66px;border-radius:50%;background:#fffaf0;left:37px;top:37px;box-shadow:0 4px 0 rgba(60,30,10,.2)}
 .ft{position:absolute;font-weight:700;font-size:min(32px,8.4vw);transform:translate(-50%,-50%);width:max-content;max-width:94vw;text-align:center;line-height:1.15;-webkit-text-stroke:6px #fffaf0;paint-order:stroke fill}
 #tip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(74,46,28,.85);color:#fff;border-radius:99px;padding:8px 18px;transition:opacity .4s;width:max-content;text-align:center;line-height:1.25}
-#rot{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#4a2e1c;color:#fff;padding:8px 16px;border-radius:99px;font-size:16px;display:none;pointer-events:none;z-index:20}
-@media (orientation:portrait){#rot{display:block}}
 @media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}#knob{width:54px;height:54px;left:28px;top:28px}}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:30;background:#bfe3ff}
 #bScoop.nudge{animation:nudge .45s}@keyframes nudge{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}}
@@ -266,7 +264,7 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 #knock{pointer-events:auto;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);background:#fffaf0}#knock[hidden]{display:none}
 kbd{display:none;font:inherit}
 body.desk #hud kbd{display:block;font-size:11px;background:rgba(74,46,28,.55);color:#fff;border-radius:6px;padding:1px 6px;margin-top:2px}
-body.desk #stick,body.desk #rot{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick,body.desk.stage #stick{display:block}body.stage .tag{display:none}
+body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick,body.desk.stage #stick{display:block}body.stage .tag{display:none}
 @media (max-height:560px){.code span{width:46px;height:46px;font-size:28px;line-height:46px}.who button{width:38px;height:38px;font-size:21px}.pad button{min-height:36px;font-size:22px}}
 @media (prefers-reduced-motion:reduce){.emb,#emoTray,#bThrow.gold{animation:none}}
 /* ---- my gnome: hat, coat, beard, skin ---- */
@@ -286,7 +284,7 @@ body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-a
 :root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
 body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:min(42px,8.4vw)}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:21px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}body.big #tip{font-size:20px}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
-body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}body.big #rot{font-size:20px}
+body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}
 @media (max-height:560px){body.big .ft{font-size:33px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:19px}body.big #tip{font-size:18px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #hud.bigmap{--ow:200px;--mh:calc(var(--vvh,100dvh) - 130px);--mw:calc(var(--mh)*.467)}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
 @media (max-width:700px){body.big.lefty #hud,body.big.lefty #hud.bigmap{--ow:154px}}@media (max-width:700px) and (max-height:560px){body.big #tip{font-size:16px;line-height:1.15}body.big.lefty #hud.bigmap{--mh:calc(var(--vvh,100dvh) - 145px)}}
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
@@ -312,7 +310,6 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
   <div id="tryMe">Watch, or try it yourself!</div>
   <div id="tip">Tap Scoop to make a snowball</div>
 </div>
-<div id="rot">Turn the iPad sideways</div>
 
 <div class="ov" id="prac" hidden><div class="card">
   <h2 style="margin:0 0 6px">⛄ Practice Patch</h2>
