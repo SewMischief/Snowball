@@ -25,8 +25,8 @@ const diff=(a,b)=>{a=JSON.parse(a);b=JSON.parse(b);return Object.keys(a).filter(
 const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':x)};
 // what each row has to show, how long to watch, and when to take its picture
 const ROWS={moves:{hRun:[3,r=>r.path>2,.6],hLook:[2.5,r=>r.yaw>.5,.9],hScoop:[4,r=>[0,2,4,5].every(n=>r.ammo.includes(n)),1],hThrow:[3.6,r=>/\+1/.test(r.words),2.1],hFar:[4,r=>r.far>25,1.3],hHop:[3,r=>r.top>.8&&r.low<.5,.7]},
- games:{hFight:[6,r=>r.red>=3&&/streak/.test(r.words),3.9],hFlags:[18,r=>/Got the Blue flag/.test(r.words)&&/Flag captured/.test(r.words),5],hHill:[8,r=>/King of the Hill/.test(r.words),5.5],hTramp:[7,r=>/Trampoline king/.test(r.words)&&r.top>2,5],hStreet:[5,r=>/\+1/.test(r.words),2.6],hChaos:[11,r=>r.mom,4],
-  hPractice:[6,r=>r.far>8,1.4],hStory:[8,r=>/is ours/.test(r.words),4],hCrew:[5,r=>r.emotes>=2,1.5]},
+ games:{hFight:[6,r=>r.red>=3&&/streak/.test(r.words),3.9],hFlags:[18,r=>/Got the Blue flag/.test(r.words)&&/Flag captured/.test(r.words),5],hHill:[8,r=>/King of the Hill/.test(r.words),5.5],hTramp:[7,r=>/Trampoline king/.test(r.words)&&r.top>2,5],hStreet:[5,r=>/\+1/.test(r.words),2.6],hChaos:[11,r=>r.mom,4],hCrew:[5,r=>r.emotes>=2,1.5]},
+ solo:{hPractice:[6,r=>r.far>8,1.4],hBowl:[9.5,r=>/Bigger/.test(r.words)&&r.path>20,4],hZom:[11,r=>/Lumpy|Wobble|Crumble/.test(r.words),4],hAmb:[8,r=>r.words.length>3,3.6],hBuild:[12,r=>/belly/i.test(r.words),4],hStory:[8,r=>/is ours/.test(r.words),4]},
  extras:{hGold:[6,r=>r.gold&&/GOLDEN! .*\+[36]/.test(r.words),3],hCocoa:[8,r=>r.cocoa&&r.path>8,3.5],hStack:[4,r=>/Fort refill/.test(r.words)&&r.ammo.includes(5),2],hPile:[8,r=>r.piles===1&&/ready-made/.test(r.words),3],hTour:[9.6,r=>['pond','market','castle','train'].every(m=>r.maps.includes(m)),3.4],hZoom:[4,r=>r.zoom>.9,2.8],hTilt:[4,r=>r.yaw>.15,1.4],hGnome:[5,r=>r.looks.length===4,1.8]}};
 await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:390}],['iPhone back',{width:844,height:390},1],['iPad back',{width:1180,height:820},1]].map(async([name,vp,back])=>{
   const c=await br.newContext({viewport:vp,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>ok(name+' no page error',false,e.message+e.stack));
@@ -42,7 +42,7 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
         if(shots){await run(at);await snap(k);await row(k)}
         const r=await run(s);ok(`${name} ${k}: shows it`,good(r),r);ok(`${name} ${k}: you never get knocked over`,!r.down,r.down);ok(`${name} ${k}: room for every gnome`,r.kids<=1,r.kids)}}
     // a stray snowball never spoils a demo, even with everyone throwing at you; once you take over, it counts again
-    await tab('games');for(const k of['hHill','hStory','hFlags']){await row(k);await run(.5);const d=await p.evaluate(()=>G.pelt());ok(`${name} ${k}: snowballs can't knock you over in a demo`,!d,d)}
+    for(const k of['hHill','hStory','hFlags']){await tab(k==='hStory'?'solo':'games');await row(k);await run(.5);const d=await p.evaluate(()=>G.pelt());ok(`${name} ${k}: snowballs can't knock you over in a demo`,!d,d)}
     // it loops, you can take over, and it carries on after a rest
     await tab('games');await row('hFight');const twice=await run(13);ok(name+' demo starts over with a fresh score',twice.fresh>0,twice);
     await p.mouse.move(vp.width*.3,vp.height*.5);await p.mouse.down();ok(name+' touch takes over',await p.evaluate(()=>G.auto===false));await p.mouse.up();await p.evaluate(()=>G.desk(false));ok(name+' snowballs count once you take over',await p.evaluate(()=>G.pelt())>0);await run(4.6);ok(name+' demo carries on after a rest',await p.evaluate(()=>G.auto));
@@ -60,10 +60,10 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
     await p.evaluate(()=>G.opt({hand:1,size:2,stick:1,aim:0,layout:1,power:1}));await p.tap('#howBtn');for(const[t,k]of[['games','hFight'],['games','hHill'],['extras','hGold']]){await tab(t);await row(k);const r=await run(ROWS[t][k][0]);ok(`${name} ${k} with other settings`,k==='hFight'?r.red>0:ROWS[t][k][1](r),r)}
   }else{await p.tap('#howBtn'); // first look: whatever is made on first use is made now
     for(const t in ROWS){await tab(t);for(const r in ROWS[t]){await row(r);await run(r==='hTour'?9:1)}}await p.tap('#odone');
-   for(const[m,k]of[['fight','yard'],['ctf','yard'],['tramp','yard'],['koth','pond'],['koth','market'],['koth','park'],['street','alley'],['chaos','chaos'],['war','trench'],['practice','field'],['fight','train']]){const at=m+' on '+k;await p.evaluate(([m,k])=>G.go(m,k==='train'?1100:900,k),[m,k]);
+   for(const[m,k]of[['fight','yard'],['ctf','yard'],['tramp','yard'],['koth','pond'],['koth','market'],['koth','park'],['street','alley'],['chaos','chaos'],['war','trench'],['practice','field'],['bowl','bowl'],['zom','zed'],['amb','road'],['build','build'],['fight','train']]){const at=m+' on '+k;await p.evaluate(([m,k])=>G.go(m,k==='train'?1100:900,k),[m,k]);
     const pic=()=>p.evaluate(()=>{G.draw();const c=document.getElementById('c'),k=document.createElement('canvas');k.width=236;k.height=164;const x=k.getContext('2d');x.drawImage(c,0,0,236,164);return[...x.getImageData(0,0,236,164).data]});
     const pa=await pic(),a=await p.evaluate(()=>G.s);await p.tap('#howBtn');
-    for(const[t,s]of name==='iPad back'?[['games',['hFight','hHill','hChaos','hStory']],['extras',['hGold','hGnome']]]:[['games',['hFlags','hTramp','hStreet','hPractice']],['extras',['hPile','hTour','hStack']]]){await tab(t);for(const r of s){await row(r);await run(r==='hTour'||r==='hChaos'?9:5)}}
+    for(const[t,s]of name==='iPad back'?[['games',['hFight','hHill','hChaos']],['solo',['hStory','hZom']],['extras',['hGold','hGnome']]]:[['games',['hFlags','hTramp','hStreet']],['solo',['hPractice','hBowl']],['extras',['hPile','hTour','hStack']]]){await tab(t);for(const r of s){await row(r);await run(r==='hTour'||r==='hChaos'?9:5)}}
     const kids=(await run(.1)).kids;await p.tap('#odone');const pb=await pic(),b=await p.evaluate(()=>G.s);ok(`${name} ${at}: match is the same after`,a===b,diff(a,b));ok(`${name} ${at}: room for every gnome`,kids<=1,kids);
     const off=pa.filter((v,i)=>Math.abs(v-pb[i])>40).length/pa.length;ok(`${name} ${at}: picture is the same after`,off<.03,off);await p.evaluate(()=>{document.getElementById('play').click()});await run(1)}}
   await c.close()}));
