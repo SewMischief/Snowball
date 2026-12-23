@@ -40,7 +40,7 @@ async function device(name,width,height){
   // sliders: up and down scrolls the panel, sideways moves the slider
   await p.evaluate(()=>{document.querySelector('#opts .card').scrollTop=0});const z=await E('OPT.zoom');
   await swipe('#zoom');is('a swipe up on a slider scrolls the panel',await top()>10,await top());is('and leaves the slider alone',await E('OPT.zoom')===z,await E('OPT.zoom'));
-  await swipe('#zoom',0,60,0);is('a sideways drag still moves the slider',await E('OPT.zoom')>z,await E('OPT.zoom'));
+  await E(`OPT.zoom=50;optUI()`);await swipe('#zoom',0,60,0);is('a sideways drag still moves the slider',await E('OPT.zoom')>50,await E('OPT.zoom'));
   await tap('#odone');is('close works',await E(`$('opts').hidden`));
 
   // right after a real hit, knocked over, thumb still down
