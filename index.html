@@ -220,6 +220,9 @@ body.stage:not(.tally) #score,body.stage #clock,body.stage #obj,body.stage #perk
 /* story minimap: tap it to grow or shrink. --ow is the whole panel, the emote button sits just past it */
 #hud{--mh:330px;--mw:154px;--ow:178px}#hud.bigmap{--mh:min(580px,calc(var(--vvh,100dvh) - 120px));--mw:calc(var(--mh)*.467);--ow:max(178px,calc(var(--mw) + 18px))}
 @media (max-height:560px){#hud{--mh:196px;--mw:92px;--ow:158px}#hud.bigmap{--mh:calc(var(--vvh,100dvh) - 110px);--ow:max(158px,calc(var(--mw) + 18px))}#obj{font-size:12px;gap:2px}}
+/* moving thumb on the right puts the buttons on the left, so the map goes on the right, just inside the pause button. Buttons always sit on top of it. */
+body.lefty #obj{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 70px)}@media (max-height:560px){body.lefty #obj{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}}
+body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low+#emoTray{left:max(8px,env(safe-area-inset-left))}.btn,#pause,#emo,#emoTray{z-index:1}
 #banner{font-size:15px;border:0;background:rgba(255,250,240,.88)}
 @media (max-height:560px){.home h1{font-size:28px;margin-bottom:12px}.card.home{padding:16px}.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
 /* ---- free update: stickers, emotes, perks ---- */
@@ -281,8 +284,9 @@ body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-a
 :root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
 body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:min(42px,8.4vw)}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:21px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}@media (orientation:landscape){body.big #tip{font-size:20px;max-width:56vw;white-space:normal;text-align:center;border-radius:22px}}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
-body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}body.big #rot{font-size:20px}
-@media (max-height:560px){body.big .ft{font-size:33px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:19px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
+body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}body.big #rot{font-size:20px}
+@media (max-height:560px){body.big .ft{font-size:33px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:19px}body.big .btn{font-size:16px}body.big #hud,body.big #hud.bigmap{--ow:200px;--mh:168px;--mw:79px}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
+@media (max-width:700px){body.big.lefty #hud,body.big.lefty #hud.bigmap{--ow:154px}}
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
 </style>
 </head>
