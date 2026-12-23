@@ -1,5 +1,5 @@
 // The party games: a computer plays each one from start to finish, on every difficulty.
-// Run: node tests/party.mjs [bowl|zom|amb]
+// Run: node tests/party.mjs [bowl|zom|amb|build]
 import{createRequire}from'node:module';import{execSync}from'node:child_process';import http from'node:http';import fs from'node:fs';
 const{chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
 const root=new URL('..',import.meta.url).pathname,only=process.argv[2];
@@ -48,6 +48,19 @@ const TESTS={
       update();if(n%10===0)render();if(chars.some(c=>!isFinite(c.x+c.y+c.z)))odd++}return{over:state==='over',stars:GM.stars,rounds:GM.done.length,s:n/60,odd}`);
     r=await play('normal',.8,false);ok('ambush: hidden and throwing wins',r.over&&r.rounds===4&&r.stars>=2&&!r.odd,r);
     r=await play('normal',0,true);ok('ambush: out in the open and idle loses',r.over&&r.stars<2&&!r.odd,r);
-    await leave(p,'amb');ok('ambush: no walls left behind',await p.E(`mode='amb';setMap('road');reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===WORLDS.road.walls.length&&document.getElementById('tray').hidden&&!document.body.classList.contains('plan')`))}};
+    await leave(p,'amb');ok('ambush: no walls left behind',await p.E(`mode='amb';setMap('road');reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===WORLDS.road.walls.length&&document.getElementById('tray').hidden&&!document.body.classList.contains('plan')`))},
+  async build(){const p=await open('build');
+    // roll over the closest fresh snow until the ball is big enough, then push it home
+    await p.E(`window.roll=want=>{let n=0,odd=0;while(GM.phase!=='dress'&&n++<60*200){const Q=GM;if(Q.phase==='roll'){let gx=0,gz=0;if(buildPct()<want){let bd=1e9;for(let z=-3;z<13;z++)for(let x=-11;x<11;x++){if(!Q.fresh[x+17+(z+10)*34]||Math.hypot(x,z)<3.6)continue;const dx=x+.5-Q.x,dz=z+.5-Q.z,d=Math.hypot(dx,dz)-(dx*Q.vx+dz*Q.vz)*.12;if(d<bd){bd=d;gx=x+.5;gz=z+.5}}}
+      const dx=gx-Q.x,dz=gz-Q.z,l=Math.hypot(dx,dz)||1;joy.dx=dx/l;joy.dy=dz/l}update();if(n%10===0)render();if(!isFinite(GM.x+GM.z+GM.r)||Math.abs(GM.x)>13||GM.z>14.5||GM.z<-6)odd++}joy.dx=joy.dy=0;return{phase:GM.phase,sizes:GM.sizes.map(r=>+r.toFixed(2)),s:n/60,odd}}`);
+    let r=await p.E(`start();GM.fresh.fill(0);for(let i=0;i<60*5;i++){const Q=GM,l=Math.hypot(Q.x,Q.z)||1;joy.dx=-Q.x/l;joy.dy=-Q.z/l;update()}joy.dx=joy.dy=0;return{i:GM.i,r:GM.r}`);ok('snowman: a tiny ball is not a belly',r.i===0&&r.r<.8,r);
+    r=await p.E(`start();return roll(1)`);ok('snowman: three balls stack up',r.phase==='dress'&&r.sizes[0]>=1.4&&r.sizes[1]>=1&&r.sizes[2]>=.7&&r.s<120&&!r.odd,r);
+    await p.E('for(let i=0;i<200;i++){update();render()}');
+    // tap every part until it is what Mom asked for, then call her
+    const wish=await p.E('return GM.wish');for(const k of['eyes','nose','mouth','scarf','arms','hat'])for(let i=0;i<(wish[k]||1);i++)await p.tap(`#tray [data-k=${k}]`);
+    r=await p.E('return{on:GM.me.on,s:buildScore()}');ok('snowman: tapping parts puts them on',r.s.wish===3&&r.s.parts===6&&r.s.all>=95,r);
+    await p.tap('#ready');r=await p.E(`let n=0;while(state==='play'&&n++<60*20){update();if(n%10===0)render()}return{over:state,win:GM.win,s:n/60}`);ok('snowman: a wish granted wins',r.over==='over'&&r.win&&r.s<14,r);
+    r=await p.E(`diff='hard';start();const a=roll(.45);buildJudge();while(state==='play')update();return{a,win:GM.win,pts:GM.score.all}`);ok('snowman: small and bare loses',!r.win&&r.pts<45,r);
+    ok('snowman: the picture is not blocked by old buttons',await p.locator('#tray').isHidden()&&await p.locator('#ready').isHidden());await leave(p,'build')}};
 await Promise.all(Object.keys(TESTS).filter(k=>!only||k===only).map(k=>TESTS[k]()));
 await b.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);

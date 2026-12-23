@@ -156,9 +156,10 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
-.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px}
 .tiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;font-size:13px;min-height:0;border-radius:16px}
 .tiles button b{font-size:24px;line-height:1.1}
+@media (max-height:500px) and (min-width:600px){.tiles{grid-template-columns:repeat(6,1fr)}}
 .tiles button.on{background:#4a2e1c;color:#fff}
 .desc{font-size:14px;margin:2px 0 8px;min-height:20px;color:#6b4a2f}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}.chips[hidden]{display:none!important}
@@ -293,8 +294,8 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 #goal b{color:#c8402f}body:not(.party) #goal,body.party #score,body.party #perk,body.stage #goal{display:none}
 #ready{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);min-height:44px;padding:6px 20px;font-size:17px;border-radius:99px;background:#3f8f5a;color:#fff;white-space:nowrap;pointer-events:auto}body.stage #ready,body:not(.party) #ready{display:none}
 #tray{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;background:rgba(255,250,240,.9);border-radius:22px;padding:8px}#tray[hidden]{display:none}#tray button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:56px;padding:5px 8px;font-size:14px;border-radius:15px;white-space:nowrap}#tray b{font-size:23px;line-height:1.1}#tray .on{background:#4a2e1c;color:#fff}#tray .gone{opacity:.45}
-body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-width:480px){#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
-body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
+body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-height:500px){body.plan #ready{left:auto;right:max(20px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none}body.lefty.plan #ready{right:auto;left:max(20px,env(safe-area-inset-left))}#hud:has(#ready:not([hidden])) #banner{margin-top:0}}@media (max-width:480px){#goal .w{display:none}#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
+body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
 .frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.frames div{flex-direction:column;padding:6px 0!important;gap:0}.frames small{font-size:12px;font-weight:500}
 @media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}}
 </style>
@@ -455,6 +456,7 @@ body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
       <button data-g="bowl"><b>🎳</b>Bowling</button>
       <button data-g="zom"><b>🍪</b>Zombies</button>
       <button data-g="amb"><b>🙈</b>Ambush</button>
+      <button data-g="build"><b>⛄</b>Snowman</button>
       <button data-g="practice"><b>🎯</b>Practice</button>
       <button data-g="war"><b>📜</b>Story</button>
     </div>
@@ -1366,7 +1368,7 @@ for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;bat
 setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard',selHill='park';
-const MODE_T={fight:60,ctf:120,koth:60,tramp:75,street:120,practice:99999,chaos:90,war:240,bowl:99999,zom:99999,amb:99999};
+const MODE_T={fight:60,ctf:120,koth:60,tramp:75,street:120,practice:99999,chaos:90,war:240,bowl:99999,zom:99999,amb:99999,build:99999};
 const flagMats=TEAMS.map(t=>new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tm.col],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
@@ -2269,7 +2271,7 @@ function pileFlush(){if(!pileIM)return;pileDirty=false;let n=0;const vis=state!=
 let GM=null;
 function partyNew(o){partyClear();GM=Object.assign({g:new T.Group(),t:0},o);WORLDS[curMap].group.add(GM.g);return GM}
 function partyClear(){if(!GM)return;if(GM.off)GM.off();if(GM.g.parent)GM.g.parent.remove(GM.g);GM.g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()});GM=null}
-function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';const j=on&&GAMES[mode].jump||['⤒','Jump'];$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1];readyBtn('');trayBtns(null);if(GM&&mode==='amb')ambTray();if(!on)$('goal').textContent=''}
+function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';const j=on&&GAMES[mode].jump||['⤒','Jump'];$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1];readyBtn('');trayBtns(null);if(GM&&mode==='amb')ambTray();if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
 // the button under the top line, for games that wait until you are ready
 function readyBtn(t){const b=$('ready');if(b.textContent!==t)b.textContent=t;if(b.hidden===!!t)b.hidden=!t}
 $('ready').addEventListener('click',()=>{const P=GAMES[mode];if(state==='play'&&P&&P.ready){sfx.scoop();P.ready()}});
@@ -2614,6 +2616,101 @@ function ambStep(){const Q=GM;if(!Q)return;Q.t=(Q.t||0)+STEP;player.idle=0; // h
 function ambOver(){const Q=GM,n=Q.stars,best=loadBest('sbAmb'),win=n>=2;if(n>best)saveBest('sbAmb',n);
   soloOver(win,n===4?'Masters of surprise!':win?'Snow-body saw it coming!':'They slipped away!',`${n} of ${AMB_ROUNDS.length} stars. ${n>best?'That\'s your best yet!':'Your best is '+best+'.'}${win?'':' Hide everyone behind walls, trees, and bushes for a surprise!'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+Q.done.map((w,i)=>`<div><small>${i+1}</small>${w?'⭐':'☆'}</div>`).join('')+'</div>')}
 function ambCam(zv){const Q=GM;if(!Q||Q.phase!=='plan'||Q.demo)return null;const wide=innerWidth>innerHeight,hv=halfTan(cam.fov),a=cam.aspect;zv.dist=Math.max(wide?17.5/hv:24/hv,wide?21/(hv*a):16/(hv*a))*(wide?.92:1);camTarget.set(wide?0:0,0,wide?0:2);return .3}
+/* ---------- Build a snowman: roll three balls over fresh snow, stack them, dress them up, and let Mom pick the best one ---------- */
+const SNOW_STEP=[{n:'Belly',min:.8,max:1.5},{n:'Middle',min:.6,max:1.1},{n:'Head',min:.45,max:.8}],
+  SNOW_PARTS={eyes:['Eyes','👀',['Coal','⚫','coal eyes'],['Cookies','🍪','cookie eyes'],['Goggles','🥽','goggles']],nose:['Nose','👃',['Carrot','🥕','a carrot nose'],['Candy','🍬','a candy nose'],['Cone','🌲','a pinecone nose']],mouth:['Mouth','👄',['Smile','🙂','a smile'],['Ooh','😮','a surprised mouth'],['Toothy','😁','a toothy grin']],
+    scarf:['Scarf','🧣',['Red','🔴','a red scarf'],['Blue','🔵','a blue scarf'],['Yellow','🟡','a yellow scarf']],arms:['Arms','💪',['Sticks','🌿','stick arms'],['Mittens','🧤','mittens'],['Brooms','🧹','broom arms']],hat:['Hat','🎩',['Top hat','🎩','a top hat'],['Party','🥳','a party hat'],['Bucket','🪣','a bucket hat'],['Ears','🐰','bunny ears']]},
+  SNOW_KEYS=Object.keys(SNOW_PARTS),SNOW_RIVAL=[-10.5,10.5];
+LAYOUTS.build=({mesh,bush,hedge,present,crate})=>{const s0=new T.PlaneGeometry(26,21).rotateX(-Math.PI/2).translate(0,.025,4.5);mesh([[s0,'#eef6ff']],0,0,0,{noInk:true});
+  for(const x of[-12,0,12])cottage(x,-15,0);for(const s of[-1,1]){cottage(s*22,-4,-s*Math.PI/2);cottage(s*22,10,-s*Math.PI/2);addTree(s*16.5,-9,.6,true);addTree(s*16,15,.6,true);bush(s*6,-10,.9);lantern(s*4,-9.5);hedge(s*14.6,4.5,1,22)}
+  hedge(0,-7.2,16,.7);hedge(0,16,30,1);crate(-9.5,-8.6,1.3,1.1);present(9.5,-8.8,1.1,'#c8402f');
+  return{own:true,spawns:[0,1,2,3].map(()=>[-4,6])}};
+// one piece of a snowman, sized for a head (or a middle) of radius 1
+function snowPart(k,i){const S=(r,x,y,z)=>new T.SphereGeometry(r,12,9).translate(x,y,z),B=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z),C=(a,b,h,x,y,z)=>new T.CylinderGeometry(a,b,h,14).translate(x,y,z),Z=(g,x,y,z)=>g.rotateX(Math.PI/2).translate(x,y,z),ink='#2a1d16',L=[],P=(...a)=>L.push(...a),st='#7a4b2a';
+  if(k==='eyes')for(const s of[-1,1])if(i===1)P([S(.13,s*.32,.24,.9),ink],[S(.04,s*.32+.03,.3,1.01),'#ffffff']);else if(i===2)P([Z(C(.2,.2,.1,0,0,0),s*.33,.24,.92),'#c98a4b'],[S(.05,s*.33-.06,.29,.98),'#4a2e1c'],[S(.05,s*.33+.07,.22,.98),'#4a2e1c'],[S(.04,s*.33-.02,.14,.98),'#4a2e1c']);else P([Z(new T.CylinderGeometry(.27,.27,.16,16),s*.31,.24,.92),'#e0412f'],[Z(new T.CylinderGeometry(.2,.2,.2,16),s*.31,.24,.92),'#bfe3f7'],[S(.08,s*.31,.24,1.0),ink]);
+  if(k==='eyes'&&i===3)P([new T.TorusGeometry(1.0,.07,6,24).rotateX(Math.PI/2).translate(0,.24,0),'#33384a']);
+  if(k==='nose')P(i===1?[new T.ConeGeometry(.15,1,10).rotateX(Math.PI/2).translate(0,0,1.38),'#ff8a3d']:i===2?[S(.2,0,0,1.05),'#ff5d8f']:[new T.ConeGeometry(.2,.5,7).rotateX(Math.PI/2).translate(0,0,1.15),'#8a5a3a']);
+  if(k==='nose'&&i===2)P([new T.TorusGeometry(.13,.045,5,14).translate(0,0,1.2),'#ffffff']);
+  if(k==='mouth'){if(i===2)P([Z(new T.CylinderGeometry(.17,.17,.08,16),0,-.42,.88),ink],[Z(new T.CylinderGeometry(.09,.09,.1,12),0,-.45,.89),'#e8606a']);else P([new T.TorusGeometry(.4,.055,6,16,Math.PI*.8).rotateZ(Math.PI*1.1).rotateX(.25).translate(0,-.12,.86),ink]);if(i===3)for(const x of[-.11,.11])P([B(.17,.18,.06,x,-.54,.87),'#ffffff']);for(const s of[-1,1])P([S(.13,s*.62,-.1,.74),'#ffb0bd'])}
+  if(k==='scarf'){const c=['#d8232f','#2f6fd0','#f2b929'][i-1];P([new T.TorusGeometry(.92,.24,8,22).rotateX(Math.PI/2).translate(0,-.85,0),c],[B(.42,1.3,.2,.5,-1.5,1.12).rotateX(.05),c],[B(.44,.14,.22,.5,-1.95,1.12).rotateX(.05),'#ffffff'])}
+  if(k==='arms')for(const s of[-1,1]){const arm=(l,r,y)=>new T.CylinderGeometry(r*.8,r,l,7).rotateZ(-s*1.0).translate(s*(.85+l*.42),.25+l*.27,y||0),e=[s*1.95,.98];P([arm(1.35,.075),st]);
+    if(i===1)P([new T.CylinderGeometry(.035,.05,.5,5).rotateZ(-s*.2).translate(e[0]-s*.05,e[1]+.16,0),st],[new T.CylinderGeometry(.035,.05,.5,5).rotateZ(-s*1.6).translate(e[0]+s*.12,e[1],0),st]);
+    else if(i===2)P([S(.27,e[0],e[1],0),'#d8232f'],[S(.12,e[0]-s*.2,e[1]+.2,.05),'#d8232f'],[new T.CylinderGeometry(.2,.2,.16,12).rotateZ(-s*1.0).translate(e[0]-s*.24,e[1]-.15,0),'#ffffff']);
+    else P([new T.ConeGeometry(.3,.75,9).rotateZ(s*2.14).translate(e[0]+s*.12,e[1]+.08,0),'#f2c46b'],[S(.13,e[0]-s*.18,e[1]-.12,0),'#d8232f'])}
+  if(k==='hat'){if(i===1)P([C(1.15,1.15,.12,0,.82,0),'#33384a'],[C(.72,.72,1.15,0,1.42,0),'#33384a'],[C(.75,.75,.26,0,1.02,0),'#d8232f']);
+    if(i===2){P([new T.ConeGeometry(.75,1.7,16).translate(0,1.6,0),'#8a5fbf'],[S(.22,0,2.45,0),'#ffd23f'],[new T.TorusGeometry(.72,.14,6,18).rotateX(Math.PI/2).translate(0,.8,0),'#ffffff']);for(let q=0;q<7;q++)P([S(.1,Math.cos(q*2.4)*(.62-q*.07),1.05+q*.17,Math.sin(q*2.4)*(.62-q*.07)),['#ffd23f','#3fbf7f','#ff5d5d'][q%3]])}
+    if(i===3)P([C(.88,.66,1.05,0,1.28,0),'#2f6fd0'],[C(.93,.93,.12,0,1.78,0),'#5b9be0'],[new T.TorusGeometry(.8,.05,6,20).rotateX(1.0).translate(0,1.55,.35),'#ffffff']);
+    if(i===4)for(const s of[-1,1])P([new T.SphereGeometry(.28,12,9).scale(1,3.1,.7).rotateZ(-s*.14).translate(s*.45,1.55,0),'#ffffff'],[new T.SphereGeometry(.16,12,9).scale(1,3.1,.5).rotateZ(-s*.14).translate(s*.46,1.52,.15),'#ff9fb0'])}
+  return L}
+// smooth in front, where the face goes, with a few lumps at the back
+const snowBall=()=>snowGeo.ball||(snowGeo.ball=merge([[new T.IcosahedronGeometry(1,3),'#ffffff'],...[[-.75,.3,-.5,.3],[.6,-.3,-.65,.34],[.2,.6,-.7,.26],[-.35,-.5,-.72,.28]].map(([x,y,z,q])=>[new T.IcosahedronGeometry(q,1).translate(x,y,z),'#e6effb'])]));
+const snowGeo={},snowPartGeo=(k,i)=>snowGeo[k+i]||(snowGeo[k+i]=merge(snowPart(k,i)));
+// a whole snowman: radii of its balls and which parts it wears
+function snowMan(r,on){const g=new T.Group(),o={g,r,on:{},y:[],m:{}};let y=0;r.forEach((q,i)=>{y=i?y+r[i-1]*.72+q*.72:q*.88;o.y.push(y);const m=bowlMesh(snowBall());m.scale.setScalar(q);m.position.y=y;g.add(m)});for(const k in on||{})snowWear(o,k,on[k]);return o}
+function snowWear(o,k,i){if(o.m[k])o.g.remove(o.m[k]);o.m[k]=null;o.on[k]=i;if(!i)return;const m=bowlMesh(snowPartGeo(k,i)),j=k==='arms'?1:2;m.scale.setScalar(o.r[j]);m.position.y=o.y[j];o.g.add(m);o.m[k]=m}
+const snowTop=o=>o.y[2]+o.r[2]*2.6;
+function buildNew(demo){const Q=partyNew({phase:'roll',i:0,r:.42,rt:.42,x:-4,z:8,vx:0,vz:0,a:0,fresh:new Uint8Array(34*30).fill(1),sizes:[],wear:{},spin:0,demo,all:0,wish:{},rivals:[],trail:0});
+  Q.ball=bowlMesh(bowlMake().ball);Q.stack=new T.Group();Q.track=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#c3d9f0'}),420);Q.track.count=0;Q.track.frustumCulled=false;
+  Q.ring=new T.Mesh(new T.RingGeometry(1.5,1.8,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.85,depthWrite:false}));Q.ring.position.y=.07;Q.g.add(Q.ball,Q.stack,Q.track,Q.ring);
+  const ks=[...SNOW_KEYS].sort(()=>Math.random()-.5).slice(0,3);for(const k of ks)Q.wish[k]=1+(Math.random()*(SNOW_PARTS[k].length-2)|0);
+  if(!demo)for(let i=0;i<2;i++){const f=()=>rnd(.8,1),on={};for(const k of SNOW_KEYS)on[k]=Math.random()<.85?1+(Math.random()*(SNOW_PARTS[k].length-2)|0):0;const o=snowMan([1.35*f(),.98*f(),.68*f()],on);o.g.position.set(SNOW_RIVAL[i],0,-3.4);o.pts=Math.round({easy:50,normal:64,hard:76}[diff]+rnd(-9,9));o.show=[...o.g.children];o.show.forEach(m=>m.visible=false);Q.g.add(o.g);Q.rivals.push(o)}
+  npcs.forEach((c,i)=>{const s=i<2?0:1;c.crowd=[SNOW_RIVAL[s]+(i%2?1.9:-1.9),-1.9,i%2?-.7:.7]});
+  buildBall();if(!demo)say('Roll a big belly! Fresh snow makes it grow.','#c8402f')}
+function buildBall(){const Q=GM;Object.assign(Q,{r:.42,rt:.42,x:-5,z:6.5,vx:0,vz:0,a:.9,nag:0});Q.ball.visible=true;Q.ball.quaternion.identity()}
+// the snowman so far, standing on the ring
+function buildStack(){const Q=GM;Q.stack.clear();let y=0;Q.ys=[];Q.sizes.forEach((r,i)=>{y=i?y+Q.sizes[i-1]*.72+r*.72:r*.88;Q.ys.push(y);const m=bowlMesh(bowlMake().ball);m.scale.setScalar(r);m.position.y=y;Q.stack.add(m)})}
+const buildPct=()=>Math.min(1,Math.max(0,(GM.rt-.42)/(SNOW_STEP[GM.i].max-.42)));
+function buildRoll(){const Q=GM,S=SNOW_STEP[Q.i];let jx=joy.dx,jy=joy.dy;if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
+  const mag=Math.min(1,Math.hypot(jx,jy)),sp=7.5-Q.r*1.6,l=Math.hypot(jx,jy)||1,wx=mag<.15?0:jx/l*mag*sp,wz=mag<.15?0:jy/l*mag*sp,k=Math.min(1,STEP*5/(.6+Q.r*.5));
+  Q.vx+=(wx-Q.vx)*k;Q.vz+=(wz-Q.vz)*k;const o={x:Q.x+Q.vx*STEP,z:Q.z+Q.vz*STEP,y:0};pushOut(o,Q.r*.85);o.x=clamp(o.x,-12.9+Q.r,12.9-Q.r);o.z=clamp(o.z,-5.6+Q.r,14.4-Q.r);
+  for(const[x,z,r]of[[SNOW_RIVAL[0],-3.4,2.4],[SNOW_RIVAL[1],-3.4,2.4]]){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz)||1,m=r+Q.r;if(d<m){o.x=x+dx/d*m;o.z=z+dz/d*m}}
+  const dx=o.x-Q.x,dz=o.z-Q.z,d=Math.hypot(dx,dz);Q.x=o.x;Q.z=o.z;Q.r+=(Q.rt-Q.r)*Math.min(1,STEP*6);
+  if(d>1e-4){Q.ball.quaternion.premultiply(BQ.setFromAxisAngle(BPUT.set(dz/d,0,-dx/d),d/Q.r));if(d>STEP*.5)Q.a+=angD(Q.a,Math.atan2(dx,dz))*Math.min(1,STEP*9)}
+  // every square of fresh snow sticks to the ball once
+  const w=Q.r*.55;for(let x=-w;x<=w+.01;x+=Math.max(.5,w))for(let z=-w;z<=w+.01;z+=Math.max(.5,w)){const i=Math.floor(Q.x+x)+17+(Math.floor(Q.z+z)+10)*34;if(Q.fresh[i]){Q.fresh[i]=0;if(Q.rt<S.max)Q.rt=Math.min(S.max,Math.sqrt(Q.rt*Q.rt+.05));if(Q.rt>=S.max&&!Q.full){Q.full=true;tone(880,1320,.14,.1,'triangle');floatText(new V(Q.x,Q.r*2+1.2,Q.z),'Perfect size!','#3f8f5a')}}}
+  Q.trail+=d;if(Q.trail>.5&&d>0){Q.trail=0;const o=buildRoll.o||(buildRoll.o=new T.Object3D());o.position.set(Q.x,.04+(Q.all%420)*.00002,Q.z);o.scale.set(Q.r*.6,1,Q.r*.6);o.updateMatrix();Q.track.setMatrixAt(Q.all%420,o.matrix);Q.all++;Q.track.count=Math.min(420,Q.all);Q.track.instanceMatrix.needsUpdate=true;if(vol(new V(Q.x,0,Q.z))>.2&&Q.all%6===0)sfx.scoop()}
+  Q.ball.position.set(Q.x,Q.r*.95,Q.z);Q.ball.scale.setScalar(Q.r);
+  const c=player,b=Q.r+.32;c.x=Q.x-Math.sin(Q.a)*b;c.z=Q.z-Math.cos(Q.a)*b;c.a=Q.a;c.walkAmt=mag<.15?0:1;c.walkT+=STEP*13;c.throwT=.1;c.crouch=.15;
+  // bring it home: the first ball goes on the ring, the others on top of it
+  const at=Math.hypot(Q.x,Q.z),near=Q.i?Q.sizes[0]+Q.r+.35:.9;if(Q.i&&at<Q.sizes[0]+Q.r*.9){Q.x*=(Q.sizes[0]+Q.r*.9)/(at||1);Q.z*=(Q.sizes[0]+Q.r*.9)/(at||1)}
+  if(at<near){if(Q.rt<S.min){if(playTime-(Q.nag||-9)>2){Q.nag=playTime;floatText(new V(Q.x,Q.r*2+1.2,Q.z),'A bit bigger first!','#2f6fd0');tone(220,180,.12,.08,'square')}}else{Q.phase='hop';Q.t=0;Q.from=[Q.x,Q.r*.95,Q.z];sfx.boing()}}}
+function buildHop(){const Q=GM;Q.t+=STEP*1.9;const k=Math.min(1,Q.t),r=Q.r,y=Q.i?Q.ys[Q.i-1]+Q.sizes[Q.i-1]*.72+r*.72:r*.88;Q.ball.position.set(Q.from[0]*(1-k),Q.from[1]+(y-Q.from[1])*k+Math.sin(k*Math.PI)*1.6,Q.from[2]*(1-k));Q.ball.rotateX(STEP*5);
+  player.throwT=.1;player.walkAmt=0;if(k<1)return;Q.sizes.push(r);buildStack();Q.ball.visible=false;splat(new V(0,y,0),16,null,1.2,1);sfx.splat(1);shake=.1;Q.full=false;floatText(new V(0,y+r+.8,0),['Big belly!','Stacked!','Heads up!'][Q.i],'#c8402f');
+  if(Q.demo&&Q.i===0){Q.phase='roll';Q.i=1;buildBall();return}
+  if(++Q.i<3){Q.phase='roll';buildBall();say(Q.i===1?'Now a middle, a little smaller.':'Last one: a head!','#c8402f')}else buildDress()}
+function buildDress(){const Q=GM;Q.phase='dress';Q.plan=true;Q.i=2;Q.me=snowMan(Q.sizes,{});Q.stack.clear();Q.stack.add(Q.me.g);Q.ring.visible=false;Q.track.visible=false;Object.assign(player,{x:-Q.sizes[0]-1.5,z:1.4,a:.9,walkAmt:0,crouch:0});if(msLocked())document.exitPointerLock();buildTray()}
+function buildTray(){const Q=GM;trayBtns(Q&&Q.phase==='dress'?SNOW_KEYS.map(k=>{const P=SNOW_PARTS[k],i=Q.wear[k]||0,q=P[i+1];return[k,i?q[1]:P[1],i?q[0]:P[0],undefined,!!i]}):null)}
+function buildPick(k){const Q=GM,n=SNOW_PARTS[k].length-2,i=Q.wear[k]=((Q.wear[k]||0)+1)%(n+1);snowWear(Q.me,k,i);if(i){const j=k==='arms'?1:2;burst(new V(0,Q.me.y[j]+(k==='hat'?Q.me.r[2]*1.3:0),k==='arms'||k==='hat'?0:Q.me.r[j]),.9);tone(520+i*110,700+i*140,.1,.1,'triangle');Q.joy=.5;if(Q.wish[k]===i){floatText(new V(0,snowTop(Q.me)+.6,0),'Mom will love that!','#c8402f');confetti(new V(0,snowTop(Q.me),0),14)}}buildTray()}
+// size, balance, the wish, and how dressed up it is: 100 at most
+function buildScore(){const Q=GM,s=Q.sizes,size=Math.round(30*s.reduce((n,r,i)=>n+clamp((r-SNOW_STEP[i].min)/(SNOW_STEP[i].max-SNOW_STEP[i].min),0,1),0)/3),neat=s[0]>s[1]*1.1&&s[1]>s[2]*1.1?10:0,wish=Object.keys(Q.wish).filter(k=>Q.wear[k]===Q.wish[k]).length,parts=SNOW_KEYS.filter(k=>Q.wear[k]).length;return{size,neat,wish,parts,all:size+neat+wish*14+parts*3}}
+function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals)o.show.forEach(m=>m.visible=true);Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
+  Q.mom=moms[1].g.clone();Q.mom.visible=true;Q.g.add(Q.mom);Q.stop=-1;Object.assign(player,{x:-2.6,z:1.2,a:.3});say('Mom is coming to have a look...','#c8402f')}
+const BUILD_WALK=[[-7.7,.4],[7.7,.4],[2.9,1.8]]; // Mom looks at the two others first, then at yours
+function buildMom(){const Q=GM,m=Q.mom,k=Math.min(2,Q.t/2.7|0),u=Math.min(1,(Q.t-k*2.7)/1.3),e=u*u*(3-2*u),[ax,az]=k?BUILD_WALK[k-1]:[-15,4],[bx,bz]=BUILD_WALK[k],x=ax+(bx-ax)*e,z=az+(bz-az)*e;Q.momX=x;m.position.set(x,Math.abs(Math.sin(playTime*9))*(u<1?.14:.03),z);{const to=[...SNOW_RIVAL,0][k];m.rotation.y=u<1?Math.atan2(bx-ax,bz-az):Math.atan2(to-x,-2.5-z)*.8}
+  if(u>=1&&Q.stop<k){Q.stop=k;const S=Q.score,line=k<2?['Oh, how sweet!','Very tidy!','So silly, I love it!','What a big smile!'][Math.random()*4|0]:S.wish===3?'Everything I wished for!':S.wish?'You remembered my wish!':S.parts<3?'A bit bare, but charming!':'Now that is a snowman!';floatText(new V(x,3.4,z),line,'#c8402f');tone(660,880,.12,.1,'sine')}
+  if(Q.t>8.6&&!Q.told){Q.told=true;const o=Q.win?null:Q.rivals.reduce((a,b)=>b.pts>a.pts?b:a),wx=o?o.g.position.x:0;Q.wx=wx;confetti(new V(wx,5,0),70);confetti(new V(wx,4,0),50);say(Q.win?'The winner is... YOURS!':'So close! That one wins by a nose.',Q.win?'#c8402f':'#2f6fd0');(Q.win?[523,659,784,1046]:[523,659,587]).forEach((f,i)=>tone(f,f,.18,.14,'triangle',i*.11));const rb=bowlMesh(snowGeo.ribbon||(snowGeo.ribbon=merge([[new T.CylinderGeometry(.45,.45,.1,14).rotateX(Math.PI/2),'#ffd23f'],[new T.CylinderGeometry(.3,.3,.14,14).rotateX(Math.PI/2),'#ffffff'],[box(.22,.7,.06,-.18,-.6,0).rotateZ(-.15),'#d8232f'],[box(.22,.7,.06,.18,-.6,0).rotateZ(.15),'#d8232f']])));const w=o||Q.me;rb.position.set(0,w.y[0]+.1,w.r[0]+.05);w.g.add(rb)}
+  if(Q.t>11.6)buildOver()}
+function buildOver(){const Q=GM,S=Q.score,best=loadBest('sbBuild');if(S.all>best)saveBest('sbBuild',S.all);if(S.wish===3)earn('wish');myPts=S.all;
+  soloOver(Q.win,Q.win?'Best snowman in town!':'Snow close!',`Your snowman got ${S.all} points. ${S.all>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+[['Size',S.size+S.neat],['Wish',S.wish+' of 3'],['Parts',S.parts+' of 6']].map(([n,v])=>`<div><small>${n}</small>${v}</div>`).join('')+'</div>')}
+function buildStep(){const Q=GM;if(!Q)return;camYaw=Math.PI;const c=player;Object.assign(c,{vx:0,vz:0,vy:0,y:0,gh:0,state:'up',ride:true,idle:0});holding=false;
+  if(Q.phase==='roll')buildRoll();else if(Q.phase==='hop')buildHop();
+  if(GM!==Q)return;
+  if(Q.phase==='dress'){Q.joy=Math.max(0,(Q.joy||0)-STEP);c.y=Q.joy>0?Math.abs(Math.sin(Q.joy*12))*.6:0;Q.me.g.rotation.y=Q.spin+Math.sin(playTime*.8)*.06}
+  else if(Q.phase==='judge'){Q.t+=STEP;Q.me.g.rotation.y*=.9;c.y=Q.told&&Q.win?Math.abs(Math.sin(playTime*8))*.8:0}
+  setPose(c,1);Q.ring.material.opacity=.6+Math.sin(playTime*5)*.25;Q.ring.visible=Q.phase==='roll'&&Q.rt>=SNOW_STEP[Q.i].min&&!Q.i;
+  // the others build along, a piece at a time
+  if(!Q.demo){Q.work=(Q.work||0)+STEP;for(const o of Q.rivals)o.show.forEach((m,i)=>{if(!m.visible&&Q.work>6+i*6)m.visible=true,poof(new V(o.g.position.x,2,-3.4),1.6)})}
+  npcs.forEach((n,i)=>{if(!n.crowd)return;[n.x,n.z,n.a]=n.crowd;const cheer=Q.told&&Math.abs(Q.wx-n.x)<4;n.gh=0;n.ammo=0;n.y=cheer||(Q.phase!=='judge'&&(playTime*.7+i*.37)%3<.3)?Math.abs(Math.sin(playTime*8+i))*.6:0;n.throwT=Q.phase!=='judge'&&(playTime+i)%2<.5?.1:0;setPose(n,1)});
+  if(Q.phase==='judge'){buildMom();if(state!=='play')return}
+  readyBtn(Q.phase==='dress'?'Done! Call Mom':'');document.body.classList.toggle('calm',Q.phase==='judge'||Q.phase==='dress');
+  const names=()=>Object.keys(Q.wish).map(k=>{const q=SNOW_PARTS[k][Q.wish[k]+1];return`<span${Q.wear[k]===Q.wish[k]?' style="color:#3f8f5a"':''}>${q[1]} ${k==='scarf'?'Scarf':q[0]}</span>`}).join('');
+  goalSay(Q.demo?'':Q.phase==='roll'||Q.phase==='hop'?`<span>${SNOW_STEP[Q.i].n}</span><span>${Q.i+1} of 3</span><b>${Math.round(buildPct()*100)}%</b>`:Q.phase==='dress'?`<span class="w">Mom's wish:</span>${names()}`:'<span>Mom is looking...</span>')}
+const BFO=new T.Vector3();
+function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=cam.aspect,k=Q.look===Q.phase&&Q.phase==='roll'?Math.min(1,camDt*6):Math.min(1,camDt*4);let tx,ty,tz,D,ang;
+  if(Q.phase==='dress'){const h=snowTop(Q.me);D=Math.max((h*.5+1.3)/hv,2.6/(hv*a))*1.25;tx=0;ty=h*.5-D*hv*.16;tz=0;ang=1.36}
+  else if(Q.phase==='judge'){D=Math.max(4/hv,5/(hv*a))*1.15;tx=Q.told?Q.wx:clamp(Q.momX||-10,-10,10);ty=2.1;tz=-1;ang=1.28}
+  else{D=clamp(zv.dist,14,34)+Q.r*3;tx=Q.x*.8;ty=1;tz=Q.z*.85-.8;ang=.85+.15*OPT.angle/100}
+  if(!Q.look){BFO.set(tx,ty,tz);Q.D=D;Q.an=ang}Q.look=Q.phase;BFO.x+=(tx-BFO.x)*k;BFO.y+=(ty-BFO.y)*k;BFO.z+=(tz-BFO.z)*k;Q.D+=(D-Q.D)*k;Q.an+=(ang-Q.an)*k;zv.dist=Q.D;camTarget.copy(BFO);aimSpot.copy(BFO);return Q.an}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
   tip(){const B=GM;if(!B||B.demo||B.round)return'';const pc=document.body.classList.contains('desk');return B.phase==='aim'?(pc?'A and D to line up. Hold click, then let go to push!':'Slide your thumb to line up. Hold Push, then let go!'):B.phase==='roll'&&B.z<0?'Steer into the blue fluff to grow. Dodge the rocks!':''}},
@@ -2622,7 +2719,10 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   tip(){const Q=GM;if(!Q||Q.wave)return'';return Q.phase==='prep'?Q.snow>10?'Tap Stack to build. Leave one gap, and they squeeze through!':'They go around your stacks if they can. If not, they burst through!':playTime<60?'Splat them before they reach the cookies!':''}},
   amb:{map:'road',npcs:12,mates:4,about:'Hide your gnomes along the street, then surprise the sledders and Mom\'s minivan!',think:ambPal,step:ambStep,hit:ambHit,camera:ambCam,ready:ambGo,tray(k){GM.pick=k;ambTray()},down:ambDown,drag:ambDrag,up(){GM.drag=null},
   setup(){ambNew()},
-  tip(){const Q=GM;if(!Q||Q.round>1)return'';return Q.phase==='plan'?Q.items.length<3?'Tap the snow to put things down. Drag to move them.':(Q.items.length<11?'Hide behind walls, trees, and bushes. A snow pile keeps you throwing!':''):Q.phase==='go'&&!Q.sprung?'Wait till they are close, then throw!':''}}};
+  tip(){const Q=GM;if(!Q||Q.round>1)return'';return Q.phase==='plan'?Q.items.length<3?'Tap the snow to put things down. Drag to move them.':(Q.items.length<11?'Hide behind walls, trees, and bushes. A snow pile keeps you throwing!':''):Q.phase==='go'&&!Q.sprung?'Wait till they are close, then throw!':''}},
+  build:{map:'build',solo:true,npcs:4,about:'Roll big snowballs, stack them, and dress up the silliest snowman in town. Mom picks the winner!',camera:buildCam,step:buildStep,ready:buildJudge,tray:buildPick,down(x){GM.sx=x},drag(x){const Q=GM;Q.spin+=(x-Q.sx)*.5;Q.sx=x},up(){},
+  setup(){buildNew()},
+  tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}}};
 
 /* ---------- Rule the Neighborhood: the story campaign director (posts to take and hold) ---------- */
 const CHAPTERS=[
@@ -2928,6 +3028,7 @@ const HOWTO={
     ['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Start a game, and friends tap your 4 pictures.','crew']],
   solo:[['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
     ['hAmb','🙈','Ambush','Put gnomes, walls, and snow piles by the street, then tap Ready. Stay hidden, and throw when they come close!'],
+    ['hBuild','⛄','Snowman','Roll a ball over fresh snow so it grows, and push it to the ring. Stack three, then tap parts to dress it up. Mom picks the winner!'],
     ['hStory','📜','Story','Stand in a ring until its flag turns red.']],
   extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
     ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a hat, coat, beard, and skin.','looks']]};
@@ -2950,6 +3051,7 @@ const PLAYS={hRun:MOVES,hLook:MOVES,hScoop:MOVES,hThrow:MOVES,hFar:{...MOVES,cas
   hBowl:{map:'bowl',mode:'bowl',zoom:.35,me:[0,-51.5,0],cast:[],home(){bowlNew(true)}},
   hZom:{map:'zed',mode:'zom',zoom:.35,me:[-3,6,Math.PI],cast:[],home(){zomNew(true);const f=zomAdd(1,0);f.x=-2;f.z=-7}},
   hAmb:{map:'road',mode:'amb',zoom:.35,me:[-8.4,3,Math.PI/2+.5],cast:[[-8.6,-1.6,0,1],[-13,6,1,1],[-13,8,1,1]],home(){npcs=chars.slice(1);ambNew(true);ambPut('wall',-6.8,3);ambPut('wall',-6.8,-1.6);const p=chars[1];p.ride=p.leaving=false;goHome(p);Object.assign(GM,{phase:'go',seen:0,spook:0,stop:0});ambSled(0,-13,3.2,npcs.slice(1))}},
+  hBuild:{map:'build',mode:'build',zoom:.35,me:[-5,6,Math.PI],cast:[],home(){buildNew(true)}},
   hStory:{map:'trench',mode:'war',zoom:.3,me:[-28.7,-32.7,.785],cast:[[-26,-30,0],[-18,-23,0],[-23,-15,1],[-14,-14,1]],
     home(){const p=POSTS[1];p.own=1;p.v=-1;p.beam.visible=true;postCol(p)},
     step(){const p=POSTS[1];if(p.own&&inPost(player,p)){p.v+=STEP*.75;p.own=-1;p.fm.color.set(p.v>0?'#f3a093':'#97b6ea');if(p.v>=1){p.own=0;p.v=1;postCol(p);confetti(new V(p.x,2.5,p.z),30);floatText(new V(p.x,3,p.z),p.n+' is ours!','#c8402f')}}p.flag.position.y=.9+Math.abs(p.v)*2.1}},
@@ -2986,6 +3088,7 @@ Object.assign(DEMO,{
   *hBowl(){yield*wait(.4);yield*push(1,0,.35);yield*toss(.9);yield*wait(.6);for(let t=0;t<4.5;t+=STEP){const d=bowlAim();joy.dx=d;yield}joy.dx=0;yield*wait(2.2)},
   *hZom(){for(let i=0;i<2;i++){yield*press($('bJump'),jumpBtn);yield*wait(.15)}yield*push(1,0,.5);yield*press($('bJump'),jumpBtn);yield*wait(.5);while(GM.foes[0])yield*tossAt(GM.foes[0],.5);yield*wait(1.6)},
   *hAmb(){yield*wait(1.6);for(let i=0;i<4;i++){const c=chars.slice(2).find(c=>c.ride&&!c.leaving);if(!c||c.z>9)break;yield*tossAt({x:c.x,z:c.z+c.vz*1.65},.2);yield*wait(.35)}yield*wait(1.8)},
+  *hBuild(){yield*wait(.4);yield*push(1,.35,.8);yield*push(.6,-.2,.8);yield*push(-.5,.5,.8);const Q=GM;for(let t=0;t<4&&Q.i<1&&Q.phase==='roll';t+=STEP){const l=Math.hypot(Q.x,Q.z)||1;joy.dx=-Q.x/l;joy.dy=-Q.z/l;yield}joy.dx=joy.dy=0;yield*wait(1.6)},
   *hStory(){yield*wait(.4);yield*walk(-22.8,-26.8);yield*wait(4.6)},
   *hCrew(){yield*wait(.5);emote(chars[1],'🐻');yield*wait(.4);emote(chars[2],'🦊');yield*wait(.8);yield*tossAt(chars[3]);for(const i of[1,2]){chars[i].ammo=3;aiThrow(chars[i],chars[4]);yield*wait(.4)}yield*wait(1.8)},
   *hGold(){yield*wait(.6);yield*walk(8,14.3);yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.9)},
@@ -3032,7 +3135,7 @@ const STK=[['first','❄️','First Splat','Hit someone with a snowball'],['stre
   ['king','👑','Trampoline Royalty','Win King of the Trampoline'],['hill','🏔️','King of the Chill','Win King of the Hill'],['win','🏆','Block Champ','Win any match'],
   ['night','🦉','Night Owl','Win an evening round'],['street','🚧','Plow Dodger','Win a Street Fight'],['chaos','🤪','Chaos Champ','Win Max Chaos'],
   ['story','📜','Sprinkles\' Star','Win a Story chapter'],['practice','🎯','Sharp Shooter','Hit 10 in one practice'],
-  ['strike','🎳','Snow Way, a Strike!','Knock down all 10 snowmen with one ball'],['cookie','🍪','Cookie Guard','Save every cookie from the zombie snowmen'],['ambush','🙈','Got You, Mom!','Snow in the minivan in Ambush']];
+  ['strike','🎳','Snow Way, a Strike!','Knock down all 10 snowmen with one ball'],['cookie','🍪','Cookie Guard','Save every cookie from the zombie snowmen'],['ambush','🙈','Got You, Mom!','Snow in the minivan in Ambush'],['wish','⛄','Wish Granted','Build the snowman Mom wished for']];
 let STKS={},stkNew=[];
 try{STKS=JSON.parse(localStorage.getItem('sbStickers')||'{}')||{};const s2=JSON.parse(localStorage.getItem('sb2Stickers')||'{}')||{};for(const k in s2)if(!STKS[k]&&STK.some(s=>s[0]===k))STKS[k]=s2[k]}catch(e){STKS={}}
 function earn(id){if(stage||STKS[id])return;const s=STK.find(x=>x[0]===id);if(!s)return;STKS[id]=Date.now();stkNew.push(id);try{localStorage.setItem('sbStickers',JSON.stringify(STKS))}catch(e){}
