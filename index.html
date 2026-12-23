@@ -1031,19 +1031,19 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[0,-74],[0,74],[0,-74],[0,74]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('trench',G_TRENCH,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 /* ---------- Practice: 1v1 with easy settings ---------- */
-// a phone is a touch screen whose short side is small. It uses the whole screen, not the window, so turning the phone doesn't change it
-const PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600;
-const OPT0={v:4,zoom:50,fov:PHONE?40:50,angle:PHONE?70:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
+// phones and iPads (LOWDEV) start close up and low, computers start in the middle
+// FOV 35 on the slider is what the panel shows as 42 degrees at Zoom 85
+const OPT0={v:4,zoom:LOWDEV?85:50,fov:LOWDEV?35:50,angle:LOWDEV?65:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',{...OPT0,v:0}),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;
 // settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider in the middle
 if(!OPT.v){if(!OPT.zoom)OPT.zoom=OPT0.zoom;OPT.fov=OPT0.fov}
 // before the camera angle slider (v 1): everyone starts with the aim following the camera
 if(OPT.v<2)OPT.face=0;
-// every View slider starts in the middle (v 3): move an untouched FOV there, keep one that was picked
+// the FOV slider no longer starts all the way right (v 3): move an untouched FOV there, keep one that was picked
 if(OPT.v<3){if(OPT.fov===100)OPT.fov=OPT0.fov}
-// phones start with a lower camera and a narrower FOV (v 4): move sliders still in the middle, keep picked ones
-if(OPT.v<4){if(OPT.fov===50)OPT.fov=OPT0.fov;if(OPT.angle===50)OPT.angle=OPT0.angle;OPT.v=4}
+// phones and iPads start closer, lower, and narrower (v 4): move sliders still in the middle, keep picked ones
+if(OPT.v<4){if(OPT.zoom===50)OPT.zoom=OPT0.zoom;if(OPT.fov===50)OPT.fov=OPT0.fov;if(OPT.angle===50)OPT.angle=OPT0.angle;OPT.v=4}
 const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
 function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
