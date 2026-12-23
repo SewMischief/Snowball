@@ -100,7 +100,7 @@ body.adjusting .lift{animation:none;outline-color:#fff}
 @keyframes wiggle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
 #adjBar[hidden]{display:none}#adjBar button{min-height:42px;padding:6px 14px;font-size:16px}
-#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:28px;text-align:center}#opts .zm input{flex:1;min-width:0;height:40px;margin:0;accent-color:#c8402f;touch-action:none}
+#opts .zm{display:flex;align-items:center;gap:8px;font-size:20px}#opts .zm i{font-size:13px;font-style:normal;width:28px;text-align:center}#opts .zm input{flex:1;min-width:0;height:40px;margin:0;accent-color:#c8402f;touch-action:pan-y}
 
 .flake{position:absolute;top:-30px;color:#fff;font-size:22px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(120,170,220,.6)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -1893,6 +1893,15 @@ function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;stickHom
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t.closest&&t.closest('button,input,select,textarea,a,label')))e.preventDefault();lt=n},{passive:false})}
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
+// Browsers skip the tap and the scroll while another finger is down, like a thumb resting on the stick, so do both here
+{const on=new Map();let done=0;
+  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;if(e.isPrimary)on.clear();const t=e.target;
+    on.set(e.pointerId,{b:t.closest('button'),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true},true);
+  addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.ly=e.clientY},true);
+  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q||!q.two||q.moved||!q.b||!q.b.isConnected)return;q.b.click();done=performance.now()},true);
+  addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
+  // if a browser does send its own tap as well, one is enough
+  addEventListener('click',e=>{if(e.isTrusted&&done&&performance.now()-done<500){done=0;e.preventDefault();e.stopImmediatePropagation()}},true)}
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
 // tap the minimap to grow or shrink it. It never catches the touch, so the move stick still works on top of it.
 {let d=null;const hit=e=>{const m=$('mini'),b=m.getBoundingClientRect();return b.width&&e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom},big=on=>{$('hud').classList.toggle('bigmap',on);drawMini()};
