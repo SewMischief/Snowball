@@ -1,4 +1,4 @@
-// Three things that broke once: tips cut off on iPhone, houses in Street hiding your gnome, and two people being the same animal in Play together.
+// Things that broke once: tips cut off on iPhone, houses in Street hiding your gnome, and, in Play together, two people being the same animal and a friend not getting back up.
 // Run: node tests/small.mjs
 import{createRequire}from'node:module';import http from'node:http';import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';
 const{chromium}=createRequire(import.meta.url)('playwright');
@@ -53,5 +53,14 @@ async function animals(){const c=await br.newContext({viewport:{width:640,height
   // a friend who drops out and comes back keeps the animal
   await G[0].E(`{const id=NET.host;NET.host=null;NET.cand=id;NET.lostT=performance.now();NET.room.j({k:'knock',v:NET_V,pic:NET.pic,look:lookPack(),tok:NET.tok},id)};0`);await G[0].waitForFunction(()=>window.E('!!NET.host'),null,{polling:50,timeout:15000});ok('coming back keeps the animal',await G[0].E('NET.pic')===pics[1]);
   await G[0].E('netLeave();0');ok('after leaving, your own pick is back',await G[0].E(`NET.pic+localStorage.sbWho`)==='🐻🐻');await c.close()}
-await Promise.all([tips(),street(),animals()]);
+
+// in Play together, a friend who gets knocked down gets back up on their own screen too, with the right words
+async function friendUp(){const c=await br.newContext({viewport:{width:640,height:400}}),[h,g]=await Promise.all([open(c),open(c)]);await h.E('crewHost();0');await h.waitForFunction(()=>window.E('!!NET.room'),null,{polling:50});
+  await g.E(`NET.code=${JSON.stringify(await h.E('NET.code'))};crewJoin();0`);await h.waitForFunction(()=>window.E('[...NET.peers.values()].some(p=>!p.ok)'),null,{polling:50,timeout:15000});await h.E('netAdmit([...NET.peers].find(([,p])=>!p.ok)[0]);0');await g.waitForFunction(()=>window.E('!!NET.host'),null,{polling:50,timeout:15000});
+  for(const[m,k,words]of[['fight','yard','Back at your fort!'],['street','alley','Back in the snow!']]){await h.E(`mode='${m}';setMap('${k}');start();0`);await g.waitForFunction(m=>window.E(`state==='play'&&mode==='${m}'&&!!player.pic`),m,{polling:50,timeout:15000});
+    const seen=[];let err='';const both=async()=>{await h.E('for(let i=0;i<6;i++)update();0');await new Promise(r=>setTimeout(r,40));try{await g.E('for(let i=0;i<6;i++)update();0')}catch(e){err=e.message.split('\n')[0]}const s=await g.E('player.state');if(s!==seen[seen.length-1])seen.push(s)};
+    for(let i=0;i<5;i++)await both();await h.E(`{const c=chars.find(c=>c.peer);c.inv=0;onHit(c,{p:c.pts[2].clone(),v:new V(9,0,0),owner:npcs.find(n=>n.team!==c.team)},'body')};0`);
+    for(let i=0;i<120&&!err&&!(seen.includes('down')&&seen[seen.length-1]==='up');i++)await both();const say=await g.E(`fts.map(f=>f.d.textContent).join('|')`);
+    ok(`a friend knocked down gets back up on their own screen (${m})`,!err&&seen.join()==='up,down,up'&&say.includes(words),{err,seen,say})}await c.close()}
+await Promise.all([tips(),street(),animals(),friendUp()]);
 await br.close();srv.close();console.log(bad?bad+' FAILED':'all ok');process.exit(bad?1:0);

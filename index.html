@@ -1680,8 +1680,8 @@ function respawn(c){
   c.x=x;c.z=z;c.y=y;c.gh=y;c.gr=true;c.vx=c.vz=c.vy=0;c.a=mode==='war'?(c.team===0?0:Math.PI):mode==='practice'?(c.team===0?Math.PI:0):here?c.a:f?Math.atan2(f.f[0],f.f[1]):Math.atan2(-x,-z);c.crouch=1;c.wind=0;c.scoopT=0;c.state='up';c.idle=c.angel=c.angOut=0;c.inv=mode==='chaos'?.7:1.1;
   c.brain.phase=null;c.brain.goal=null;c.brain.t=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
   const pp=new V(x,y+1,z);if(!here)confetti(pp,10);if(c===player&&!here&&mode!=='practice'){tone(500,900,.15,.1,'triangle');floatText(pp.clone().add(new V(0,.8,0)),mode==='war'?(c.spawnAt?'Back at '+c.spawnAt+'!':'Back at the sleds!'):backAt(c),'#c8402f')}
-function backAt(c){return forts[c.team]?'Back at your fort!':'Back in the snow!'}
 }
+function backAt(c){return forts[c.team]?'Back at your fort!':'Back in the snow!'}
 // three hits in a street fight and Mom calls you in for cocoa: the dwarf runs home, you take over a teammate
 const MOM=['Coming, Mom!','Cocoa time!','Bye everybody!','Mom is calling!','Dinner time!'];
 function callHome(c){c.ep++;c.state='up';c.leaving=true;c.inv=99;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y);c.vx=c.vz=c.vy=0;c.wind=0;c.scoopT=0;c.crouch=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
