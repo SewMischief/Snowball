@@ -1913,14 +1913,15 @@ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF'||e.code==='En
 function stickAt(x,y){const r=stick.offsetWidth/2;stick.style.left=(x-r)+'px';stick.style.top=(y-r)+'px';stick.style.right='auto';stick.style.bottom='auto';stick.style.opacity='1'}
 function stickHome(){stick.style.left='';stick.style.top='';stick.style.right='';stick.style.bottom='';stick.style.opacity='.6';knob.style.transform='';placeEl('stick')}
 stickHome();
-cv.addEventListener('pointerdown',e=>{
+function cvDown(e){
   if(e.pointerType==='mouse')return; // see msDown
   e.preventDefault();au();if(state!=='play'||adjusting||GM&&GM.plan&&!stage)return;
   if((OPT.hand?e.clientX>innerWidth*.55:e.clientX<innerWidth*.45)&&joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.dx=joy.dy=0;joy.h=[{t:performance.now(),y:e.clientY}];
     if(OPT.stick){const b=stick.getBoundingClientRect();joy.sx=b.left+b.width/2;joy.sy=b.top+b.height/2;stick.style.opacity='1'}else stickAt(e.clientX,e.clientY)}
   else if(look.id===null){look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-});
+}
+cv.addEventListener('pointerdown',cvDown);
 cv.addEventListener('pointermove',e=>{
   if(e.pointerId===joy.id){const now=performance.now();joy.h=(joy.h||[]).filter(q=>now-q.t<160);joy.h.push({t:now,y:e.clientY});if(OPT.flick&&joy.h[0].y-e.clientY>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];swipeJump()}else if(OPT.flick&&e.clientY-joy.h[0].y>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];doDuck()}
     const R=stick.offsetWidth*.42;let dx=e.clientX-joy.sx,dy=e.clientY-joy.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}joy.dx=dx/R;joy.dy=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
@@ -1931,14 +1932,36 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endP
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t.closest&&t.closest('button,input,select,textarea,a,label')))e.preventDefault();lt=n},{passive:false})}
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
 // Browsers skip the tap and the scroll while another finger is down, like a thumb resting on the stick, so do both here
-{const on=new Map();let done=0;
-  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;if(e.isPrimary)on.clear();const t=e.target;
-    on.set(e.pointerId,{b:t.closest('button'),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true},true);
-  addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.ly=e.clientY},true);
+{const on=new Map();let done=0,last=null;
+  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;const t=e.target;last=e;
+    on.set(e.pointerId,{b:t.closest('button'),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true},true);
+  addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.lx=e.clientX;q.ly=e.clientY},true);
   addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q||!q.two||q.moved||!q.b||!q.b.isConnected)return;q.b.click();done=performance.now()},true);
   addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
   // if a browser does send its own tap as well, one is enough
-  addEventListener('click',e=>{if(e.isTrusted&&done&&performance.now()-done<500){done=0;e.preventDefault();e.stopImmediatePropagation()}},true)}
+  addEventListener('click',e=>{if(e.isTrusted&&done&&performance.now()-done<500){done=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+  // iPhones and iPads sometimes never say that a finger lifted. Touch events list the fingers that are really on the screen, so any other finger is let go here
+  const lost=(e,fresh)=>{if(on.size<=e.touches.length)return[];const left=[...e.touches],ids=new Set(on.keys()),far=(id,t)=>{const q=on.get(id);return Math.hypot(t.clientX-q.lx,t.clientY-q.ly)},
+      claim=(id,t)=>{ids.delete(id);left.splice(left.indexOf(t),1)};
+    if(fresh&&last&&ids.has(last.pointerId)&&left.length)claim(last.pointerId,left.reduce((a,b)=>far(last.pointerId,b)<far(last.pointerId,a)?b:a));
+    while(left.length&&ids.size){let best=null;for(const id of ids)for(const t of left){const d=far(id,t);if(!best||d<best[0])best=[d,id,t]}claim(best[1],best[2])}
+    return[...ids]};
+  const drop=id=>{on.delete(id);letGo(id)};
+  addEventListener('touchstart',e=>{const ids=lost(e,true);if(!ids.length)return;ids.forEach(drop);
+    // the new finger came down while a lost one still held its place, so let it press again
+    const q=on.get(last.pointerId);if(!q)return;q.two=on.size>1;const t=last.target;
+    if(t===cv&&joy.id!==last.pointerId){if(look.id===last.pointerId)look.id=null;cvDown(last);planDown(last)}else if(bT.contains(t))throwPress(last)},{capture:true,passive:true});
+  // wait a moment first: when two fingers lift together, the second one may still be on its way
+  for(const n of['touchmove','touchend','touchcancel'])addEventListener(n,e=>{const ids=lost(e);if(ids.length)setTimeout(()=>{for(const id of ids)if(on.has(id))drop(id)},0)},{capture:true,passive:true});
+  addEventListener('lostpointercapture',e=>{if((e.target===cv||e.target===bT)&&on.has(e.pointerId))drop(e.pointerId)},true);
+  const all=()=>{for(const id of[...on.keys()])drop(id)};
+  addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})}
+// a finger is gone without a lift: let go of whatever it held, without throwing
+function letGo(id){endPtr({pointerId:id});
+  if(tj.id===id){holding=false;charge=0;player.wind=0;bT.style.setProperty('--c','0');bT.classList.remove('full');tj.slid=0;tjEnd({pointerId:id})}
+  if(scoopPid===id){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}
+  if(planPid===id)planUp({pointerId:id});
+  if(drag&&drag.id===id){drag.el.classList.remove('lift');drag=null}}
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
 // tap the minimap to grow or shrink it. It never catches the touch, so the move stick still works on top of it.
 {let d=null;const hit=e=>{const m=$('mini'),b=m.getBoundingClientRect();return b.width&&e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom},big=on=>{$('hud').classList.toggle('bigmap',on);drawMini()};
@@ -1961,8 +1984,9 @@ function throwUp(){if(!holding)return;holding=false;if(mode==='bowl'){bowlPush()
   fire(fast,pw)}
 let pendingThrow=false;
 const tj={id:null,sx:0,sy:0,dx:0,dy:0},tKnob=$('tKnob');
-bT.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();if(tj.id!==null)return;tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;
-  try{bT.setPointerCapture(e.pointerId)}catch(_){}bT.classList.add('press','hold');tKnob.style.transform='';if(OPT.layout&&player.ammo<1&&state==='play'){tj.reload=1;doScoop();return}tj.reload=0;throwDown()});
+function throwPress(e){e.preventDefault();e.stopPropagation();au();if(tj.id!==null)return;tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;
+  try{bT.setPointerCapture(e.pointerId)}catch(_){}bT.classList.add('press','hold');tKnob.style.transform='';if(OPT.layout&&player.ammo<1&&state==='play'){tj.reload=1;doScoop();return}tj.reload=0;throwDown()}
+bT.addEventListener('pointerdown',throwPress);
 let scoopPid=null;$('bScoop').addEventListener('pointerdown',e=>{scoopPid=e.pointerId},true);
 addEventListener('pointermove',e=>{if(e.pointerId===scoopPid&&tj.id===null&&!adjusting){const r=bT.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){scoopHeld=false;$('bScoop').classList.remove('press');tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;tj.slid=1;bT.classList.add('press','hold');tj.reload=0;throwDown()}}else if(tj.slid&&e.pointerId===tj.id)tjMove(e)});
 addEventListener('pointerup',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});addEventListener('pointercancel',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});
@@ -2281,9 +2305,11 @@ $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 const PRAY=new T.Raycaster(),PGROUND=new T.Plane(new V(0,1,0),0);let planPid=null;
 function planAt(e){const r=cv.getBoundingClientRect(),o=new V();PRAY.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);return PRAY.ray.intersectPlane(PGROUND,o)}
 function planOn(){return state==='play'&&!stage&&!adjusting&&GM&&GM.plan&&GAMES[mode].down}
-cv.addEventListener('pointerdown',e=>{if(!planOn()||planPid!==null)return;e.preventDefault();const p=planAt(e);if(!p)return;planPid=e.pointerId;try{cv.setPointerCapture(planPid)}catch(_){}GAMES[mode].down(p.x,p.z)});
+function planDown(e){if(!planOn()||planPid!==null)return;e.preventDefault();const p=planAt(e);if(!p)return;planPid=e.pointerId;try{cv.setPointerCapture(planPid)}catch(_){}GAMES[mode].down(p.x,p.z)}
+cv.addEventListener('pointerdown',planDown);
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==planPid||!planOn())return;const p=planAt(e);if(p)GAMES[mode].drag(p.x,p.z)});
-for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId!==planPid)return;planPid=null;if(planOn())GAMES[mode].up()});
+function planUp(e){if(e.pointerId!==planPid)return;planPid=null;if(planOn())GAMES[mode].up()}
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,planUp);
 // the Jump button does something else in some games
 function jumpBtn(){const j=GAMES[mode]&&GAMES[mode].jump;if(j)j[2]();else doJump()}
 const goalSay=h=>{if(goalSay.h!==h||!$('goal').firstChild)$('goal').innerHTML=goalSay.h=h};

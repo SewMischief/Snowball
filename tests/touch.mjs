@@ -13,6 +13,9 @@ const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.st
 
 async function device(name,width,height){
   const c=await br.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await c.newPage(),s=await c.newCDPSession(p),E=x=>p.evaluate(x=>window.E(x),x),is=(n,v,x)=>ok(name+': '+n,v,x);
+  // the browser forgets to say that a finger lifted, like an iPhone or iPad does after a system swipe or an alert
+  await p.addInitScript(()=>{window.lose=[];for(const n of['pointerup','pointercancel','lostpointercapture','touchend','touchcancel'])addEventListener(n,e=>{if(lose.includes(n))e.stopImmediatePropagation()},true)});
+  const ALL=['pointerup','pointercancel','lostpointercapture','touchend','touchcancel'],lost=async(pt,l=ALL)=>{await p.evaluate(l=>{window.lose=l},l);await touch('touchEnd',[pt]);await wait(40);await p.evaluate(()=>{window.lose=[]})};
   p.on('pageerror',e=>is('no page error',false,e.message));await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(url);await p.waitForFunction(()=>window.E&&!document.getElementById('load'),null,{timeout:90000,polling:100});
   await p.evaluate(()=>{window.clicks=[];addEventListener('click',e=>{const b=e.target.closest('button');clicks.push(b?b.id||b.textContent:e.target.tagName)},true)});
   const touch=(type,pts)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
@@ -45,7 +48,36 @@ async function device(name,width,height){
 
   // right after a real hit, knocked over, thumb still down
   await go();await hold();await E(`player.inv=0;onHit(player,{p:player.pts[2].clone(),v:new V(9,0,0),owner:npcs[0]},'body');for(let i=0;i<3;i++)update();0`);
-  is('you are knocked over',await E(`player.state==='down'`),await E('player.state'));got=await tap('#pause',1);is('pause works while knocked over',got==='pause'&&await E(`state==='paused'`),got);await lift();await c.close()}
+  is('you are knocked over',await E(`player.state==='down'`),await E('player.state'));got=await tap('#pause',1);is('pause works while knocked over',got==='pause'&&await E(`state==='paused'`),got);await lift();
+
+  // lost fingers: the stick, the view, and the buttons must all let go
+  const T=(id,x,y)=>({x:width*x,y:height*y,id}),down=async(...f)=>{await touch('touchStart',f);await wait(30)},move=async(...f)=>{await touch('touchMove',f);await wait(30)},up=async f=>{await touch('touchEnd',[f]);await wait(40)};
+  const held=()=>E('[joy.id,look.id,tj.id,scoopHeld,holding].map(x=>x===null?0:+!!x).join("")'),run=()=>E('Math.hypot(joy.dx,joy.dy)'),yaw=()=>E('camYaw');
+  await go();await down(T(11,.2,.7));await move(T(11,.26,.7));is('the stick runs',await run()>.3);await lost(T(11,.26,.7));
+  let y=await yaw();await down(T(12,.2,.7));await move(T(12,.2,.6));is('after a lost lift, the stick is the stick again',await E('joy.id!==null&&look.id===null&&joy.dy<-.3&&Math.abs(joy.dx)<.1'),await held());
+  is('and it does not turn the view',await yaw()===y);await up(T(12,.2,.6));is('and it lets go',await held()==='00000'&&await run()===0,await held());
+
+  await go();await down(T(13,.5,.4));await lost(T(13,.5,.4));y=await yaw();await down(T(14,.5,.4));await move(T(14,.6,.4));is('a lost view finger does not block the next one',await yaw()!==y);await up(T(14,.6,.4));is('and the view lets go',await held()==='00000',await held());
+
+  // the other finger stays: only the lost one is dropped
+  await go();await down(T(15,.2,.7));await down(T(15,.2,.7),T(16,.5,.4));await lost(T(16,.5,.4));await move(T(15,.26,.7));await wait(30);
+  is('a lost view finger goes, the thumb on the stick stays',await held()==='10000'&&await run()>.3,await held());await up(T(15,.26,.7));
+  await go();await down(T(17,.2,.7));await move(T(17,.26,.7));await down(T(17,.26,.7),T(18,.5,.4));await lost(T(17,.26,.7));await up(T(18,.5,.4));is('lifting another finger frees a lost stick',await held()==='00000'&&await run()===0,await held());
+
+  // Safari takes the finger away and only says that the capture is gone
+  await go();await down(T(19,.2,.7));await move(T(19,.26,.7));await lost(T(19,.26,.7),ALL.filter(n=>n!=='lostpointercapture'));is('losing the capture stops the run at once',await held()==='00000'&&await run()===0,await held());
+
+  await go();const th={...await mid('#bThrow'),id:21};await down(th);await move({...th,x:th.x-30});is('Throw is held',await held()==='00101',await held());await lost(th);const n=await E('player.ammo');
+  await down({...th,id:22});is('Throw works again after a lost lift',await held()==='00101'&&await E('Math.abs(tj.dx)<.05&&player.ammo')===n,await held());await up({...th,id:22});is('and it throws once',await held()==='00000'&&await E('player.ammo')===n-1,await held());
+  await go();const sc={...await mid('#bScoop'),id:23};await down(sc);await lost(sc);await down(T(24,.5,.4));is('a lost Scoop lets go',await E('!scoopHeld'));await up(T(24,.5,.4));
+
+  // leaving the app
+  await go();await down(T(25,.2,.7));await move(T(25,.26,.7));await E(`dispatchEvent(new Event('blur'));0`);is('leaving the app lets go of the stick',await held()==='00000'&&await run()===0,await held());await up(T(25,.26,.7));
+
+  // nothing lost: both thumbs keep working through every lift and tap
+  await go();await down(T(26,.2,.7));await move(T(26,.26,.7));await down(T(26,.26,.7),T(27,.5,.4));await up(T(27,.5,.4));await down(T(26,.26,.7),T(28,.55,.4));await move(T(26,.26,.7),T(28,.27,.68));await wait(30);
+  is('two real fingers are both kept, even close together',await held()==='11000'&&await run()>.3,await held());await up(T(26,.26,.7));is('and each lifts on its own',await held()==='01000',await held());await up(T(28,.27,.68));
+  await c.close()}
 
 try{await Promise.all([device('iPhone',750,342),device('iPad',1180,820)])}catch(e){ok('ran to the end',false,e.message)}
 await br.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);
