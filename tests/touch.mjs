@@ -77,7 +77,21 @@ async function device(name,width,height){
   // nothing lost: both thumbs keep working through every lift and tap
   await go();await down(T(26,.2,.7));await move(T(26,.26,.7));await down(T(26,.26,.7),T(27,.5,.4));await up(T(27,.5,.4));await down(T(26,.26,.7),T(28,.55,.4));await move(T(26,.26,.7),T(28,.27,.68));await wait(30);
   is('two real fingers are both kept, even close together',await held()==='11000'&&await run()>.3,await held());await up(T(26,.26,.7));is('and each lifts on its own',await held()==='01000',await held());await up(T(28,.27,.68));
-  await c.close()}
+
+  // Pause never misses: a sliding finger, a tap just beside it, a tap the system takes away
+  const pz=async(n,f,g=f,held,end='touchEnd')=>{await go();if(held)await down(thumb);const h=held?[thumb]:[],a={...await mid('#pause'),id:31};await p.evaluate(()=>{clicks.length=0});
+    await touch('touchStart',[...h,{...a,x:a.x+f[0],y:a.y+f[1]}]);await wait(20);if(f!==g){await touch('touchMove',[...h,{...a,x:a.x+g[0],y:a.y+g[1]}]);await wait(20)}
+    await touch(end,end==='touchCancel'?[]:[{...a,x:a.x+g[0],y:a.y+g[1]}]);await wait(80);if(held&&end!=='touchCancel')await lift();const cl=await p.evaluate(()=>clicks.join());is('Pause works '+n,await E(`state==='paused'&&$('opts').hidden`)&&cl==='pause',cl)};
+  await pz('with a plain tap',[0,0]);await pz('with a sliding finger',[-8,0],[-20,14]);await pz('with a sliding finger and the thumb down',[-8,0],[-20,14],1);await pz('just beside the button',[0,34]);await pz('when the system takes the finger away',[0,0],[0,0],0,'touchCancel');
+  await go();{const a={...await mid('#emo'),id:32};await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+16}]);await wait(20);await touch('touchEnd',[{...a,x:a.x+16}]);await wait(80);is('emotes open once with a sliding finger',await E(`!$('emoTray').hidden`))}
+
+  // tilt aim on: dragging and tilting add up, with or without snow in hand
+  const rad=.2,near=(a,b)=>Math.abs(a-b)<.02;for(const t of[1,2])for(const thr of[0,1]){await go();await E(`OPT.aimTilt=${t};OPT.aimTiltK=1;OPT.look=1;npcs.forEach(n=>n.brain.cd=99);player.inv=99;0`);
+    const f=T(33,.6,.35),h={...await mid('#bThrow'),id:34},o=thr?[h]:[];if(thr)await down(h);const a=await yaw();await down(...o,f);await move(...o,{...f,x:f.x+50});const b=await yaw();
+    await E(`TILT.yaw+=${rad}*180/Math.PI;update();0`);const m=await yaw();await move(...o,{...f,x:f.x+100});const e=await yaw(),name=`tilt ${t}, Throw ${thr?'held':'free'}: `;
+    is(name+'dragging turns the view',a-b>.2,a-b);is(name+(t===2||thr?'tilting adds to the drag':'tilt waits for Throw'),near(m-b,t===2||thr?rad:0),m-b);is(name+'and the drag goes on',near(m-e,a-b),[m-e,a-b]);await up({...f,x:f.x+100});if(thr)await up(h)}
+  await go();await E('OPT.aimTilt=1;player.ammo=0;updAmmo();0');{const h={...await mid('#bThrow'),id:35},a=await yaw();await down(h);await move({...h,x:h.x-40});is('dragging Throw turns the view with no snow too',await yaw()-a>.1);await up({...h,x:h.x-40})}
+  await E('OPT.aimTilt=0;0');await c.close()}
 
 try{await Promise.all([device('iPhone',750,342),device('iPad',1180,820)])}catch(e){ok('ran to the end',false,e.message)}
 await br.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);

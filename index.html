@@ -209,6 +209,7 @@ body.stage:not(.tally) #score,body.stage #clock,body.stage #obj,body.stage #perk
 #gear{right:calc(max(12px,env(safe-area-inset-right)) + 70px)}
 /* pause: red mitten button, easy to spot on snow */
 #pause{display:flex;align-items:center;justify-content:center;gap:6px;width:60px;height:60px;font-size:0;background:#c8402f;border:4px solid #fffaf0;box-shadow:0 4px 0 rgba(60,30,10,.3)}
+#pause::after{content:'';position:absolute;inset:-16px -16px -16px -2px}
 #pause i{display:block;width:7px;height:22px;border-radius:3px;background:#fffaf0}
 @media (max-height:560px){#pause{gap:5px;width:50px;height:50px;border-width:3px}#pause i{width:6px;height:18px}#gear{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}}
 .btn{opacity:.88;border-width:3px;font-size:13px;box-shadow:0 4px 0 rgba(60,30,10,.18)}.btn i{font-size:28px}
@@ -1933,12 +1934,17 @@ document.addEventListener('gesturestart',e=>e.preventDefault());document.addEven
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.card'))return;e.preventDefault()},{passive:false});
 // Browsers skip the tap and the scroll while another finger is down, like a thumb resting on the stick, so do both here
 {const on=new Map();let done=0,last=null;
-  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;const t=e.target;last=e;
-    on.set(e.pointerId,{b:t.closest('button'),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true},true);
+  addEventListener('pointerdown',e=>{done=0;if(e.pointerType!=='touch')return;const t=e.target,b=t.closest('button');last=e;
+    on.set(e.pointerId,{b,h:b&&$('hud').contains(b),c:!t.closest('input,.pbar')&&t.closest('.card'),x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,two:false,moved:false});if(on.size>1)for(const q of on.values())q.two=true;
+    // Pause works on the press: a lift can slide away, or never come
+    if(b===$('pause')&&state==='play'&&!adjusting){Object.assign(on.get(e.pointerId),{b:null,p:true});b.click()}},true);
   addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.lx=e.clientX;q.ly=e.clientY},true);
-  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q||!q.two||q.moved||!q.b||!q.b.isConnected)return;q.b.click();done=performance.now()},true);
+  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q)return;if(q.p){done=performance.now();return}if(!q.b||!q.b.isConnected||adjusting)return;
+    // buttons over the snow have nothing to scroll, so a finger may slide a little; in a panel, a slide is a scroll
+    if(q.h){const r=q.b.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return}else if(!q.two||q.moved)return;q.b.click();done=performance.now()},true);
   addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
   // if a browser does send its own tap as well, one is enough
+  addEventListener('touchend',e=>{if(done&&performance.now()-done<100&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
   addEventListener('click',e=>{if(e.isTrusted&&done&&performance.now()-done<500){done=0;e.preventDefault();e.stopImmediatePropagation()}},true);
   // iPhones and iPads sometimes never say that a finger lifted. Touch events list the fingers that are really on the screen, so any other finger is let go here
   const lost=(e,fresh)=>{if(on.size<=e.touches.length)return[];const left=[...e.touches],ids=new Set(on.keys()),far=(id,t)=>{const q=on.get(id);return Math.hypot(t.clientX-q.lx,t.clientY-q.ly)},
@@ -1990,7 +1996,7 @@ bT.addEventListener('pointerdown',throwPress);
 let scoopPid=null;$('bScoop').addEventListener('pointerdown',e=>{scoopPid=e.pointerId},true);
 addEventListener('pointermove',e=>{if(e.pointerId===scoopPid&&tj.id===null&&!adjusting){const r=bT.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){scoopHeld=false;$('bScoop').classList.remove('press');tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;tj.slid=1;bT.classList.add('press','hold');tj.reload=0;throwDown()}}else if(tj.slid&&e.pointerId===tj.id)tjMove(e)});
 addEventListener('pointerup',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});addEventListener('pointercancel',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});
-function tjMove(e){if(e.pointerId!==tj.id)return;if(OPT.aimTilt&&holding){camYaw-=(e.clientX-(tj.px??tj.sx))*.005*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-(tj.py??tj.sy))*.06/aimStretch(),6,42)}tj.px=e.clientX;tj.py=e.clientY;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+function tjMove(e){if(e.pointerId!==tj.id)return;if(OPT.aimTilt&&state==='play'){camYaw-=(e.clientX-(tj.px??tj.sx))*.005*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-(tj.py??tj.sy))*.06/aimStretch(),6,42)}tj.px=e.clientX;tj.py=e.clientY;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
   tj.dx=dx/R;tj.dy=dy/R;tKnob.style.transform=`translate(${dx}px,${dy}px)`}
 bT.addEventListener('pointermove',tjMove);
 function tjEnd(e){if(e.pointerId!==tj.id)return;tj.id=tj.px=tj.py=null;tj.dx=tj.dy=0;bT.classList.remove('press','hold');tKnob.style.transform='';if(tj.reload){tj.reload=0;return}throwUp()}
