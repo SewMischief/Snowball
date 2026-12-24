@@ -18,7 +18,7 @@
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#bfe3ff;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;color:#4a2e1c}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(90,50,30,.22);padding:16px;z-index:10;overflow:hidden}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(48,66,118,.2);padding:16px;z-index:10;overflow:hidden}
 .ov[hidden]{display:none}
 .card{background:#fffaf0;border-radius:30px;padding:26px 30px;text-align:center;max-width:560px;width:100%;box-shadow:0 14px 0 #e9d5b4,0 24px 60px rgba(60,30,10,.25);border:4px solid #f2dfbf}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;color:#c8402f}
@@ -501,15 +501,20 @@ const AQ={max:Math.min(window.devicePixelRatio||1,LOWDEV?1.25:1.5),pr:0,ft:16,t:
 renderer.setPixelRatio(AQ.pr);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene();
-scene.fog=new T.Fog('#f7ead9',95,260);
+scene.fog=new T.Fog('#dfe9fa',80,270);
 const cam=new T.PerspectiveCamera(38,1,.5,900);
-const hemi=new T.HemisphereLight('#fff3e0','#b9cfee',1.5),amb=new T.AmbientLight('#c4d6f2',.55);scene.add(hemi,amb);let SKY=null;
-const sun=new T.DirectionalLight('#ffd9a8',2.6);
-sun.castShadow=true;sun.shadow.mapSize.set(LOWDEV?1024:2048,LOWDEV?1024:2048);
-Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:170});
-sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+// Snow in the sun stays just under pure white, so its soft bumps and blue shadows show. Snow in the shade gets its color from the sky
+const LIT={hs:'#d3e2ff',hg:'#a9b9e6',hi:1.45,ac:'#cdd9fb',ai:.6,sc:'#ffe0b4',si:2.75};
+const hemi=new T.HemisphereLight(LIT.hs,LIT.hg,LIT.hi),amb=new T.AmbientLight(LIT.ac,LIT.ai);scene.add(hemi,amb);let SKY=null;
+const sun=new T.DirectionalLight(LIT.sc,LIT.si);
+sun.castShadow=true;sun.shadow.mapSize.setScalar(LOWDEV?1024:2048);
+const SHW=48;Object.assign(sun.shadow.camera,{left:-SHW,right:SHW,top:SHW,bottom:-SHW,near:1,far:170});
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.14;sun.shadow.radius=1.6;scene.add(sun,sun.target);
+// the shadow map follows you, looks a little ahead, and moves in whole-pixel steps so shadow edges don't shimmer
+const SUND=new V(26,40,14),sunX=new V().crossVectors(new V(0,1,0),SUND).normalize(),sunY=new V().crossVectors(SUND,sunX).normalize();
+function placeSun(x,z){const q=2*SHW/sun.shadow.mapSize.x,t=sun.target.position.set(x,0,z);for(const a of[sunX,sunY]){const d=t.dot(a);t.addScaledVector(a,Math.round(d/q)*q-d)}sun.position.copy(t).add(SUND)}
 { // storybook sky: blue overhead, peach glow at the horizon
-  const g=new T.SphereGeometry(450,24,16),p=g.attributes.position,col=[],top=new T.Color('#7fbff0'),mid=new T.Color('#cfe8fb'),low=new T.Color('#ffe3c9');
+  const g=new T.SphereGeometry(450,32,32),p=g.attributes.position,col=[],top=new T.Color('#5aa9ee'),mid=new T.Color('#bfe0fb'),low=new T.Color('#fbeadf');
   for(let i=0;i<p.count;i++){const y=p.getY(i)/450,c=y>.25?mid.clone().lerp(top,Math.min(1,(y-.25)/.6)):low.clone().lerp(mid,Math.max(0,(y+.05)/.3));col.push(c.r,c.g,c.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));
   scene.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})));SKY={g,day:Float32Array.from(g.attributes.color.array)};
@@ -531,15 +536,64 @@ const sfx={throw(){noise(.12,1500,.1)},splat(v){noise(.16,700,.16*(v||1))},scoop
 function vol(p){return clamp(1-cam.position.distanceTo(p)/45,.08,1)}
 
 /* ---------- world helpers ---------- */
-const grad=new T.DataTexture(new Uint8Array([120,200,255]),3,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
-const lam=o=>new T.MeshToonMaterial(Object.assign({gradientMap:grad},o));
-// cartoon ink outline: a slightly puffed back-face copy of the mesh
-const outM=new T.MeshBasicMaterial({color:'#4a2a1a',side:T.BackSide});
-outM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=vec4(transformed,1.0);vec3 onrm=normal;\n#ifdef USE_INSTANCING\nmvPosition=instanceMatrix*mvPosition;onrm=mat3(instanceMatrix)*onrm;\n#endif\nmvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=normalize(normalMatrix*onrm)*0.028;gl_Position=projectionMatrix*mvPosition;')};
-function outline(m){const o=new T.Mesh(m.geometry,outM);o.castShadow=false;m.add(o);return m}
+// how much sun a surface gets, from facing away (left) to facing the sun (right): a soft cartoon step, then a gentle rise
+const grad=(()=>{const n=64,a=new Uint8Array(n);for(let i=0;i<n;i++){const d=i/(n-1)*2-1,k=clamp((d-.1)/.2,0,1);a[i]=255*(k*k*(3-2*k)*.6+.4*clamp((d-.15)/.75,0,1))}
+  const t=new T.DataTexture(a,n,1,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();
+// soft bumps in the snow, made in code: a picture that repeats without a seam. Red and green lean the light, blue is a faint change of color
+const snowT=(()=>{const n=128,a=new Uint8Array(n*n*4),d=fixedDice(3),W=[];for(let k=0;k<20;k++){const x=Math.round(d()*12-6),y=Math.round(d()*12-6);if(x||y)W.push([x,y,d()*6.283,1/Math.hypot(x,y)])}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){let gx=0,gy=0,h=0;for(const[x,y,f,m]of W){const q=(x*i+y*j)/n*6.283+f,c=Math.cos(q)*m;gx+=c*x;gy+=c*y;h+=Math.sin(q)*m}
+    const o=(j*n+i)*4;a[o]=clamp(128+gx*20,0,255);a[o+1]=clamp(128+gy*20,0,255);a[o+2]=clamp(128+h*48,0,255);a[o+3]=255}
+  const t=new T.DataTexture(a,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapNearestFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
+const snowU={value:snowT};
+// the look of everything solid: cartoon light, bumpy snow, a cool shade near the ground, a thin bright edge, and whites that never burn out.
+// MOVES is for gnomes, snowballs, and other small moving things: no bumps, a stronger bright edge
+class CozyMat extends T.MeshToonMaterial{
+  customProgramCacheKey(){return'cozy'}
+  onBeforeCompile(sh){sh.uniforms.uSn=snowU;
+    sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 cw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\ncw=instanceMatrix*cw;\n#endif\nvWp=(modelMatrix*cw).xyz;');
+    sh.fragmentShader='varying vec3 vWp;uniform sampler2D uSn;\n'+sh.fragmentShader
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        vec3 cUp=viewMatrix[1].xyz;float up=dot(normal,cUp);
+        #ifndef MOVES
+          vec2 cp=vWp.xz+vWp.y*vec2(.73,.41);vec3 b1=texture2D(uSn,cp*.031).rgb-.5,b2=texture2D(uSn,cp*.13+.37).rgb-.5;
+          float snowy=smoothstep(.7,.86,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));
+          vec2 lean=(b1.xy*.75+b2.xy*.6)*snowy*(.35+.65*max(up,0.));normal=normalize(normal+viewMatrix[0].xyz*lean.x+viewMatrix[2].xyz*lean.y);
+          diffuseColor.rgb*=mix(vec3(1.14+(b1.z+b2.z)*.2),mix(vec3(1.),vec3(.72,.82,1.),smoothstep(.2,-.42,b1.z+b2.z*.7)*max(up,0.)),snowy);
+          diffuseColor.rgb*=mix(vec3(.66,.71,.88),vec3(1.),max(smoothstep(.3,.8,up),smoothstep(-.1,1.5,vWp.y)));
+        #endif`)
+      .replace('#include <opaque_fragment>',`float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+        #ifdef MOVES
+          outgoingLight+=(diffuseColor.rgb*.5+.12)*edge*ambientLightColor;
+        #else
+          outgoingLight+=diffuseColor.rgb*edge*(1.-max(up,0.))*ambientLightColor*.45;
+        #endif
+        vec3 hot=max(outgoingLight-.74,0.);outgoingLight=min(outgoingLight,vec3(.74))+hot/(1.+hot*2.5);
+        #include <opaque_fragment>`)}}
+const lam=(o,moves)=>{const m=new CozyMat(Object.assign({gradientMap:grad},o));if(moves)m.defines.MOVES='';return m};
+// cartoon ink outline: a slightly puffed back-face copy of the mesh. Colored things get a darker line of their own color, snow gets a soft blue one
+const outM=new T.MeshBasicMaterial({color:'#4a2a1a',side:T.BackSide}),outC=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide}),isInk=m=>m===outM||m===outC;
+const inkShader=sh=>{sh.vertexShader='attribute vec3 ink;\n'+sh.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);vec3 onrm=dot(ink,ink)>.01?ink:normal;
+  #ifdef USE_INSTANCING
+  mvPosition=instanceMatrix*mvPosition;onrm=mat3(instanceMatrix)*onrm;
+  #endif
+  mvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=normalize(normalMatrix*onrm)*clamp(-mvPosition.z*.0012,.022,.055);gl_Position=projectionMatrix*mvPosition;`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#ifdef USE_COLOR
+  diffuseColor.rgb=mix(vColor*.16,vec3(.2,.27,.5),smoothstep(.55,.85,min(vColor.r,min(vColor.g,vColor.b))));
+  #endif`)};
+outM.onBeforeCompile=outC.onBeforeCompile=inkShader;
+const INKQ=[];
+function outline(m){const g=m.geometry,o=new T.Mesh(g,g.attributes.color?outC:outM);o.castShadow=false;m.add(o);INKQ.push(g);return m}
+// corners need one shared direction to puff out in, or the outline splits open there. Worked out just before the first drawing, once scenery is merged
+function inkFlush(){for(const g of INKQ){if(g.userData.gone||g.attributes.ink)continue;const p=g.attributes.position.array,q=g.attributes.normal.array,n=p.length/3,M=new Map(),at=new Int32Array(n),sum=[];
+    for(let i=0;i<n;i++){const k=(Math.round(p[i*3]*200)*73856093)^(Math.round(p[i*3+1]*200)*19349663)^(Math.round(p[i*3+2]*200)*83492791);let a=M.get(k);if(a===undefined){a=sum.length;M.set(k,a);sum.push(0,0,0)}at[i]=a;sum[a]+=q[i*3];sum[a+1]+=q[i*3+1];sum[a+2]+=q[i*3+2]}
+    const o=new Float32Array(n*3);for(let i=0;i<n;i++){const a=at[i],l=Math.hypot(sum[a],sum[a+1],sum[a+2]);if(l>.05)for(let k=0;k<3;k++)o[i*3+k]=sum[a+k]/l}
+    g.setAttribute('ink',new T.BufferAttribute(o,3))}
+  INKQ.length=0}
+// round shapes keep their smooth light, chunky ones (roofs, crystals, boxes) keep flat sides
+function roundish(g){const q=g.parameters||{};switch(g.type){case'SphereGeometry':case'TorusGeometry':case'CapsuleGeometry':case'LatheGeometry':return true;case'CylinderGeometry':case'ConeGeometry':return q.radialSegments>7;case'IcosahedronGeometry':return q.detail>0}return false}
 function merge(list){
   const pos=[],nor=[],col=[];
-  for(const[g,c]of list){const n=g.index?g.toNonIndexed():g;n.computeVertexNormals();const p=n.attributes.position.array,q=n.attributes.normal.array,cc=new T.Color(c);
+  for(const[g,c]of list){const n=g.index?g.toNonIndexed():g;if(!roundish(g))n.computeVertexNormals();const p=n.attributes.position.array,q=n.attributes.normal.array,cc=new T.Color(c);
     for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(q[i])}for(let i=0;i<p.length/3;i++)col.push(cc.r,cc.g,cc.b)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g;
 }
@@ -1329,8 +1383,8 @@ LAYOUTS.bowl=({sbox,ramp,mesh,hedge,bush})=>{const{top,end,h,hw,back}=BHILL,len=
 /* ---------- merge all the still scenery of each map into a few big meshes (far fewer draw calls) ---------- */
 const v0=new V();
 function batchWorld(G){G.updateMatrixWorld(true);const groups=new Map(),kill=[];
-  G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.dyn||o.material===outM)return;let a=o.parent,dyn=false;while(a&&a!==G){if(a.userData.dyn)dyn=true;a=a.parent}if(dyn)return;
-    const g=o.geometry;if(!g.attributes.normal||!o.visible)return;const ol=o.children.some(c=>c.material===outM);
+  G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.dyn||isInk(o.material))return;let a=o.parent,dyn=false;while(a&&a!==G){if(a.userData.dyn)dyn=true;a=a.parent}if(dyn)return;
+    const g=o.geometry;if(!g.attributes.normal||!o.visible)return;const ol=o.children.some(c=>isInk(c.material));
     v0.setFromMatrixPosition(o.matrixWorld);const key=o.material.uuid+'|'+ol+'|'+o.castShadow+'|'+o.receiveShadow+'|'+Math.floor(v0.x/36)+','+Math.floor(v0.z/36);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
   const nm=new T.Matrix3(),v=new V();
   for(const list of groups.values()){if(list.length<2)continue;const m0=list[0],useCol=!!m0.material.vertexColors;let pos=[],nor=[],col=[];
@@ -1338,8 +1392,8 @@ function batchWorld(G){G.updateMatrixWorld(true);const groups=new Map(),kill=[];
       for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);if(useCol)col.push(Cc.getX(i),Cc.getY(i),Cc.getZ(i))}
       kill.push(o)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-    const m=new T.Mesh(g,m0.material);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;if(m0.children.some(c=>c.material===outM))outline(m);G.add(m)}
-  for(const o of kill)if(o.parent)o.parent.remove(o)}
+    const m=new T.Mesh(g,m0.material);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;if(m0.children.some(c=>isInk(c.material)))outline(m);G.add(m)}
+  for(const o of kill){o.geometry.userData.gone=true;if(o.parent)o.parent.remove(o)}}
 /* ---------- soft snowdrifts piled against trees, walls and fences ---------- */
 function addDrifts(W){const L=[],hemi=new T.SphereGeometry(1,9,4,0,Math.PI*2,0,Math.PI/2),open=(x,z)=>!W.walls.some(w=>Math.abs(x-w.x)<w.hx+.2&&Math.abs(z-w.z)<w.hz+.2)&&!W.tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!W.ponds.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.5)&&!W.ramps.some(q=>{const dx=x-q.x,dz=z-q.z,lx=dx*q.r[0]+dz*q.r[1],lz=dx*q.f[0]+dz*q.f[1];return Math.abs(lx)<q.hw+.6&&lz>q.l0-.8&&lz<q.l1+.6});
   const put=(x,z,a,sx,sy,sz)=>{if(!open(x,z))return;L.push([hemi.clone().scale(sx,sy,sz).rotateY(a).translate(x,-.02,z),Math.random()<.5?'#f2f7ff':'#e6effc'])};
@@ -1516,9 +1570,9 @@ function kbMake(name,geo,per,mat,olPer,cast){const cap=KMAX*per,m=new T.Instance
   if(olPer){o=new T.InstancedMesh(geo,outM,KMAX*olPer);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.count=0;scene.add(o)}
   KB[name]={m,o,n:0,on:0,dirty:true}}
 function kbInit(){if(KB.sph)return;
-  kbMake('sph',unitSph,4,lam({color:'#ffffff'}),4,true);kbMake('sphS',new T.SphereGeometry(1,6,4),15,lam({color:'#ffffff'}),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'}),1,true);
-  kbMake('cap',new T.CapsuleGeometry(.31,.18,3,9),1,lam({color:'#ffffff'}),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,5,12).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);
-  kbMake('torH',new T.TorusGeometry(.4,.07,6,14).rotateX(Math.PI/2),1,lam({color:'#ffffff'}),0,true);kbMake('cone',new T.ConeGeometry(.43,1.05,12).translate(0,.52,0),1,lam({color:'#ffffff'}),1,true);
+  kbMake('sph',unitSph,4,lam({color:'#ffffff'},true),4,true);kbMake('sphS',new T.SphereGeometry(1,6,4),15,lam({color:'#ffffff'},true),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'},true),1,true);
+  kbMake('cap',new T.CapsuleGeometry(.31,.18,3,9),1,lam({color:'#ffffff'},true),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,5,12).rotateX(Math.PI/2),1,lam({color:'#ffffff'},true),0,true);
+  kbMake('torH',new T.TorusGeometry(.4,.07,6,14).rotateX(Math.PI/2),1,lam({color:'#ffffff'},true),0,true);kbMake('cone',new T.ConeGeometry(.43,1.05,12).translate(0,.52,0),1,lam({color:'#ffffff'},true),1,true);
   kbMake('star',starGeo,3,new T.MeshBasicMaterial({color:'#ffffff',side:T.DoubleSide}),0,false);
   kbMake('ring',new T.RingGeometry(.55,.78,24).rotateX(-Math.PI/2),1,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false}),0,false)}
 function kbReset(){kbInit();for(const k in KB){KB[k].n=0;KB[k].on=0}}
@@ -1701,7 +1755,7 @@ function ragdoll(c){
 }
 function launchPoint(c){const F=[Math.sin(c.a),Math.cos(c.a)],R=[Math.cos(c.a),-Math.sin(c.a)];return new V(c.x+R[0]*.28+F[0]*.35,c.y+1.3,c.z+R[1]*.28+F[1]*.35)}
 const ballGeo=(()=>{const L=[[new T.IcosahedronGeometry(.125,1),'#ffffff']];for(const[x,y,z,r,c]of[[.08,.04,0,.085,'#ffffff'],[-.07,.05,.03,.08,'#f2f8ff'],[0,-.06,.07,.08,'#e8f2ff'],[.02,.08,-.07,.075,'#ffffff'],[-.04,-.05,-.07,.07,'#e6f0ff'],[.06,-.03,-.05,.07,'#f6faff']])L.push([new T.IcosahedronGeometry(r,1).translate(x,y,z),c]);return merge(L)})();
-const ballInk=new T.MeshBasicMaterial({color:'#4d5f8a',side:T.BackSide}),fluffM=lam({vertexColors:true}),fluffFastM=lam({vertexColors:true,color:'#bfe7ff'});
+const ballInk=new T.MeshBasicMaterial({color:'#4d5f8a',side:T.BackSide}),fluffM=lam({vertexColors:true},true),fluffFastM=lam({vertexColors:true,color:'#bfe7ff'},true);
 const tvB=new V();let glints,poofs;
 function glint(p){const o=glints.objs[glints.i=(glints.i+1)%glints.objs.length];o.visible=true;o.position.set(p.x+rnd(-.12,.12),p.y+rnd(-.12,.12),p.z+rnd(-.12,.12));o.userData.life=rnd(.25,.45);o.userData.s=rnd(.5,1.1);o.userData.col=Math.random()<.7?glints.w:glints.g}
 function poof(p,size){const o=poofs.objs[poofs.i=(poofs.i+1)%poofs.objs.length];o.visible=true;o.position.copy(p);o.userData.t=0;o.userData.size=size;o.rotation.set(rnd(0,6),rnd(0,6),0)}
@@ -2224,11 +2278,12 @@ const FRU=new T.Frustum(),FRM=new T.Matrix4(),FRS=new T.Sphere(new V(),2.2);
 function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;if(!c.carried&&!FRU.intersectsSphere(FRS)){if(!k.culled){writeKid(k,true);k.culled=true}return}if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
 let frameN=0;
 function render(){
+  if(INKQ.length)inkFlush();
   frameN++;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(FRM);
   chars.forEach(syncKidC);kbFlush();updArc();placeCamera();houseFade();ipFlush();ballFlush();
   renderer.shadowMap.needsUpdate=AQ.shadow&&(frameN%2===0||chars.length<20);
   const px=state==='menu'?0:player.x,pz=state==='menu'?0:player.z;
-  sun.position.set(px+26,40,pz+14);sun.target.position.set(px,0,pz);
+  if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
   flakes.position.set(px,0,pz);sparkles.position.set(px,0,pz);glU.uC.value.set(px,0,pz);
   renderer.render(scene,cam);
   meStep();if(state==='play'){updFloat();embStep()}
@@ -3283,7 +3338,7 @@ const DAYL={hs:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity,
 const SKY_EVE=(()=>{const p=SKY.g.attributes.position,a=new Float32Array(p.count*3),top=new T.Color('#1c2660'),mid=new T.Color('#5a5aa3'),low=new T.Color('#f2a487');
   for(let i=0;i<p.count;i++){const y=p.getY(i)/450,c=y>.18?mid.clone().lerp(top,Math.min(1,(y-.18)/.5)):low.clone().lerp(mid,Math.max(0,(y+.05)/.23));a.set([c.r,c.g,c.b],i*3)}return a})();
 function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(eve?SKY_EVE:SKY.day);sc.needsUpdate=true;
-  hemi.color.set(eve?'#a9b4ff':DAYL.hs);hemi.groundColor.set(eve?'#5a5f9e':DAYL.hg);hemi.intensity=eve?1.3:DAYL.hi;amb.color.set(eve?'#8790d8':DAYL.ac);amb.intensity=eve?.5:DAYL.ai;
+  hemi.color.set(eve?'#a9b4ff':DAYL.hs);hemi.groundColor.set(eve?'#5a5f9e':DAYL.hg);hemi.intensity=eve?1.3:DAYL.hi;amb.color.set(eve?'#8790d8':DAYL.ac);amb.intensity=eve?.8:DAYL.ai;
   sun.color.set(eve?'#d4dcff':DAYL.sc);sun.intensity=eve?1.15:DAYL.si;scene.fog.color.set(eve?'#7370ad':DAYL.fc);scene.fog.near=eve?80:DAYL.fn;scene.fog.far=eve?250:DAYL.ff;
   CLM.forEach((m,i)=>m.color.set(eve?(i?'#e7a6c0':'#b9a9e0'):DAYL.cl[i]));stars.visible=eve;
   for(const k in WORLDS){const L=eve?eveLights(k):EVE[k];if(L)L.pts.visible=eve}
@@ -3293,15 +3348,15 @@ function eveStep(){if(!eve)return;const L=EVE[curMap];if(!L||(eveStep.t=(eveStep
 $('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
 // my gnome: pick a hat, coat, beard and skin, and see it right away
 const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
-function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight('#ffe6c4',2.4);l.position.set(2.5,4,5);
-  s.add(new T.HemisphereLight('#fff3e0','#b9cfee',1.5),new T.AmbientLight('#c4d6f2',.55),l,GN.g);
+function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight(LIT.sc,LIT.si);l.position.set(2.5,4,5);
+  s.add(new T.HemisphereLight(LIT.hs,LIT.hg,LIT.hi),new T.AmbientLight(LIT.ac,LIT.ai),l,GN.g);
   const m=new T.Mesh(new T.CylinderGeometry(1.05,1.15,.12,28).translate(0,-.06,0),lam({color:'#ffffff'}));s.add(m);GN.cam.position.set(0,1.9,7.2);GN.cam.lookAt(0,1.34,0)}
 // borrow the game's own gnome builder, then copy its parts into the little preview scene
 function gnBuild(){gnInit();kbInit();const n={};for(const k in KB)n[k]=[KB[k].n,KB[k].on];
   const c=mkChar(0,0,0,myLook(),true,0);c.ammo=0;c.away=true;c.kid.ring.visible=false;syncKid(c);for(const k in KB)[KB[k].n,KB[k].on]=n[k];
   for(const m of GN.mats)m.dispose();GN.mats=[];GN.g.clear();
   const add=(geo,mat,M)=>{const m=new T.Mesh(geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(M);GN.g.add(m)};
-  for(const o of c.kid.parts){if(!o.visible||o===c.kid.ring)continue;const geo=KB[o.userData.kind].m.geometry,mat=lam({color:o.userData.c});GN.mats.push(mat);add(geo,mat,o.matrixWorld);if(o.userData.o!==undefined)add(geo,outM,o.matrixWorld)}}
+  for(const o of c.kid.parts){if(!o.visible||o===c.kid.ring)continue;const geo=KB[o.userData.kind].m.geometry,mat=lam({color:o.userData.c},true);GN.mats.push(mat);add(geo,mat,o.matrixWorld);if(o.userData.o!==undefined)add(geo,outM,o.matrixWorld)}}
 // drawn with the game's renderer just before the real frame, only while the card is open
 function gnDraw(now){if(!GN.on)return;const v=$('lkView'),pr=renderer.getPixelRatio(),h=Math.min(v.height,cv.height),w=Math.min(cv.width,Math.round(h*v.width/v.height));
   GN.g.rotation.y=Math.sin(now*.0009)*.65;renderer.setViewport(0,0,w/pr,h/pr);renderer.render(GN.scene,GN.cam);
