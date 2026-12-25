@@ -300,6 +300,16 @@ body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,bod
 @media (min-aspect-ratio:1/1){body.amb #tray{flex-direction:column;left:max(8px,env(safe-area-inset-left));bottom:auto;top:50%;transform:translateY(-50%)}body.amb.plan #ready{left:auto;right:max(8px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none;white-space:normal;width:120px;padding:6px 10px;border-radius:24px}
  body.amb.lefty #tray{left:auto;right:max(8px,env(safe-area-inset-right))}body.amb.lefty.plan #ready{right:auto;left:max(8px,env(safe-area-inset-left))}body.amb.plan #tip{bottom:max(14px,env(safe-area-inset-bottom))}body.amb #hud:has(#ready:not([hidden])) #banner{margin-top:0}}
 body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
+/* castle siege: a Build button beside Scoop, and a row of gnomes to switch to */
+#bBuild{width:84px;height:84px;right:calc(max(26px,env(safe-area-inset-right)) + 242px);bottom:max(22px,env(safe-area-inset-bottom));background:#4a78b8;transform-origin:100% 100%;white-space:nowrap}body:not(.siege) #bBuild{display:none}#bBuild i{font-size:24px;margin-bottom:2px}#bBuild em{position:absolute;top:-5px;right:-5px;min-width:26px;height:26px;border-radius:13px;background:#fffaf0;color:#4a2e1c;font-style:normal;font-size:14px;line-height:26px;text-align:center}
+@media (max-height:500px){.card #chapters{gap:5px;flex-wrap:nowrap}.card #chapters button{font-size:11.5px;padding-left:7px;padding-right:7px;white-space:nowrap}body.siege #hud:has(#ready:not([hidden])) #banner{margin-top:48px}}@media (orientation:portrait){body.siege #tip{top:calc(max(12px,env(safe-area-inset-top)) + 178px)}}
+body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 242px);transform-origin:0 100%}body.quick #bBuild{right:calc(max(18px,env(safe-area-inset-right)) + 200px)}body.quick.lefty #bBuild{right:auto;left:calc(max(18px,env(safe-area-inset-left)) + 200px)}
+@media (max-height:500px){#bBuild,body.quick #bBuild{width:68px;height:68px;right:calc(max(20px,env(safe-area-inset-right)) + 192px)}body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 220px)}body.quick.lefty #bBuild{right:auto;left:calc(max(20px,env(safe-area-inset-left)) + 192px)}body.siege #tip{--tk:282px}}
+@media (max-width:480px) and (orientation:portrait){#bBuild,body.quick #bBuild{width:72px;height:72px;right:calc(max(26px,env(safe-area-inset-right)) + 112px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 146px)}body.lefty #bBuild,body.quick.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 112px)}}
+#swap{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:max-content;max-width:min(560px,calc(100vw - 150px));pointer-events:auto;background:rgba(255,250,240,.94);border-radius:22px;padding:8px 10px;box-shadow:0 4px 14px rgba(60,30,10,.18);z-index:1}#swap[hidden],body.stage #swap{display:none}
+#swap p{flex-basis:100%;margin:0;text-align:center;font-weight:700;font-size:15px}#swap button{display:flex;flex-direction:column;align-items:center;min-width:104px;min-height:62px;padding:5px 9px;font-size:15px;line-height:1.15;border-radius:15px}#swap b{font-size:13px;letter-spacing:1px}#swap small{font-size:12px;font-weight:500;opacity:.8}
+#hud:has(#swap:not([hidden])) #banner{display:none}body.big #swap button{font-size:18px}body.big #swap small{font-size:15px}body.big #swap p{font-size:18px}
+@media (max-width:480px){#swap{max-width:calc(100vw - 20px);top:calc(max(12px,env(safe-area-inset-top)) + 72px)}#swap button{min-width:82px;padding:5px 5px;font-size:14px}}
 .frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.frames div{flex-direction:column;padding:6px 0!important;gap:0}.frames small{font-size:12px;font-weight:500}
 @media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}}
 /* upright phones are too narrow for the stick beside Scoop, so it rests above */
@@ -318,12 +328,13 @@ body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,b
   <div id="ammo"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="btn" id="bJump"><i>⤒</i>Jump<kbd>Space</kbd></div>
   <div class="btn" id="bScoop"><i>✋</i>Scoop<kbd>E</kbd></div>
+  <div class="btn" id="bBuild"><i>🧱</i>Wall<em></em><kbd>B</kbd></div>
   <div class="btn" id="bThrow"><i>❄</i>Throw<kbd>Click</kbd><b id="tKnob"></b></div>
   <div id="banner"></div>
   <button id="knock" hidden><span></span><kbd>Y</kbd></button>
   <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini"></canvas></div>
   <div id="me" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M14 4h12v14h9L20 36 5 18h9z"/></svg></div>
-  <div id="goal"></div><button id="ready" hidden></button><div id="tray" hidden></div>
+  <div id="goal"></div><button id="ready" hidden></button><div id="tray" hidden></div><div id="swap" hidden></div>
   <div id="tryMe">Watch, or try it yourself!</div>
   <div id="tip">Tap Scoop to make a snowball</div>
 </div>
@@ -385,7 +396,7 @@ body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,b
   <p class="small" id="stT" style="margin:0">Chapter</p>
   <h1 id="stH" style="font-size:38px">Operation</h1>
   <div style="display:flex;gap:14px;align-items:flex-start;text-align:left;background:#fbeed8;border-radius:18px;padding:12px 14px"><b style="font-size:46px;line-height:1">🎖</b><p id="stP" style="margin:0;font-size:17px"></p></div>
-  <p class="small">Hide behind the snow walls. Walk over a snowball pile to grab ready-made snowballs. Scoop when you're full to build a pile for your team!</p>
+  <p class="small" id="stN">Hide behind the snow walls. Walk over a snowball pile to grab ready-made snowballs. Scoop when you're full to build a pile for your team!</p>
   <div class="row"><button class="go" id="stGo">Charge! ❄</button></div>
 </div></div>
 <div class="ov" id="over" hidden>
@@ -467,7 +478,7 @@ body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,b
       <button data-g="war"><b>📜</b>Story</button>
     </div>
     <p class="desc" id="modeTip">Hit = 1 point. Headshot = 2. Keep hitting without a miss for x3, x4, x5!</p>
-    <div class="chips" id="chapters" hidden><button class="on">1</button><button>2</button><button>3</button></div>
+    <div class="chips" id="chapters" hidden><button class="on">1</button><button>2</button><button>3</button><button>4</button></div>
     <div class="chips" id="maps"><button data-m="park" hidden>👑 Tower</button><button data-m="yard" class="on">🏡 Backyards</button><button data-m="forest">🌲 Forest</button><button data-m="pond">⛸️ Pond</button><button data-m="market">🎄 Market</button><button data-m="castle">🏰 Castle</button><button data-m="train">🚂 Train</button></div>
     <div class="chiprow"><div class="chips" id="diffs"><button data-d="easy" class="on">🧣 Cozy</button><button data-d="normal">⛄ Frisky</button><button data-d="hard">🌨 Blizzard</button></div><div class="chips" id="when"><button data-w="0" class="on" aria-label="Daytime">☀️</button><button data-w="1" aria-label="Evening round">🌙 Evening</button></div></div>
     <button class="go" id="pickGo">Let it snow!</button>
@@ -947,7 +958,7 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[24,24],[-24,24],[-24,-24],[24,-24]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('park',G_PARK,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 let curMap='',SPAWNS=null;
-function setMap(name){if(curMap===name)return;if(!WORLDS[name])buildLayout(name);curMap=name;const W=WORLDS[name];MATCH=name==='alley'?72:name==='trench'?96:46;
+function setMap(name){if(curMap===name)return;if(!WORLDS[name])buildLayout(name);curMap=name;const W=WORLDS[name];MATCH=name==='alley'?72:name==='trench'||name==='siege'?96:46;
   for(const k in WORLDS)WORLDS[k].group.visible=k===name;
   const put=(a,b)=>{a.length=0;a.push(...b)};put(trees,W.trees);put(walls,W.walls);wallGrid();put(forts,W.forts);put(ponds,W.ponds);put(ramps,W.ramps);put(tramps,W.tramps);SPAWNS=W.spawns||null;
   W.bases.forEach((b,i)=>{BASES[i][0]=b[0];BASES[i][1]=b[1]});
@@ -1234,13 +1245,13 @@ const LAYOUTS={},TREE_R=5.6;
 function buildLayout(name){
   const G=new T.Group();__add(G);scene.add=(...o)=>{G.add(...o);return scene};
   for(const a of[trees,walls,forts,ponds,ramps,tramps])a.length=0;
-  const{hedge,hill}=__Y,g=new T.PlaneGeometry(700,700,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+  const{hedge}=__Y,hill=LAYOUTS[name].hill||__Y.hill,g=new T.PlaneGeometry(700,700,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
   for(let i=0;i<p.count;i++){p.setY(i,hill(p.getX(i),p.getZ(i)));const s=.96+Math.random()*.04;col.push(s,s*.995,s*1.02)}
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,vmat);m.receiveShadow=true;scene.add(m);
   const extra=LAYOUTS[name](__Y)||{},H=37;
   if(!extra.own){hedge(0,H+.5,2*H+2,1);hedge(0,-H-.5,2*H+2,1)}
   for(const s of[1,-1])if(extra.own)break;else if(extra.gap)for(const q of[1,-1])hedge(s*(H+.5),q*(H+extra.gap)/2,1,H-extra.gap);else hedge(s*(H+.5),0,1,2*H);
-  for(let i=0;i<90;i++){const a=rnd(0,6.28),r=rnd(58,190),x=Math.cos(a)*r,z=Math.sin(a)*r;if(extra.gap&&Math.abs(z)<9&&Math.abs(x)<64||extra.own&&Math.abs(x)<20&&Math.abs(z)<100)continue;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
+  for(let i=0;i<90;i++){const a=rnd(0,6.28),r=rnd(58,190),x=Math.cos(a)*r,z=Math.sin(a)*r;if(extra.gap&&Math.abs(z)<9&&Math.abs(x)<64||extra.own&&Math.abs(x)<(extra.side||20)&&Math.abs(z)<100)continue;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
   scene.add=__add;
   for(const f of forts)for(const c of f.pieces)c.userData.dyn=true;for(const q of tramps)q.m.userData.dyn=true;
   snapWorld(name,G,extra);WORLDS[name].bases=forts.map(f=>[f.x,f.z]);addDrifts(WORLDS[name]);if(!extra.own)edgeLine(name);batchWorld(G);
@@ -1456,7 +1467,7 @@ function addDrifts(W){const L=[],hemi=new T.SphereGeometry(1,9,4,0,Math.PI*2,0,M
 for(const k in WORLDS)addDrifts(WORLDS[k]);
 /* ---------- candy cane boundary lines: they show where each layout ends ---------- */
 // half width and half depth of the layouts with straight sides. Anything not listed (the forest) ends in a circle at MATCH.
-const EDGE={yard:[34.4,34.4],park:[29.4,29.4],field:[14.4,29.9],chaos:[20.9,20.9],trench:[35,83.5],pond:[36.4,36.4],market:[36.4,36.4],castle:[36.4,36.4],train:[36.4,36.4],road:[36.4,36.4]};
+const EDGE={yard:[34.4,34.4],park:[29.4,29.4],field:[14.4,29.9],chaos:[20.9,20.9],trench:[35,83.5],pond:[36.4,36.4],market:[36.4,36.4],castle:[36.4,36.4],train:[36.4,36.4],road:[36.4,36.4],siege:[23.4,63.4]};
 function edgeLine(k){const e=EDGE[k],P=[],L=[],G=WORLDS[k].group;
   if(k==='alley'){const q=8.4,o=15.3,c=XSTREETS.flatMap(z=>[[q,z-3.8],[o,z-3.8],[o,z+3.8],[q,z+3.8]]),R=[[q,-60.6],...c,[q,60.6]];P.push(...R,...R.map(([x,z])=>[-x,z]).reverse())}
   else if(e)P.push([-e[0],-e[1]],[e[0],-e[1]],[e[0],e[1]],[-e[0],e[1]]);
@@ -1474,7 +1485,7 @@ for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;bat
 setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard',selHill='park';
-const MODE_T={fight:60,ctf:120,koth:60,tramp:75,street:120,practice:99999,chaos:90,war:240,bowl:99999,zom:99999,amb:99999,build:99999};
+const MODE_T={fight:60,ctf:120,koth:60,tramp:75,street:120,practice:99999,chaos:90,war:240,bowl:99999,zom:99999,amb:99999,build:99999,siege:99999};
 const flagMats=TEAMS.map(t=>new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tm.col],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
@@ -1538,6 +1549,7 @@ function hillNav(c,b){
   if(Math.abs(lx)<best.hw+.2&&lz>best.l0-1.2)return{x:best.x+best.f[0]*1.4,z:best.z+best.f[1]*1.4};
   return{x:best.x+best.f[0]*(best.l0-.8),z:best.z+best.f[1]*(best.l0-.8)}}
 function modeGoal(c,b){
+  if(mode==='siege')return sgGoal(c,b);
   if(mode==='practice'){if(c.ammo===0&&c.gr){c.scoopT=.3;return true}const[x,z]=pracSpot(c.team);if(PR.move){if(!b.ps||b.t<=0){b.t=rnd(.8,1.8);b.ps={x:x+rnd(-4,4),z:z+rnd(-1.5,1.5)}}b.goal=b.ps}else b.goal={x,z};b.phase='go';return true}
   if(mode==='tramp'){if(c.job!=='hill')return false;if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.006){c.scoopT=.3;return true}if(!b.tk||b.t<=0){b.t=rnd(.8,1.8);const a=rnd(0,6.28),r=rnd(0,3.4);b.tk={x:Math.cos(a)*r,z:Math.sin(a)*r}}b.goal=b.tk;b.phase='go';return true}
   if(mode==='koth'){if(c.job!=='hill')return false;if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.006){c.scoopT=.3;return true}b.goal=hillNav(c,b);b.phase='go';return true}
@@ -1735,7 +1747,7 @@ function reset(){
 /* ---------- movement and ragdoll ---------- */
 function pushOut(o,pad){
   for(const t of trees){const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz),m=TR*t.s+pad;if(d<m&&d>.0001){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m}}
-  const oy=o.y||0;for(const w of wallsNear(o.x,o.z)){if(w.stand&&oy>=w.h-.45)continue;if(oy+1.4<(w.y0||0))continue;const dx=o.x-w.x,dz=o.z-w.z,ox=w.hx+pad-Math.abs(dx),oz=w.hz+pad-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)o.x+=Math.sign(dx)*ox;else o.z+=Math.sign(dz)*oz}}
+  const oy=o.y||0;for(const w of wallsNear(o.x,o.z)){if(w.stand&&oy>=w.h-.45||w.pass!==undefined&&w.pass===o.team&&GM&&GM.phase==='fight')continue;if(oy+1.4<(w.y0||0))continue;const dx=o.x-w.x,dz=o.z-w.z,ox=w.hx+pad-Math.abs(dx),oz=w.hz+pad-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)o.x+=Math.sign(dx)*ox;else o.z+=Math.sign(dz)*oz}}
   for(const q of ramps){const dx=o.x-q.x,dz=o.z-q.z,lx=dx*q.r[0]+dz*q.r[1],lz=dx*q.f[0]+dz*q.f[1];if(Math.abs(lx)<q.hw+pad&&lz>q.l0&&lz<q.l1){const h=q.h0+(q.h1-q.h0)*(lz-q.l0)/(q.l1-q.l0);if(oy<h-1.1&&oy<Math.max(q.h0,q.h1)-.45){const sg=Math.sign(lx)||1,m=(q.hw+pad)*sg-lx;o.x+=q.r[0]*m;o.z+=q.r[1]*m}}}
   for(const q of plows){const dx=o.x-q.x,dz=o.z-q.z;if(Math.abs(dx)<2.9+pad&&Math.abs(dz)<1.7+pad&&oy<3.4){const s2=Math.sign(dz)||1;o.z=q.z+s2*(1.7+pad);if(o.vz!==undefined)o.vz+=s2*.6}}
   const e=EDGE[curMap];if(e){o.x=clamp(o.x,-e[0]-1,e[0]+1);o.z=clamp(o.z,-e[1]-1,e[1]+1);return}
@@ -1766,7 +1778,7 @@ function updChar(c){
     setPose(c,c.angel>0||c.angOut>0?.16:1);
   }else if(c.state==='down'){
     ragdoll(c);c.downT-=STEP;
-    if(c.downT<=0&&!GUEST()){if(mode==='street'&&c.lives<=0)callHome(c);else respawn(c)}
+    if(c.downT<=0&&!GUEST()){if(mode==='street'&&c.lives<=0)callHome(c);else if(mode==='siege'&&c.lives<=0)sgHome(c);else respawn(c)}
   }else{
     c.riseT-=STEP;c.crouch=Math.max(0,c.crouch-STEP*3.4);setPose(c,.28);
     if(c.riseT<=0){c.state='up';c.inv=c===player?.8:.4}
@@ -1842,7 +1854,8 @@ function ballistic(from,to,fast,ft=flightT){const d=Math.hypot(to.x-from.x,to.z-
 function blocked2D(ax,az,bx,bz,ay,by){ay=ay||0;by=by||0;
   const dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz||1;
   for(const t of trees){let u=((t.x-ax)*dx+(t.z-az)*dz)/L;u=clamp(u,0,1);if(Math.hypot(ax+dx*u-t.x,az+dz*u-t.z)<TR*t.s+.25)return true}
-  for(const w of walls){for(let u=.05;u<1;u+=.05){const x=ax+dx*u,z=az+dz*u,y=ay+(by-ay)*u+.95;if(Math.abs(x-w.x)<w.hx&&Math.abs(z-w.z)<w.hz&&y<w.h&&y>(w.y0||0))return true}}
+  const x0=Math.min(ax,bx),x1=Math.max(ax,bx),z0=Math.min(az,bz),z1=Math.max(az,bz);
+  for(const w of walls){if(w.x+w.hx<x0||w.x-w.hx>x1||w.z+w.hz<z0||w.z-w.hz>z1)continue;for(let u=.05;u<1;u+=.05){const x=ax+dx*u,z=az+dz*u,y=ay+(by-ay)*u+.95;if(Math.abs(x-w.x)<w.hx&&Math.abs(z-w.z)<w.hz&&y<w.h&&y>(w.y0||0))return true}}
   if(curMap==='alley')for(const o of MOUNDS){if(o.h<.9)continue;for(let u=.1;u<.95;u+=.08){const x=ax+dx*u,z=az+dz*u,y=ay+(by-ay)*u+.95;if(y<moundH(o,x,z))return true}}
   return false;
 }
@@ -1866,9 +1879,9 @@ const FORTW={x:0,z:0,hx:6.3,hz:1.5};
 function wayTo(c,g){for(const f of forts){const[x,z]=fortLocal(f,c.x,c.z);if(Math.abs(x)>9||Math.abs(z)>10)continue;const[u,v]=fortLocal(f,g.x,g.z);
     if((Math.abs(u)<6.3&&Math.abs(v)<1.5)||!seg2box(x,z,u,v,FORTW))continue;const q=fortXZ(f,(x<0?-1:1)*7.8,((Math.abs(x)<7?z:v)<0?-2.6:2.6));return{x:q[0],z:q[1]}}
   const w=WORLDS[curMap].route;return w?w(c,g):g}
-function aiD(){if(mode==='practice')return Object.assign({},DIFF.normal,{cd:PR_RATE[PR.rate],err:PR_AIM[PR.aim],dodge:PR.dodge?.75:0,range:60,fast:0,lead:.6,focus:9});if(mode==='war'){const d=DIFF[diff];return Object.assign({},d,{err:d.err*1.4,wind:.22,range:30,fast:0,lead:.3})}if(mode==='chaos'){const d=DIFF[diff];return Object.assign({},d,{cd:d.cd*.38,wind:d.wind*.6,range:19})}return DIFF[diff]}
+function aiD(c){if(mode==='practice')return Object.assign({},DIFF.normal,{cd:PR_RATE[PR.rate],err:PR_AIM[PR.aim],dodge:PR.dodge?.75:0,range:60,fast:0,lead:.6,focus:9});if(mode==='war'){const d=DIFF[diff];return Object.assign({},d,{err:d.err*1.4,wind:.22,range:30,fast:0,lead:.3})}if(mode==='chaos'){const d=DIFF[diff];return Object.assign({},d,{cd:d.cd*.38,wind:d.wind*.6,range:19})}if(mode==='siege'){const d=DIFF[diff];return Object.assign({},d,{cd:d.cd*(SGCD+c.team*{easy:2,normal:.5,hard:-.5}[diff]),err:d.err*SGERR,fast:0,range:22})}return DIFF[diff]}
 function aiThink(c){
-  const D=aiD(),b=c.brain;c.mx=c.mz=0;c.faceTo=null;if(mode==='war'){warThink(c,D,b);return}
+  const D=aiD(c),b=c.brain;c.mx=c.mz=0;c.faceTo=null;if(mode==='war'){warThink(c,D,b);return}
   if(c.leaving||c.away){if(mode==='street'&&c.state==='up')leaveStep(c);return}
   if(c.state!=='up'||state!=='play')return;
   b.t-=STEP;b.cd-=STEP;b.tt-=STEP;b.pt=(b.pt||0)-STEP;
@@ -1905,9 +1918,9 @@ function aiThink(c){
       if(Math.hypot(cx,cz)<1.1&&Math.random()<D.dodge){const rr=Math.random();if(rr<.35&&c.gr)c.duckT=.6;else if(rr<.55&&c.gr)c.vy=8;else if(c.gh<.3){const s=Math.random()<.5?2.5:-2.5,n=Math.sqrt(vv);b.goal={x:c.x-ball.v.z/n*s,z:c.z+ball.v.x/n*s};b.t=.6;b.dodgeT=.5}}}}
   if(c.pkGo&&c.pkGo.alive&&!c.flag)b.goal={x:c.pkGo.x,z:c.pkGo.z};else if(c.ammo===0&&f&&f.stack&&c.role!=='def'&&!c.flag&&Math.hypot(f.stack[0]-c.x,f.stack[1]-c.z)<14)b.goal={x:f.stack[0],z:f.stack[1]};
   b.dodgeT=(b.dodgeT||0)-STEP;b.detT=(b.detT||0)-STEP;if(b.detT>0&&b.det)b.goal=b.det;
-  const to=b.goal&&c.gh<.5&&!(b.detT>0)&&c.role!=='def'?wayTo(c,b.goal):b.goal;
+  const to=b.goal&&(c.gh<.5||mode==='siege')&&!(b.detT>0)&&c.role!=='def'?wayTo(c,b.goal):b.goal;
   if(to){const gx=to.x-c.x,gz=to.z-c.z,gd=Math.hypot(gx,gz);if(gd>.5){c.mx=gx/gd;c.mz=gz/gd}else if(c.role!=='def'&&!b.cover)b.t=0}
-  if(c.gh<.3){let sx=0,sz=0;for(const o of chars){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z,d=Math.hypot(ox,oz);if(d<4&&d>.01){const w=(4-d)/4*(o.team===c.team?1.2:.6);sx+=ox/d*w;sz+=oz/d*w}}
+  if(c.gh<.3){let sx=0,sz=0;for(const o of chars){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z,d=Math.hypot(ox,oz);if(d<4&&d>.01&&(mode!=='siege'||Math.abs(o.y-c.y)<1.5)){const w=(4-d)/4*(o.team===c.team?1.2:.6);sx+=ox/d*w;sz+=oz/d*w}}
    if(sx||sz){c.mx+=sx;c.mz+=sz;const l=Math.hypot(c.mx,c.mz);if(l>1){c.mx/=l;c.mz/=l}}}
   if(p&&dist<D.range+6&&Math.hypot(c.mx,c.mz)<.1)c.faceTo=Math.atan2(dx,dz);
   const range=D.range+(c.gh>FH-.3?6:0),hiding=c.role!=='def'&&b.phase==='hide'&&b.cover;
@@ -1916,7 +1929,7 @@ function aiThink(c){
   if(p&&b.cd<=0&&c.ammo>0&&los&&!hiding&&dist<range&&p.inv<=0){c.wind=D.wind;b.cd=(b.phase==='peek'?.45:D.cd)*rnd(.7,1.3);b.shots=(b.shots||0)+1}
 }
 function aiThrow(c,p){
-  const D=aiD();
+  const D=aiD(c);
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?1:.8)*(c.flag?2.4:1);
   const to=new V(p.x+p.vx*t*D.lead+rnd(-1,1)*err,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*D.lead+rnd(-1,1)*err);
   throwBall(c,ballistic(from,to,fast),fast);
@@ -1974,11 +1987,12 @@ function onHit(c,ball,where){
     if(ball.plow){if(c===player)floatText(P[0].clone().add(new V(0,1.3,0)),'Whoosh! Back to start!','#2f6fd0');c.state='down';c.wind=0;c.scoopT=0;c.downT=.8;if(c.flag)dropFlag(c);
       const bv=ball.v.clone();for(let i=0;i<11;i++){Q[i].addScaledVector(bv,-STEP*.35);Q[i].y-=.06}splat(ball.p,20,ball.v);return}
     if(mode==='street'&&state==='play'){c.lives--;scoreTeam(c.team,-1);if(c===player)floatText(P[0].clone().add(new V(0,1.8,0)),c.lives>0?(c.lives===1?'1 life left!':c.lives+' lives left!'):'Uh oh, Mom\'s calling!','#2f6fd0')}
+    if(mode==='siege')sgHurt(c);
     const th=ball.owner;th.streak=(th.streak||0)+1;const mult=th.streak>=2?th.streak+1:1,base=where==='head'?2:1,pts=base*mult*(ball.gold?3:1);c.idle=0;c.angel=0;
     if(state==='play'&&(mode==='fight'||mode==='chaos')){teamScore[th.team]+=pts;th.score+=pts;updScore(th.team)}
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(mode==='chaos'&&th.team>=0){c.hits=(c.hits||0)+1;c.lastHitBy=th.team;if(c.hits>=MOM_HITS&&!c.mom)momFor(c)}
-    if(th===player){score[0]++;if(mode==='fight'||mode==='chaos')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war')myPts++;
+    if(th===player){score[0]++;if(mode==='fight'||mode==='chaos')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war'||mode==='siege')myPts++;
       const msg=GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
       floatText(P[0].clone().add(new V(0,1.6,0)),msg,'#c8402f');confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
@@ -2002,7 +2016,7 @@ function updBalls(){
       if(y<CAN0+.5&&d<TR*t.s+.14){b.dead=1;b.owner.streak=0;treeHit(t,b,false);break}
       if(y>=CAN0&&y<CAN1&&d<CANR*t.s*(CAN1-y)/(CAN1-CAN0)){b.dead=1;b.owner.streak=0;treeHit(t,b,true);break}}
     if(b.dead||GM&&GM.foes&&GAMES[mode].hit(b))continue;
-    for(const w of wallsNear(b.p.x,b.p.z))if(Math.abs(b.p.x-w.x)<w.hx+.14&&Math.abs(b.p.z-w.z)<w.hz+.14&&b.p.y<w.h&&b.p.y>(w.y0||0)-.14){b.dead=1;b.owner.streak=0;splat(b.p,12,b.v);const v=vol(b.p);if(v>.15)sfx.splat(v);break}
+    for(const w of wallsNear(b.p.x,b.p.z))if(Math.abs(b.p.x-w.x)<w.hx+.14&&Math.abs(b.p.z-w.z)<w.hz+.14&&b.p.y<w.h&&b.p.y>(w.y0||0)-.14){b.dead=1;b.owner.streak=0;if(w.part)sgChip(w.part,b);splat(b.p,12,b.v);const v=vol(b.p);if(v>.15)sfx.splat(v);break}
     if(b.dead)continue;
     if(!b.plow)for(const q of plows)if(Math.abs(b.p.x-q.x)<2.6&&Math.abs(b.p.z-q.z)<1.3&&b.p.y<3.4){b.dead=1;b.owner.streak=0;splat(b.p,10,b.v);break}
     if(b.dead)continue;
@@ -2019,7 +2033,7 @@ function updBalls(){
 const stick=$('stick'),knob=$('knob');
 const joy={id:null,sx:0,sy:0,dx:0,dy:0},look={id:null,lx:0,ly:0};
 const keys={};
-addEventListener('keydown',e=>{if(state==='play'&&!stage&&/^(Space|Enter|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'&&!$('opts').hidden){tuneOn(false);return}if(state!=='play')return;if(e.code==='Space')jumpBtn();if(e.code==='KeyC')doDuck();if(e.code==='KeyE')doScoop();if(e.code==='KeyY'&&!$('knock').hidden)$('knock').click();if(e.code==='KeyG'&&mode==='practice'&&!stage)pracShow(true);if((e.code==='KeyP'||e.code==='Escape')&&!stage)$('pause').click();if(e.code==='KeyF'||e.code==='Enter')throwDown()});
+addEventListener('keydown',e=>{if(state==='play'&&!stage&&/^(Space|Enter|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'&&!$('opts').hidden){tuneOn(false);return}if(state!=='play')return;if(e.code==='Space')jumpBtn();if(e.code==='KeyC')doDuck();if(e.code==='KeyE')doScoop();if(e.code==='KeyB')sgBuild();if(e.code==='KeyY'&&!$('knock').hidden)$('knock').click();if(e.code==='KeyG'&&mode==='practice'&&!stage)pracShow(true);if((e.code==='KeyP'||e.code==='Escape')&&!stage)$('pause').click();if(e.code==='KeyF'||e.code==='Enter')throwDown()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF'||e.code==='Enter')throwUp()});
 function stickAt(x,y){const r=stick.offsetWidth/2;stick.style.left=(x-r)+'px';stick.style.top=(y-r)+'px';stick.style.right='auto';stick.style.bottom='auto';stick.style.opacity='1'}
 function stickHome(){stick.style.left='';stick.style.top='';stick.style.right='';stick.style.bottom='';stick.style.opacity='.6';knob.style.transform='';placeEl('stick')}
@@ -2192,7 +2206,7 @@ function updTip(){
 }
 const pv=new V();
 // floating words stay on screen and slide up or down until they clear each other, the score, the buttons, and your own gnome
-const WORD_CLEAR=['score','perk','banner','obj','pause','goal','ready','tray','emo','emoTray','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
+const WORD_CLEAR=['score','perk','banner','obj','pause','goal','ready','tray','emo','emoTray','swap','bBuild','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
 function updFloat(){
   if(!fts.length)return;
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
@@ -2249,7 +2263,7 @@ function update(){
     if(mode==='chaos')chaosStep();
     if(mode==='war')warStep();
     tiltStep();
-    if(player.state==='up'&&!player.leaving)playerInput();else if(player.leaving&&mode==='street'){player.mx=player.mz=0;leaveStep(player)}else{player.mx=player.mz=0}
+    if(player.state==='up'&&!player.leaving)playerInput();else if(player.leaving&&(mode==='street'||mode==='siege')){player.mx=player.mz=0;leaveStep(player)}else{player.mx=player.mz=0}
     {const P=GAMES[mode];for(const c of npcs)P?P.think(c):aiThink(c)}
     if(chars.some(c=>c.gone)){for(const c of chars)if(c.gone)writeKid(c.kid,true);chars=chars.filter(c=>!c.gone);npcs=npcs.filter(c=>!c.gone)}
     for(const c of chars)updChar(c);
@@ -2366,9 +2380,9 @@ function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;el
 function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick({mode:b.dataset.g})){setMap(modeMap());reset()}});
 // King of the Hill offers the layouts with a hill, the other games offer the rest
-function pickUI(){const p=picked(),g=p.mode,k=g==='koth';for(const x of $('modes').children)x.classList.toggle('on',x.dataset.g===g);
+function pickUI(){const p=picked(),g=p.mode,k=g==='koth';for(const x of $('modes').children)x.classList.toggle('on',x.dataset.g===(g==='siege'?'war':g));
   $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
-  $('maps').hidden=g==='tramp'||g==='street'||g==='practice'||g==='chaos'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war';campUI();
+  $('maps').hidden=g==='tramp'||g==='street'||g==='practice'||g==='chaos'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
   for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff)}
 function modeMap(){return GAMES[mode]?GAMES[mode].map:mode==='tramp'?'yard':mode==='koth'?selHill:mode==='street'?'alley':mode==='practice'?'field':mode==='chaos'?'chaos':mode==='war'?'trench':selMap}
@@ -2379,7 +2393,7 @@ $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick(picked().mode==='koth'?{selHill:b.dataset.m}:{selMap:b.dataset.m})){setMap(b.dataset.m);reset()}});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({diff:b.dataset.d})});
-function start(){au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='chaos')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+function start(){au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='chaos'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('menu').hidden=true;pickShow()});$('pickBack').addEventListener('click',()=>{PICK=null;$('pick').hidden=true;$('menu').hidden=false});
 // full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
@@ -2876,6 +2890,195 @@ function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=c
   else if(Q.phase==='judge'){D=Math.max(4/hv,5/(hv*a))*1.15;tx=Q.told?Q.wx:clamp(Q.momX||-10,-10,10);ty=2.1;tz=-1;ang=1.28}
   else{D=clamp(zv.dist,14,34)+Q.r*3;tx=Q.x*.8;ty=1;tz=Q.z*.85-.8;ang=.85+.15*OPT.angle/100}
   if(!Q.look){BFO.set(tx,ty,tz);Q.D=D;Q.an=ang}Q.look=Q.phase;BFO.x+=(tx-BFO.x)*k;BFO.y+=(ty-BFO.y)*k;BFO.z+=(tz-BFO.z)*k;Q.D+=(D-Q.D)*k;Q.an+=(ang-Q.an)*k;zv.dist=Q.D;camTarget.copy(BFO);aimSpot.copy(BFO);return Q.an}
+/* ---------- Castle siege: another kind of story. 20 against 20, a snow castle at each end of a valley, and two lives each ----------
+   First everybody builds, then the gates open. A gate only lets its own team through, so the way into the other castle is a stairway.
+   Win by holding the ring at their flag, or by sending all of them home for cocoa.
+   T is a team number here, so three.js goes by its full name. "l" is how far something stands in front of a castle's wall: below 0 is inside, above 0 is out in the valley. */
+const SGZ=40,SGH=3.4,SGB=.85,SGR=4.2,SGFLAG=-15,SGGAPS=Array.from({length:13},(_,i)=>(i-6)*3),SGBUILD=45,SGTIME=420,SGBAG=[20,12];const SGCD=7,SGERR=3;
+const sgL=(T,z)=>T?SGZ-z:z+SGZ,sgZ=(T,l)=>T?SGZ-l:l-SGZ;
+LAYOUTS.siege=({sbox,ramp,mesh,crate,bush,present})=>{const hide=[],doors=[],keep=[];
+  for(const s of[1,-1]){sbox(s*25,0,2,134,2.2,'#e6effb',{stand:false});sbox(0,s*65.2,52,2,2.6,'#e6effb',{stand:false})}
+  for(const T of[0,1]){const F=T?-1:1,z=sgZ(T,0),ICE=T?'#c3daf7':'#f4dcd6',LINE=T?'#9cc0ea':'#e0b3aa',TOP=T?'#eef6ff':'#fff5f2',col=TEAMS[T].col;
+    // the front wall: two long halves with the gate between them, and a walkway on top
+    for(const s of[1,-1]){const L=[];for(const y of[.85,1.7,2.55])L.push([box(18.06,.07,3.06,0,y,0),LINE]);for(let i=0;i<16;i++)L.push([box(.07,.8,3.06,-8.4+i*1.12,(i%4)*.85+.42,0),LINE]);
+      for(const x of[-5,5])L.push([box(1.5,1.7,.08,x,1.9,F*1.54),col],[box(.42,.42,.1,x,1.95,F*1.57),'#ffffff']);
+      sbox(s*11.1,z,18.2,3,SGH,ICE,{extra:L})}
+    sbox(0,z,4,3,SGH,ICE,{y0:2.4});
+    for(let i=0;i<14;i++)sbox((i-6.5)*3,z+F*1.15,1.3,.6,SGH+1.7,TOP,{y0:SGH,stand:false});
+    for(const s of[1,-1])ramp(s*9,z,[0,F],1.4,-9.5,-1.3,0,SGH,T?'#dfeaf8':'#f7e6e1',T?'#b7d0ee':'#e8c3bb');
+    // round corner towers with pointed roofs
+    for(const s of[1,-1]){const m=mesh([[new THREE.CylinderGeometry(2,2.2,6,14).translate(0,3,0),ICE],[new THREE.TorusGeometry(2.12,.09,6,18).rotateX(Math.PI/2).translate(0,2.2,0),LINE],[new THREE.CylinderGeometry(2.35,2.1,.7,14).translate(0,6.1,0),TOP],[new THREE.ConeGeometry(2.5,3,14).translate(0,7.9,0),col],[new THREE.ConeGeometry(1.35,1.65,14).translate(0,8.62,0),'#ffffff'],[box(.7,1.1,.1,0,4.2,F*2.06),'#5a4a5e'],[ball(.2,0,9.5,0),'#ffd23f']],s*22.3,z);
+      m.userData.dyn=true;hide.push({m,x:s*22.3,z,hx:2.3,hz:2.3,h:9});walls.push({x:s*22.3,z,hx:2,hz:2,h:6,y0:0,stand:false})}
+    // the gate rolls up for its own team
+    const D=[[box(4,2.4,.3,0,-1.2,0),'#a86f45']];for(let i=0;i<5;i++)D.push([box(.09,2.4,.36,-1.6+i*.8,-1.2,0),'#7a4b2a']);D.push([box(4,.22,.4,0,-.5,0),col],[box(4,.22,.4,0,-1.8,0),col],[box(.8,.8,.42,0,-1.15,0),'#ffffff']);
+    const door=mesh(D,0,z);door.position.y=2.4;door.userData.dyn=true;doors.push(door);walls.push({x:0,z,hx:2,hz:1.5,h:2.4,y0:0,stand:false,pass:T});
+    // the yard: a flag to guard, and cozy things around it
+    const g=new THREE.Group();g.position.set(0,0,sgZ(T,SGFLAG));g.userData.dyn=true;scene.add(g);
+    const pole=new THREE.Mesh(merge([[new THREE.CylinderGeometry(.1,.13,5,8).translate(0,2.5,0),'#ffffff'],[ball(.2,0,5.1,0),'#ffd23f'],[new THREE.CylinderGeometry(.6,.75,.35,12).translate(0,.17,0),'#ffffff']]),vmat);pole.castShadow=true;
+    const flag=new THREE.Mesh(cloth(1.9,1.1).translate(.05,0,0),flagMat({color:col}));flag.position.y=4.3;flag.castShadow=true;
+    const ringM=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,depthWrite:false}),ring=new THREE.Mesh(new THREE.RingGeometry(SGR-.35,SGR,44).rotateX(-Math.PI/2),ringM);ring.position.y=.06;
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,34,12,1,true).translate(0,17,0),new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,fog:false}));beam.visible=T===1;
+    g.add(pole,flag,ring,beam);keep.push({flag,ringM,ring,beam});
+    for(const s of[1,-1]){crate(s*17,sgZ(T,-13),1.5,1.25);crate(s*18.6,sgZ(T,-13),1.3,1);present(s*19,sgZ(T,-19),1.4,col);bush(s*21,sgZ(T,-9),.8);lantern(s*6.5,sgZ(T,-20));snowman(s*13,sgZ(T,-21),T?Math.PI:0)}}
+  // the valley: the same on both sides, turned around, so nobody has it easier
+  mesh([[new THREE.PlaneGeometry(48,4.6).rotateX(-Math.PI/2).translate(0,.03,0),'#bfe0f5'],[new THREE.PlaneGeometry(48,.4).rotateX(-Math.PI/2).translate(0,.035,2.5),'#e4f1fb'],[new THREE.PlaneGeometry(48,.4).rotateX(-Math.PI/2).translate(0,.035,-2.5),'#e4f1fb']],0,0,0,{noInk:true});
+  const low=(x,z,w,d)=>sbox(x,z,w,d,1.3,'#f1f6fe'),rock=(x,z,s)=>{mesh([[new THREE.DodecahedronGeometry(1.35*s,0).translate(0,.75*s,0),'#9a96a8'],[new THREE.SphereGeometry(1.1*s,10,6,0,6.283,0,1.57).scale(1,.45,1).translate(0,1.65*s,0),'#ffffff']],x,z,x);walls.push({x,z,hx:1.1*s,hz:1.1*s,h:1.7*s,y0:0,stand:true})};
+  for(const s of[1,-1]){low(s*4.5,s*9,3.6,1.3);low(-s*13,s*7,3.6,1.3);low(s*12.5,s*13,1.3,3.6);low(-s*5,s*17.5,3.6,1.3);low(s*17.5,s*22,3.4,1.3);low(-s*15.5,s*24,1.3,3.4);
+    rock(s*19.5,s*4,1);rock(-s*20,s*14.5,1.1);rock(s*3.5,s*24.5,.9);addTree(s*9.5,s*20.5,.55,true);addTree(-s*10.5,s*28,.5,true);addTree(-s*19.5,s*1.5,.5,true);bush(s*21.5,s*29,.9);bush(-s*2,s*4.8,.7)}
+  return{own:true,side:29,hide,doors,keep,route:sgRoute,spawns:[0,1,0,1].map(T=>[0,sgZ(T,-18)])}};
+LAYOUTS.siege.hill=(x,z)=>{const d=Math.max(Math.abs(x)-27,Math.abs(z)-69);return d>0?Math.min(26,d*.6)+Math.sin(x*.12)*Math.cos(z*.1)*Math.min(1.2,d*.1):0};
+
+const SGNAMES=['Juniper','Biscuit','Pip','Nutmeg','Clover','Waffles','Tinsel','Maple','Button','Figgy','Sprout','Noodle','Pepper','Mitzi','Bramble','Toffee','Dumpling','Hazel','Pickle','Marzipan','Frostina','Blizz','Icicle','Drift','Sleet','Boreas','Powder','Glacier','Chilly','Snowden','Wisp','Flurry','Nippy','Shiver','Crystal','Yeti','Slush','Tundra','Polar','Misty'];
+let sgBrick=null;
+function sgNew(demo){const S=partyNew({demo,phase:demo?'fight':'build',t:demo?SGTIME:SGBUILD,parts:[],stairs:[{},{}],slots:[{},{}],heap:new Map(),v:[0,0],left:[0,0],intr:[[],[]],plan:[0,0],bag:demo?9:SGBAG[0],bagT:0,tick:0,warn:0,pick:null,out:[0,0],main:player});
+  if(!sgBrick)sgBrick=merge([[new THREE.BoxGeometry(1,1,1).translate(0,.5,0),'#eaf2fc'],[new THREE.BoxGeometry(1.03,.14,1.05).translate(0,.95,0),'#ffffff']]);
+  S.im=new THREE.InstancedMesh(sgBrick,vmat,420);S.ink=new THREE.InstancedMesh(sgBrick,outM,420);S.im.castShadow=S.im.receiveShadow=true;S.ink.instanceMatrix=S.im.instanceMatrix;for(const m of[S.im,S.ink]){m.count=0;m.frustumCulled=false}
+  S.ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshBasicMaterial({color:'#2f9bff',transparent:true,opacity:.3,depthWrite:false}));S.ghost.visible=false;S.g.add(S.im,S.ink,S.ghost);
+  // everything built is a real wall: put it away when the game ends or How to play opens, and back when you return
+  S.off=()=>{for(const p of S.parts)sgWalls(p,false);wallGrid()};S.on=()=>{for(const p of S.parts)sgWalls(p,true);wallGrid()};
+  for(const T of[0,1])S.plan[T]=sgPick(T);sgKeep();return S}
+/* what can be built. A part has columns, and blocks go onto them in a fixed order:
+   gap = a gap between the stones on top of a castle wall, 2 blocks. heap = a wall anywhere on the snow, 3 blocks.
+   stairs = three steps up to a gap in the other castle's wall, 6 blocks. T is the team it belongs to */
+function sgPart(kind,T,cols,ord,y0,x,z,k){const p={kind,T,cols,ord,y0,x,z,k,n:0,hp:2,pop:0,ws:cols.map(c=>({x:c.x,z:c.z,hx:c.hx,hz:c.hz,h:0,y0,stand:true}))};for(const w of p.ws)w.part=p;GM.parts.push(p);return p}
+function sgGap(T,k){return GM.slots[T][k]||(GM.slots[T][k]=sgPart('gap',T,[{x:SGGAPS[k],z:sgZ(T,1.15),hx:.85,hz:.3}],[0,0],SGH,SGGAPS[k],sgZ(T,1.15),k))}
+function sgStairs(C,k){const x=SGGAPS[k];return GM.stairs[C][k]||(GM.stairs[C][k]=sgPart('stairs',1-C,[5.75,4.05,2.35].map(l=>({x,z:sgZ(C,l),hx:1.1,hz:.85})),[0,1,1,2,2,2],0,x,sgZ(C,4.05),k))}
+function sgHeap(T,x,z){const id=x+','+z,H=GM.heap;if(!H.has(id))H.set(id,sgPart('heap',T,[{x,z,hx:.98,hz:.98}],[0,0,0],0,x,z));return H.get(id)}
+const sgTall=(p,c)=>{let n=0;for(let i=0;i<p.n;i++)if(p.ord[i]===c)n++;return n},sgFull=p=>p.n>=p.ord.length;
+function sgWalls(p,on){p.ws.forEach((w,c)=>{const i=walls.indexOf(w);if(i>=0)walls.splice(i,1);w.h=p.y0+sgTall(p,c)*SGB;if(on&&w.h>p.y0)walls.push(w)});
+  if(p.kind==='heap'){const i=COVERS.indexOf(p.cv);if(i>=0)COVERS.splice(i,1);if(on&&p.n>1)COVERS.push(p.cv=p.cv||{x:p.x,z:p.z,r:.98})}}
+function sgAdd(p,me){if(sgFull(p))return false;p.n++;p.hp=2;p.pop=1;sgWalls(p,true);wallGrid();const c=p.ord[p.n-1],w=p.ws[c],at=new V(w.x,w.h,w.z),v=me?1:vol(at);poof(at,1.4);if(me||v>.35){sfx.scoop();tone(260+p.n*60,420+p.n*70,.1,.08*v,'sine')}
+  if(p.kind==='stairs'&&sgFull(p)){confetti(at,18);if(p.T===0){say(me?'Your stairway is ready! Hop on up!':'Our stairway is ready! Hop on up!','#c8402f');tone(523,1046,.3,.1,'triangle')}else say('They built a stairway to our castle! Knock it down!','#2f6fd0')}
+  return true}
+// an enemy snowball chips the top block. Two hits, or one full-power throw, and it is gone
+function sgChip(p,b){if(!GM||!GM.parts||b.owner.team===p.T||p.n<1)return;p.hp-=b.pw>=1?2:1;p.shake=1;if(p.hp>0)return;
+  const w=p.ws[p.ord[p.n-1]],at=new V(w.x,w.h-.4,w.z);p.n--;p.hp=2;sgWalls(p,true);wallGrid();burst(at,1.8);splat(at,16,null,1.3,1.6);const v=vol(at);if(v>.15)sfx.splat(v);if(b.owner===player)floatText(new V(w.x,w.h+1.2,w.z),p.kind==='stairs'?'Stairs down!':'Crumble!','#c8402f')}
+const sgM=new THREE.Object3D(),sgCol=['#ffe9e4','#e2efff'].map(c=>new THREE.Color(c));
+function sgDraw(){const S=GM;let n=0;for(const p of S.parts){p.pop=Math.max(0,p.pop-STEP*5);p.shake=Math.max(0,(p.shake||0)-STEP*4);const seen=[0,0,0];for(let i=0;i<p.n&&n<420;i++){const c=p.ord[i],w=p.ws[c],top=i===p.n-1,j=top?p.shake*.07:0;
+      sgM.position.set(w.x+rnd(-j,j),p.y0+seen[c]++*SGB,w.z+rnd(-j,j));sgM.scale.set(w.hx*2,SGB*(top?1-.35*p.pop-(p.hp<2?.14:0):1),w.hz*2);sgM.updateMatrix();S.im.setMatrixAt(n,sgM.matrix);S.im.setColorAt(n++,sgCol[p.T])}}
+  S.im.count=S.ink.count=n;S.im.instanceMatrix.needsUpdate=true;if(S.im.instanceColor)S.im.instanceColor.needsUpdate=true}
+/* the Build button knows what you need: gap blocks up on your own wall, stairs at the other castle, a snow wall anywhere else */
+function sgSpot(){const S=GM,T=player.team,E=1-T,F=[Math.sin(camYaw),Math.cos(camYaw)],l=sgL(E,player.z),own=sgL(T,player.z),k=x=>clamp(Math.round(x/3)+6,0,12);
+  if(player.gh>SGH-.3&&Math.abs(own)<1.8){// the closest gap that still has room
+    const X=player.x+F[0]*1.2,far=j=>Math.abs(SGGAPS[j]-X)+(S.slots[T][j]&&sgFull(S.slots[T][j])?3:0),i=SGGAPS.reduce((a,_,j)=>far(j)<far(a)?j:a,0),p=S.slots[T][i];return{kind:'gap',ok:!p||!sgFull(p),full:true,x:SGGAPS[i],z:sgZ(T,1.15),y:SGH+(p?p.n:0)*SGB,sx:1.7,sz:.6,put:()=>sgGap(T,i)}}
+  if(l>1.5&&l<11.5&&F[1]*(E?1:-1)>.25){let i=k(player.x+F[0]*2.5),b=99;if(i===6)i=player.x+F[0]*2.5<0?5:7; // never in front of the gate
+    for(const q in S.stairs[E]){const p=S.stairs[E][q],d=Math.abs(p.x-player.x);if(p.n&&!sgFull(p)&&d<4.2&&d<b){b=d;i=+q}}
+    const p=S.stairs[E][i],n=p?p.n:0,c=[0,1,1,2,2,2][Math.min(n,5)];return{kind:'stairs',n,ok:n<6,full:true,x:SGGAPS[i],z:sgZ(E,[5.75,4.05,2.35][c]),y:p?sgTall(p,c)*SGB:0,sx:2.2,sz:1.7,put:()=>sgStairs(E,i)}}
+  const x=zGrid(player.x+F[0]*2.3),z=zGrid(player.z+F[1]*2.3),p=S.heap.get(x+','+z),has=p&&p.n;
+  const free=has||!walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+.8&&Math.abs(z-w.z)<w.hz+.8)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+1.2)&&!ramps.some(q=>Math.abs(x-q.x)<q.hw+1&&Math.abs(z-q.z)<11)&&[0,1].every(C=>{const q=sgL(C,z);return!(Math.abs(q)<2.6||Math.abs(x)<3&&Math.abs(q)<8||Math.hypot(x,q-SGFLAG)<SGR+1)})&&Math.abs(x)<23&&Math.abs(z)<63;
+  return{kind:'heap',ok:player.gh<.3&&free&&!(has&&(sgFull(p)||p.T!==T)),full:has&&sgFull(p),x,z,y:has?p.n*SGB:0,sx:1.96,sz:1.96,put:()=>{const q=sgHeap(T,x,z);if(!q.n)q.T=T;return q}}}
+function sgBuild(){const S=GM;if(!S||mode!=='siege'||state!=='play'||player.state!=='up'||player.leaving||S.pick&&S.pick.lost)return;const q=sgSpot();
+  if(!q.ok||S.bag<1){tone(220,160,.12,.08,'square');if(!S.no||playTime-S.no>1.2){S.no=playTime;floatText(player.pts[0].clone().add(new V(0,1.1,0)),S.bag<1?'Out of blocks! More in a moment':q.full?q.kind==='stairs'?'All done! Hop up!':'As high as it goes!':'No room there!','#2f6fd0')}return}
+  S.bag--;S.built=(S.built||0)+1;const p=q.put();sgAdd(p,true);if(q.kind==='stairs'&&!sgFull(p))floatText(new V(q.x,q.y+2,q.z),p.n+' of 6','#c8402f')}
+const bBuild=$('bBuild');btn('bBuild',sgBuild);
+function sgLabel(q){const s=q.kind==='stairs',t=s+'|'+GM.bag;if(sgLabel.t!==t){sgLabel.t=t;bBuild.firstChild.textContent=s?'🪜':'🧱';bBuild.childNodes[1].data=s?'Stairs':'Wall';bBuild.querySelector('em').textContent=GM.bag}bBuild.classList.toggle('off',GM.bag<1||!q.ok)}
+
+/* finding the way: castle yards, wall tops, and the valley. Your own gate is open to you, the other castle takes a stairway */
+function sgAt(x,z,y,top){for(const T of[0,1]){const l=sgL(T,z);if(l<-1.5)return[T,'yard',l];if(l<1.7&&(top||y>2.4))return[T,'top',l];if(l<=0)return[T,'yard',l]}return[-1,'valley',0]}
+function sgClimb(C,x){let best=null,bd=1e9;for(const k in GM.stairs[C]){const p=GM.stairs[C][k],g=GM.slots[C][k];if(!sgFull(p)||g&&g.n>1)continue;const d=Math.abs(p.x-x);if(d<bd){bd=d;best=p}}return best}
+function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>.3?c.gh:c.y),[B,b]=sgAt(g.x,g.z,0,g.top),s=c.x<0?-1:1,ax=Math.abs(c.x),at=(T,x,q)=>({x,z:sgZ(T,q)});
+  if(a==='yard'){const beside=ax>7&&l>-10.4,ramp=Math.abs(ax-9)<1.5&&l>-11.8;
+    if(A===B&&b==='yard')return beside&&Math.abs(g.x-c.x)>1?at(A,c.x,-11.5):g;
+    if(A===B||A!==c.team)return ramp?at(A,s*9,0):beside?at(A,c.x,-12):ax>7||l<-10.4?at(A,s*9,-11.4):at(A,s*5.5,-12); // up a ramp
+    return beside?at(A,c.x,-11.5):ax>7?at(A,s*5,-11.5):ax>1.3?at(A,0,l<-7?-6:Math.min(l,-3)):at(A,0,5)}
+  if(a==='top'){if(A===B&&b==='top')return at(A,g.x,.1);if(A===B||A===c.team)return at(A,c.x,-4);
+    let k=6,bd=1e9;SGGAPS.forEach((x,i)=>{const p=GM.slots[A][i],d=Math.abs(x-c.x);if(!(p&&p.n>1)&&d<bd){bd=d;k=i}});return bd>.4?at(A,SGGAPS[k],0):at(A,SGGAPS[k],5)}
+  if(B<0){for(const T of[0,1]){const q=sgL(T,c.z);if(ax<2.4&&q<4&&q>0&&T===c.team)return at(T,0,7)}return g}
+  const q=sgL(B,c.z);if(B===c.team)return ax<1.3&&q<7?at(B,0,-4):at(B,0,6);
+  const p=sgClimb(B,c.x);if(!p)return at(B,clamp(g.x,-20,20),11);
+  return Math.abs(c.x-p.x)<.75&&q<8.6?at(B,p.x,0):q<7.4&&Math.abs(c.x-p.x)>.75?at(B,c.x+Math.sign(c.x-p.x||1)*.2,8.2):at(B,p.x,7.9)}
+
+/* the other gnomes: some guard the wall, some stay with the flag, some build, and the rest fight in the valley and climb the stairs */
+const SGJOBS=['def','bld','def','raid','bld','grd','atk','def','raid','bld','atk','def','raid','atk','grd','def','raid','atk','raid','atk'],SGPOST=[-6,6,-15,15,-3];
+function sgSetup(){const n=[0,0],posts=[0,0];sgNew();
+  for(const c of chars){const T=c.team,i=n[T]++;c.lives=2;c.role='atk';c.name=c===player?'My gnome':SGNAMES[T*20+i];c.sj=c===player?'you':SGJOBS[i%20];if(c.sj==='def')c.post=SGPOST[posts[T]++%5];c.lane=rnd(-18,18);c.muster={x:(i%2?1:-1)*(1.6+(i>>1)%4*1.5),z:sgZ(T,-7-((i>>3)*2))};
+    c.x=c===player?5.4:(i%5-2)*3.1+(i%2?.6:0);c.z=sgZ(T,c===player?-13.2:-20.5+(i>>2)*.7);c.y=c.gh=0;c.a=T?Math.PI:0;c.brain.bt=rnd(.5,2);setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k])}
+  camYaw=0;sgCount()}
+function sgCount(){const S=GM;S.quiet=0;S.left=[0,0];for(const c of chars)if(!c.leaving&&!c.gone)S.left[c.team]+=Math.max(0,c.lives)}
+// a good spot for the next stairway: not too close to the corners, and where the fewest gaps are filled
+function sgPick(T){const S=GM,C=1-T;let best=2,bs=1e9;for(const k of[1,2,3,4,8,9,10,11]){const p=S.stairs[C][k],g=S.slots[C][k],s=(p&&sgFull(p)?50:0)-(p?p.n*2:0)+(g?g.n*4:0)+Math.random()*3;if(s<bs){bs=s;best=k}}return best}
+function sgJob(c,b){const S=GM,T=c.team,E=1-T;
+  if(S.phase==='build'){const L=SGGAPS.map((x,k)=>k).filter(k=>(k+T)%2===0&&!(S.slots[T][k]&&S.slots[T][k].n)&&!npcs.some(o=>o!==c&&o.team===T&&o.brain.jb&&o.brain.jb.kind==='gap'&&o.brain.jb.k===k));return L.length?sgGap(T,L[Math.random()*L.length|0]):null}
+  if([...S.heap.values()].filter(p=>p.T===T&&p.n>1).length<4&&Math.random()<.35)for(let i=0;i<12;i++){const x=zGrid(rnd(-19,19)),z=zGrid(sgZ(T,rnd(16,34)));if(S.heap.has(x+','+z)||walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+1.6&&Math.abs(z-w.z)<w.hz+1.6)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<2.4))continue;return sgHeap(T,x,z)}
+  const now=S.stairs[E][S.plan[T]];if(now&&sgFull(now)&&Object.values(S.stairs[E]).filter(sgFull).length<2)S.plan[T]=sgPick(T);return sgStairs(E,S.plan[T])}
+function sgWork(c,b){const S=GM,T=c.team;if(b.jb&&(sgFull(b.jb)||b.jb.kind==='gap'&&(b.jb.n||S.phase!=='build')||b.jb.kind==='heap'&&b.jb.n>1))b.jb=null;
+  if(!b.jb){b.jb=sgJob(c,b);if(b.jb&&sgFull(b.jb))b.jb=null;if(!b.jb)return false}
+  const p=b.jb,E=1-T,to=p.kind==='gap'?{x:p.x,z:sgZ(T,0),top:true}:p.kind==='heap'?{x:p.x,z:p.z+(T?2:-2)}:{x:p.x+(c.id%2?2:-2),z:sgZ(E,5+(c.id%3))};
+  b.goal=to;b.bt-=STEP;if(Math.hypot(c.x-to.x,c.z-to.z)<1.5&&(p.kind!=='gap'||c.gh>2.4)&&b.bt<=0){b.bt=rnd(1.5,2.5)*(T?{easy:1.4,normal:1,hard:.75}[diff]:1);c.throwT=.22;c.a=Math.atan2(p.x-c.x,p.z-c.z);sgAdd(p)}
+  return true}
+function sgGoal(c,b){const S=GM,T=c.team,E=1-T;b.phase='go';b.cover=null;if(!S||S.demo){b.goal=null;return true}
+  if(c.ammo===0&&c.gr){if(Math.random()<.04)c.scoopT=.3;if(c.scoopT>0)return true}
+  const build=S.phase==='build',mine=S.intr[T];
+  if((c.sj==='def'||c.sj==='grd')&&mine.length)b.target=mine[c.id%mine.length];
+  // two or more in our castle: whoever is on our side of the valley runs home
+  if(!build&&mine.length>1&&c.sj!=='def'&&c.sj!=='grd'&&sgL(T,c.z)<32){if(!b.hp)b.hp={x:rnd(-3,3),z:sgZ(T,SGFLAG)+rnd(-3,3)};b.target=mine[c.id%mine.length];b.goal=b.hp;return true}
+  if(c.sj==='def'){if(b.t<=0){b.t=rnd(1.5,3);b.lx=c.post+rnd(-1.2,1.2)}b.goal={x:b.lx||c.post,z:sgZ(T,.1),top:true};return true}
+  if(c.sj==='bld'&&sgWork(c,b))return true;
+  if(build){b.goal=c.muster;return true}
+  if(c.sj==='grd'){if(b.t<=0||!b.gp){b.t=rnd(1.5,3);const a=rnd(0,6.28);b.gp={x:Math.cos(a)*3,z:sgZ(T,SGFLAG)+Math.sin(a)*3}}b.goal=b.gp;return true}
+  const[A,a]=sgAt(c.x,c.z,c.gh),p=b.target,d=p?Math.hypot(p.x-c.x,p.z-c.z):99;
+  const push=c.sj==='raid'||d>24||S.quiet>20||S.t<SGTIME*.45; // raiders climb at once, the rest once the valley is quiet, and everybody near the end
+  if(A===E||push&&sgClimb(E,c.x)){if(!b.fp)b.fp={x:rnd(-2.4,2.4),z:sgZ(E,SGFLAG)+rnd(-2.4,2.4)};b.goal=b.fp;return true}
+  if(a!=='valley'||d>24){b.goal={x:c.lane,z:sgZ(E,c.sj==='raid'?13:19)};return true}
+  b.phase=b.sp||null;return false}
+function sgThink(c){const S=GM,b=c.brain;if(!S)return;if(c.leaving){c.mx=c.mz=0;c.faceTo=null;leaveStep(c);return}if(c.state!=='up'){c.mx=c.mz=0;return}
+  if(S.phase==='build')b.cd=Math.max(b.cd,.6);
+  // now and then, throw at what the other team built: their stairs on our wall, or a gap they closed all the way
+  if(!S.demo&&S.phase==='fight'&&c.ammo>0&&b.cd<=0&&!(c.wind>0)&&c.scoopT<=0&&(c.sj==='def'||c.sj==='raid')&&Math.random()<.02){const q=c.sj==='def'?Object.values(S.stairs[c.team]).find(p=>p.n&&Math.abs(p.x-c.x)<9):Object.values(S.slots[1-c.team]).find(p=>p.n>1&&S.stairs[1-c.team][p.k]&&Math.hypot(p.x-c.x,p.z-c.z)<18);
+    if(q){const w=q.ws[q.ord[q.n-1]],e=.35;throwBall(c,ballistic(launchPoint(c),new V(w.x+rnd(-e,e),w.h-.3,w.z+rnd(-e,e)),0),0);b.cd=aiD(c).cd*rnd(.8,1.3);return}}
+  aiThink(c);b.sp=b.phase;
+  // hop from step to step, and over the top
+  if(c.gr&&c.scoopT<=0&&Math.hypot(c.mx,c.mz)>.3){const l=sgL(1-c.team,c.z);if(l>.4&&l<7.9){const h=groundAt(c.x+c.mx,c.z+c.mz,99);if(h>c.gh+.42&&h<c.gh+1.78){c.vy=8.5;c.gr=false}}}}
+
+/* two lives each. The first hit costs one, the second sends that gnome home for cocoa */
+const sgHearts=c=>c.lives>1?'❤️❤️':'❤️🤍';
+function sgHurt(c){const S=GM;if(!S||S.demo||state!=='play')return;c.lives--;sgCount();
+  if(c===player){floatText(c.pts[0].clone().add(new V(0,1.8,0)),c.lives>0?'1 life left!':'Cocoa time!','#2f6fd0');if(c.lives>0)sgOffer(false)}}
+function sgHome(c){const S=GM;c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.inv=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;c.wind=c.scoopT=c.crouch=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
+  c.door=[(c.x<0?-1:1)*23,c.z];S.out[c.team]++;sgCount();if(c.team===player.team&&c!==player||vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),c.name+': '+MOM[Math.random()*MOM.length|0],TEAMS[c.team].col);
+  if(c===player)sgOffer(true)}
+// who you can play next: your first gnome if they are still in, then whoever is close by, on our wall, or nearest to the other castle
+function sgWhere(c){const[A,a]=sgAt(c.x,c.z,c.gh);return A===c.team?a==='top'?'On our wall':'In our castle':A<0?sgL(1-c.team,c.z)<14?'At their wall':'In the valley':'In their castle!'}
+function sgList(){const S=GM,L=npcs.filter(c=>c.team===player.team&&!c.leaving&&!c.gone&&c.lives>0&&c.state==='up'),out=[],add=f=>{const l=L.filter(c=>!out.includes(c));if(l.length)out.push(l.reduce((a,b)=>f(b)<f(a)?b:a))},E=1-player.team;
+  if(L.includes(S.main))out.push(S.main);add(c=>near(c,player)-c.lives*8);add(c=>sgL(E,c.z)-c.lives*6);add(c=>Math.abs(sgL(player.team,c.z))-c.lives*6);return out.slice(0,3)}
+function sgOffer(lost){const S=GM,L=sgList();if(!L.length&&!lost)return;S.pick={lost,t:lost?7:6,L};holding=false;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');sgPaint()}
+function sgPaint(){const S=GM,P=S&&S.pick,el=$('swap');el.hidden=!P;if(!P)return;
+  el.innerHTML=`<p>${P.lost?'Who do you want to be next?':'Phew! Switch to someone else?'}</p>`+(P.lost?'':`<button data-i="-1"><b>${sgHearts(player)}</b>Stay<small>${player===S.main?'My gnome':player.name}</small></button>`)+P.L.map((c,i)=>`<button data-i="${i}"><b>${sgHearts(c)}</b>${c===S.main?'⭐ ':''}${c.name}<small>${sgWhere(c)}</small></button>`).join('')}
+function sgTake(i){const S=GM,P=S&&S.pick;if(!P||state!=='play')return;const c=P.L[i];if(i<0||!c){if(!P.lost){S.pick=null;sgPaint()}return}
+  if(c.leaving||c.gone||c.lives<1){P.L=sgList();sgPaint();return}
+  S.pick=null;sgPaint();const old=player;npcs.splice(npcs.indexOf(c),1);if(!old.gone)npcs.push(old);old.ai=true;old.mx=old.mz=0;if(old.sj==='you')old.sj='atk';old.brain.goal=null;old.brain.phase=null;
+  c.ai=false;c.brain.jb=null;c.sj='you';player=c;assist=null;holding=false;c.wind=0;c.mx=c.mz=0;c.ammo=Math.max(c.ammo,3);c.inv=Math.max(c.inv,1.5);camYaw=c.a;updAmmo();poof(new V(c.x,c.y+1,c.z),1.6);floatText(c.pts[0].clone().add(new V(0,1.8,0)),'You are '+(c===S.main?'back!':c.name+' now!'),'#c8402f');tone(520,1040,.2,.1,'triangle')}
+$('swap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx.scoop();sgTake(+b.dataset.i)}});
+// on a computer, the number keys pick
+function sgKey(n){const P=mode==='siege'&&GM&&GM.pick;if(!P)return false;sgTake(P.lost?n-1:n-2);return true}
+
+function sgKeep(){const S=GM,W=WORLDS.siege;for(const T of[0,1]){const K=W.keep[T],v=S.v[T];K.flag.position.y=4.3-v*3.1;K.flag.rotation.y=Math.sin(playTime*2+T)*.35;K.ringM.opacity=v>0?.55+Math.sin(playTime*12)*.35:.7;K.ringM.color.set(v>.02?TEAMS[1-T].col:TEAMS[T].col);
+    const open=S.phase==='fight'&&chars.some(c=>c.team===T&&!c.leaving&&Math.abs(c.x)<2.6&&Math.abs(sgL(T,c.z))<4.5),d=W.doors[T];d.scale.y+=((open?.12:1)-d.scale.y)*.14}}
+function sgOpen(){const S=GM;S.phase='fight';S.t=SGTIME;S.bag=Math.max(S.bag,SGBAG[1]);whistle();say('Sgt. Sprinkles: Open the gate! Look after each other!','#c8402f')}
+const sgClock=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function sgStep(){const S=GM;if(!S)return;const T=player.team;
+  if(!S.demo){S.t-=STEP;if(S.phase==='build'&&S.t<=0)sgOpen()}
+  if(S.phase==='fight'&&S.bag<SGBAG[1]&&(S.bagT+=STEP)>2){S.bagT=0;S.bag++}
+  for(const c of chars)if(c.leaving&&(c.lvT=(c.lvT||0)+STEP)>3.5&&!c.gone){c.gone=true;poof(new V(c.x,c.y+.8,c.z),2)}
+  if(S.pick){const P=S.pick;P.t-=STEP;if(P.L.some(c=>c.leaving||c.gone||c.lives<1)||P.lost&&!P.L.length){P.L=sgList();sgPaint()}if(P.t<=0){if(P.lost)sgTake(0);else{S.pick=null;sgPaint()}}}
+  // holding the ring at a flag brings it down. More gnomes are faster, and one defender in the ring is enough to stop it
+  if(S.phase==='fight'&&!S.demo)for(const C of[0,1]){let on=0,off=0;for(const c of chars){if(c.state!=='up'||c.leaving||c.y>1.5||Math.hypot(c.x,sgL(C,c.z)-SGFLAG)>SGR)continue;if(c.team===C)off++;else on+=c===player?2:1}
+    if(on&&!off){if(!S.v[C]&&S.warn<=0){S.warn=12;say(C===T?'They are at our flag! Hurry home!':'We are at their flag! Stay in the ring!',C===T?'#2f6fd0':'#c8402f')}S.v[C]+=Math.min(on,3)*STEP/36}else if(!on)S.v[C]=Math.max(0,S.v[C]-STEP/10);
+    if(S.v[C]>=1){sgOver(C!==T,'flag');return}}
+  S.warn-=STEP;S.quiet+=STEP;
+  if((S.tick-=STEP)<=0){S.tick=.4;for(const C of[0,1]){S.intr[C]=chars.filter(c=>c.team!==C&&c.state==='up'&&!c.leaving&&sgAt(c.x,c.z,c.gh)[0]===C);
+      // keep enough builders going
+      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj==='bld'&&!c.leaving).length<3){const o=npcs.find(c=>c.team===C&&(c.sj==='atk'||c.sj==='raid')&&!c.leaving&&c.state==='up');if(o)o.sj='bld'}
+      // and never sit still: when the raiders are gone, a guard steps up, but one always stays with the flag
+      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj!=='def'&&c.sj!=='grd'&&!c.leaving).length<4){const L=npcs.filter(c=>c.team===C&&(c.sj==='def'||c.sj==='grd')&&!c.leaving&&c.state==='up');if(L.length>1||L.length&&S.t<90)L[0].sj='raid'}}}
+  if(!S.demo){if(!S.left[1-T]){sgOver(true,'out');return}if(!S.left[T]){sgOver(false,'out');return}if(S.phase==='fight'&&S.t<=0){sgOver(S.left[T]>S.left[1-T],'time');return}}
+  sgKeep();sgDraw();const q=sgSpot();sgLabel(q);const G=S.ghost;G.visible=player.state==='up'&&!player.leaving&&(q.ok&&S.bag>0)&&(q.kind!=='heap'||S.phase==='build');if(G.visible){G.position.set(q.x,q.y+.02,q.z);G.scale.set(q.sx,SGB,q.sz)}
+  readyBtn(S.phase==='build'&&!S.demo?'Open the gate!':'');
+  const v=S.v[1-T],w=S.v[T];goalSay(S.demo?'':S.phase==='build'?`<span>🧱 Build!</span><b>${sgClock(S.t)}</b>`:`<span>${S.pick&&S.pick.lost?'☕':sgHearts(player)}</span><span class="w">${player.name}</span><span style="color:${TEAMS[0].col}">Red ${S.left[0]}</span><span style="color:${TEAMS[1].col}">Blue ${S.left[1]}</span><b>${v>.02?'🚩 '+Math.round(v*100)+'%':w>.02?'⚠️ '+Math.round(w*100)+'%':sgClock(S.t)}</b>`)}
+function sgOver(win,why){const S=GM;if(win){CAMP[3]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}$('swap').hidden=true;S.pick=null;S.won=win;S.why=why;const n=S.left[player.team];
+  soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team Blue went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and Blue has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} Blue gnomes.`)}
+function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle siege';$('stH').textContent='Battle of Two Castles';
+  $('stP').textContent='Team Blue built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It is 20 against 20, and everybody has only 2 lives, so take care of each other!';$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
   tip(){const B=GM;if(!B||B.demo||B.round)return'';const pc=document.body.classList.contains('desk');return B.phase==='aim'?(pc?'A and D to line up. Hold click, then let go to push!':'Slide your thumb to line up. Hold Push, then let go!'):B.phase==='roll'&&B.z<0?'Steer into the blue fluff to grow. Dodge the rocks!':''}},
@@ -2887,7 +3090,10 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   tip(){const Q=GM;if(!Q||Q.round>1)return'';return Q.phase==='plan'?Q.items.length<3?'Tap the snow to put things down. Drag to move them.':(Q.items.length<11?'Hide behind walls, trees, and bushes. A snow pile keeps you throwing!':''):Q.phase==='go'&&!Q.sprung?'Wait till they are close, then throw!':''}},
   build:{map:'build',solo:true,npcs:4,about:'Roll big snowballs, stack them, and dress up the silliest snowman in town. Mom picks the winner!',camera:buildCam,step:buildStep,ready:buildJudge,tray:buildPick,down(x){GM.sx=x},drag(x){const Q=GM;Q.spin+=(x-Q.sx)*.5;Q.sx=x},up(){},
   setup(){buildNew()},
-  tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}}};
+  tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
+  siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
+  tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
+    const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
 
 /* ---------- Rule the Neighborhood: the story campaign director (posts to take and hold) ---------- */
 const CHAPTERS=[
@@ -3046,10 +3252,10 @@ function shellFire(T){const s=SHELLS.find(o=>!o.on);if(!s)return;const mine=POST
 function shellStep(){for(const s of SHELLS){if(!s.on)continue;s.v.y-=BG*STEP;s.p.addScaledVector(s.v,STEP);s.m.position.copy(s.p);s.m.rotation.x+=.1;
   if(s.p.y<.2){s.on=false;s.m.visible=false;s.p.y=.2;poof(s.p,2.4);splat(s.p,10,null,1.2);const v=vol(s.p);if(v>.25)sfx.splat(v*.8)}}}
 function shellsOff(){for(const s of SHELLS){s.on=false;s.m.visible=false}}
-function campUI(){[...$('chapters').children].forEach((b,i)=>{b.classList.toggle('on',i===picked().CH);b.textContent=(CAMP[i]?'⭐ ':'')+['1 Mitten Beach','2 Cocoa Ridge','3 Fort Frostbite'][i]})}
-$('chapters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({CH:[...$('chapters').children].indexOf(b)})});
-function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stT').textContent=C.name;$('stH').textContent=C.title;$('stP').textContent=C.intro;$('story').hidden=false}
-$('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say('Sgt. Sprinkles: Let it snow, troops!','#c8402f')});
+function campUI(){[...$('chapters').children].forEach((b,i)=>{b.classList.toggle('on',i===(picked().mode==='siege'?3:picked().CH));b.textContent=(CAMP[i]?'⭐ ':'')+['1 Mitten Beach','2 Cocoa Ridge','3 Fort Frostbite','🏰 Castle siege'][i]})}
+$('chapters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$('chapters').children].indexOf(b),was=picked().mode;if(pick(i>2?{mode:'siege'}:{mode:'war',CH:i})&&mode!==was){setMap(modeMap());reset()}});
+function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stGo').textContent='Charge! ❄';$('stN').hidden=false;$('stT').textContent=C.name;$('stH').textContent=C.title;$('stP').textContent=C.intro;$('story').hidden=false}
+$('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say(mode==='siege'?'Sgt. Sprinkles: Build, troops! Fill those gaps!':'Sgt. Sprinkles: Let it snow, troops!','#c8402f')});
 campUI();
 
 /* ---------- tilt aim, the way phone shooters do it: the thumb makes big turns, turning or tipping the device fine-tunes ---------- */
@@ -3194,7 +3400,7 @@ const HOWTO={
   solo:[['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
     ['hAmb','🙈','Ambush','Put gnomes, walls, and snow piles by the street, then tap Ready. Stay hidden, and throw when they come close!'],
     ['hBuild','⛄','Snowman','Roll a ball over fresh snow so it grows, and push it to the ring. Stack three, then tap parts to dress it up. Mom picks the winner!'],
-    ['hStory','📜','Story','Stand in a ring until its flag turns red.']],
+    ['hStory','📜','Story','Stand in a ring until its flag turns red.'],['hSiege','🏰','Castle siege','Only 2 lives each! Fill the gaps in your wall, then tap Stairs at the other castle and hop in.']],
   extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
     ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a hat, coat, beard, and skin.','looks']]};
 for(const t in HOWTO)document.querySelector('#opts [data-tab='+t+']').innerHTML=HOWTO[t].map(([k,em,name,txt,go])=>`<div class="set" data-k="${k}"><button class="sh"><span><i>${em}</i>${name}</span><em></em></button><div class="sb">${txt.split('|').map((s,i,a)=>`<p${a[1]?` class="${i?'keys':'touch'}"`:''}>${s}</p>`).join('')}${go?`<button data-go="${go}">${go==='crew'?'Link up':'Change it'} ›</button>`:''}</div></div>`).join('');
@@ -3220,6 +3426,7 @@ const PLAYS={hRun:MOVES,hLook:MOVES,hScoop:MOVES,hThrow:MOVES,hFar:{...MOVES,cas
   hStory:{map:'trench',mode:'war',zoom:.3,me:[-28.7,-32.7,.785],cast:[[-26,-30,0],[-18,-23,0],[-23,-15,1],[-14,-14,1]],
     home(){const p=POSTS[1];p.own=1;p.v=-1;p.beam.visible=true;postCol(p)},
     step(){const p=POSTS[1];if(p.own&&inPost(player,p)){p.v+=STEP*.75;p.own=-1;p.fm.color.set(p.v>0?'#f3a093':'#97b6ea');if(p.v>=1){p.own=0;p.v=1;postCol(p);confetti(new V(p.x,2.5,p.z),30);floatText(new V(p.x,3,p.z),p.n+' is ours!','#c8402f')}}p.flag.position.y=.9+Math.abs(p.v)*2.1}},
+  hSiege:{map:'siege',mode:'siege',zoom:.35,me:[-6,30.4,0],cast:[],home(){sgNew(true)}},
   hCrew:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,14,-2.4],cast:[[13,12,0,1],[7.5,16.5,0,1],[5.5,9,1,1],[12,4,3,1]]},
   hGold:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,17,-2.4],cast:[[9.8,7,1,1]],home(){put('gold',8.2,14.6)},step:pkOnly},
   hCocoa:{map:'yard',mode:'fight',zoom:.35,me:[10,17,-2.4],cast:[],home(){put('cocoa',8.2,14.6)},step:pkOnly},
@@ -3255,6 +3462,7 @@ Object.assign(DEMO,{
   *hAmb(){yield*wait(1.6);for(let i=0;i<4;i++){const c=chars.slice(2).find(c=>c.ride&&!c.leaving);if(!c||c.z>9)break;yield*tossAt({x:c.x,z:c.z+c.vz*1.65},.2);yield*wait(.35)}yield*wait(1.8)},
   *hBuild(){yield*wait(.4);yield*push(1,.35,.8);yield*push(.6,-.2,.8);yield*push(-.5,.5,.8);const Q=GM;for(let t=0;t<4&&Q.i<1&&Q.phase==='roll';t+=STEP){const l=Math.hypot(Q.x,Q.z)||1;joy.dx=-Q.x/l;joy.dy=-Q.z/l;yield}joy.dx=joy.dy=0;yield*wait(1.6)},
   *hStory(){yield*wait(.4);yield*walk(-22.8,-26.8);yield*wait(4.6)},
+  *hSiege(){yield*wait(.4);for(let i=0;i<6;i++){yield*press(bBuild,sgBuild);yield*wait(.12)}yield*wait(.3);for(const z of[33.6,35.6,37.6,40]){doJump();yield*walk(-6,z,1.2);yield*wait(.1)}yield*walk(-6,45,1.5);yield*wait(1.4)},
   *hCrew(){yield*wait(.5);emote(chars[1],'🐻');yield*wait(.4);emote(chars[2],'🦊');yield*wait(.8);yield*tossAt(chars[3]);for(const i of[1,2]){chars[i].ammo=3;aiThrow(chars[i],chars[4]);yield*wait(.4)}yield*wait(1.8)},
   *hGold(){yield*wait(.6);yield*walk(8,14.3);yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.9)},
   *hCocoa(){yield*wait(.6);yield*walk(8,14.3);for(const[x,z]of[[5,8],[12,8],[12,15],[6,15]])yield*walk(x,z,2);yield*wait(.6)},
@@ -3324,7 +3532,7 @@ function playerEmote(e){if(state!=='play'||!player)return;emote(player,e);if(NET
 $('emo').addEventListener('click',e=>{e.stopPropagation();au();$('emoTray').hidden=!$('emoTray').hidden});
 $('emoTray').innerHTML=EMOS.map(e=>`<button data-e="${e}" aria-label="Emote ${e}">${e}</button>`).join('');
 $('emoTray').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();playerEmote(b.dataset.e)}});
-addEventListener('keydown',e=>{const n=+(e.code.match(/^Digit([1-6])$/)||[])[1];if(n&&state==='play')playerEmote(EMOS[n-1])});
+addEventListener('keydown',e=>{const n=+(e.code.match(/^Digit([1-6])$/)||[])[1];if(n&&state==='play'&&!sgKey(n))playerEmote(EMOS[n-1])});
 
 // golden snowballs (your next hit counts triple) and hot cocoa (a speedy few seconds) pop up around the field
 const PK=[],PK_MODES={fight:1,ctf:1,koth:1,tramp:1,street:1,chaos:1};let pkT=6;
@@ -3452,7 +3660,7 @@ function extrasReset(){pkClear();for(const m of angels)m.visible=false;for(const
   tkRing.visible=tkCrown.visible=mode==='tramp';tkStep.o=-2;tkStep.t=0;$('emo').classList.toggle('low',mode==='war');updPerk()}
 let edgeT=0;function edgeStep(){if(edgeT>0)edgeT-=STEP;else if(curMap==='forest'&&player.state==='up'&&Math.hypot(player.x,player.z)>MATCH-.1){edgeT=8;say('That\'s the candy cane line! The snow fight is back this way.','#c8402f')}}
 function extrasStep(){edgeStep();pkStep();fortGrow();tkStep();if(emoCd>0)emoCd-=STEP;updPerk()}
-function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({tramp:'king',koth:'hill',street:'street',chaos:'chaos',war:'story'})[mode];if(k)earn(k)}}
+function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({tramp:'king',koth:'hill',street:'street',chaos:'chaos',war:'story',siege:'story'})[mode];if(k)earn(k)}}
   const el=$('newStk');el.textContent=stkNew.length?'New stickers: '+stkNew.map(id=>STK.find(s=>s[0]===id)[1]).join(' '):'';el.hidden=!stkNew.length}
 /* ---------- play together: up to 4 people on iPads, iPhones and computers ----------
    The host's device runs the whole match. Friends run their own dwarf (so moving feels instant), tell the host
@@ -3709,7 +3917,7 @@ $('crGo').addEventListener('click',()=>{au();$('crew').hidden=true;pickShow()});
 $('crClose').addEventListener('click',()=>{netLeave();crewShow()});
 $('knock').addEventListener('click',e=>{e.stopPropagation();const k=[...NET.peers].find(([,p])=>!p.ok);if(k)netAdmit(k[0])});
 // story, practice, and the party games are for one player
-function pickShow(){PICK=null;pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.dataset.g===mode)$('modes').firstElementChild.click()}}
+function pickShow(){PICK=null;pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.dataset.g===(mode==='siege'?'war':mode))$('modes').firstElementChild.click()}}
 function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;NET.code=c;crewJoin()}
 addEventListener('hashchange',crewLinkOpen);crewView('crHome');
 

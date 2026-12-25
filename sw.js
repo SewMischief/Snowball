@@ -1,4 +1,4 @@
-const C='snowball-v31',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
+const C='snowball-v32',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('snowball-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 const put=(q,res)=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(q,cp))}return res};
