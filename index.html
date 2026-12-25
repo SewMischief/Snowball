@@ -2938,13 +2938,13 @@ LAYOUTS.siege.hill=(x,z)=>{const d=Math.max(Math.abs(x)-27,Math.abs(z)-69);retur
 
 const SGNAMES=['Juniper','Biscuit','Pip','Nutmeg','Clover','Waffles','Tinsel','Maple','Button','Figgy','Sprout','Noodle','Pepper','Mitzi','Bramble','Toffee','Dumpling','Hazel','Pickle','Marzipan','Frostina','Blizz','Icicle','Drift','Sleet','Boreas','Powder','Glacier','Chilly','Snowden','Wisp','Flurry','Nippy','Shiver','Crystal','Yeti','Slush','Tundra','Polar','Misty'];
 let sgBrick=null;
-function sgNew(demo){const S=partyNew({demo,phase:demo?'fight':'build',t:demo?SGTIME:SGBUILD,parts:[],stairs:[{},{}],slots:[{},{}],heap:new Map(),v:[0,0],left:[0,0],intr:[[],[]],plan:[0,0],bag:demo?9:SGBAG[0],bagT:0,tick:0,warn:0,pick:null,out:[0,0],main:player});
+function sgNew(demo){const S=partyNew({demo,phase:demo?'fight':'build',t:demo?SGTIME:SGBUILD,parts:[],stairs:[{},{}],slots:[{},{}],heap:new Map(),v:[0,0],left:[0,0],intr:[[],[]],stairK:[0,0],bag:demo?9:SGBAG[0],bagT:0,tick:0,warn:0,pick:null,out:[0,0],main:player});
   if(!sgBrick)sgBrick=merge([[new THREE.BoxGeometry(1,1,1).translate(0,.5,0),'#eaf2fc'],[new THREE.BoxGeometry(1.03,.14,1.05).translate(0,.95,0),'#ffffff']]);
   S.im=new THREE.InstancedMesh(sgBrick,vmat,420);S.ink=new THREE.InstancedMesh(sgBrick,outM,420);S.im.castShadow=S.im.receiveShadow=true;S.ink.instanceMatrix=S.im.instanceMatrix;for(const m of[S.im,S.ink]){m.count=0;m.frustumCulled=false}
   S.ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshBasicMaterial({color:'#2f9bff',transparent:true,opacity:.3,depthWrite:false}));S.ghost.visible=false;S.g.add(S.im,S.ink,S.ghost);
   // everything built is a real wall: put it away when the game ends or How to play opens, and back when you return
   S.off=()=>{for(const p of S.parts)sgWalls(p,false);wallGrid()};S.on=()=>{for(const p of S.parts)sgWalls(p,true);wallGrid()};
-  for(const T of[0,1])S.plan[T]=sgPick(T);sgKeep();return S}
+  for(const T of[0,1])S.stairK[T]=sgPick(T);sgKeep();return S}
 /* what can be built. A part has columns, and blocks go onto them in a fixed order:
    gap = a gap between the stones on top of a castle wall, 2 blocks. heap = a wall anywhere on the snow, 3 blocks.
    stairs = three steps up to a gap in the other castle's wall, 6 blocks. T is the team it belongs to */
@@ -3008,7 +3008,7 @@ function sgPick(T){const S=GM,C=1-T;let best=2,bs=1e9;for(const k of[1,2,3,4,8,9
 function sgJob(c,b){const S=GM,T=c.team,E=1-T;
   if(S.phase==='build'){const L=SGGAPS.map((x,k)=>k).filter(k=>(k+T)%2===0&&!(S.slots[T][k]&&S.slots[T][k].n)&&!npcs.some(o=>o!==c&&o.team===T&&o.brain.jb&&o.brain.jb.kind==='gap'&&o.brain.jb.k===k));return L.length?sgGap(T,L[Math.random()*L.length|0]):null}
   if([...S.heap.values()].filter(p=>p.T===T&&p.n>1).length<4&&Math.random()<.35)for(let i=0;i<12;i++){const x=zGrid(rnd(-19,19)),z=zGrid(sgZ(T,rnd(16,34)));if(S.heap.has(x+','+z)||walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+1.6&&Math.abs(z-w.z)<w.hz+1.6)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<2.4))continue;return sgHeap(T,x,z)}
-  const now=S.stairs[E][S.plan[T]];if(now&&sgFull(now)&&Object.values(S.stairs[E]).filter(sgFull).length<2)S.plan[T]=sgPick(T);return sgStairs(E,S.plan[T])}
+  const now=S.stairs[E][S.stairK[T]];if(now&&sgFull(now)&&Object.values(S.stairs[E]).filter(sgFull).length<2)S.stairK[T]=sgPick(T);return sgStairs(E,S.stairK[T])}
 function sgWork(c,b){const S=GM,T=c.team;if(b.jb&&(sgFull(b.jb)||b.jb.kind==='gap'&&(b.jb.n||S.phase!=='build')||b.jb.kind==='heap'&&b.jb.n>1))b.jb=null;
   if(!b.jb){b.jb=sgJob(c,b);if(b.jb&&sgFull(b.jb))b.jb=null;if(!b.jb)return false}
   const p=b.jb,E=1-T,to=p.kind==='gap'?{x:p.x,z:sgZ(T,0),top:true}:p.kind==='heap'?{x:p.x,z:p.z+(T?2:-2)}:{x:p.x+(c.id%2?2:-2),z:sgZ(E,5+(c.id%3))};
