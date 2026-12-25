@@ -21,7 +21,7 @@ On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen"
 
 Up to 4 people on iPads, iPhones, and computers. One person taps **Play together**, then **Start a game**, and the others tap the same 4 pictures (or open the link). The host lets each person in. It needs the internet to connect; playing alone still works offline.
 
-On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, 1 to 6 for emotes, and P or Esc to pause.
+On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, B to build in Castle siege, 1 to 6 for emotes, and P or Esc to pause.
 
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
@@ -31,6 +31,7 @@ The host's device runs the match. Devices find each other through free public re
 - **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
 - **Ambush:** hide your gnomes, walls, and snow piles along the street, tap Ready, and surprise the sledders and Mom's minivan.
 - **Snowman:** roll three snowballs until they are big enough, stack them, and dress the snowman up. Mom has a wish, and she picks the winner.
+- **Castle siege (in Story):** 20 against 20, with a snow castle on each side of a valley and only 2 lives each. Fill the gaps in your wall, cross the valley, build a stairway at their wall, and hold the ring at their flag. When your gnome is hit, you can switch to another one.
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 

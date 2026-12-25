@@ -13,7 +13,7 @@ const p=await b.newPage();p.on('pageerror',e=>ok(false,'page error',e.message));
 await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});
 const run=js=>p.evaluate(js=>window.__E(`(()=>{${js}})()`),js);
 // how many houses each layout has (Neighborhood and the small field have none)
-const homes={yard:8,forest:8,park:8,alley:0,chaos:16,field:0,trench:0,pond:17,market:21,castle:12,train:13,bowl:4,zed:8,road:8,build:7};
+const homes={yard:8,forest:8,park:8,alley:0,chaos:16,field:0,trench:0,siege:0,pond:17,market:21,castle:12,train:13,bowl:4,zed:8,road:8,build:7};
 for(const k in homes){
   const r=await run(`setEvening(0);setMap('${k}');render();const day=EVE.${k}&&EVE.${k}.house.pts.visible;setEvening(1);update();render();const H=EVE.${k}.house,P=H.at,W=WORLDS.${k};let bad=0;
     for(let i=0;i<P.count;i++)if(!isFinite(P.getX(i)+P.getY(i)+P.getZ(i)))bad++;
