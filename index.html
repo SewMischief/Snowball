@@ -77,6 +77,8 @@ button:active{transform:scale(.97) translateY(2px)}
 .ft{position:absolute;font-weight:700;font-size:min(32px,8.4vw);transform:translate(-50%,-50%);width:max-content;max-width:94vw;text-align:center;line-height:1.15;-webkit-text-stroke:6px #fffaf0;paint-order:stroke fill}
 #tip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(74,46,28,.85);color:#fff;border-radius:99px;padding:8px 18px;transition:opacity .4s;width:max-content;text-align:center;line-height:1.25}
 @media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}#knob{width:54px;height:54px;left:28px;top:28px}}
+/* version number: always on top, lower left, and taps go through it. Raise it together with sw.js (tests/version.mjs) */
+#ver{position:fixed;z-index:400;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);font-size:10px;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;opacity:.85;pointer-events:none}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:30;background:#bfe3ff}
 #bScoop.nudge{animation:nudge .45s}@keyframes nudge{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}}
 
@@ -317,6 +319,7 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 </style>
 </head>
 <body>
+<div id="ver" aria-hidden="true">v35</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
