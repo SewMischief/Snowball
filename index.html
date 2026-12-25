@@ -329,7 +329,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </style>
 </head>
 <body>
-<div id="ver" aria-hidden="true">v36</div>
+<div id="ver" aria-hidden="true">v37</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -982,7 +982,8 @@ function setMap(name){if(curMap===name)return;if(!WORLDS[name])buildLayout(name)
   for(const k in WORLDS)WORLDS[k].group.visible=k===name;
   const put=(a,b)=>{a.length=0;a.push(...b)};put(trees,W.trees);put(walls,W.walls);wallGrid();put(forts,W.forts);put(ponds,W.ponds);put(ramps,W.ramps);put(tramps,W.tramps);SPAWNS=W.spawns||null;
   W.bases.forEach((b,i)=>{BASES[i][0]=b[0];BASES[i][1]=b[1]});
-  COVERS=trees.map(t=>({x:t.x,z:t.z,r:TR*t.s})).concat(walls.filter(w=>(w.y0||0)<.5&&w.h>=1.1&&Math.min(w.hx,w.hz)>=.6&&Math.max(w.hx,w.hz)<7&&Math.hypot(w.x,w.z)<MATCH-2).map(w=>({x:w.x,z:w.z,r:Math.max(w.hx,w.hz)})));
+  // spots to hide behind. In Castle siege they are all out in the valley: a spot inside a castle would call gnomes back through the gate
+  COVERS=trees.map(t=>({x:t.x,z:t.z,r:TR*t.s})).concat(walls.filter(w=>(w.y0||0)<.5&&!(name==='siege'&&Math.abs(w.z)>SGZ-2)&&w.h>=1.1&&Math.min(w.hx,w.hz)>=.6&&Math.max(w.hx,w.hz)<7&&Math.hypot(w.x,w.z)<MATCH-2).map(w=>({x:w.x,z:w.z,r:Math.max(w.hx,w.hz)})));
 }
 /* ---------- Snowy Street: a narrow alley with buried cars, cross streets and snow plows ---------- */
 trees.length=walls.length=forts.length=ponds.length=ramps.length=tramps.length=0;
@@ -1940,7 +1941,7 @@ function aiThink(c){
   b.dodgeT=(b.dodgeT||0)-STEP;b.detT=(b.detT||0)-STEP;if(b.detT>0&&b.det)b.goal=b.det;
   const to=b.goal&&(c.gh<.5||mode==='siege')&&!(b.detT>0)&&c.role!=='def'?wayTo(c,b.goal):b.goal;
   if(to){const gx=to.x-c.x,gz=to.z-c.z,gd=Math.hypot(gx,gz);if(gd>.5){c.mx=gx/gd;c.mz=gz/gd}else if(c.role!=='def'&&!b.cover)b.t=0}
-  if(c.gh<.3){let sx=0,sz=0;for(const o of chars){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z,d=Math.hypot(ox,oz);if(d<4&&d>.01&&(mode!=='siege'||Math.abs(o.y-c.y)<1.5)){const w=(4-d)/4*(o.team===c.team?1.2:.6);sx+=ox/d*w;sz+=oz/d*w}}
+  if(c.gh<.3&&!(mode==='siege'&&sgTight(c))){let sx=0,sz=0;for(const o of chars){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z,d=Math.hypot(ox,oz);if(d<4&&d>.01&&(mode!=='siege'||Math.abs(o.y-c.y)<1.5)){const w=(4-d)/4*(o.team===c.team?1.2:.6);sx+=ox/d*w;sz+=oz/d*w}}
    if(sx||sz){c.mx+=sx;c.mz+=sz;const l=Math.hypot(c.mx,c.mz);if(l>1){c.mx/=l;c.mz/=l}}}
   if(p&&dist<D.range+6&&Math.hypot(c.mx,c.mz)<.1)c.faceTo=Math.atan2(dx,dz);
   const range=D.range+(c.gh>FH-.3?6:0),hiding=c.role!=='def'&&b.phase==='hide'&&b.cover;
@@ -2994,8 +2995,9 @@ function sgBuild(){const S=GM;if(!S||mode!=='siege'||state!=='play'||player.stat
 const bBuild=$('bBuild');btn('bBuild',sgBuild);
 function sgLabel(q){const s=q.kind==='stairs',t=s+'|'+GM.bag;if(sgLabel.t!==t){sgLabel.t=t;bBuild.firstChild.textContent=s?'🪜':'🧱';bBuild.childNodes[1].data=s?'Stairs':'Wall';bBuild.querySelector('em').textContent=GM.bag}bBuild.classList.toggle('off',GM.bag<1||!q.ok)}
 
-/* finding the way: castle yards, wall tops, and the valley. Your own gate is open to you, the other castle takes a stairway */
-function sgAt(x,z,y,top){for(const T of[0,1]){const l=sgL(T,z);if(l<-1.5)return[T,'yard',l];if(l<1.7&&(top||y>2.4))return[T,'top',l];if(l<=0)return[T,'yard',l]}return[-1,'valley',0]}
+/* finding the way: castle yards, wall tops, and the valley. Your own gate is open to you, the other castle takes a stairway.
+   Hopping down off a wall still counts as the wall top until you are lower, or you would turn around at the edge forever */
+function sgAt(x,z,y,top){for(const T of[0,1]){const l=sgL(T,z);if(l<-1.5)return[T,y>2.4&&l>-3&&Math.abs(Math.abs(x)-9)>1.9?'top':'yard',l];if(l<1.7&&(top||y>2.4))return[T,'top',l];if(l<=0)return[T,'yard',l]}return[-1,'valley',0]}
 function sgClimb(C,x){let best=null,bd=1e9;for(const k in GM.stairs[C]){const p=GM.stairs[C][k],g=GM.slots[C][k];if(!sgFull(p)||g&&g.n>1)continue;const d=Math.abs(p.x-x);if(d<bd){bd=d;best=p}}return best}
 function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>.3?c.gh:c.y),[B,b]=sgAt(g.x,g.z,0,g.top),s=c.x<0?-1:1,ax=Math.abs(c.x),at=(T,x,q)=>({x,z:sgZ(T,q)});
   if(a==='yard'){const beside=ax>7&&l>-10.4,ramp=Math.abs(ax-9)<1.5&&l>-11.8;
@@ -3004,7 +3006,7 @@ function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>
     return beside?at(A,c.x,-11.5):ax>7?at(A,s*5,-11.5):ax>1.3?at(A,0,l<-7?-6:Math.min(l,-3)):at(A,0,5)}
   if(a==='top'){if(A===B&&b==='top')return at(A,g.x,.1);if(A===B||A===c.team)return at(A,c.x,-4);
     let k=6,bd=1e9;SGGAPS.forEach((x,i)=>{const p=GM.slots[A][i],d=Math.abs(x-c.x);if(!(p&&p.n>1)&&d<bd){bd=d;k=i}});return bd>.4?at(A,SGGAPS[k],0):at(A,SGGAPS[k],5)}
-  if(B<0){for(const T of[0,1]){const q=sgL(T,c.z);if(ax<2.4&&q<4&&q>0&&T===c.team)return at(T,0,7)}return g}
+  if(B<0){for(const T of[0,1]){const q=sgL(T,c.z);if(ax<2.4&&q<4&&q>0&&T===c.team&&sgL(T,g.z)>4)return at(T,0,7)}return g}
   const q=sgL(B,c.z);if(B===c.team)return ax<1.3&&q<7?at(B,0,-4):at(B,0,6);
   const p=sgClimb(B,c.x);if(!p)return at(B,clamp(g.x,-20,20),11);
   return Math.abs(c.x-p.x)<.75&&q<8.6?at(B,p.x,0):q<7.4&&Math.abs(c.x-p.x)>.75?at(B,c.x+Math.sign(c.x-p.x||1)*.2,8.2):at(B,p.x,7.9)}
@@ -3027,19 +3029,22 @@ function sgWork(c,b){const S=GM,T=c.team;if(b.jb&&(sgFull(b.jb)||b.jb.kind==='ga
   const p=b.jb,E=1-T,to=p.kind==='gap'?{x:p.x,z:sgZ(T,0),top:true}:p.kind==='heap'?{x:p.x,z:p.z+(T?2:-2)}:{x:p.x+(c.id%2?2:-2),z:sgZ(E,5+(c.id%3))};
   b.goal=to;b.bt-=STEP;if(Math.hypot(c.x-to.x,c.z-to.z)<1.5&&(p.kind!=='gap'||c.gh>2.4)&&b.bt<=0){b.bt=rnd(1.5,2.5)*(T?{easy:1.4,normal:1,hard:.75}[diff]:1);c.throwT=.22;c.a=Math.atan2(p.x-c.x,p.z-c.z);sgAdd(p)}
   return true}
-function sgGoal(c,b){const S=GM,T=c.team,E=1-T;b.phase='go';b.cover=null;if(!S||S.demo){b.goal=null;return true}
+const sgTight=c=>[0,1].some(T=>{const l=sgL(T,c.z);return Math.abs(l)<7&&Math.abs(c.x)<3||T!==c.team&&l>0&&l<9.5&&GM&&GM.parts&&Object.values(GM.stairs[T]).some(p=>sgFull(p)&&Math.abs(p.x-c.x)<2)}); // a gate or the foot of a stairway is narrow: no keeping your distance there, or two friends hold each other back
+// close enough to a spot in a yard: stay there, instead of pushing against friends for the last step
+const sgNear=(c,p,was)=>Math.hypot(c.x-p.x,c.z-p.z)<(was?1.5:.9);
+function sgGoal(c,b){const S=GM,T=c.team,E=1-T,was=b.rest;b.phase='go';b.cover=null;b.rest=false;if(!S||S.demo){b.goal=null;return true}
   if(c.ammo===0&&c.gr){if(Math.random()<.04)c.scoopT=.3;if(c.scoopT>0)return true}
   const build=S.phase==='build',mine=S.intr[T];
   if((c.sj==='def'||c.sj==='grd')&&mine.length)b.target=mine[c.id%mine.length];
   // two or more in our castle: whoever is on our side of the valley runs home
-  if(!build&&mine.length>1&&c.sj!=='def'&&c.sj!=='grd'&&sgL(T,c.z)<32){if(!b.hp)b.hp={x:rnd(-3,3),z:sgZ(T,SGFLAG)+rnd(-3,3)};b.target=mine[c.id%mine.length];b.goal=b.hp;return true}
+  if(!build&&mine.length>1&&c.sj!=='def'&&c.sj!=='grd'&&sgL(T,c.z)<32){if(!b.hp)b.hp={x:rnd(-3,3),z:sgZ(T,SGFLAG)+rnd(-3,3)};b.target=mine[c.id%mine.length];b.goal=b.hp;b.rest=sgNear(c,b.hp,was);return true}
   if(c.sj==='def'){if(b.t<=0){b.t=rnd(1.5,3);b.lx=c.post+rnd(-1.2,1.2)}b.goal={x:b.lx||c.post,z:sgZ(T,.1),top:true};return true}
   if(c.sj==='bld'&&sgWork(c,b))return true;
   if(build){b.goal=c.muster;return true}
   if(c.sj==='grd'){if(b.t<=0||!b.gp){b.t=rnd(1.5,3);const a=rnd(0,6.28);b.gp={x:Math.cos(a)*3,z:sgZ(T,SGFLAG)+Math.sin(a)*3}}b.goal=b.gp;return true}
   const[A,a]=sgAt(c.x,c.z,c.gh),p=b.target,d=p?Math.hypot(p.x-c.x,p.z-c.z):99;
   const push=c.sj==='raid'||d>24||S.quiet>20||S.t<SGTIME*.45; // raiders climb at once, the rest once the valley is quiet, and everybody near the end
-  if(A===E||push&&sgClimb(E,c.x)){if(!b.fp)b.fp={x:rnd(-2.4,2.4),z:sgZ(E,SGFLAG)+rnd(-2.4,2.4)};b.goal=b.fp;return true}
+  if(A===E||push&&sgClimb(E,c.x)){if(!b.fp)b.fp={x:rnd(-1.9,1.9),z:sgZ(E,SGFLAG)+rnd(-1.9,1.9)};b.goal=b.fp;b.rest=sgNear(c,b.fp,was);return true}
   if(a!=='valley'||d>24){b.goal={x:c.lane,z:sgZ(E,c.sj==='raid'?13:19)};return true}
   b.phase=b.sp||null;return false}
 function sgThink(c){const S=GM,b=c.brain;if(!S)return;if(c.leaving){c.mx=c.mz=0;c.faceTo=null;leaveStep(c);return}if(c.state!=='up'){c.mx=c.mz=0;return}
@@ -3047,7 +3052,9 @@ function sgThink(c){const S=GM,b=c.brain;if(!S)return;if(c.leaving){c.mx=c.mz=0;
   // now and then, throw at what the other team built: their stairs on our wall, or a gap they closed all the way
   if(!S.demo&&S.phase==='fight'&&c.ammo>0&&b.cd<=0&&!(c.wind>0)&&c.scoopT<=0&&(c.sj==='def'||c.sj==='raid')&&Math.random()<.02){const q=c.sj==='def'?Object.values(S.stairs[c.team]).find(p=>p.n&&Math.abs(p.x-c.x)<9):Object.values(S.slots[1-c.team]).find(p=>p.n>1&&S.stairs[1-c.team][p.k]&&Math.hypot(p.x-c.x,p.z-c.z)<18);
     if(q){const w=q.ws[q.ord[q.n-1]],e=.35;throwBall(c,ballistic(launchPoint(c),new V(w.x+rnd(-e,e),w.h-.3,w.z+rnd(-e,e)),0),0);b.cd=aiD(c).cd*rnd(.8,1.3);return}}
-  aiThink(c);b.sp=b.phase;
+  aiThink(c);b.sp=b.phase;if(b.rest&&!(b.dodgeT>0))c.mx=c.mz=0;
+  // walking for 4 seconds without getting anywhere: step aside, and pick a new spot
+  if(c.gh>.3||Math.hypot(c.mx,c.mz)<.3||Math.hypot(c.x-(b.ux||0),c.z-(b.uz||0))>.8){b.ux=c.x;b.uz=c.z;b.ut=0}else if((b.ut+=STEP)>4){b.ut=0;const s=Math.random()<.5?2:-2;b.det={x:c.x-c.mz*s-c.mx,z:c.z+c.mx*s-c.mz};b.detT=.7;b.cover=b.sp=null}
   // hop from step to step, and over the top
   if(c.gr&&c.scoopT<=0&&Math.hypot(c.mx,c.mz)>.3){const l=sgL(1-c.team,c.z);if(l>.4&&l<7.9){const h=groundAt(c.x+c.mx,c.z+c.mz,99);if(h>c.gh+.42&&h<c.gh+1.78){c.vy=8.5;c.gr=false}}}}
 
