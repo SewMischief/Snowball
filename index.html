@@ -316,15 +316,27 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 @media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}}
 /* upright phones are too narrow for the stick beside Scoop, so it rests above */
 @media (max-width:480px) and (orientation:portrait){#stick{left:20px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 100px*var(--bs) + 46px)}body.lefty #stick{right:20px}}
+/* View: an eye button under Pause opens the three view sliders over the running game */
+#vw{pointer-events:auto;position:absolute;z-index:1;top:calc(max(12px,env(safe-area-inset-top)) + 80px);right:calc(max(12px,env(safe-area-inset-right)) + 1px);width:58px;height:58px;min-height:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1;color:#fff;background:#2f6fd0;border:4px solid #fffaf0;box-shadow:0 4px 0 rgba(60,30,10,.3)}
+#vw svg{width:29px;height:19px;margin-bottom:1px}#vw.on{background:#173f80}body.desk #hud #vw kbd{position:absolute;right:100%;margin:0 5px 0 0}
+#vpan{pointer-events:auto;touch-action:none;position:absolute;z-index:3;top:calc(max(12px,env(safe-area-inset-top)) + 80px);right:calc(max(12px,env(safe-area-inset-right)) + 70px);width:min(350px,calc(100vw - 94px));padding:5px 12px;border-radius:20px;background:rgba(255,250,240,.95);box-shadow:0 4px 14px rgba(60,30,10,.25);font-size:15px;font-weight:700;transform-origin:100% 24px;animation:pop 200ms cubic-bezier(.23,1,.32,1)}
+#vpan[hidden]{display:none}#vpan div{display:flex;align-items:center;gap:8px;height:46px;touch-action:none}#vpan span{width:58px;line-height:1.1}#vpan em{width:42px;text-align:right;font-style:normal;font-weight:500;color:#85532f}#vpan input{flex:1;min-width:0;margin:0;accent-color:#c8402f;pointer-events:none}
+/* sideways phones: the panel goes up top, in place of the score, so it covers neither your gnome nor Jump */
+@media (max-height:560px){#vw{top:calc(max(12px,env(safe-area-inset-top)) + 62px);right:calc(max(12px,env(safe-area-inset-right)) + 1px);width:48px;height:48px;border-width:3px;font-size:11px}#vw svg{width:24px;height:16px}#vpan{top:max(8px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 60px);width:310px;font-size:14px;transform-origin:100% 80px}#vpan div{height:36px}#hud:has(#vpan:not([hidden])) :is(#score,#gear){visibility:hidden}}
+body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{width:50px}
+/* these have a camera of their own, so the sliders would do nothing */
+body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
 </style>
 </head>
 <body>
-<div id="ver" aria-hidden="true">v35</div>
+<div id="ver" aria-hidden="true">v36</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div id="score"><span class="tm" id="t0"><i></i><b class="n" id="s0">0</b></span><span class="tm" id="t1"><i></i><b class="n" id="s1">0</b></span><span id="clock">1:00</span><span class="tm" id="t2"><i></i><b class="n" id="s2">0</b></span><span class="tm" id="t3"><i></i><b class="n" id="s3">0</b></span></div>
   <button id="pause" aria-label="Pause"><i></i><i></i></button>
+  <button id="vw" aria-label="View" aria-expanded="false"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1.5 10Q15-6 28.5 10 15 26 1.5 10z" fill="#fff"/><circle cx="15" cy="10" r="5.4" fill="#2a1a10"/><circle cx="17" cy="8" r="1.7" fill="#fff"/></svg>View<kbd>V</kbd></button>
+  <div id="vpan" hidden><div data-v="zoom"><span>Zoom</span><input type="range" min="0" max="100" step="5" aria-label="Zoom"><em></em></div><div data-v="fov"><span>FOV</span><input type="range" min="0" max="100" step="5" aria-label="FOV"><em></em></div><div data-v="angle"><span>Camera angle</span><input type="range" min="0" max="100" step="5" aria-label="Camera angle"><em></em></div></div>
   <button id="emo" aria-label="Picture emotes">😊</button><div id="emoTray" hidden></div><div id="perk" hidden></div>
   <button id="gear" aria-label="Practice settings" hidden>⚙<kbd>G</kbd></button>
   <div id="stick"><div id="knob"></div></div>
@@ -2039,9 +2051,10 @@ function updBalls(){
 
 /* ---------- touch controls ---------- */
 const stick=$('stick'),knob=$('knob');
+const vDrag=new Map(); // fingers on the quick View sliders
 const joy={id:null,sx:0,sy:0,dx:0,dy:0},look={id:null,lx:0,ly:0};
 const keys={};
-addEventListener('keydown',e=>{if(state==='play'&&!stage&&/^(Space|Enter|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'&&!$('opts').hidden){tuneOn(false);return}if(state!=='play')return;if(e.code==='Space')jumpBtn();if(e.code==='KeyC')doDuck();if(e.code==='KeyE')doScoop();if(e.code==='KeyB')sgBuild();if(e.code==='KeyY'&&!$('knock').hidden)$('knock').click();if(e.code==='KeyG'&&mode==='practice'&&!stage)pracShow(true);if((e.code==='KeyP'||e.code==='Escape')&&!stage)$('pause').click();if(e.code==='KeyF'||e.code==='Enter')throwDown()});
+addEventListener('keydown',e=>{if(state==='play'&&!stage&&/^(Space|Enter|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'&&!$('opts').hidden){tuneOn(false);return}if(state!=='play')return;if(e.code==='Space')jumpBtn();if(e.code==='KeyC')doDuck();if(e.code==='KeyE')doScoop();if(e.code==='KeyB')sgBuild();if(e.code==='KeyV'&&$('vw').offsetWidth)$('vw').click();if(e.code==='KeyY'&&!$('knock').hidden)$('knock').click();if(e.code==='KeyG'&&mode==='practice'&&!stage)pracShow(true);if((e.code==='KeyP'||e.code==='Escape')&&!stage)$('pause').click();if(e.code==='KeyF'||e.code==='Enter')throwDown()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF'||e.code==='Enter')throwUp()});
 function stickAt(x,y){const r=stick.offsetWidth/2;stick.style.left=(x-r)+'px';stick.style.top=(y-r)+'px';stick.style.right='auto';stick.style.bottom='auto';stick.style.opacity='1'}
 function stickHome(){stick.style.left='';stick.style.top='';stick.style.right='';stick.style.bottom='';stick.style.opacity='.6';knob.style.transform='';placeEl('stick')}
@@ -2091,11 +2104,11 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
     if(t===cv&&joy.id!==last.pointerId){if(look.id===last.pointerId)look.id=null;cvDown(last);planDown(last)}else if(bT.contains(t))throwPress(last)},{capture:true,passive:true});
   // wait a moment first: when two fingers lift together, the second one may still be on its way
   for(const n of['touchmove','touchend','touchcancel'])addEventListener(n,e=>{const ids=lost(e);if(ids.length)setTimeout(()=>{for(const id of ids)if(on.has(id))drop(id)},0)},{capture:true,passive:true});
-  addEventListener('lostpointercapture',e=>{if((e.target===cv||e.target===bT)&&on.has(e.pointerId))drop(e.pointerId)},true);
+  addEventListener('lostpointercapture',e=>{if((e.target===cv||e.target===bT||e.target===$('vpan'))&&on.has(e.pointerId))drop(e.pointerId)},true);
   const all=()=>{for(const id of[...on.keys()])drop(id)};
   addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})}
 // a finger is gone without a lift: let go of whatever it held, without throwing
-function letGo(id){endPtr({pointerId:id});
+function letGo(id){endPtr({pointerId:id});vDrag.delete(id);
   if(tj.id===id){holding=false;charge=0;player.wind=0;bT.style.setProperty('--c','0');bT.classList.remove('full');tj.slid=0;tjEnd({pointerId:id})}
   if(scoopPid===id){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}
   if(planPid===id)planUp({pointerId:id});
@@ -2214,7 +2227,7 @@ function updTip(){
 }
 const pv=new V();
 // floating words stay on screen and slide up or down until they clear each other, the score, the buttons, and your own gnome
-const WORD_CLEAR=['score','perk','banner','obj','pause','goal','ready','tray','emo','emoTray','swap','bBuild','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
+const WORD_CLEAR=['score','perk','banner','obj','pause','vw','vpan','goal','ready','tray','emo','emoTray','swap','bBuild','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
 function updFloat(){
   if(!fts.length)return;
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
@@ -2363,7 +2376,7 @@ function render(){
   if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
   flakes.position.set(px,0,pz);sparkles.position.set(px,0,pz);glU.uC.value.set(px,0,pz);
   renderer.render(scene,cam);
-  meStep();if(state==='play'){updFloat();embStep()}
+  meStep();if(state==='play'){updFloat();embStep()}if(!$('vpan').hidden&&(state!=='play'||!$('vw').offsetWidth))viewOpen(false);
 }
 let last=performance.now(),acc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[GUEST()?NET.sp:OPT.speed];netTick(now);let n=0;while(acc>=STEP&&n<3){if(stage||!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;gnDraw(now);render();
@@ -3290,13 +3303,23 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
-  $('zoom').value=OPT.zoom;$('fov').value=OPT.fov;$('angle').value=OPT.angle;viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
-function viewUI(){const say=(k,t)=>{document.querySelector('#opts [data-k='+k+'] em').textContent=t};
-  say('zoom',OPT.zoom?OPT.zoom+'%':'Off');say('fov',Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°');say('angle',OPT.angle?OPT.angle+'%':'High')}
-for(const k of['zoom','fov','angle']){const el=$(k),set=v=>{OPT[k]=v;viewUI();saveLS('sbOpts',OPT)};let was=0;el.addEventListener('input',()=>set(+el.value));
+// The same three sliders live in ⚙ and in the quick View panel, so both always show the same numbers
+const VIEWS={zoom:()=>OPT.zoom?OPT.zoom+'%':'Off',fov:()=>Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°',angle:()=>OPT.angle?OPT.angle+'%':'High'};
+function viewUI(){for(const k in VIEWS)for(const row of document.querySelectorAll('#opts [data-k='+k+'],#vpan [data-v='+k+']')){row.querySelector('em').textContent=VIEWS[k]();const el=row.querySelector('input');if(+el.value!==OPT[k])el.value=OPT[k]}}
+function setView(k,v){if(OPT[k]===v)return;OPT[k]=v;viewUI();saveLS('sbOpts',OPT)}
+for(const k in VIEWS){const el=$(k);let was=0;el.addEventListener('input',()=>setView(k,+el.value));
   // a swipe that turns out to be a scroll must not move the slider it started on
-  el.addEventListener('pointerdown',()=>{was=OPT[k]});el.addEventListener('pointercancel',()=>{if(OPT[k]!==was){el.value=was;set(was)}})}
+  el.addEventListener('pointerdown',()=>{was=OPT[k]});el.addEventListener('pointercancel',()=>setView(k,was))}
+function viewOpen(on){$('vpan').hidden=!on;$('vw').classList.toggle('on',on);$('vw').setAttribute('aria-expanded',on);vDrag.clear();if(on&&msLocked())document.exitPointerLock()}
+$('vw').addEventListener('click',()=>{au();sfx.scoop();viewOpen($('vpan').hidden);if($('vpan').hidden)msGrab()});
+// The quick sliders follow the finger themselves: browsers may not move a slider while a thumb is on the stick
+{const at=(e,k)=>{const r=document.querySelector('#vpan [data-v='+k+'] input').getBoundingClientRect();setView(k,Math.round(clamp((e.clientX-r.left-10)/(r.width-20),0,1)*20)*5)};
+  $('vpan').addEventListener('pointerdown',e=>{const row=e.target.closest('[data-v]');e.preventDefault();if(!row)return;vDrag.set(e.pointerId,row.dataset.v);try{$('vpan').setPointerCapture(e.pointerId)}catch(_){}at(e,row.dataset.v)});
+  $('vpan').addEventListener('pointermove',e=>{const k=vDrag.get(e.pointerId);if(k)at(e,k)});
+  for(const n of['pointerup','pointercancel'])$('vpan').addEventListener(n,e=>vDrag.delete(e.pointerId));
+  for(const el of $('vpan').querySelectorAll('input'))el.addEventListener('input',()=>setView(el.parentElement.dataset.v,+el.value))}
 /* ---------- Cozy Controls: four groups, one setting open at a time, and the real game shows what it does ---------- */
 // The same panel also holds How to play (how = true), and each half remembers where you were
 let tab='view',setK='zoom',other=['moves','hRun'],how=false;
@@ -3956,9 +3979,9 @@ desk(matchMedia('(hover:hover) and (pointer:fine)').matches);
 addEventListener('pointerdown',e=>desk(e.pointerType==='mouse'),true);
 const msLocked=()=>document.pointerLockElement===cv;
 // a card over the snow (story, practice settings) needs the mouse back
-const msCard=()=>stage||GM&&GM.plan||pracOpen||storyOpen||!$('pready').hidden;
+const msCard=()=>stage||!$('vpan').hidden||GM&&GM.plan||pracOpen||storyOpen||!$('pready').hidden;
 function msGrab(){if(msCard()||MS.free||msLocked()||!document.body.classList.contains('desk'))return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(++MS.no>2)MS.free=true})}catch(e){MS.free=true}}
-function msDown(e){e.preventDefault();au();if(state!=='play'||adjusting||GM&&GM.plan)return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
+function msDown(e){e.preventDefault();au();if(!$('vpan').hidden)viewOpen(false);if(state!=='play'||adjusting||GM&&GM.plan)return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
 cv.addEventListener('mousedown',msDown);
 addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&holding&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
 addEventListener('mousemove',e=>{if(state!=='play'||adjusting||!(msLocked()||(stage?!stage.auto&&e.target===cv:MS.free)))return;const s=LOOKS_SP[OPT.look];camYaw-=clamp(e.movementX,-150,150)*.0025*s;aimDist=clamp(aimDist-clamp(e.movementY,-150,150)*.035*s/aimStretch(),6,42)});
