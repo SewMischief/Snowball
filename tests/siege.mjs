@@ -19,6 +19,15 @@ const rules=async()=>{const p=await open(844,390);
   let r=await p.E(`return{m:mode,map:curMap,n:[0,1].map(t=>chars.filter(c=>c.team===t).length),l:chars.every(c=>c.lives===2),story:storyOpen,ph:GM.phase}`);
   ok('starts from the Story tile, 20 against 20 with 2 lives each',r.m==='siege'&&r.map==='siege'&&r.n[0]===20&&r.n[1]===20&&r.l&&r.story&&r.ph==='build',r);
   await p.tap('#stGo');await p.E('stepN(5);render()');ok('the letter closes, and you can build',await p.locator('#bBuild').isVisible()&&await p.locator('#ready').isVisible());
+  // real touches, while you build and in the battle: the stick runs, a drag looks around, and Throw throws
+  for(const[name,w,h]of[['iPhone',844,390],['iPhone upright',390,844],['iPad',1180,820]]){await p.setViewportSize({width:w,height:h});await p.waitForFunction(h=>innerHeight===h,h);await p.waitForTimeout(250);
+    const s=await p.context().newCDPSession(p),touch=(type,x,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:[{x,y,id:1}]});
+    for(const ph of['build','fight']){await p.E(`calm();${ph==='fight'?'sgOpen();':''}camYaw=0;stepN(5);render()`);const sx=w*.2,sy=h*.75;
+      await touch('touchStart',sx,sy);await touch('touchMove',sx,sy-45);const run=await p.E('const z=player.z;stepN(30);return player.z-z');await touch('touchEnd',sx,sy-45);const stop=await p.E('return joy.id===null&&joy.dy===0');
+      await touch('touchStart',w*.6,h*.45);await touch('touchMove',w*.6+60,h*.45);await touch('touchEnd',w*.6+60,h*.45);const look=await p.E('const y=camYaw;camYaw=0;return y');
+      const t=await p.locator('#bThrow').boundingBox(),am=await p.E('return player.ammo');await touch('touchStart',t.x+t.width/2,t.y+t.height/2);await p.E('stepN(20)');await touch('touchEnd',t.x+t.width/2,t.y+t.height/2);const threw=am-await p.E('stepN(20);return player.ammo');
+      ok(`${name}, ${ph}: the stick, a drag, and Throw work by touch`,run>2&&stop&&Math.abs(look)>.2&&threw===1,{run,stop,look,threw})}}
+  await p.setViewportSize({width:844,height:390});await p.waitForTimeout(250);
   r=await p.E(`calm();const g=$('stH');plant(player,0,sgZ(0,-3));keys.KeyW=true;camYaw=0;stepN(180);keys.KeyW=false;const shut=sgL(0,player.z);sgOpen();keys.KeyW=true;stepN(120);keys.KeyW=false;const out=sgL(0,player.z);
     const f=npcs.find(c=>c.team===1);plant(f,0,sgZ(0,4));f.inv=99;let m=9;for(let i=0;i<120;i++){f.vz=-6;f.z-=.05;update();m=Math.min(m,sgL(0,f.z))}return{shut,out,m}`);
   ok('the gate is shut while you build, and only lets its own team through',r.shut<0&&r.out>3&&r.m>0,r);
