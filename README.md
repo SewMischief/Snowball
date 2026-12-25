@@ -15,7 +15,7 @@ On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen"
 - Picture emotes (the 😊 button, or keys 1 to 6).
 - A sticker book with stickers to collect (📒 on the home screen).
 - New mode: King of the Trampoline.
-- Evening rounds with twinkly string lights (🌙 on the Pick a game card).
+- Evening rounds with twinkly string lights, and Christmas lights on every house (🌙 on the Pick a game card).
 
 ## Play together
 
