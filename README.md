@@ -6,6 +6,8 @@ A cozy 3D snowball fight for kids. Free, runs in the browser, works offline.
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play it like an app.
 
+To get the newest version, tap the gear, **Game**, then **Refresh/update**. Settings and Story progress stay.
+
 ## What's new (free winter update)
 
 - Fluffier snow everywhere: big soft flakes, glittering ground and snowdrifts.
