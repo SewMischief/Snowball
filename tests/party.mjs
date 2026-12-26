@@ -1,5 +1,5 @@
 // The party games: a computer plays each one from start to finish, on every difficulty.
-// Run: node tests/party.mjs [bowl|zom|amb|build]
+// Run: node tests/party.mjs [bowl|zom|amb|build|run]
 import{createRequire}from'node:module';import{execSync}from'node:child_process';import http from'node:http';import fs from'node:fs';
 const{chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
 const root=new URL('..',import.meta.url).pathname,only=process.argv[2];
@@ -61,6 +61,30 @@ const TESTS={
     r=await p.E('return{on:GM.me.on,s:buildScore()}');ok('snowman: tapping parts puts them on',r.s.wish===3&&r.s.parts===6&&r.s.all>=95,r);
     await p.tap('#ready');r=await p.E(`let n=0;while(state==='play'&&n++<60*20){update();if(n%10===0)render()}return{over:state,win:GM.win,s:n/60}`);ok('snowman: a wish granted wins',r.over==='over'&&r.win&&r.s<14,r);
     r=await p.E(`diff='hard';start();const a=roll(.45);buildJudge();while(state==='play')update();return{a,win:GM.win,pts:GM.score.all}`);ok('snowman: small and bare loses',!r.win&&r.pts<45,r);
-    ok('snowman: the picture is not blocked by old buttons',await p.locator('#tray').isHidden()&&await p.locator('#ready').isHidden());await leave(p,'build')}};
+    ok('snowman: the picture is not blocked by old buttons',await p.locator('#tray').isHidden()&&await p.locator('#ready').isHidden());await leave(p,'build')},
+  async run(){const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),q=await c.newPage();await q.goto(`http://localhost:${srv.address().port}/`);await q.waitForSelector('#load',{state:'detached',timeout:60000});
+    ok('run: the game opens on it',await q.evaluate(()=>window.E(`mode==='run'&&curMap==='blocks'`)));await q.tap('#play');await q.tap('#pickGo');ok('run: Play starts it right away',await q.evaluate(()=>window.E(`state==='play'&&mode==='run'&&!!GM`)));await c.close();
+    const p=await open('run');
+    // walk everywhere from the start: every ring, both streets, and the yards behind and between the houses are open
+    let r=await p.E(`const W=85,H=243,seen=new Uint8Array(W*H),at=(x,z)=>Math.round(x+42)+Math.round(z+121)*W,free=(x,z)=>{const o={x,z,y:0};pushOut(o,.4);return Math.hypot(o.x-x,o.z-z)<.05},Q=[[0,-113]];seen[at(0,-113)]=1;while(Q.length){const[x,z]=Q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=z+b;if(Math.abs(u)>42||Math.abs(v)>121||seen[at(u,v)]||!free(u,v))continue;seen[at(u,v)]=1;Q.push([u,v])}}
+      const near=(x,z)=>{for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(Math.abs(x+i)<43&&seen[at(x+i,z+j)])return true;return false};let shut=0,open=0,all=0;for(let z=-120;z<=120;z++)for(let x=-42;x<=42;x++)if(free(x,z)){all++;if(seen[at(x,z)])open++}for(const mz of RNMID)for(const x of[-39,-20,0,20,39])for(const d of[-12,0,12])if(!near(x,Math.round(mz+d)))shut++;
+      return{rings:GM.stops.filter(s=>!near(Math.round(s.x),Math.round(s.z))).length,shut,part:open/all,long:EDGE.blocks[1]*2,men:WORLDS.blocks.group.children.length}`);
+    ok('run: every ring and yard can be walked to',!r.rings&&!r.shut&&r.part>.97&&r.long>240,r);
+    // a computer walks to the next house, throws at Blue gnomes in sight, and waits in the ring
+    await p.E(`window.bot=(side,max=60*400)=>{start();let n=0,t=0,odd=0,still=0,sum=0,stuck=0,back=0,ran=0;while(state==='play'&&n++<max){const G=GM,L=G.stops.filter(q=>q.i===G.next),q=L[L.length>1?(side==='mix'?G.next%2:side):0],w=rnRoute(player,q),dx=w.x-player.x,dz=w.z-player.z,l=Math.hypot(dx,dz)||1,there=Math.hypot(q.x-player.x,q.z-player.z)<1.2,h=G.hp,k=G.next;
+      let f=null,d=17;for(const c of npcs)if(c.team&&!c.leaving&&c.state==='up'){const e=Math.hypot(c.x-player.x,c.z-player.z);if(e<d&&!blocked2D(player.x,player.z,c.x,c.z,player.y,c.y)){d=e;f=c}}
+      camYaw=f?Math.atan2(f.x-player.x,f.z-player.z):Math.atan2(dx,dz);t-=STEP;if(f){if(player.ammo<1)doScoop();else if(t<=0){t=1;assist=f;aimDist=clamp(d,6,42);fire(false,.3)}}
+      const mx=there?0:dx/l,mz=there?0:dz/l;joy.dx=-Math.cos(camYaw)*mx+Math.sin(camYaw)*mz;joy.dy=-(Math.sin(camYaw)*mx+Math.cos(camYaw)*mz);if(player.state==='up'&&!there&&player.mv<1.5){if(++still>15&&player.gr){doJump();still=0}}else still=0;
+      update();if(n%10===0)render();if(GM.hp>h&&GM.next===k){back++;if(Math.hypot(player.x-GM.back.x,player.z-GM.back.z)>3)odd++}
+      if(n%6===0)for(const c of npcs){if(c.away||c.state!=='up')continue;sum++;if(Math.hypot(c.mx,c.mz)>.5&&c.mv<1)stuck++;if(!isFinite(c.x+c.y+c.z)||Math.abs(c.x)>43.2||Math.abs(c.z)>122.6)odd++}}
+      joy.dx=joy.dy=0;return{over:state==='over',s:n/60,next:GM.next,houses:GM.houses,odd,stuck:100*stuck/sum,back,gnomes:npcs.length}}`);
+    for(const[d,s]of[['easy',0],['easy','"mix"'],['normal',1],['hard','"mix"']]){r=await p.E(`$('over').hidden=true;diff='${d}';return bot(${s})`);ok(`run ${d}, ${s===0?'left street':s===1?'right street':'switching streets'}`,r.over&&r.next===6&&r.houses>=6&&!r.odd&&r.stuck<9&&r.gnomes===19,r)}
+    // Blue gnomes keep a house shut until they are sent home, and a house of a later stop stays shut
+    r=await p.E(`$('over').hidden=true;diff='easy';start();for(let i=0;i<30;i++)update();const q=GM.stops[0],far=GM.stops[4],hold=(q,n)=>{for(let i=0;i<n;i++){rnPlace(player,q.x,q.z);player.inv=9;update()}};hold(far,150);const early=far.got;hold(q,60);const foe=npcs.find(c=>c.team&&!c.leaving);rnPlace(foe,q.x+4,q.z);foe.inv=99;hold(q,5);const v0=q.v;for(const c of npcs)if(c.team&&!c.leaving&&c!==foe)rnOut(c);let shut=true;for(let i=0;i<120;i++){rnPlace(foe,q.x+4,q.z);hold(q,1);if(q.got)shut=false}rnOut(foe);hold(q,130);return{early,shut,got:q.got,next:GM.next,hp:GM.hp}`);
+    ok('run: send Blue home, then the house opens',!r.early&&r.shut&&r.got&&r.next===1,r);
+    // out of hearts: back at the last house with full hearts. A house left out earlier still counts
+    r=await p.E(`const a={...GM.back};rnPlace(player,20,-30);player.inv=0;GM.hp=1;const ball={p:player.pts[1].clone(),v:new V(0,0,-14),owner:npcs.find(c=>c.team),judged:new Set()};onHit(player,ball,'body');for(let i=0;i<200&&GM.hp<=0;i++)update();const hp=GM.hp,d=Math.hypot(player.x-a.x,player.z-a.z);const q=GM.stops[1];for(const c of npcs)if(c.team&&!c.leaving)rnOut(c);for(let i=0;i<130;i++){rnPlace(player,q.x,q.z);player.inv=9;update()}return{hp,d,extra:q.got,houses:GM.houses,next:GM.next}`);
+    ok('run: hearts run out, back to the last house',r.hp===5&&r.d<2.5,r);ok('run: the other house is a bonus',r.extra&&r.houses===2&&r.next===1,r);
+    await p.E(`GM.next=5;for(const c of npcs)if(c.team)rnHide(c);GM.sent={5:99};const q=GM.stops[10];for(let i=0;i<130&&state==='play';i++){rnPlace(player,q.x,q.z);player.inv=9;update()}`);await leave(p,'run')}};
 await Promise.all(Object.keys(TESTS).filter(k=>!only||k===only).map(k=>TESTS[k]()));
 await b.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);
