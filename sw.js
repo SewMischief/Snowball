@@ -1,8 +1,9 @@
-const C='snowball-v39',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+const C='snowball-v41',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
+// GitHub lets browsers keep files for 10 minutes, so a new version asks for fresh ones.
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('snowball-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 const put=(q,res)=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(q,cp))}return res};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;
  // Pages: try the network first so new versions show up, fall back to the cache offline.
- if(q.mode==='navigate'){e.respondWith(fetch(q).then(r=>put(q,r)).catch(()=>caches.match(q).then(r=>r||caches.match('index.html'))));return}
+ if(q.mode==='navigate'){e.respondWith(fetch(q.url,{cache:'no-cache',redirect:'manual'}).then(r=>put(q,r)).catch(()=>caches.match(q).then(r=>r||caches.match('index.html'))));return}
  e.respondWith(caches.match(q).then(r=>r||fetch(q).then(res=>put(q,res))))});

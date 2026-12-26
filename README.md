@@ -6,6 +6,8 @@ A cozy 3D snowball fight for kids. Free, runs in the browser, works offline.
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play it like an app.
 
+To get the newest version, tap the gear, **Game**, then **Refresh/update**. Settings and Story progress stay.
+
 ## What's new (free winter update)
 
 - Fluffier snow everywhere: big soft flakes, glittering ground and snowdrifts.
@@ -14,7 +16,6 @@ On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen"
 - Stand still for a few seconds and your dwarf flops into a snow angel.
 - Picture emotes (the 😊 button, or keys 1 to 6).
 - A sticker book with stickers to collect (📒 on the home screen).
-- New mode: King of the Trampoline.
 - Evening rounds with twinkly string lights, and Christmas lights on every house (🌙 on the Pick a game card).
 
 ## Play together
@@ -29,7 +30,6 @@ The host's device runs the match. Devices find each other through free public re
 
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
 - **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
-- **Ambush:** hide your gnomes, walls, and snow piles along the street, tap Ready, and surprise the sledders and Mom's minivan.
 - **Snowman:** roll three snowballs until they are big enough, stack them, and dress the snowman up. Mom has a wish, and she picks the winner.
 - **Castle siege (in Story):** 20 against 20, with a snow castle on each side of a valley and only 2 lives each. Fill the gaps in your wall, cross the valley, build a stairway at their wall, and hold the ring at their flag. When your gnome is hit, you can switch to another one.
 

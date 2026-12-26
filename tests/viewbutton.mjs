@@ -43,7 +43,7 @@ async function device(name,width,height){
     is(`${m}${hand?', right thumb':''}: covers no buttons`,!hit.length,hit);
     if(m==='fight'){await E('camYaw=player.yaw||0;for(let i=0;i<90;i++)render();0');const g=await E(`(()=>{const v=player.pts[0].clone().project(cam),r=$('vpan').getBoundingClientRect(),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;return x>r.left&&x<r.right&&y<r.bottom&&y>r.top})()`);is('and not your own gnome'+(hand?', right thumb':''),!g)}}
   // games with a camera of their own have no View button
-  for(const m of['bowl','build','amb']){await go(m);is(m+': no View button',(await box('#vw')).w===0)}
+  for(const m of['bowl','build']){await go(m);is(m+': no View button',(await box('#vw')).w===0)}
   await c.close()}
 
 async function computer(){const c=await br.newContext({viewport:{width:1280,height:800}}),p=await load(c),E=x=>p.evaluate(x=>window.E(x),x);
