@@ -331,7 +331,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v39</div>
+<div id="ver" aria-hidden="true">v40</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -398,6 +398,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
   </div>
   <div data-tab="game">
     <div class="set" data-k="speed"><button class="sh"><span>Game speed</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="speed"><button data-h="Everything moves a little slower.">Cozy</button><button data-h="The regular pace.">Normal</button><button data-h="Everything moves a little faster.">Zippy</button></div></div></div>
+    <div class="set"><button class="sh act" id="upBtn"><span>Refresh/update</span><em aria-live="polite"></em></button></div>
     <div class="set"><button class="sh act" id="oreset"><span>Reset all settings</span><em></em></button></div>
   </div>
 </div></div>
@@ -3142,6 +3143,18 @@ for(const id of['tabs','howTabs'])$(id).addEventListener('click',e=>{const b=e.t
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.sh:not(.act)');if(b){sfx.scoop();showSet(tab,b.parentElement.dataset.k)}});
 $('optBtn').addEventListener('click',()=>{au();tuneOn(true)});$('howBtn').addEventListener('click',()=>{au();tuneOn(true,true)});$('odone').addEventListener('click',()=>tuneOn(false));
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI();sfx.scoop()});
+/* ---------- Refresh / update: loads the newest game. sw.js swaps in a new version only once all of it is here, so the game still opens offline ---------- */
+{const b=$('upBtn'),em=b.querySelector('em'),say=t=>em.textContent=t||$('ver').textContent,wait=s=>new Promise(r=>setTimeout(r,s*1000));let sure=0,back=0;
+  const newest=async()=>{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(!g)return;await g.update();const w=g.installing||g.waiting;
+    if(w)await new Promise((ok,no)=>{const f=()=>{if(w.state==='activated')ok();else if(w.state==='redundant')no(Error('download stopped'))};w.addEventListener('statechange',f);f()})};
+  const later=()=>{clearTimeout(back);back=setTimeout(()=>{sure=0;say()},4000)};
+  say();b.addEventListener('click',async()=>{sfx.scoop();
+    if(!sure&&(NET.role||(stage?stage.was.state:state)==='paused')){sure=1;say('End match?');later();return}
+    clearTimeout(back);b.disabled=true;say('Refreshing…');
+    // HEAD skips the offline copy, so it only works with real internet
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch('index.html',{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t);if(!r.ok)throw 0}catch(e){b.disabled=false;say('No internet');later();return}
+    try{await Promise.race([newest(),wait(30)])}catch(e){b.disabled=false;say('Try again');later();return}
+    location.reload()})}
 /* ---------- the stage: sets the match aside, puts you on the practice patch, and puts every bit back after ---------- */
 const PATCH={map:'field',mode:'practice',me:[0,16,Math.PI],cast:[[1.3,4.1,1,1],[-9,8.1,1,1]]};
 function stageOn(){if(stage)return;
