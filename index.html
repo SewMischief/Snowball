@@ -186,7 +186,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .ov>.card:not(.home):not(.pick){position:relative;padding-top:20px}
 #prac .card{max-width:470px;padding:18px 16px 14px}#prac .pr{margin:5px 0;font-size:14px}#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
 /* ---- Cozy Controls: a side panel, so the game stays in view and shows what each setting does ---- */
-:root{--pw:min(340px,44vw)}@media (orientation:portrait){:root{--pw:min(340px,62vw)}}
+:root{--pw:min(340px,44vw)}
 #opts{z-index:11;background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding-right:max(12px,env(safe-area-inset-right))}
 #opts .card{pointer-events:auto;position:relative;width:var(--pw);padding:14px;text-align:left}
 #opts h2{font-size:21px;margin:4px 40px 12px 2px}
@@ -197,7 +197,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .set{margin-top:6px;border-radius:16px;background:#fbf0dd;border:3px solid transparent}.set[hidden]{display:none}
 .set.open{border-color:#e2a23b;padding-bottom:11px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 11px;font-size:16px;text-align:left;background:none;box-shadow:none}
-.sh em{font-style:normal;font-weight:500;color:#85532f;text-align:right}.sh em::after{content:" ▾"}.sh.act em::after{content:" ›"}.open .sh em{visibility:hidden}
+.sh em{font-style:normal;font-weight:500;color:#85532f;text-align:right}.sh em::after{content:"\a0▾"}.sh.act em::after{content:" ›"}.open .sh em{visibility:hidden}
 .sb{display:none;padding:0 11px}.open .sb{display:block}
 .sb p{margin:-4px 0 9px;font-size:14px;line-height:1.3}
 .sb .ch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sb .ch button{padding:6px 2px;min-height:42px;font-size:14px;line-height:1.1;background:#fffaf0}
@@ -302,7 +302,7 @@ body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick
 @media (max-height:480px){#looks .card{padding:14px 14px 10px}#looks h2{font-size:17px;margin:0 0 4px}#lkRows{grid-template-columns:1fr 1fr;gap:6px 12px}#lkRows .ch{gap:4px}#lkRows button,#lkGirl button{min-height:32px;font-size:12px;padding:3px 5px}#lkGirl{margin-top:5px}#lkGirl button{padding:3px 12px}#lkRows button.sw{width:32px;height:32px}#lkView{height:196px;width:141px}#looks .card{max-width:720px}}
 /* ---- big text ---- */
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
-:root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
+:root:has(body.big){--pw:min(408px,48vw)}body.big #opts .card{width:calc(var(--pw)/1.2)}
 body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:18px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}body.big #tip{font-size:18px}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}
@@ -338,13 +338,20 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 /* sideways phones: the panel goes up top, in place of the score, so it covers neither your gnome nor Jump */
 @media (max-height:560px){#vw{top:calc(max(12px,env(safe-area-inset-top)) + 62px);right:calc(max(12px,env(safe-area-inset-right)) + 1px);width:48px;height:48px;border-width:3px;font-size:11px}#vw svg{width:24px;height:16px}#vpan{top:max(8px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 60px);width:310px;font-size:14px;transform-origin:100% 80px}#vpan div{height:36px}#hud:has(#vpan:not([hidden])) :is(#score,#gear){visibility:hidden}}
 body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{width:50px}
+/* held upright there is no room beside the panel, so it goes across the top, closed rows sit two by two, and the game slides down below it. --ph is where the panel ends (panelShift) */
+@media (orientation:portrait) and (max-width:900px){:root,:root:has(body.big){--pw:min(560px,100vw - 24px)}#opts{justify-content:center;padding-left:12px;padding-right:12px}
+ #opts .card{padding:10px}#opts h2{display:none}.tabs{margin-right:46px}#tabs button,#howTabs button{font-size:13px}
+ #opts [data-tab]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-auto-flow:dense}#opts .set{margin:0;min-width:0}#opts .set.open{grid-column:1/-1;padding-bottom:8px}
+ #opts [data-tab=game]:not([hidden]){grid-template-columns:1fr}#opts .set:not(.open) .sh{height:100%;font-size:15px;line-height:1.15;gap:4px}.forSet .sh,#opts [data-tab] .sh{padding:3px 9px}.forHow .sh em{display:none}.sb p{margin:-6px 0 7px}
+ body.tune #hud{right:0}body.tune .ft{max-width:calc(100vw - 40px)}body.tune #tryMe{top:calc(var(--ph,0px) + 14px)}body.tally #score{top:calc(var(--ph,0px) + 10px)!important}body.tune.tally #tryMe{top:calc(var(--ph,0px) + 54px)}body.big.tune.tally #tryMe{top:calc(var(--ph,0px) + 66px)}}
+@media (orientation:portrait) and (max-width:900px) and (max-height:700px){#opts .tabs button{padding:3px 0}#opts .tabs b{font-size:17px}#opts [data-tab]:not([hidden]){gap:4px}#opts .sh{min-height:36px}#opts .set:not(.open) .sh{font-size:14px;line-height:1.05}#opts .set.open{padding-bottom:6px}.sb .ch button{min-height:36px}#opts .zm input{height:34px}}
 /* these have a camera of their own, so the sliders would do nothing */
 body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
 </style>
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v47</div>
+<div id="ver" aria-hidden="true">v49</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -2220,8 +2227,8 @@ function updFloat(){
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
     for(const id of WORD_CLEAR){const el=$(id);if(id==='banner'&&!el.classList.contains('show')||id==='tip'&&getComputedStyle(el).opacity<.05)continue;const b=el.getBoundingClientRect();if(b.width)wordBoxes.push([b.left,b.top,b.right,b.bottom])}
     for(const f of fts)if(!f.w){f.w=f.d.offsetWidth/2+5;f.h=f.d.offsetHeight/2}}
-  const W=$('opts').hidden?innerWidth:$('opts').firstElementChild.getBoundingClientRect().left; // the side panel covers the rest
-  const taken=meBox?[...wordBoxes,meBox]:wordBoxes.slice();
+  const W=$('opts').hidden||UPRIGHT.matches?innerWidth:$('opts').firstElementChild.getBoundingClientRect().left; // the side panel covers the rest
+  const taken=meBox?[...wordBoxes,meBox]:wordBoxes.slice();if(panelEnd)taken.push([0,0,innerWidth,panelEnd]);
   for(let i=fts.length-1;i>=0;i--){const f=fts[i];f.life-=1/60;f.p.y+=.012;if(f.life<=0){f.d.remove();fts.splice(i,1);continue}
     pv.copy(f.p).project(cam);let x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;const on=pv.z<1&&x>0&&x<W&&y>0&&y<innerHeight;f.d.style.display=on?'block':'none';if(!on)continue;
     x=clamp(x,f.w,Math.max(f.w,W-f.w));
@@ -2319,11 +2326,15 @@ function throwView(p,ah,zv,ang){let a=0,tilt=0,k=1;
     const span=()=>{const c=Math.cos(ang+tilt),s=Math.sin(ang+tilt),D=zv.dist*k+.9*c;far=c>hi*s?(hi*D+.9*s)/(c-hi*s):1e3;near=(.9*s-lo*D)/(c+lo*s);return far-near};
     while(span()<R&&ang+tilt<1.2)tilt+=.02;while(span()<R&&k<2)k+=.05;a=Math.min(Math.max(0,R-far-ah),-near-ah)}
   const f=Math.min(1,camDt*7);EYE.a+=(a-EYE.a)*f;EYE.p+=(tilt-EYE.p)*f;EYE.k+=(k-EYE.k)*f}
-// with the settings panel open, slide the picture over so your dwarf stands in the middle of the free part
-let shiftNow=0;
-function panelShift(){const want=document.body.classList.contains('tune')?$('opts').firstElementChild.offsetWidth/2:0;if(!want&&!shiftNow)return;
-  shiftNow+=(want-shiftNow)*Math.min(1,camDt*10);if(Math.abs(want-shiftNow)<.5)shiftNow=want;
-  if(shiftNow)cam.setViewOffset(innerWidth,innerHeight,shiftNow,0,innerWidth,innerHeight);else cam.clearViewOffset()}
+// with the settings panel open, slide the picture over (or down, when the panel is across the top) so your dwarf stands in the middle of the free part
+const UPRIGHT=matchMedia('(orientation:portrait) and (max-width:900px)');let shiftX=0,shiftY=0,shiftK=1,panelEnd=0;
+function panelShift(){const on=document.body.classList.contains('tune');if(!on&&!shiftX&&!shiftY&&shiftK===1)return;
+  const c=$('opts').firstElementChild,up=on&&UPRIGHT.matches,end=up?Math.round(c.offsetTop+c.offsetHeight*(OPT.text?1.2:1)):0,ease=(v,want)=>{v+=(want-v)*Math.min(1,camDt*10);return Math.abs(want-v)<.5?want:v};
+  if(end!==panelEnd){panelEnd=end;document.documentElement.style.setProperty('--ph',end+'px')}
+  // demos also shrink a little on a phone, so the gnome you throw at shows too. View keeps the true size
+  const W=innerWidth,H=innerHeight,k=up&&stage&&tab!=='view'?clamp(620/(H-end),1,1.4):1;shiftK+=(k-shiftK)*Math.min(1,camDt*10);if(Math.abs(k-shiftK)<.005)shiftK=k;
+  shiftX=ease(shiftX,on&&!up?c.offsetWidth/2:0);shiftY=ease(shiftY,end/2);
+  if(shiftX||shiftY||shiftK>1)cam.setViewOffset(W,H,W/2*(1-shiftK)+shiftX,H/2*(1-shiftK)-shiftY*shiftK,W*shiftK,H*shiftK);else cam.clearViewOffset()}
 function placeCamera(){
   panelShift();
   const zv=zoomView(),own=state!=='menu'&&GAMES[mode]&&GAMES[mode].camera;
