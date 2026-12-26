@@ -40,10 +40,10 @@ await Promise.all([
   const W=world(),[h,a,b]=await Promise.all([open(W,true,0),open(W,true,1),open(W,true,2)]);await host(h);await join(h,a);const t0=Date.now();await letIn(h);
   ok('blocked Wi-Fi: gets in through the backup',await until(()=>a.E("NET.way==='backup'&&!!NET.host"),20000),((Date.now()-t0)/1000).toFixed(1)+' s');ok('says it is the backup',(await a.textContent('#crWhy')).startsWith('Backup link'));await pic(a,'backup');
   await join(h,b);await letIn(h);ok('a second friend too',await until(()=>b.E('!!NET.host'),20000));
-  await h.click('#crGo');await h.click('#modes [data-g=chaos]');await h.click('#pickGo');ok('match starts for everyone',await until(async()=>await a.E("state==='play'")&&await b.E("state==='play'"),8000));
+  await h.click('#crGo');await h.click('#modes [data-g=fight]');await h.click('#pickGo');ok('match starts for everyone',await until(async()=>await a.E("state==='play'")&&await b.E("state==='play'"),8000));
   await a.E("window.__n=0;{const o=NET.snaps.push;}window.__p=setInterval(()=>{const s=__E('NET.snaps.length&&NET.snaps[NET.snaps.length-1].t');if(s!==window.__s){window.__s=s;__n++}},10)");
   for(const w of W.boards)w.n=w.bytes=0;await sleep(5000);const n=await a.E('__n')/5,all=W.boards.reduce((s,b)=>s+b.n,0)/5,kb=W.boards.reduce((s,b)=>s+b.bytes,0)/5/1024;
-  ok('updates keep coming',n>4,n.toFixed(1)+' a second');ok('polite to the boards',all<36&&kb<60,all.toFixed(0)+' messages and '+kb.toFixed(0)+' KB a second for 3 players in Max Chaos, biggest '+(Math.max(...W.boards.map(b=>b.big))/1024).toFixed(1)+' KB');
+  ok('updates keep coming',n>4,n.toFixed(1)+' a second');ok('polite to the boards',all<36&&kb<60,all.toFixed(0)+' messages and '+kb.toFixed(0)+' KB a second for 3 players in a Fight, biggest '+(Math.max(...W.boards.map(b=>b.big))/1024).toFixed(1)+' KB');
   ok('clocks agree',Math.abs(await a.E('matchT')-await h.E('matchT'))<1);
   W.off(0);W.on(0);const t=await h.E('matchT');await sleep(500);ok('one board going away does not end it',await until(()=>a.E("!NET.lostT&&!!NET.host&&performance.now()-NET.at<400"),8000)&&!await a.E('NET.lostT'));
   W.off(0);W.off(1);ok('both gone: friend hears about it',await until(()=>a.E('!!NET.lostT'),20000));W.on(0);W.on(1);
