@@ -152,13 +152,21 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
 h2{font-size:22px;margin:0 0 10px}
 button{font-size:15px;min-height:38px;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 #dcc29b}
 button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
-.card.home{max-width:300px;padding:22px 22px 18px;position:relative}
+/* main menu: one big button per row. Short screens put the small ones side by side, and a lone last one fills its row */
+.card.home{max-width:420px;padding:22px 22px 24px;position:relative}
+.menu{display:flex;flex-wrap:wrap;gap:12px}
+.menu button{flex:1 1 100%;min-height:64px;padding:6px 8px;font-size:22px;border-radius:20px;white-space:nowrap}
+.menu #play{flex-basis:100%;min-height:88px;font-size:34px;border-radius:24px}
+.menu #crewNote{flex:1 1 100%;margin:0}
+.home .corner{width:52px;height:52px;font-size:28px}.home .corner.left{font-size:32px}
 .home .logo{font-size:34px;line-height:1;animation:spin 6s linear infinite;display:inline-block;color:#7fb8ff}
 @keyframes spin{to{transform:rotate(360deg)}}
-.home h1{font-size:34px;line-height:1;margin:6px 0 16px;letter-spacing:.3px}
-.home #play{font-size:24px;padding:12px 0;width:100%}
+.home h1{font-size:38px;line-height:1;margin:6px 0 18px;letter-spacing:.3px}
+@media (max-height:700px){.menu{gap:10px}.menu button{flex-basis:calc(50% - 10px);min-height:58px;font-size:18px}.menu #play{min-height:72px;font-size:28px}}
+@media (max-width:480px){body.big .menu #play{font-size:27px}}
+@media (max-width:480px) and (max-height:700px){body.big .home .logo{display:none}body.big .home h1{font-size:30px}body.big .home .corner{width:44px;height:44px}body.big .menu button{font-size:14px;min-height:52px;padding:6px 2px}body.big .menu #play{min-height:60px}}
+@media (max-height:500px){.card.home{max-width:580px;padding:12px 16px 16px}.home .logo,.home h1 br{display:none}.home h1{font-size:28px;margin:8px 52px 16px;word-spacing:.1em}.menu button{min-height:54px;font-size:19px}.menu #play{min-height:66px}.home .corner{top:8px;width:46px;height:46px}body.big .home h1{margin-bottom:12px}body.big .menu{gap:8px}body.big .menu button{min-height:46px}body.big .menu #play{min-height:54px}}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
-.links{display:flex;justify-content:center}.links .link{padding:6px 8px;white-space:nowrap}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
@@ -233,7 +241,7 @@ body.stage:not(.tally) #score,body.stage #clock,body.stage #obj,body.stage #perk
 body.lefty #obj{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 70px)}@media (max-height:560px){body.lefty #obj{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}}
 body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low+#emoTray{left:max(8px,env(safe-area-inset-left))}.btn,#pause,#emo,#emoTray{z-index:1}
 #banner{font-size:13px;padding:4px 12px;border:0;background:rgba(255,250,240,.8)}
-@media (max-height:560px){.home h1{font-size:28px;margin-bottom:12px}.card.home{padding:16px}.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
+@media (max-height:560px){.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
 /* ---- free update: stickers, emotes, perks ---- */
 #book .card{max-width:540px}
 .chiprow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chiprow .chips{margin:0}#when{padding-left:6px;border-left:2px solid #efe0c6}
@@ -262,7 +270,6 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 @keyframes mebob{to{transform:translateY(-6px)}}@media (max-height:560px){#me{width:28px;height:28px;margin:-28px 0 0 -14px}.ft{font-size:15px}}@media (prefers-reduced-motion:reduce){#me svg{animation:none}}
 #newStk{font-size:15px;opacity:1;color:#c4502a;font-weight:700}#newStk[hidden]{display:none}
 /* ---- play together, computers ---- */
-#crewBtn{width:100%;margin-top:10px}
 .who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}.who button{width:44px;height:44px;min-height:0;padding:0;font-size:25px;border-radius:50%}.who button.on{background:#4a2e1c}
 .code{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.code span{width:62px;height:62px;border-radius:16px;background:#fbeed8;box-shadow:inset 0 0 0 2px #f2dfbf;font-size:38px;line-height:62px}
 .pad{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 8px}.pad[hidden]{display:none}.pad button{padding:0;min-height:44px;font-size:26px}
@@ -332,7 +339,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v44</div>
+<div id="ver" aria-hidden="true">v47</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -434,12 +441,15 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <button id="optBtn" class="corner" aria-label="Cozy Controls">⚙</button>
     <button id="bookBtn" class="corner left" aria-label="Sticker book">📒</button>
     <div class="logo" aria-hidden="true">❄</div>
-    <h1>Snowball<br>Showdown</h1>
-    <button class="go" id="play">Play</button>
-    <div class="links"><button class="link" id="lookBtn">🧙 My gnome</button><button class="link" id="howBtn">❓ How to play</button></div>
-    <button id="crewBtn">👋 Play together</button>
-    <p class="small" id="crewNote" hidden></p>
-    <button class="link" id="pickBtn" hidden>New game</button>
+    <h1>Snowball <br>Showdown</h1>
+    <div class="menu">
+      <button class="go" id="play">Play</button>
+      <button id="lookBtn">🧙 My gnome</button>
+      <button id="howBtn">❓ How to play</button>
+      <button id="crewBtn">👋 Play together</button>
+      <p class="small" id="crewNote" hidden></p>
+      <button id="pickBtn" hidden>New game</button>
+    </div>
   </div>
 </div>
 <div class="ov" id="book" hidden><div class="card">
