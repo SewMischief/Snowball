@@ -22,9 +22,15 @@ To get the newest version, tap the gear, **Game**, then **Refresh/update**. Sett
 
 Tap **My gnome**, then pick red, blue, yellow, orange, pink, purple, or green. Hats, flags, forts, and the words on the screen follow your pick, and the other teams wear colors that are easy to tell apart from yours. In Play together, if two teams pick the same color, the host's pick counts first.
 
+## Boy or girl
+
+Tap **My gnome**, then Boy or Girl under the picture. Girls pick a hairdo (braids, puffs, long, or curly) and a hair color where boys pick a beard. Friends in Play together see it too.
+
 ## Play together
 
 Up to 4 people on iPads, iPhones, and computers. One person taps **Play together**, then **Start a game**, and the others tap the same 4 pictures (or open the link). The host lets each person in. It needs the internet to connect; playing alone still works offline.
+
+Type a nickname at the top of the Play together card if you like (up to 12 letters). Friends see it over your gnome, in the list of players, and next to your hits at the end. Without one, you are just your animal.
 
 On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, B to build in Castle siege, 1 to 6 for emotes, and P or Esc to pause.
 
