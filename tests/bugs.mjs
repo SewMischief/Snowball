@@ -12,19 +12,11 @@ const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.st
 const open=async(width=844,height=390)=>{const c=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>ok('no page error',false,e.message));
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:30000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);p.go=(g,n=20)=>p.E(`cardsAway();for(const o of['menu','pick','over'])$(o).hidden=true;mode='${g}';setMap(modeMap());start();for(let i=0;i<${n};i++){update();render()}`);return p};
 
-async function ambush(p){
-  await p.go('amb');
-  // two rounds without throwing: the pals start the first ambush themselves
-  let r=await p.E(`const out=[];for(let k=0;k<2;k++){ambGo();let n=0;while(!GM.sprung&&GM.phase==='go'&&n++<3600)update();const L=[...GM.sleds.map(s=>s.z),...GM.foes.map(f=>f.z)];out.push({s:n/60,near:Math.min(...L.map(z=>Math.abs(z)))});let m=0;while(GM.phase!=='plan'&&m++<9000)update()}return out`);
-  ok('ambush: no surprise before anyone is near, in round 1 and 2',r.every(q=>q.s>2&&q.near<22),r);
-  r=await p.E(`start();ambGo();for(let i=0;i<120;i++)update();const c=GM.sleds[0].who[0],at=[c.x,c.z];onHit(c,{p:c.pts[2].clone(),v:new V(9,0,0),owner:player},'body');let n=0;while(c.state==='down'&&n++<600){update()}return{state:c.state,d:Math.hypot(c.x-at[0],c.z-at[1])}`);
-  ok('ambush: a rider gets up where he fell',r.state==='up'&&r.d<7,r);
-  r=await p.E(`start();ambPut('pile',8,8);ambPut('pile',8,9.4);const show=()=>GM.items.filter(o=>o.k==='pile'&&o.m.visible).length,a=show();ambGo();const g=show(),n=PILES.map(q=>q.n);GM.sleds.forEach(s=>s.z=50);let m=0;while(GM.phase!=='plan'&&m++<900)update();
-    const it=GM.items.filter(o=>o.k==='pile'),old=PILES.length,b=show();ambMove(it[0],-8,-14);ambMove(it[1],-8,14);ambGo();return{a,g,n,old,b,two:PILES.length}`);
-  ok('ambush: the planning piles make room for the real ones',r.a===2&&r.g===0&&r.b===2,r);ok('ambush: two piles side by side stay two',r.n.join()==='12,12',r);ok('ambush: old piles are gone in the next round',r.old===0&&r.two===2,r)}
-async function planRoom(){for(const[name,w,h]of[['iPhone',844,390],['small iPhone',667,375],['iPad',1180,820],['iPhone upright',390,844],['iPad upright',820,1180]]){const p=await open(w,h);await p.go('amb');
-  const r=await p.E(`for(let i=0;i<300;i++){camDt=1/30;render()}cam.updateMatrixWorld(true);const box=['tray','ready','pause'].map(i=>$(i).getBoundingClientRect());let n=0,under=0,off=0;const by=[0,0,0];for(let x=-15;x<=15;x+=.5)for(let z=-21;z<=21;z+=.5){if(!ambFree('pal',x,z))continue;n++;const v=new V(x,0,z).project(cam),X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight;if(X<-2||X>innerWidth+2||Y<0||Y>innerHeight)off++;else box.forEach((b,i)=>{if(X>b.left&&X<b.right&&Y>b.top&&Y<b.bottom){under++;by[i]++}})}return{n,under,off,by,box:box.map(b=>[b.left,b.top,b.right,b.bottom].map(Math.round))}`);
-  ok('ambush: every spot can be tapped, '+name,!r.under&&!r.off,r);await p.context().close()}}
+async function tiles(p){
+  const games=await p.E(`return[...$('modes').children].map(b=>b.dataset.g)`);ok('Pick a game: the ten games',games.join()==='run,fight,ctf,koth,street,bowl,zom,build,practice,war',games);
+  for(const g of games){await p.E(`$('modes').querySelector('[data-g=${g}]').click()`);await p.go(g,120);const r=await p.E(`return[state,curMap===modeMap(),$('modeTip').textContent.length>9,npcs.length>0]`);ok('Pick a game: '+g+' starts',r.join()==='play,true,true,true',r)}
+  // Boing Boing is still a sticker, so there must still be something to bounce on
+  await p.go('fight');ok('the yard keeps its trampolines',await p.E(`const q=tramps[0];Object.assign(player,{x:q.x,z:q.z,y:q.h+1,vx:0,vz:0,vy:-3,gr:false});let top=0;for(let i=0;i<90;i++){update();top=Math.max(top,player.y)}return top>q.h+2`))}
 async function upright(){for(const[w,h]of[[390,844],[375,667],[360,640]]){const p=await open(w,h);await p.go('fight');
   const r=await p.E(`const o=[],R=i=>$(i).getBoundingClientRect();for(const layout of[0,1])for(const size of[0,1,2])for(const hand of[0,1]){Object.assign(OPT,{layout,size,hand});optUI();const s=R('stick');for(const i of['bScoop','bThrow','bJump','ammo']){const k=R(i);if(k.left<s.right&&k.right>s.left&&k.top<s.bottom&&k.bottom>s.top)o.push([i,layout,size,hand].join())}}return o`);
   ok('held upright, no button covers the stick, '+w+' wide',!r.length,r);await p.context().close()}}
@@ -45,5 +37,5 @@ async function pick(p){
   ok('looking at other games leaves yours alone',await at()===was,[await at(),was]);await p.tap('#pickBack');await p.tap('#play');let r=await p.E(`const n=playTime;for(let i=0;i<5;i++)update();return state==='play'&&mode==='zom'&&GM.cook===7&&playTime>n`);ok('Back, then Back to the snow, goes on with your game',r);
   await p.E("$('pause').click()");await p.tap('#pickBtn');r=await p.E(`return[$('modes').querySelector('.on').dataset.g,$('diffs').querySelector('.on').dataset.d,diff,$('maps').hidden]`);ok('the card shows your own game again',r[0]==='zom'&&r[1]===r[2]&&r[3],r);
   await p.tap('#modes [data-g=koth]');await p.tap('#maps [data-m=pond]');await p.tap('#diffs [data-d=hard]');await p.tap('#pickGo');r=await p.E(`return[state,mode,curMap,selHill,diff,!!GM].join()`);ok('Let it snow starts what you picked',r==='play,koth,pond,pond,hard,false',r)}
-await Promise.all([open().then(ambush),planRoom().then(upright),open().then(rest),open(1180,820).then(pick)]);
+await Promise.all([upright(),open().then(tiles),open().then(rest),open(1180,820).then(pick)]);
 await b.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);
