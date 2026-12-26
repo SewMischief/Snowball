@@ -13,7 +13,7 @@ const open=async(width=844,height=390)=>{const c=await b.newContext({viewport:{w
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:30000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);p.go=(g,n=20)=>p.E(`cardsAway();for(const o of['menu','pick','over'])$(o).hidden=true;mode='${g}';setMap(modeMap());start();for(let i=0;i<${n};i++){update();render()}`);return p};
 
 async function tiles(p){
-  const games=await p.E(`return[...$('modes').children].map(b=>b.dataset.g)`);ok('Pick a game: the nine games',games.join()==='fight,ctf,koth,street,bowl,zom,build,practice,war',games);
+  const games=await p.E(`return[...$('modes').children].map(b=>b.dataset.g)`);ok('Pick a game: the ten games',games.join()==='run,fight,ctf,koth,street,bowl,zom,build,practice,war',games);
   for(const g of games){await p.E(`$('modes').querySelector('[data-g=${g}]').click()`);await p.go(g,120);const r=await p.E(`return[state,curMap===modeMap(),$('modeTip').textContent.length>9,npcs.length>0]`);ok('Pick a game: '+g+' starts',r.join()==='play,true,true,true',r)}
   // Boing Boing is still a sticker, so there must still be something to bounce on
   await p.go('fight');ok('the yard keeps its trampolines',await p.E(`const q=tramps[0];Object.assign(player,{x:q.x,z:q.z,y:q.h+1,vx:0,vz:0,vy:-3,gr:false});let top=0;for(let i=0;i<90;i++){update();top=Math.max(top,player.y)}return top>q.h+2`))}

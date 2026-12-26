@@ -28,7 +28,8 @@ The host's device runs the match. Devices find each other through free public re
 
 ## Games to play on your own
 
-- **Mom mode:** a slow and easy game for one, from its own button on the first screen. Tap a gnome to throw, tap the snow to walk. Hit 10 to win, and you can't lose.
+- **Cocoa Run** (the game opens on this one): two long streets side by side, with side streets and open yards between them. Go house to house, send the Blue gnomes home, and stand in the ring for cocoa. Each house is where you start again if your hearts run out.
+- **Mom mode:** a slow and easy game for one, from its own button on the first screen. It plays on the Cocoa Run streets. Tap a gnome to throw, tap the arrow or the snow to walk. Reach six houses to win, and you can't lose.
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
 - **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
 - **Snowman:** roll three snowballs until they are big enough, stack them, and dress the snowman up. Mom has a wish, and she picks the winner.
