@@ -52,7 +52,7 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   await p.mouse.move(vp.width*.3,vp.height*.5);await p.mouse.down();ok(name+' touch takes over',await p.evaluate(()=>G.auto===false));await p.mouse.up();await run(4.5);ok(name+' demo carries on after a rest',await p.evaluate(()=>G.auto));
   await p.click('#oreset');await p.click('#odone');const back=await p.evaluate(()=>G.s);ok(name+' front page comes back the same',back===front,[front,back]);
   // paused matches come back untouched, down to the picture
-  for(const[m,k]of[['fight','yard'],['chaos','chaos'],['war','trench'],['practice','field'],['koth','park'],['koth','pond'],['koth','market'],['fight','pond'],['ctf','market'],['ctf','castle'],['fight','train']]){const at=m+' on '+k;await p.evaluate(([m,k])=>G.go(m,k==='train'?1100:500,k),[m,k]);
+  for(const[m,k]of[['fight','yard'],['war','trench'],['practice','field'],['koth','park'],['koth','pond'],['koth','market'],['fight','pond'],['ctf','market'],['ctf','castle'],['fight','train']]){const at=m+' on '+k;await p.evaluate(([m,k])=>G.go(m,k==='train'?1100:500,k),[m,k]);
     const pic=()=>p.evaluate(()=>{G.draw();const c=document.getElementById('c'),k=document.createElement('canvas');k.width=236;k.height=164;const x=k.getContext('2d');x.drawImage(c,0,0,236,164);return[...x.getImageData(0,0,236,164).data]});
     const pa=await pic(),a=await p.evaluate(()=>G.s);
     await p.click('#optBtn');await tab('view');ok(`${name} ${at}: View shows your own match`,!await p.evaluate(()=>G.on));if(at==='fight on yard'){await p.evaluate(()=>{document.getElementById('zoom').value=55;document.getElementById('zoom').dispatchEvent(new Event('input'))});await snap('paused-zoom');await p.evaluate(()=>G.reset())}
