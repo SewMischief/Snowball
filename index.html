@@ -41,11 +41,11 @@ button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 #score .n{font-size:28px;line-height:1}
 .tm{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 6px;border-radius:99px}
 .tm i{width:18px;height:18px;border-radius:50%;display:block}
-.tm.mine{background:#fffaf0;outline:3px solid #e0412f}#t1.mine{outline-color:#2f6fd0}#t2.mine{outline-color:#f2b929}#t3.mine{outline-color:#2fa35a}
+.tm.mine{background:#fffaf0;outline:3px solid var(--tm)}
 #clock{font-size:30px;font-variant-numeric:tabular-nums;min-width:74px;text-align:center;color:#4a2e1c}
 #clock.hurry{color:#e0412f;animation:bump 1s cubic-bezier(.23,1,.32,1) infinite}
 .rank{display:grid;gap:8px;margin:12px 0}.rank div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;background:#fbeed8;font-size:20px;font-weight:700}
-.rank div.me{outline:3px solid #e0412f}.rank i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-2px}
+.rank div.me{outline:3px solid var(--tm)}.rank i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-2px}
 .red{color:#c8402f}.blue{color:#2f6fd0}
 #gear{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 62px);width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94);font-size:26px}
 #gear[hidden]{display:none}
@@ -126,7 +126,7 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
 #banner{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:50%;transform:translate(-50%,-8px);background:rgba(255,250,240,.96);border:3px solid #f2dfbf;border-radius:18px;padding:6px 16px;font-weight:700;font-size:17px;max-width:66vw;text-align:center;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
 #banner.show{opacity:1;transform:translate(-50%,0)}
 #obj{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(255,250,240,.94);border:3px solid #f2dfbf;border-radius:16px;padding:6px 10px;font-weight:700;font-size:14px;display:grid;gap:4px;min-width:190px}
-#obj{max-width:196px}#obj span{line-height:1.2}#obj #mini{display:block;position:static;width:var(--mw);height:var(--mh);margin:3px auto 0;justify-self:center}#obj i.cap{background:#2f6fd0}#obj i.cap b{background:#e0412f;transition:none}#obj[hidden]{display:none}#obj div{display:grid;gap:3px}#obj i{display:block;height:8px;border-radius:9px;background:#efe2c8;overflow:hidden}#obj b{display:block;height:100%;width:0;background:#e0412f;border-radius:9px;transition:width .2s}#obj #barB{background:#e0412f}
+#obj{max-width:196px}#obj span{line-height:1.2}#obj #mini{display:block;position:static;width:var(--mw);height:var(--mh);margin:3px auto 0;justify-self:center}#obj i.cap{background:var(--them)}#obj i.cap b{background:var(--us);transition:none}#obj[hidden]{display:none}#obj div{display:grid;gap:3px}#obj i{display:block;height:8px;border-radius:9px;background:#efe2c8;overflow:hidden}#obj b{display:block;height:100%;width:0;background:#e0412f;border-radius:9px;transition:width .2s}#obj #barB{background:var(--us)}
 #story .card{max-width:620px}
 
 .ov{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
@@ -276,7 +276,7 @@ body.desk #hud kbd{display:block;font-size:11px;background:rgba(74,46,28,.55);co
 body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick,body.desk.stage #stick{display:block}body.stage .tag{display:none}
 @media (max-height:560px){.code span{width:46px;height:46px;font-size:28px;line-height:46px}.who button{width:38px;height:38px;font-size:21px}.pad button{min-height:36px;font-size:22px}}
 @media (prefers-reduced-motion:reduce){.emb,#emoTray,#bThrow.gold{animation:none}}
-/* ---- my gnome: hat, coat, beard, skin ---- */
+/* ---- my gnome: team color, hat, coat, beard, skin ---- */
 #looks .card{max-width:560px;padding:18px 18px 14px}#looks h2{margin:0 0 8px}
 .lk{display:flex;gap:14px;align-items:center}
 #lkView{position:static;flex:none;width:170px;height:236px;border-radius:20px;background:#cfe6fa}
@@ -332,7 +332,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v42</div>
+<div id="ver" aria-hidden="true">v44</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -508,7 +508,16 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 {
 const T=THREE,V=T.Vector3,$=id=>document.getElementById(id);
 const STEP=1/60,G=20,BG=9,MAXAMMO=5,ARENA=110,NPCS=15,MATCH_T=60;let MATCH=46;
-const TEAMS=[{name:'Red',col:'#e0412f'},{name:'Blue',col:'#2f6fd0'},{name:'Yellow',col:'#f2b929'},{name:'Green',col:'#2fa35a'}];
+// the colors a team can have, in the order of the picker. ink is the same color, dark enough for words
+const PAL=[{name:'Red',col:'#e0412f',ink:'#c8402f'},{name:'Blue',col:'#2f6fd0',ink:'#2f6fd0'},{name:'Yellow',col:'#f2b929',ink:'#a87400'},{name:'Orange',col:'#f4801f',ink:'#c25a00'},{name:'Pink',col:'#f272b6',ink:'#cc3a86'},{name:'Purple',col:'#8a4fd0',ink:'#7a3fc0'},{name:'Green',col:'#2fa35a',ink:'#23864a'}];
+// the four teams. Team 0 is yours when you play alone. Which colors they wear can change (see "team colors"), so never write a color's name or number for a team: use TEAMS[t], tc(t), or {Us} and {Them}
+const TEAMS=[0,1,2,6].map(i=>({...PAL[i]})),TEAM0=TEAMS.map(t=>t.name);
+// tc(t) is a team's color for merge(), repainted when the color changes. With a hex code, it is that tint of red (or blue, for team 1), turned to the team's color
+const tc=(t,hex='')=>'team'+t+hex,TPAINT=[],TMATS=[],teamMat=(m,t)=>{TMATS.push([m,t]);return m};
+function tint(q){const t=TEAMS[+q[4]],hex=q.slice(5);if(!hex)return t.col;if(t.name===TEAM0[+q[4]])return hex;const S=T.SRGBColorSpace,c=new T.Color(hex),h={};c.getHSL(h,S);return'#'+c.setHSL(new T.Color(t.col).getHSL({},S).h,h.s,h.l,S).getHexString(S)}
+// what your team and the other side are called and colored, for words on the screen
+const rival=()=>TEAMS[player&&player.team===1?0:1],ours=()=>TEAMS[player?player.team:0].ink,foes=()=>rival().ink;
+const TWORD={Us:()=>TEAMS[0].name,Them:()=>TEAMS[1].name},tw=s=>String(s).replace(/\{(Us|Them)\}/g,(_,k)=>TWORD[k]());
 const BASES=TEAMS.map((t,i)=>{const a=Math.PI/2+i*Math.PI/2;return[Math.cos(a)*30,Math.sin(a)*30]});
 // playing together (see "play together" below): role 0 = alone, 1 = host, 2 = friend. GUEST() = the host's device decides hits, scores and pick-ups.
 const NET={role:0,on:false,room:null,peers:new Map(),host:null,cand:null,tok:null,code:[],sides:0,npc:true,snaps:[],rt:0,n:0,k:0,sp:1,hits:0,board:null,lostT:0},GUEST=()=>NET.on&&NET.role===2;
@@ -651,11 +660,13 @@ function pillow(w,h,d,cx,cy,cz){
 function snowCap(g,c){const q=g.parameters;if(c!=='#ffffff'||g.type!=='BoxGeometry'||q.height>.62||q.height<.1||Math.min(q.width,q.depth)<.5)return g;g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x,h=b.max.y-b.min.y,d=b.max.z-b.min.z;
   if(b.min.y<.25||Math.abs(w-q.width)+Math.abs(h-q.height)+Math.abs(d-q.depth)>.01)return g;return pillow(w,h,d,(b.max.x+b.min.x)/2,(b.max.y+b.min.y)/2,(b.max.z+b.min.z)/2)}
 function merge(list){
-  const pos=[],nor=[],col=[];
-  for(const[g0,c]of list){const g=snowCap(g0,c),n=g.index?g.toNonIndexed():g;if(!roundish(g))n.computeVertexNormals();const p=n.attributes.position.array,q=n.attributes.normal.array,cc=new T.Color(c||'#ffffff'),own=c?null:n.attributes.color.array; // no color given: the shape brings its own
-    for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(q[i])}for(let i=0;i<p.length/3;i++)own?col.push(own[i*3],own[i*3+1],own[i*3+2]):col.push(cc.r,cc.g,cc.b)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g;
+  const pos=[],nor=[],col=[],team=[];
+  for(const[g0,c0]of list){const c=c0&&c0.startsWith('team')?tint(c0):c0;if(c!==c0)team.push([pos.length/3,0,c0]);const g=snowCap(g0,c),n=g.index?g.toNonIndexed():g;if(!roundish(g))n.computeVertexNormals();const p=n.attributes.position.array,q=n.attributes.normal.array,cc=new T.Color(c||'#ffffff'),own=c?null:n.attributes.color.array; // no color given: the shape brings its own
+    for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(q[i])}for(let i=0;i<p.length/3;i++)own?col.push(own[i*3],own[i*3+1],own[i*3+2]):col.push(cc.r,cc.g,cc.b);if(c!==c0)team[team.length-1][1]=p.length/3}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return teamGeo(g,team);
 }
+// remember which corners of a shape wear a team's color: [first, how many, tc]
+function teamGeo(g,team){if(team.length){g.userData.team=team;TPAINT.push(g)}return g}
 const vmat=lam({vertexColors:true}),vflat=lam({vertexColors:true});
 const __add=scene.add.bind(scene),G_FOREST=new T.Group();__add(G_FOREST);scene.add=(...o)=>{G_FOREST.add(...o);return scene};
 { // snowy ground rising into soft hills beyond the woods
@@ -786,17 +797,17 @@ function buildFort(bx,bz,fv,ti){
   const rs=new T.Shape([new T.Vector2(-7.4,0),new T.Vector2(-1.2,0),new T.Vector2(-1.2,FH),new T.Vector2(-1.6,FH)]);
   L.push([new T.ExtrudeGeometry(rs,{depth:2.6,bevelEnabled:false}).rotateY(-Math.PI/2).translate(1.3,0,0),'#dde8f7']);
   for(let k=1;k<6;k++)L.push([new T.BoxGeometry(2.62,.06,.1).translate(0,FH*k/6.2+.02,-7.2+k*1.0),'#c9d8ee']);
-  L.push([new T.BoxGeometry(2.4,1.3,.08).translate(0,1.35,1.22),TEAMS[ti].col],[new T.BoxGeometry(.4,.4,.1).translate(0,1.35,1.25),'#ffffff']);
+  L.push([new T.BoxGeometry(2.4,1.3,.08).translate(0,1.35,1.22),tc(ti)],[new T.BoxGeometry(.4,.4,.1).translate(0,1.35,1.25),'#ffffff']);
   L.push([new T.CylinderGeometry(.08,.08,3.4,6).translate(5.6,FH+1.7,-.8),'#8a5a3a']);
   const m=outline(new T.Mesh(merge(L),lam({vertexColors:true})));m.castShadow=m.receiveShadow=true;g.add(m);
-  const flag=new T.Mesh(cloth(1.5,.9),flagMat({color:TEAMS[ti].col}));flag.position.set(5.6,FH+2.95,-.8);g.add(flag);f.flag=flag;
+  const flag=new T.Mesh(cloth(1.5,.9),teamMat(flagMat({color:TEAMS[ti].col}),ti));flag.position.set(5.6,FH+2.95,-.8);g.add(flag);f.flag=flag;
   // the snow that has piled up on the wall: caps on the parapet and drifts on the walkway. Each scoop takes one away.
   for(const mx of MX){const c=new T.Mesh(FCAP,snowPieceM);c.position.set(mx,FH+1.24,.9);g.add(c);f.pieces.push(c)}
   for(const mx of[-4.4,-1.4,1.4,4.4]){const c=new T.Mesh(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2),snowPieceM);c.scale.set(1.1,.35,.7);c.position.set(mx,FH,-.25);g.add(c);f.pieces.push(c)}
   for(const c of f.pieces){c.castShadow=true;c.userData.lx=c.position.x}
   f.snow=f.pieces.length;
   { // the fort's snowball stack: walk up to it to refill
-    const S=[[new T.BoxGeometry(1.5,.14,1.5).translate(0,.07,0),'#a86f45'],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,.72),TEAMS[ti].col],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,-.72),TEAMS[ti].col]];
+    const S=[[new T.BoxGeometry(1.5,.14,1.5).translate(0,.07,0),'#a86f45'],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,.72),tc(ti)],[new T.BoxGeometry(1.54,.1,.12).translate(0,.16,-.72),tc(ti)]];
     for(let i=0;i<3;i++)for(let j=0;j<3;j++)S.push([new T.IcosahedronGeometry(.22,1).translate((i-1)*.44,.36,(j-1)*.44),j%2?'#f2f7ff':'#ffffff']);
     for(let i=0;i<2;i++)for(let j=0;j<2;j++)S.push([new T.IcosahedronGeometry(.22,1).translate((i-.5)*.44,.72,(j-.5)*.44),'#ffffff']);
     S.push([new T.IcosahedronGeometry(.22,1).translate(0,1.08,0),'#ffffff']);
@@ -949,7 +960,7 @@ const HILL={x:0,z:0,hw:2.2,h:3.6};let hillFlag,hillRing;
   const PS=30;hedge(0,PS+.5,2*PS+2,1);hedge(0,-PS-.5,2*PS+2,1);hedge(PS+.5,0,1,2*PS);hedge(-PS-.5,0,1,2*PS);
   // the tower: the hill everyone wants to stand on
   const post=(x,z,h,c)=>[new T.BoxGeometry(.24,h,.24).translate(x,h/2,z),c];
-  sbox(0,0,4.4,4.4,HILL.h,'#ffd166',{extra:[post(2,2,5.6,'#e0412f'),post(-2,2,5.6,'#2f6fd0'),post(-2,-2,5.6,'#f2b929'),post(2,-2,5.6,'#2fa35a'),
+  sbox(0,0,4.4,4.4,HILL.h,'#ffd166',{extra:[post(2,2,5.6,tc(0)),post(-2,2,5.6,tc(1)),post(-2,-2,5.6,tc(2)),post(2,-2,5.6,tc(3)),
     [new T.BoxGeometry(4.6,.18,.18).translate(0,4.6,2.05),'#ffffff'],[new T.BoxGeometry(4.6,.18,.18).translate(0,4.6,-2.05),'#ffffff'],[new T.BoxGeometry(.18,.18,4.6).translate(2.05,4.6,0),'#ffffff'],[new T.BoxGeometry(.18,.18,4.6).translate(-2.05,4.6,0),'#ffffff'],
     [new T.ConeGeometry(3.6,1.6,4).rotateY(Math.PI/4).translate(0,6.4,0),'#f08a4b'],[new T.ConeGeometry(3.2,.8,4).rotateY(Math.PI/4).translate(0,6.85,0),'#ffffff']]});
   hillRing=new T.Mesh(new T.RingGeometry(1.7,2.1,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.85,depthWrite:false}));hillRing.position.set(0,HILL.h+.26,0);scene.add(hillRing);
@@ -963,7 +974,7 @@ const HILL={x:0,z:0,hw:2.2,h:3.6};let hillFlag,hillRing;
     sbox(sx*5.3,sz*5.3,2.8,2.8,1.8,sx*sz>0?'#9ad0f5':'#ffb3c7',{extra:[post(1.3,1.3,2.6,'#ffffff'),post(-1.3,1.3,2.6,'#ffffff'),post(1.3,-1.3,2.6,'#ffffff'),post(-1.3,-1.3,2.6,'#ffffff')]});
     ramp(sx*6.7,sz*5.3,[-sx,0],.95,-4.6,0,0,1.8,'#f2b929','#ffffff');
     ramp(sx*5.3,sz*6.7,[0,-sz],.9,-3.4,0,0,1.8,'#b98a5e','#8a5a3a');
-    tramp(sx*12,sz*12,1.5,['#e0412f','#2f6fd0','#f2b929','#2fa35a'][sx>0?(sz>0?0:3):(sz>0?1:2)]);
+    tramp(sx*12,sz*12,1.5,tc(sx>0?(sz>0?0:3):(sz>0?1:2)));
   }
   tramp(13,0,1.4,'#7ec8f2');tramp(-13,0,1.4,'#7ec8f2');tramp(0,13,1.4,'#7ec8f2');tramp(0,-13,1.4,'#7ec8f2');
   // things to hide behind out on the snow
@@ -974,7 +985,7 @@ const HILL={x:0,z:0,hw:2.2,h:3.6};let hillFlag,hillRing;
     const sw=[[new T.CylinderGeometry(.1,.1,3.2,6).rotateZ(.25).translate(-2.4,1.5,0),'#2f6fd0'],[new T.CylinderGeometry(.1,.1,3.2,6).rotateZ(-.25).translate(-3.2,1.5,0),'#2f6fd0'],[new T.CylinderGeometry(.1,.1,3.2,6).rotateZ(.25).translate(3.2,1.5,0),'#2f6fd0'],[new T.CylinderGeometry(.1,.1,3.2,6).rotateZ(-.25).translate(2.4,1.5,0),'#2f6fd0'],[new T.CylinderGeometry(.11,.11,5.8,6).rotateZ(Math.PI/2).translate(0,3.05,0),'#2f6fd0'],[new T.CylinderGeometry(.12,.12,5.8,6).rotateZ(Math.PI/2).translate(0,3.2,0),'#ffffff']];
     for(const s of[-1,1])sw.push([new T.BoxGeometry(.8,.1,.35).translate(s,1,0),'#ffd166'],[new T.BoxGeometry(.03,2,.03).translate(s-.3,2,0),'#7a5a3c'],[new T.BoxGeometry(.03,2,.03).translate(s+.3,2,0),'#7a5a3c']);
     mesh(sw,sx*22,sz*2,Math.PI/2);
-    mesh([[new T.CircleGeometry(3,24).rotateX(-Math.PI/2).translate(0,.03,0),['#e0412f','#2f6fd0','#f2b929','#2fa35a'][sx>0?(sz>0?0:3):(sz>0?1:2)]]],sx*24,sz*24,0,{noInk:true});
+    mesh([[new T.CircleGeometry(3,24).rotateX(-Math.PI/2).translate(0,.03,0),tc(sx>0?(sz>0?0:3):(sz>0?1:2))]],sx*24,sz*24,0,{noInk:true});
   }
   lantern(8,-3);lantern(-8,3);snowman(-9,-9,.8);snowman(9,9,-2.3);
   for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]]){cottage(sx*18,sz*40,sz>0?Math.PI:0);cottage(sx*40,sz*16,-sx*Math.PI/2)}
@@ -1019,7 +1030,7 @@ function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqr
   const segs=[[-61,-34],[-26,-4],[4,26],[34,61]];
   for(const side of[1,-1])for(const[a,b]of segs)houseRow(side,a,b);
   // team houses at each end of the alley
-  for(const[sz,t]of[[1,0],[-1,1]]){const col=TEAMS[t].col,L=[[new T.BoxGeometry(2*AW+14,9,6).translate(0,4.5,0),'#f0dcb4'],[new T.BoxGeometry(2*AW+15,.5,6.6).translate(0,9.2,0),'#ffffff'],
+  for(const[sz,t]of[[1,0],[-1,1]]){const col=tc(t),L=[[new T.BoxGeometry(2*AW+14,9,6).translate(0,4.5,0),'#f0dcb4'],[new T.BoxGeometry(2*AW+15,.5,6.6).translate(0,9.2,0),'#ffffff'],
       [new T.BoxGeometry(3.2,3,.2).translate(0,1.5,-sz*3.05),col],[new T.BoxGeometry(3.6,.3,.6).translate(0,3.15,-sz*3.2),'#ffffff'],[new T.BoxGeometry(5,.6,1).translate(0,5,-sz*3.2),col]];
     {const m=mesh(L,0,sz*64,0);m.userData.dyn=true;AHOUSES.push({m,x:0,z:sz*64,hx:AW+7.5,hz:3.3,h:9.5});const q=-sz*3.38,d=-sz*3.2;strings(m,0,sz*64,0,[[[-AW-7.5,9.1,q],[AW+7.5,9.1,q]],[[-AW,4.1,-sz*3.12],[AW,4.1,-sz*3.12]],[[-1.85,0,d],[-1.85,3.45,d],[1.85,3.45,d],[1.85,0,d]]])}walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false,house:true});
     mesh([[new T.CircleGeometry(3.4,24).rotateX(-Math.PI/2).translate(0,.03,0),col]],0,sz*55,0,{noInk:true});
@@ -1133,9 +1144,9 @@ POSTS.forEach(p=>{p.nb=[];p.own=-1;p.v=0;p.r=0;p.b=0;p.foe=[0,0]});PLINK.forEach
     const ringM=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,depthWrite:false}),ring=new T.Mesh(new T.RingGeometry(PRAD-.35,PRAD,40).rotateX(-Math.PI/2),ringM);ring.position.y=.06-py;g.add(ring);
     const beamM=new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,fog:false}),beam=new T.Mesh(new T.CylinderGeometry(.9,.9,34,12,1,true).translate(0,17,0),beamM);beam.visible=false;g.add(beam);
     Object.assign(p,{g,flag,fm,ringM,beam,beamM,y:py})});
-  // Fort Frostbite towers behind the fort, and red landing sleds on Mitten Beach
-  for(const x of[-30,-12,12,30])sbox(x,70,4,4,3.4,'#dde6ff',{stand:false,extra:[[new T.ConeGeometry(3,1.6,4).rotateY(Math.PI/4).translate(0,4.3,0),'#2f6fd0'],[new T.CylinderGeometry(.06,.06,2,5).translate(0,5.6,0),'#7a4b2a'],[new T.BoxGeometry(1.2,.7,.05).translate(.6,6.2,0),'#2f6fd0']]});
-  for(const x of[-24,-8,8,24])mesh([[new T.BoxGeometry(3,.4,5.5).translate(0,.3,0),'#c8402f'],[new T.BoxGeometry(3,.9,.4).translate(0,.75,2.6),'#c8402f'],[new T.BoxGeometry(.2,.2,6).translate(-1.3,.08,0),'#7a4b2a'],[new T.BoxGeometry(.2,.2,6).translate(1.3,.08,0),'#7a4b2a']],x,-76,0);
+  // Fort Frostbite towers behind the fort, and our landing sleds on Mitten Beach
+  for(const x of[-30,-12,12,30])sbox(x,70,4,4,3.4,'#dde6ff',{stand:false,extra:[[new T.ConeGeometry(3,1.6,4).rotateY(Math.PI/4).translate(0,4.3,0),tc(1)],[new T.CylinderGeometry(.06,.06,2,5).translate(0,5.6,0),'#7a4b2a'],[new T.BoxGeometry(1.2,.7,.05).translate(.6,6.2,0),tc(1)]]});
+  for(const x of[-24,-8,8,24])mesh([[new T.BoxGeometry(3,.4,5.5).translate(0,.3,0),tc(0,'#c8402f')],[new T.BoxGeometry(3,.9,.4).translate(0,.75,2.6),tc(0,'#c8402f')],[new T.BoxGeometry(.2,.2,6).translate(-1.3,.08,0),'#7a4b2a'],[new T.BoxGeometry(.2,.2,6).translate(1.3,.08,0),'#7a4b2a']],x,-76,0);
   // cover scattered all over: short snow walls, giant trees, snowmen, crates, presents. Always a next spot to dash to.
   const near=(x,z,m)=>cov.some(c=>Math.abs(x-c[0])<c[2]+m&&Math.abs(z-c[1])<c[3]+m)||POSTS.some(p=>Math.hypot(x-p.x,z-p.z)<(p===POSTS[3]?10:8.2));
   for(let t=0,n=0;t<4000&&n<84;t++){const x=rnd(-32,32),z=rnd(-70,68);if(near(x,z,4.2))continue;n++;const r=Math.random();
@@ -1218,7 +1229,7 @@ function teamLights(at,r){const n=at.length,o=new T.Object3D(),c=new T.Color(),p
   at.forEach((q,i)=>{o.position.set(...q);o.updateMatrix();im.setMatrixAt(i,o.matrix);pos.set(q,i*3)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));
   const glow=new T.Points(g,new T.PointsMaterial({size:r*7,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));glow.frustumCulled=false;scene.add(im,glow);
-  let was;return function paint(cnt){const key=String(cnt);if(key===was)return;was=key;const all=cnt?cnt.reduce((a,b)=>a+b,0):0;
+  let was;return function paint(cnt){const key=cnt+TEAMS.map(t=>t.col);if(key===was)return;was=key;const all=cnt?cnt.reduce((a,b)=>a+b,0):0;
     for(let i=0;i<n;i++){let hue=cnt?'#fff0c0':party[i%5];if(all){let u=(i*.618)%1*all,t=0;while(t<3&&u>=cnt[t])u-=cnt[t++];hue=TEAMS[t].col}c.set(hue);im.setColorAt(i,c);col.set([c.r,c.g,c.b],i*3)}
     im.instanceColor.needsUpdate=true;g.attributes.color.needsUpdate=true}}
 function hillMark(r0,r1,y){const m=new T.Mesh(new T.RingGeometry(r0,r1,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.85,depthWrite:false}));m.position.y=y;m.visible=false;m.userData.dyn=true;scene.add(m);return m}
@@ -1271,13 +1282,13 @@ LAYOUTS.market=({sbox,tramp,present,crate,bush,mesh})=>{
     mesh(L,x,z,side?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0));walls.push({x,z,hx:side?1.2:2.3,hz:side?2.3:1.2,h:2.66,y0:0,stand:true})}
   const C=['#e0412f','#2f8f6b','#e8964a','#5b7fd0'];
   CORNERS.forEach(([x,z],i)=>{stall(x*9.4,z*5.6,0,C[i]);stall(x*16.4,z*5.6,0,C[(i+1)%4]);stall(x*5.6,z*12.4,1,C[(i+2)%4]);stall(x*5.6,z*19.2,1,C[(i+3)%4]);crate(x*12.9,z*6.1,1.2,1.2);crate(x*7.6,z*15.8,1.2,1.2);
-    snowman(x*9,z*29,z>0?Math.PI:0);addTree(x*33,z*12,.5,true);bush(x*31,z*4.5,.9);present(x*24.5,z*7,1.2,TEAMS[i].col);sbox(x*30,z*18.5,3,1,1.3,'#e6effb')});
+    snowman(x*9,z*29,z>0?Math.PI:0);addTree(x*33,z*12,.5,true);bush(x*31,z*4.5,.9);present(x*24.5,z*7,1.2,tc(i));sbox(x*30,z*18.5,3,1,1.3,'#e6effb')});
   let lights,star,mark;{ // the town tree with its lights, and presents around it. Its branches fade to a ghost, never all the way, so the lights always sit on a tree
     addTree(0,0,.85,true);Object.assign(trees[trees.length-1],{plain:true,ghost:.3});const at=[];
     [[7,7],[5.8,10.2],[4.6,13.2],[3.4,16],[2.1,18.6]].forEach(([q,y],k)=>{const n=Math.round(q*4);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+k;at.push([Math.cos(a)*(q+.15)*.85,(y+.2+Math.sin(a*4)*.35)*.85,Math.sin(a)*(q+.15)*.85])}});
     lights=teamLights(at,.3);mark=hillMark(TREE_R-.3,TREE_R,.06);
     star=new T.Mesh(merge([[1,1.3],[1.3,1]].map(([a,b])=>[new T.OctahedronGeometry(1).scale(a,b,.5),'#ffffff'])),new T.MeshBasicMaterial({color:'#ffd23f',fog:false}));star.position.set(0,20,0);star.userData.dyn=true;scene.add(star);
-    [[3,1.4,1.3],[-2.8,2,1],[-1.6,-3,1.3],[2.4,-2.6,1]].forEach(([x,z,s],i)=>present(x,z,s,TEAMS[i].col))}
+    [[3,1.4,1.3],[-2.8,2,1],[-1.6,-3,1.3],[2.4,-2.6,1]].forEach(([x,z,s],i)=>present(x,z,s,tc(i)))}
   // one big surprise in each block
   { // a giant mug of cocoa
     const L=[[new T.CylinderGeometry(1.9,1.7,2.4,20).translate(0,1.2,0),'#e87a6c'],[new T.CylinderGeometry(1.92,1.92,.25,20).translate(0,1.7,0),'#ffffff'],[new T.CylinderGeometry(1.7,1.7,.06,20).translate(0,2.42,0),'#7a4226'],[new T.TorusGeometry(.7,.2,8,14).translate(2.1,1.2,0),'#e87a6c'],[box(.9,.6,.9,.5,2.5,.3),'#ffffff'],[box(.8,.6,.8,-.6,2.5,-.4),'#ffe3ea']];
@@ -1325,7 +1336,7 @@ LAYOUTS.castle=({sbox,ramp,tramp,present,crate,bush,mesh})=>{
   for(const[x,z,s]of[[-24,-24,1.5],[-20,-27,1],[-28,-20,1.1],[-20.5,-20,.8]]){const L=[];for(let i=0;i<6;i++){const a=i*1.05+x,r=i?.75:0,h=(i?rnd(1.6,2.6):3.6);L.push([new T.ConeGeometry(.52,h,5).rotateZ(-Math.cos(a)*r*.35).rotateX(Math.sin(a)*r*.35).translate(Math.cos(a)*r,h/2-.1,Math.sin(a)*r),['#9fd4f5','#c5e7fb','#b9c8f7'][i%3]])}
     for(const[g]of L)g.scale(s,s,s);mesh(L,x,z);walls.push({x,z,hx:.95*s,hz:.95*s,h:2.2*s,y0:0,stand:false})}
   sbox(24,-24,3.6,3.6,3,ICE,{extra:[[box(3.66,.07,3.66,0,1,0),LINE],[box(3.66,.07,3.66,0,2,0),LINE],[box(.8,.7,.8,-1.2,3.4,-1.2),'#f4f9ff']]});sbox(20.8,-24.6,2,2,1.7,ICE);sbox(22.6,-20.9,2.2,1.5,.9,ICE);sbox(28.5,-22,1.3,3.4,1.4,ICE);
-  for(const[sx,sz]of CORNERS){addTree(sx*33.5,sz*33.5,.55,true);sbox(sx*17.5,sz*14,3.4,1,1.35,'#e6effb');sbox(sx*14,sz*18.5,1,3,1.35,'#e6effb');bush(sx*33,sz*15,.9);addTree(sx*16,sz*31,.45,true);present(sx*20.5,sz*8,1.2,TEAMS[sx>0?(sz>0?0:3):(sz>0?1:2)].col);snowman(sx*31,sz*9.5,sx>0?-1.5:1.5)}
+  for(const[sx,sz]of CORNERS){addTree(sx*33.5,sz*33.5,.55,true);sbox(sx*17.5,sz*14,3.4,1,1.35,'#e6effb');sbox(sx*14,sz*18.5,1,3,1.35,'#e6effb');bush(sx*33,sz*15,.9);addTree(sx*16,sz*31,.45,true);present(sx*20.5,sz*8,1.2,tc(sx>0?(sz>0?0:3):(sz>0?1:2)));snowman(sx*31,sz*9.5,sx>0?-1.5:1.5)}
   houses(47,[-22,0,22]);
   // how computer dwarves find their way: in and out through a gate, and around the outside past the towers
   const inside=q=>Math.max(Math.abs(q.x),Math.abs(q.z))<9.5,far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=(L,c,g)=>L.reduce((a,b)=>far(c,b)+far(b,g)<far(c,a)+far(a,g)?b:a);
@@ -1359,7 +1370,7 @@ LAYOUTS.train=({sbox,ramp,tramp,present,crate,bush,mesh})=>{
     for(const[x,z,w,h,c]of[[13,5.4,1.6,1.1,'#a86f45'],[14.6,5.8,1.2,1.7,'#5b7fd0'],[-13,-5.4,1.6,1.1,'#2f8f6b'],[-14.6,-5.8,1.2,1.7,'#d8604e'],[-14,5.6,1.4,1.2,'#d8604e'],[14,-5.6,1.4,1.2,'#a86f45']])sbox(x,z,w,w*.8,h,c,{extra:[[box(w+.03,.1,w*.8+.03,0,h*.4,0),'#f3dcae'],[box(w+.03,.1,w*.8+.03,0,h*.75,0),'#f3dcae']]})}
   for(const[sx,sz]of CORNERS){ // crossing lights by the track, trees and snowmen at the edges
     mesh([[new T.CylinderGeometry(.09,.09,2.8,6).translate(0,1.4,0),'#4a4a5e'],[box(1.5,.22,.08,0,2.6,0).rotateZ(0),'#ffffff'],[ball(.24,-.45,2.1,.1),'#e0412f'],[ball(.24,.45,2.1,.1),'#e0412f']],sx*21,sz*3.2,sz>0?0:Math.PI);
-    addTree(sx*33,sz*31,.55,true);addTree(sx*31.5,sz*8.5,.45,true);snowman(sx*28,sz*20,sx>0?-1.5:1.5);present(sx*7.5,sz*20,1.2,TEAMS[sx>0?(sz>0?0:3):(sz>0?1:2)].col);bush(sx*3.5,sz*30,.9);sbox(sx*30,sz*15.5,1,3,1.35,'#e6effb')}
+    addTree(sx*33,sz*31,.55,true);addTree(sx*31.5,sz*8.5,.45,true);snowman(sx*28,sz*20,sx>0?-1.5:1.5);present(sx*7.5,sz*20,1.2,tc(sx>0?(sz>0?0:3):(sz>0?1:2)));bush(sx*3.5,sz*30,.9);sbox(sx*30,sz*15.5,1,3,1.35,'#e6effb')}
   tramp(0,20,1.7,'#f2c14e');tramp(0,-20,1.7,'#e87a6c');
   for(const s of[1,-1])for(const q of[-24,-8,8,24])cottage(q,s*46,s>0?Math.PI:0);for(const[sx,sz]of CORNERS)cottage(sx*47,sz*24,-sx*Math.PI/2);
   return{gap:3.6}};
@@ -1367,7 +1378,7 @@ function trainGo(dir){
   if(!trainStep.g)trainStep.g=['#d8432f','#5fb885','#f2b929','#5b7fd0'].map((c,i)=>{const L=[[box(5,.35,2.2,0,.65,0),'#4a4a5e'],[box(.8,.2,.4,-2.7,.65,0),'#4a4a5e']];
     for(const a of[-1.6,0,1.6])for(const s of[1,-1])L.push([new T.CylinderGeometry(.48,.48,.2,12).rotateX(Math.PI/2).translate(a,.48,s*1.1),'#33334a']);
     if(!i)L.push([new T.CylinderGeometry(.95,.95,3,14).rotateZ(Math.PI/2).translate(.9,1.75,0),c],[new T.CylinderGeometry(1,1,.25,14).rotateZ(Math.PI/2).translate(2.4,1.75,0),'#ffd166'],[new T.CylinderGeometry(.45,.28,1.2,10).translate(1.6,3.1,0),'#4a4a5e'],[new T.CylinderGeometry(.5,.5,.18,10).translate(1.6,3.72,0),'#ffffff'],[box(1.9,2.4,2.2,-1.5,2,0),c],[box(1.1,.8,2.24,-1.5,2.4,0),'#ffe2a0'],[box(2.3,.25,2.6,-1.5,3.3,0),'#ffffff'],[ball(.3,2.6,2.5,0),'#fff3c4'],[new T.ConeGeometry(1.1,.9,4).rotateY(Math.PI/4).rotateZ(-1.2).translate(2.7,.5,0),'#ffd166']);
-    else{L.push([box(4.8,1.5,2.2,0,1.55,0),c],[box(4.86,.16,2.26,0,1.9,0),'#ffffff']);for(let k=0;k<4;k++)L.push([box(.95,.9,.95,-1.65+k*1.1,2.6,k%2?.4:-.4),TEAMS[(k+i)%4].col],[box(.2,.92,.97,-1.65+k*1.1,2.6,k%2?.4:-.4),'#ffffff'])}
+    else{L.push([box(4.8,1.5,2.2,0,1.55,0),c],[box(4.86,.16,2.26,0,1.9,0),'#ffffff']);for(let k=0;k<4;k++)L.push([box(.95,.9,.95,-1.65+k*1.1,2.6,k%2?.4:-.4),tc((k+i)%4)],[box(.2,.92,.97,-1.65+k*1.1,2.6,k%2?.4:-.4),'#ffffff'])}
     const g=new T.Group(),m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);g.add(m);return g});
   trainStep.g.forEach((g,i)=>{const x=-dir*(42+i*5.6);g.rotation.y=dir>0?0:Math.PI;g.position.set(x,0,0);g.visible=false;scene.add(g);plows.push({x,z:0,dir,g,far:-i*5.6})});
   floatText(new V(player.x,player.y+2.6,player.z),'Choo choo! Train coming!','#d8432f');for(const d of[0,.35])for(const f of[523,659])tone(f,f,.28,.06,'triangle',d);}
@@ -1400,11 +1411,11 @@ function batchWorld(G){G.updateMatrixWorld(true);const groups=new Map(),kill=[];
     const g=o.geometry;if(!g.attributes.normal||!o.visible)return;const ol=o.children.some(c=>isInk(c.material));
     v0.setFromMatrixPosition(o.matrixWorld);const key=o.material.uuid+'|'+ol+'|'+o.castShadow+'|'+o.receiveShadow+'|'+Math.floor(v0.x/36)+','+Math.floor(v0.z/36);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
   const nm=new T.Matrix3(),v=new V();
-  for(const list of groups.values()){if(list.length<2)continue;const m0=list[0],useCol=!!m0.material.vertexColors;let pos=[],nor=[],col=[];
-    for(const o of list){let g=o.geometry;if(g.index)g=g.toNonIndexed();const P=g.attributes.position,N=g.attributes.normal,Cc=g.attributes.color;if(useCol&&!Cc)continue;nm.getNormalMatrix(o.matrixWorld);
+  for(const list of groups.values()){if(list.length<2)continue;const m0=list[0],useCol=!!m0.material.vertexColors;let pos=[],nor=[],col=[],team=[];
+    for(const o of list){let g=o.geometry;for(const[a,n,q]of g.userData.team||[])team.push([a+pos.length/3,n,q]);if(g.index)g=g.toNonIndexed();const P=g.attributes.position,N=g.attributes.normal,Cc=g.attributes.color;if(useCol&&!Cc)continue;nm.getNormalMatrix(o.matrixWorld);
       for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);if(useCol)col.push(Cc.getX(i),Cc.getY(i),Cc.getZ(i))}
       kill.push(o)}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.Float32BufferAttribute(col,3));teamGeo(g,team);
     const m=new T.Mesh(g,m0.material);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;if(m0.children.some(c=>isInk(c.material)))outline(m);G.add(m)}
   for(const o of kill){o.geometry.userData.gone=true;if(o.parent)o.parent.remove(o)}}
 /* ---------- soft snowdrifts piled against trees, walls and fences ---------- */
@@ -1437,22 +1448,22 @@ setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard',selHill='park';
 const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,war:240,bowl:99999,zom:99999,build:99999,siege:99999,run:99999};
-const flagMats=TEAMS.map(t=>new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}));
+const flagMats=TEAMS.map((t,i)=>teamMat(new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}),i));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
-  const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tm.col],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
+  const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tc(i)],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
   const beam=new T.Mesh(new T.CylinderGeometry(.6,.6,30,12,1,true).translate(0,15,0),flagMats[i]);g.add(beam);
-  const ring=new T.Mesh(new T.RingGeometry(.9,1.35,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:tm.col,transparent:true,opacity:.9,depthWrite:false}));ring.visible=false;scene.add(ring);
+  const ring=new T.Mesh(new T.RingGeometry(.9,1.35,28).rotateX(-Math.PI/2),teamMat(new T.MeshBasicMaterial({color:tm.col,transparent:true,opacity:.9,depthWrite:false}),i));ring.visible=false;scene.add(ring);
   g.visible=false;scene.add(g);return{team:i,g,m,beam,ring,home:new V(),pos:new V(),carrier:null,state:'home',t:0}});
 const carryRing=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false});
 function flagHome(f){const ft=forts[f.team];if(!ft)return;const[x,z]=fortXZ(ft,0,-.3);f.home.set(x,FH,z);f.pos.copy(f.home);f.state='home';f.carrier=null;f.t=0}
 function setupMode(){clearPlows();resetMounds();updModes.pt=5;for(const i of[2,3])$('t'+i).style.display=mode==='street'||mode==='practice'||mode==='war'?'none':'';$('obj').hidden=mode!=='war';pilesReset();shellsOff();if(mode==='war')warSetup();$('clock').style.display=mode==='practice'?'none':'';$('gear').hidden=mode!=='practice';pracApply();for(const f of flags){f.g.visible=mode==='ctf';f.ring.visible=false;if(mode==='ctf')flagHome(f);f.beam.visible=false}
   hillReset()}
 function dropFlag(c){const f=c.flag;if(!f)return;c.flag=null;f.carrier=null;f.state='dropped';f.t=0;f.pos.set(c.x,groundAt(c.x,c.z,c.y+.5),c.z);
-  if(c===player||f.team===player.team)floatText(f.pos.clone().add(new V(0,2.6,0)),c===player?'You dropped the flag!':TEAMS[f.team].name+' flag dropped!',TEAMS[f.team].col)}
+  if(c===player||f.team===player.team)floatText(f.pos.clone().add(new V(0,2.6,0)),c===player?'You dropped the flag!':TEAMS[f.team].name+' flag dropped!',TEAMS[f.team].ink)}
 function scoreTeam(t,n){if(GUEST())return;teamScore[t]=Math.max(0,teamScore[t]+n);updScore(t)}
 function inHomeZone(c){const ft=forts[c.team];if(!ft)return false;const[lx,lz]=fortLocal(ft,c.x,c.z);return Math.abs(lx)<8&&lz>-9.5&&lz<4.2}
-function flagScored(c,f){scoreTeam(c.team,1);scoreTeam(f.team,-1);if(c===player){myPts++;earn('flag');floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1','#c8402f');tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
-  else floatText(f.pos.clone().add(new V(0,2.4,0)),TEAMS[c.team].name+' captured '+TEAMS[f.team].name+'!',TEAMS[c.team].col);
+function flagScored(c,f){scoreTeam(c.team,1);scoreTeam(f.team,-1);if(c===player){myPts++;earn('flag');floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1',ours());tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
+  else floatText(f.pos.clone().add(new V(0,2.4,0)),TEAMS[c.team].name+' captured '+TEAMS[f.team].name+'!',TEAMS[c.team].ink);
   confetti(f.pos,30);c.flag=null;flagHome(f)}
 function updModes(){
   const now=performance.now()*.001;
@@ -1465,8 +1476,8 @@ function updModes(){
         if(!GUEST()&&inHomeZone(c)){if(NET.on)netAll({k:'cap',c:c.id,f:f.team});flagScored(c,f)}}
       else if(!GUEST()){if(f.state==='dropped'){f.t+=STEP;if(f.t>9)flagHome(f)}
         for(const c of chars){if(c.state!=='up'||Math.abs(c.y-f.pos.y)>1.7||Math.hypot(c.x-f.pos.x,c.z-f.pos.z)>1.15)continue;
-          if(c.team===f.team){if(f.state==='dropped'){flagHome(f);if(c===player)floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag saved!','#c8402f')}}
-          else if(!c.flag){f.state='carried';f.carrier=c;c.flag=f;if(c===player){floatText(c.pts[0].clone().add(new V(0,1.4,0)),'Got the '+TEAMS[f.team].name+' flag! Run home!','#c8402f');tone(440,880,.2,.1,'triangle')}break}}}
+          if(c.team===f.team){if(f.state==='dropped'){flagHome(f);if(c===player)floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag saved!',ours())}}
+          else if(!c.flag){f.state='carried';f.carrier=c;c.flag=f;if(c===player){floatText(c.pts[0].clone().add(new V(0,1.4,0)),'Got the '+TEAMS[f.team].name+' flag! Run home!',ours());tone(440,880,.2,.1,'triangle')}break}}}
       f.g.position.copy(f.pos);f.g.rotation.y=f.state==='carried'?f.carrier.a+Math.PI/2:Math.sin(now*1.5+f.team)*.4;
       f.m.scale.setScalar(f.state==='carried'?1.05:1.2);
       f.ring.visible=f.state==='carried';if(f.ring.visible){const c=f.carrier;f.ring.position.set(c.x,(c.gh||0)+.06,c.z);f.ring.scale.setScalar(1+Math.sin(now*9)*.18)}
@@ -1489,7 +1500,7 @@ function hillStep(now){const H=HILLS[curMap],cnt=[0,0,0,0];if(!H)return;
   ring.color.set(owner>=0?TEAMS[owner].col:'#ffffff');ring.opacity=owner<0&&mx>0?.4+Math.sin(now*14)*.3:.85;H.show(cnt,owner,now);
   updModes.kt=(updModes.kt||0)+(owner>=0?STEP:0);
   if(owner!==updModes.ko){updModes.ko=owner;updModes.kt=0}
-  if(owner>=0&&updModes.kt>=1){updModes.kt-=1;scoreTeam(owner,1);if(owner===player.team&&player.state==='up'&&H.on(player)){myPts++;floatText(player.pts[0].clone().add(new V(0,1.3,0)),'+1 King of the Hill!','#c8402f')}}}
+  if(owner>=0&&updModes.kt>=1){updModes.kt-=1;scoreTeam(owner,1);if(owner===player.team&&player.state==='up'&&H.on(player)){myPts++;floatText(player.pts[0].clone().add(new V(0,1.3,0)),'+1 King of the Hill!',ours())}}}
 // where the dwarves head in each mode
 function hillNav(c,b){
   const H=HILLS[curMap];
@@ -1567,8 +1578,9 @@ const LOOKS=[
   {coat:'#c8402f',pants:'#3a4a3f',skin:'#f6c8a8',hat:'#7b5bd6',beard:'#b5b5b5',mitt:'#7b5bd6',boot:'#2e2e33',belt:'#2e2e33'},
   {coat:'#5b8bd9',pants:'#5a4636',skin:'#e0aa82',hat:'#e0412f',beard:'#a0522d',mitt:'#e0412f',boot:'#4a2e1c',belt:'#4a2e1c'}
 ];
-// your own gnome: a few simple choices, saved for next time. Hat and mittens always stay your team's color.
+// your own gnome: a few simple choices, saved for next time. Hat and mittens always wear your team's color.
 const MINE={
+  team:{label:'Team color',cols:PAL.map(p=>[p.name,p.col])},
   hat:{label:'Hat',opts:['Pointy','Bobble','Top hat','Bunny']},
   coat:{label:'Coat',cols:[['Pine','#3f8f5a'],['Plum','#8a5fbf'],['Berry','#d96c8a'],['Lagoon','#2f9e9e'],['Cocoa','#8a5a3c'],['Midnight','#3d4668']]},
   beard:{label:'Beard',opts:['Fluffy','Long','Mustache','None']},
@@ -1655,7 +1667,7 @@ function mkChar(x,z,a,look,ai,team){
   dress(c);
   return c;
 }
-function dress(c){const col=TEAMS[c.team].col;c.kid=mkDwarf(Object.assign({},c.look,{hat:col,mitt:col}));
+function dress(c){const col=c.look.team||TEAMS[c.team].col;c.kid=mkDwarf(Object.assign({},c.look,{hat:col,mitt:col}));
   {const o=new T.Object3D();c.kid.g.add(o);const K=KB.ring;o.userData.kind='ring';o.userData.s=K.n++;K.m.setColorAt(o.userData.s,new T.Color(col));K.dirty=true;c.kid.parts.push(o);c.kid.ring=o}
 }
 let player,npcs=[],chars=[],balls=[],score=[0,0],state='menu',playTime=0;
@@ -1685,6 +1697,7 @@ function syncKid(c){
 function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i<400;i++){const a=rnd(0,6.28),r=near[0]||near[1]?rnd(0,spread):rnd(0,MATCH-4),x=(near[0]||0)+Math.cos(a)*r,z=(near[1]||0)+Math.sin(a)*r;
   if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+2))continue;if(walls.some(w=>Math.abs(x-w.x)<w.hx+1.5&&Math.abs(z-w.z)<w.hz+1.5))continue;if(ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;if(Math.hypot(x-near[0],z-near[1])>spread||Math.hypot(x,z)>MATCH-2)continue;return[x,z]}return[0,0]}
 function reset(){
+  if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
   kbReset();
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=MAXAMMO;
   const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
@@ -1744,18 +1757,18 @@ function respawn(c){
   else if(top){[x,z]=fortXZ(f,rnd(-4.5,4.5),-.3);y=FH}else{[x,z]=fortXZ(f,(Math.random()<.5?-1:1)*rnd(7.6,9.5),rnd(-1,2.5))}
   c.x=x;c.z=z;c.y=y;c.gh=y;c.gr=true;c.vx=c.vz=c.vy=0;c.a=mode==='war'?(c.team===0?0:Math.PI):mode==='practice'?(c.team===0?Math.PI:0):here?c.a:f?Math.atan2(f.f[0],f.f[1]):Math.atan2(-x,-z);c.crouch=1;c.wind=0;c.scoopT=0;c.state='up';c.idle=c.angel=c.angOut=0;c.inv=1.1;
   c.brain.phase=null;c.brain.goal=null;c.brain.t=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
-  const pp=new V(x,y+1,z);if(!here)confetti(pp,10);if(c===player&&!here&&mode!=='practice'){tone(500,900,.15,.1,'triangle');floatText(pp.clone().add(new V(0,.8,0)),mode==='war'?(c.spawnAt?'Back at '+c.spawnAt+'!':'Back at the sleds!'):backAt(c),'#c8402f')}
+  const pp=new V(x,y+1,z);if(!here)confetti(pp,10);if(c===player&&!here&&mode!=='practice'){tone(500,900,.15,.1,'triangle');floatText(pp.clone().add(new V(0,.8,0)),mode==='war'?(c.spawnAt?'Back at '+c.spawnAt+'!':'Back at the sleds!'):backAt(c),ours())}
 }
 function backAt(c){return forts[c.team]?'Back at your fort!':'Back in the snow!'}
 // three hits in a street fight and Mom calls you in for cocoa: the dwarf runs home, you take over a teammate
 const MOM=['Coming, Mom!','Cocoa time!','Bye everybody!','Mom is calling!','Dinner time!'];
 function callHome(c){c.ep++;c.state='up';c.leaving=true;c.inv=99;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y);c.vx=c.vz=c.vy=0;c.wind=0;c.scoopT=0;c.crouch=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
   let bd=1e9;for(const d of DOORS){const q=Math.hypot(d[0]-c.x,d[1]-c.z);if(q<bd){bd=q;c.door=d}}
-  floatText(c.pts[0].clone().add(new V(0,1.6,0)),MOM[Math.floor(Math.random()*MOM.length)],TEAMS[c.team].col);
+  floatText(c.pts[0].clone().add(new V(0,1.6,0)),MOM[Math.floor(Math.random()*MOM.length)],TEAMS[c.team].ink);
   if(c===player){switchPlayer();netHum()}else if(c.peer)netSwitch(c)}
 function switchPlayer(){const old=player;let nw=null,bd=1e9;for(const o of npcs){if(o.team!==old.team||o.leaving||o.gone)continue;const d=Math.hypot(o.x-old.x,o.z-old.z);if(d<bd){bd=d;nw=o}}
   if(!nw)return;npcs.splice(npcs.indexOf(nw),1);npcs.push(old);old.ai=true;nw.ai=false;nw.role='atk';player=nw;assist=null;camYaw=nw.a;holding=false;
-  player.ammo=Math.max(player.ammo,3);updAmmo();floatText(nw.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!','#c8402f');tone(520,1040,.2,.1,'triangle')}
+  player.ammo=Math.max(player.ammo,3);updAmmo();floatText(nw.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours());tone(520,1040,.2,.1,'triangle')}
 function leaveStep(c){const d=c.door;if(!d){c.gone=true;return}const dx=d[0]-c.x,dz=d[1]-c.z,l=Math.hypot(dx,dz);if(l<.8){c.gone=true;splat(new V(c.x,c.y+.6,c.z),10,null,.6);return}c.mx=dx/l;c.mz=dz/l;c.faceTo=null}
 function separate(){for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away)continue;
   const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.8&&d>.001){const k=(.8-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
@@ -1943,7 +1956,7 @@ function onHit(c,ball,where){
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(th===player){score[0]++;if(mode==='fight')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war'||mode==='siege'||mode==='run')myPts++;
       const msg=GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
-      floatText(P[0].clone().add(new V(0,1.6,0)),msg,'#c8402f');confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
+      floatText(P[0].clone().add(new V(0,1.6,0)),msg,ours());confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
     else if(v>.15)sfx.hit(v)
     if(c.flag)dropFlag(c);c.state='down';c.wind=0;c.scoopT=0;
@@ -2145,7 +2158,19 @@ function updArc(){
   for(let i=0;i<AN;i++){v.y-=BG*dt;p.addScaledVector(v,dt);if(p.y<0||i*dt>tot+.05)break;if(i>0){arcPos[n*3]=p.x;arcPos[n*3+1]=p.y;arcPos[n*3+2]=p.z;n++}}
   arcGeo.setDrawRange(0,n);arcGeo.attributes.position.needsUpdate=true;
 }
-TEAMS.forEach((t,i)=>{$('t'+i).querySelector('i').style.background=t.col;$('s'+i).style.color=t.col});
+/* ---------- team colors: your pick goes to your team, and the other teams keep to colors that are easy to tell apart from it ---------- */
+const ALIKE=['Blue Purple','Orange Yellow','Orange Red','Pink Red','Pink Purple'],alike=(a,b)=>ALIKE.includes([PAL[a].name,PAL[b].name].sort().join(' ')),FILL=['Blue','Red','Yellow','Green','Purple','Pink','Orange'].map(n=>PAL.findIndex(p=>p.name===n));
+// asks = [team, color], whoever picks first comes first. When two teams ask for the same color, the later one gets another
+function teamLine(asks){const L=[-1,-1,-1,-1];for(const[t,i]of asks)if(L[t]<0&&!L.includes(i))L[t]=i;
+  for(const k in L)if(L[k]<0)L[k]=FILL.find(i=>!L.includes(i)&&!L.some(q=>q>=0&&alike(i,q)))??FILL.find(i=>!L.includes(i));return L}
+const lineOk=a=>Array.isArray(a)&&a.length===4&&new Set(a).size===4&&a.every(i=>Number.isInteger(i)&&PAL[i]);
+function teamPaint(){TEAMS.forEach((t,i)=>{$('t'+i).style.setProperty('--tm',t.col);$('t'+i).querySelector('i').style.background=t.col;$('s'+i).style.color=t.col});
+  const R=document.documentElement.style;R.setProperty('--us',TEAMS[0].col);R.setProperty('--them',TEAMS[1].col);
+  for(const e of document.querySelectorAll('[data-tw]'))e.textContent=TWORD[e.dataset.tw]()}
+function teamSet(L){if(L.every((i,t)=>TEAMS[t].name===PAL[i].name))return false;L.forEach((i,t)=>Object.assign(TEAMS[t],PAL[i]));
+  const c=new T.Color();for(const g of TPAINT){if(g.userData.gone)continue;const a=g.attributes.color;for(const[at,n,q]of g.userData.team){c.set(tint(q));for(let i=at;i<at+n;i++)a.setXYZ(i,c.r,c.g,c.b)}a.needsUpdate=true}
+  for(const[m,t]of TMATS)m.color.set(typeof t==='string'?tint(t):TEAMS[t].col);
+  POSTS.forEach(postCol);teamPaint();pickUI();return true}
 function updScore(i){for(let k=0;k<4;k++)$('s'+k).textContent=teamScore[k];if(i!==undefined){const el=$('s'+i);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
 function updAmmo(){[...$('ammo').children].forEach((s,i)=>s.classList.toggle('full',i<player.ammo));$('bScoop').classList.toggle('off',player.ammo>=MAXAMMO)}
 let TIPS_N=+(localStorage.getItem('sbTips')||0);
@@ -2322,7 +2347,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/6
   requestAnimationFrame(frame)}
 
 /* ---------- menu ---------- */
-const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'Red vs Blue down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'24 vs 24. Dash cover to cover and take the posts!'};
+const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'24 vs 24. Dash cover to cover and take the posts!'};
 // What the Pick a game card shows. While a match waits behind it, picks stay on the card (PICK) until you start a new game
 let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,diff};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
@@ -2330,7 +2355,7 @@ function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick({mode:b.dataset.g})){setMap(modeMap());reset()}});
 // King of the Hill offers the layouts with a hill, the other games offer the rest
 function pickUI(){const p=picked(),g=p.mode,k=g==='koth';for(const x of $('modes').children)x.classList.toggle('on',x.dataset.g===(g==='siege'?'war':g));
-  $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
+  $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]&&tw(MODE_TIP[g])||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
   $('maps').hidden=g==='street'||g==='practice'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
   for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff)}
@@ -2353,9 +2378,9 @@ $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left t
     try{const q=go.call(R);if(q&&q.catch)q.catch(()=>{tip.hidden=false})}catch(e){tip.hidden=false}})}
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;if(PICK){pickUse(PICK);setMap(modeMap())}start()});
 function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='over';holding=false;const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];
-  $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].col;
+  $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].ink;
   {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===player.team&&!tie?'Ice work, your team won! '+did+'.':did+' for the '+TEAMS[player.team].name+' team.'}
-  $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
+  $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}" style="--tm:${TEAMS[t].col}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n])=>p+' '+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+(NET.hpic||'')+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start()});
@@ -2453,7 +2478,7 @@ function bowlTee(){const B=GM;for(const f of B.fluff){f.on=true;f.m.visible=true
 function bowlPush(){const B=GM;if(!B||B.phase!=='aim')return;const pw=OPT.power?.75:charge;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');B.phase='roll';B.vz=4+6*pw;B.t=0;sfx.throw();tone(200,420,.3,.1,'sine');B.far=B.z}
 const bowlLeft=()=>GM.pins.filter(p=>p.up).length;
 function bowlKnock(p,vx,vz,big){const B=GM;p.up=false;p.vx=vx;p.vz=vz;const l=Math.hypot(vx,vz)||1;p.axis.set(vz/l,0,-vx/l);p.hvx=vx*.7+rnd(-1,1);p.hvz=vz*.8+rnd(-1,1);p.hvy=rnd(4,6.5);p.spin=rnd(5,11);
-  const at=BPUT.set(p.x,1.2,p.z);burst(at,big?1.5:1);sfx.hit(.8);if(Math.random()<.5)floatText(new V(p.x,2.8,p.z),WORDS[Math.random()*WORDS.length|0],'#c8402f');B.cheer=1.2}
+  const at=BPUT.set(p.x,1.2,p.z);burst(at,big?1.5:1);sfx.hit(.8);if(Math.random()<.5)floatText(new V(p.x,2.8,p.z),WORDS[Math.random()*WORDS.length|0],ours());B.cheer=1.2}
 function bowlGnome(){const B=GM,c=player,k=Math.min(1,B.hop),y0=bowlY(B.z);c.vx=c.vz=c.vy=0;c.state='up';c.gr=false;c.ride=true;c.a=0;c.faceTo=null;
   if(B.phase==='aim'){c.walkAmt=stickX()?1:0;c.walkT+=STEP*14;c.x=B.x+B.r+.35;c.z=B.z-.6;c.y=bowlY(c.z)+.05;c.throwT=holding?0:.1;c.wind=0;c.crouch=holding?charge*.5:0}
   else if(B.phase==='roll'){const top=y0+B.r*1.94,from=bowlY(B.z-.6)+.05;c.crouch=0;c.walkAmt=k<1?.3:1;c.walkT-=STEP*Math.min(16,B.vz*1.5);c.x=B.x+(1-k)*(B.r+.35);c.z=B.z-(1-k)*.6;c.y=from+(top-from)*k+Math.sin(k*Math.PI)*1.2}
@@ -2472,7 +2497,7 @@ function bowlStep(){const B=GM;if(!B)return;B.t+=STEP;const left=bowlLeft();
     const dx=B.x-ox,dz=B.z-oz,d=Math.hypot(dx,dz);if(!flat)B.rt+=d*.011;
     if(d>1e-5)B.m.quaternion.premultiply(BQ.setFromAxisAngle(BPUT.set(dz/d,0,-dx/d),d/r));
     for(const f of B.fluff)if(f.on&&Math.hypot(f.x-B.x,f.z-B.z)<r*.8+.9){f.on=f.m.visible=false;B.rt+=.34;burst(new V(f.x,bowlY(f.z)+.7,f.z),1.1);sfx.scoop();tone(420+B.rt*120,640+B.rt*160,.14,.09,'sine');floatText(new V(B.x,bowlY(B.z)+r*2+2.4,B.z),'Bigger!','#2f6fd0')}
-    for(const b of B.bumps)if(b.on!==B.ball+1&&Math.hypot(b.x-B.x,b.z-B.z)<r*.75+.75){b.on=B.ball+1;B.rt-=.3;const s=Math.sign(B.x-b.x)||1;B.vx=s*5.5;B.vz*=.62;shake=.18;burst(new V(b.x,bowlY(b.z)+1,b.z),1.6);sfx.hit(1);floatText(new V(B.x,bowlY(B.z)+r*2+2.4,B.z),'Bonk! Smaller!','#c8402f')}
+    for(const b of B.bumps)if(b.on!==B.ball+1&&Math.hypot(b.x-B.x,b.z-B.z)<r*.75+.75){b.on=B.ball+1;B.rt-=.3;const s=Math.sign(B.x-b.x)||1;B.vx=s*5.5;B.vz*=.62;shake=.18;burst(new V(b.x,bowlY(b.z)+1,b.z),1.6);sfx.hit(1);floatText(new V(B.x,bowlY(B.z)+r*2+2.4,B.z),'Bonk! Smaller!',ours())}
     B.rt=clamp(B.rt,.6,3);B.r+=(B.rt-r)*Math.min(1,STEP*7);
     if(B.z-B.far>.45&&B.track.count<BTRACK){B.far=B.z;const o=bowlStep.o||(bowlStep.o=new T.Object3D());o.position.set(B.x,bowlY(B.z)+.1+B.track.count*.0003,B.z);o.rotation.x=flat?0:bowlTilt;o.scale.set(r*.62,1,.5);o.updateMatrix();B.track.setMatrixAt(B.track.count++,o.matrix);B.track.instanceMatrix.needsUpdate=true}
     if(B.z<BHILL.end&&frameN%3===0)splat(new V(B.x+rnd(-r,r)*.5,bowlY(B.z)+.3,B.z-r*.4),1,null,.5);
@@ -2497,7 +2522,7 @@ function bowlStep(){const B=GM;if(!B)return;B.t+=STEP;const left=bowlLeft();
 function bowlCount(left){const B=GM,got=B.was-left;if(B.demo){B.t=-99;return}
   B.pts+=got;B.sum=(B.sum||0)+got;const strike=!left&&!B.ball,spare=!left&&B.ball;if(strike){B.pts+=5;B.sum+=5;B.strikes=(B.strikes||0)+1;earn('strike')}else if(spare){B.pts+=2;B.sum+=2}
   if(!left){confetti(new V(player.x,2,player.z),40);B.cheer=1.5;[523,659,784,1046].forEach((f,i)=>tone(f,f,.16,.13,'triangle',i*.09))}
-  say(strike?'STRIKE! +5 extra!':spare?'Spare! +2 extra!':got?`${got} down${B.ball?'':`, ${left} to go!`}`:B.ball?'So close!':'Snow worries, one more ball!',!left?'#c8402f':'#2f6fd0');
+  say(strike?'STRIKE! +5 extra!':spare?'Spare! +2 extra!':got?`${got} down${B.ball?'':`, ${left} to go!`}`:B.ball?'So close!':'Snow worries, one more ball!',!left?ours():'#2f6fd0');
   if(left&&!B.ball){B.ball=1;for(const p of B.pins)if(!p.up)p.m.visible=false;bowlTee();return}
   B.done.push(B.sum);B.sum=0;if(++B.round>=BOWL_ROUNDS){bowlOver();return}
   bowlRound()}
@@ -2583,13 +2608,13 @@ function zomAdd(k,gate,big){const Q=GM,K=zomMake().kinds[k],[gx,gz,w]=ZGATE[gate
   m.scale.setScalar(f.s);Q.g.add(m);Q.foes.push(f);poof(new V(f.x,.8,f.z),2);return f}
 function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul={easy:.8,normal:1.2,hard:1.6}[diff];Q.phase='wave';Q.t=0;Q.queue=[];Q.cd=0;const c=Math.round(n*mul);
   for(let i=0;i<c;i++)Q.queue.push([Q.wave<1?[0,2,1][i%3]:(i*5+Q.wave*3+(i>>2))%6,gates===0?0:gates===1?i%3===2?1:0:gates===2?i%3===2?2:i%3===1?1:0:i%3]);if(Q.wave===ZWAVES.length-1)Q.queue.push([3,0,5]);
-  say(Q.wave===4?'Last wave! Here comes Big Lumpy!':gates===1?'They found the side street!':gates===2?'They are coming from both sides!':`Wave ${Q.wave+1}: coooookies...`,'#c8402f');tone(220,150,.5,.1,'sawtooth');tone(165,110,.6,.1,'sawtooth',.25)}
+  say(Q.wave===4?'Last wave! Here comes Big Lumpy!':gates===1?'They found the side street!':gates===2?'They are coming from both sides!':`Wave ${Q.wave+1}: coooookies...`,ours());tone(220,150,.5,.1,'sawtooth');tone(165,110,.6,.1,'sawtooth',.25)}
 function zomHit(b){const Q=GM;for(const f of Q.foes){const q=f.r+.18,dx=b.p.x-f.x,dz=b.p.z-f.z;if(b.p.y>f.h+.2||dx*dx+dz*dz>q*q)continue;
     b.dead=b.bonk=1;const me=b.owner===player,n=b.gold?3:b.pw>=1?2:1;f.hp-=n;f.hit=1;f.x+=b.v.x*.012/f.s;f.z+=b.v.z*.012/f.s;splat(b.p,14,b.v);sfx.hit(me?1:vol(b.p));if(me){earn('first');b.owner.streak++}
     if(f.hp<=0)zomSplat(f,me);else if(me)floatText(new V(f.x,f.h+.8,f.z),['Lumpy!','Wobble!','Crumble!'][Math.random()*3|0],'#2f6fd0');return true}
   return false}
 function zomSplat(f,me){const Q=GM;Q.g.remove(f.m);f.state='gone';const at=new V(f.x,f.h*.5,f.z);burst(at,2.2*f.s);burst(at,1.4*f.s);splat(at,26,null,1.5,2);const v=vol(at);if(v>.1)sfx.splat(v*1.3);
-  Q.splats++;if(me){myPts++;confetti(at,14);floatText(new V(f.x,f.h+.8,f.z),f.big?'BIG LUMPY IS SLUSH!':WORDS[Math.random()*WORDS.length|0],'#c8402f');setTimeout(sfx.giggle,150)}
+  Q.splats++;if(me){myPts++;confetti(at,14);floatText(new V(f.x,f.h+.8,f.z),f.big?'BIG LUMPY IS SLUSH!':WORDS[Math.random()*WORDS.length|0],ours());setTimeout(sfx.giggle,150)}
   if(Q.splats%4===0&&!Q.demo){Q.snow++}}
 // a frosty hug: it only knocks you over
 function zomHug(f,c){f.cd=3;c.state='down';c.downT=.7;c.wind=0;c.scoopT=0;const a=Math.atan2(c.x-f.x,c.z-f.z);for(let i=0;i<11;i++){c.prev[i].x-=Math.sin(a)*.09;c.prev[i].z-=Math.cos(a)*.09;c.prev[i].y-=.05}
@@ -2610,7 +2635,7 @@ function zomWalk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,i=zAt(f.x,f.z);f.t+=S
   const w=Math.sin(f.t*5),q=f.hit*.16;f.m.position.set(f.x,(f.up-1)*f.h+Math.abs(w)*.1,f.z);f.m.rotation.set(chew?.12+Math.sin(f.t*11)*.14:.05,f.a,w*.09+Math.sin(f.t*40)*q);f.m.scale.set(f.s*(1+q),f.s*(1-q),f.s*(1+q));f.pts[0].set(f.x,f.h-.9,f.z)}
 function zomChew(s,f){const Q=GM;s.shake=1;s.hp+=STEP/({easy:7,normal:5.5,hard:4.2}[diff])*(f.K.dig?2.2:1)*(f.big?4:1);if(Math.random()<.06)splat(new V(s.x+rnd(-1,1),s.w.h,s.z-1),3,null,.6);
   if(s.hp<1)return;s.hp=0;s.n--;s.w.h=s.n*ZBLOCK;Q.dirty=true;const at=new V(s.x,s.w.h+.5,s.z);burst(at,2);splat(at,20,null,1.6,2);const v=vol(at);if(v>.1)sfx.splat(v);
-  if(s.n<1){Q.stacks.delete(s.x+','+s.z);const i=walls.indexOf(s.w);if(i>=0)walls.splice(i,1);wallGrid();burst(at,1.8);floatText(new V(s.x,2.2,s.z),'CRASH!','#c8402f');if(v>.3)shake=.2}}
+  if(s.n<1){Q.stacks.delete(s.x+','+s.z);const i=walls.indexOf(s.w);if(i>=0)walls.splice(i,1);wallGrid();burst(at,1.8);floatText(new V(s.x,2.2,s.z),'CRASH!',ours());if(v>.3)shake=.2}}
 // your helpers stay near the stand and throw at whoever is closest to the cookies
 function zomMate(c){const Q=GM,b=c.brain,[hx,hz]=c.post;c.mx=c.mz=0;c.faceTo=null;if(c.state!=='up'||!Q)return;b.cd-=STEP;const dx=hx-c.x,dz=hz-c.z,d=Math.hypot(dx,dz);
   if(c.wind>0){c.wind-=STEP;const f=b.f;if(f&&f.state==='up'){c.faceTo=Math.atan2(f.x-c.x,f.z-c.z);if(c.wind<=0){c.wind=0;const D=aiD(),q=Math.hypot(f.x-c.x,f.z-c.z),t=flightT(q,0),e=.5+q*.035;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(f.x+f.vx*t+rnd(-e,e),f.h*.5,f.z+f.vz*t+rnd(-e,e)),0),0);c.ammo=3;b.cd=rnd(3.2,5)}}else c.wind=0;return}
@@ -2670,7 +2695,7 @@ function buildNew(demo){const Q=partyNew({phase:'roll',i:0,r:.42,rt:.42,x:-4,z:8
   const ks=[...SNOW_KEYS].sort(()=>Math.random()-.5).slice(0,3);for(const k of ks)Q.wish[k]=1+(Math.random()*(SNOW_PARTS[k].length-2)|0);
   if(!demo)for(let i=0;i<2;i++){const f=()=>rnd(.8,1),on={};for(const k of SNOW_KEYS)on[k]=Math.random()<.85?1+(Math.random()*(SNOW_PARTS[k].length-2)|0):0;const o=snowMan([1.35*f(),.98*f(),.68*f()],on);o.g.position.set(SNOW_RIVAL[i],0,-3.4);o.pts=Math.round({easy:50,normal:64,hard:76}[diff]+rnd(-9,9));o.show=[...o.g.children];o.show.forEach(m=>m.visible=false);Q.g.add(o.g);Q.rivals.push(o)}
   npcs.forEach((c,i)=>{const s=i<2?0:1;c.crowd=[SNOW_RIVAL[s]+(i%2?1.9:-1.9),-1.9,i%2?-.7:.7]});
-  buildBall();if(!demo)say('Roll a big belly! Fresh snow makes it grow.','#c8402f')}
+  buildBall();if(!demo)say('Roll a big belly! Fresh snow makes it grow.',ours())}
 function buildBall(){const Q=GM;Object.assign(Q,{r:.42,rt:.42,x:-5,z:6.5,vx:0,vz:0,a:.9,nag:0});Q.ball.visible=true;Q.ball.quaternion.identity()}
 // the snowman so far, standing on the ring
 function buildStack(){const Q=GM;Q.stack.clear();let y=0;Q.ys=[];Q.sizes.forEach((r,i)=>{y=i?y+Q.sizes[i-1]*.72+r*.72:r*.88;Q.ys.push(y);const m=bowlMesh(bowlMake().ball);m.scale.setScalar(r);m.position.y=y;Q.stack.add(m)})}
@@ -2690,20 +2715,20 @@ function buildRoll(){const Q=GM,S=SNOW_STEP[Q.i];let jx=joy.dx,jy=joy.dy;if(keys
   const at=Math.hypot(Q.x,Q.z),near=Q.i?Q.sizes[0]+Q.r+.35:.9;if(Q.i&&at<Q.sizes[0]+Q.r*.9){Q.x*=(Q.sizes[0]+Q.r*.9)/(at||1);Q.z*=(Q.sizes[0]+Q.r*.9)/(at||1)}
   if(at<near){if(Q.rt<S.min){if(playTime-(Q.nag||-9)>2){Q.nag=playTime;floatText(new V(Q.x,Q.r*2+1.2,Q.z),'A bit bigger first!','#2f6fd0');tone(220,180,.12,.08,'square')}}else{Q.phase='hop';Q.t=0;Q.from=[Q.x,Q.r*.95,Q.z];sfx.boing()}}}
 function buildHop(){const Q=GM;Q.t+=STEP*1.9;const k=Math.min(1,Q.t),r=Q.r,y=Q.i?Q.ys[Q.i-1]+Q.sizes[Q.i-1]*.72+r*.72:r*.88;Q.ball.position.set(Q.from[0]*(1-k),Q.from[1]+(y-Q.from[1])*k+Math.sin(k*Math.PI)*1.6,Q.from[2]*(1-k));Q.ball.rotateX(STEP*5);
-  player.throwT=.1;player.walkAmt=0;if(k<1)return;Q.sizes.push(r);buildStack();Q.ball.visible=false;splat(new V(0,y,0),16,null,1.2,1);sfx.splat(1);shake=.1;Q.full=false;floatText(new V(0,y+r+.8,0),['Big belly!','Stacked!','Heads up!'][Q.i],'#c8402f');
+  player.throwT=.1;player.walkAmt=0;if(k<1)return;Q.sizes.push(r);buildStack();Q.ball.visible=false;splat(new V(0,y,0),16,null,1.2,1);sfx.splat(1);shake=.1;Q.full=false;floatText(new V(0,y+r+.8,0),['Big belly!','Stacked!','Heads up!'][Q.i],ours());
   if(Q.demo&&Q.i===0){Q.phase='roll';Q.i=1;buildBall();return}
-  if(++Q.i<3){Q.phase='roll';buildBall();say(Q.i===1?'Now a middle, a little smaller.':'Last one: a head!','#c8402f')}else buildDress()}
+  if(++Q.i<3){Q.phase='roll';buildBall();say(Q.i===1?'Now a middle, a little smaller.':'Last one: a head!',ours())}else buildDress()}
 function buildDress(){const Q=GM;Q.phase='dress';Q.plan=true;Q.i=2;Q.me=snowMan(Q.sizes,{});Q.stack.clear();Q.stack.add(Q.me.g);Q.ring.visible=false;Q.track.visible=false;Object.assign(player,{x:-Q.sizes[0]-1.5,z:1.4,a:.9,walkAmt:0,crouch:0});if(msLocked())document.exitPointerLock();buildTray()}
 function buildTray(){const Q=GM;trayBtns(Q&&Q.phase==='dress'?SNOW_KEYS.map(k=>{const P=SNOW_PARTS[k],i=Q.wear[k]||0,q=P[i+1];return[k,i?q[1]:P[1],i?q[0]:P[0],!!i]}):null)}
-function buildPick(k){const Q=GM,n=SNOW_PARTS[k].length-2,i=Q.wear[k]=((Q.wear[k]||0)+1)%(n+1);snowWear(Q.me,k,i);if(i){const j=k==='arms'?1:2;burst(new V(0,Q.me.y[j]+(k==='hat'?Q.me.r[2]*1.3:0),k==='arms'||k==='hat'?0:Q.me.r[j]),.9);tone(520+i*110,700+i*140,.1,.1,'triangle');Q.joy=.5;if(Q.wish[k]===i){floatText(new V(0,snowTop(Q.me)+.6,0),'Mom will love that!','#c8402f');confetti(new V(0,snowTop(Q.me),0),14)}}buildTray()}
+function buildPick(k){const Q=GM,n=SNOW_PARTS[k].length-2,i=Q.wear[k]=((Q.wear[k]||0)+1)%(n+1);snowWear(Q.me,k,i);if(i){const j=k==='arms'?1:2;burst(new V(0,Q.me.y[j]+(k==='hat'?Q.me.r[2]*1.3:0),k==='arms'||k==='hat'?0:Q.me.r[j]),.9);tone(520+i*110,700+i*140,.1,.1,'triangle');Q.joy=.5;if(Q.wish[k]===i){floatText(new V(0,snowTop(Q.me)+.6,0),'Mom will love that!',ours());confetti(new V(0,snowTop(Q.me),0),14)}}buildTray()}
 // size, balance, the wish, and how dressed up it is: 100 at most
 function buildScore(){const Q=GM,s=Q.sizes,size=Math.round(30*s.reduce((n,r,i)=>n+clamp((r-SNOW_STEP[i].min)/(SNOW_STEP[i].max-SNOW_STEP[i].min),0,1),0)/3),neat=s[0]>s[1]*1.1&&s[1]>s[2]*1.1?10:0,wish=Object.keys(Q.wish).filter(k=>Q.wear[k]===Q.wish[k]).length,parts=SNOW_KEYS.filter(k=>Q.wear[k]).length;return{size,neat,wish,parts,all:size+neat+wish*14+parts*3}}
 function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals)o.show.forEach(m=>m.visible=true);Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
-  Q.mom=mom.clone();Q.g.add(Q.mom);Q.stop=-1;Object.assign(player,{x:-2.6,z:1.2,a:.3});say('Mom is coming to have a look...','#c8402f')}
+  Q.mom=mom.clone();Q.g.add(Q.mom);Q.stop=-1;Object.assign(player,{x:-2.6,z:1.2,a:.3});say('Mom is coming to have a look...',ours())}
 const BUILD_WALK=[[-7.7,.4],[7.7,.4],[2.9,1.8]]; // Mom looks at the two others first, then at yours
 function buildMom(){const Q=GM,m=Q.mom,k=Math.min(2,Q.t/2.7|0),u=Math.min(1,(Q.t-k*2.7)/1.3),e=u*u*(3-2*u),[ax,az]=k?BUILD_WALK[k-1]:[-15,4],[bx,bz]=BUILD_WALK[k],x=ax+(bx-ax)*e,z=az+(bz-az)*e;Q.momX=x;m.position.set(x,Math.abs(Math.sin(playTime*9))*(u<1?.14:.03),z);{const to=[...SNOW_RIVAL,0][k];m.rotation.y=u<1?Math.atan2(bx-ax,bz-az):Math.atan2(to-x,-2.5-z)*.8}
-  if(u>=1&&Q.stop<k){Q.stop=k;const S=Q.score,line=k<2?['Oh, how sweet!','Very tidy!','So silly, I love it!','What a big smile!'][Math.random()*4|0]:S.wish===3?'Everything I wished for!':S.wish?'You remembered my wish!':S.parts<3?'A bit bare, but charming!':'Now that is a snowman!';floatText(new V(x,3.4,z),line,'#c8402f');tone(660,880,.12,.1,'sine')}
-  if(Q.t>8.6&&!Q.told){Q.told=true;const o=Q.win?null:Q.rivals.reduce((a,b)=>b.pts>a.pts?b:a),wx=o?o.g.position.x:0;Q.wx=wx;confetti(new V(wx,5,0),70);confetti(new V(wx,4,0),50);say(Q.win?'The winner is... YOURS!':'So close! That one wins by a nose.',Q.win?'#c8402f':'#2f6fd0');(Q.win?[523,659,784,1046]:[523,659,587]).forEach((f,i)=>tone(f,f,.18,.14,'triangle',i*.11));const rb=bowlMesh(snowGeo.ribbon||(snowGeo.ribbon=merge([[new T.CylinderGeometry(.45,.45,.1,14).rotateX(Math.PI/2),'#ffd23f'],[new T.CylinderGeometry(.3,.3,.14,14).rotateX(Math.PI/2),'#ffffff'],[box(.22,.7,.06,-.18,-.6,0).rotateZ(-.15),'#d8232f'],[box(.22,.7,.06,.18,-.6,0).rotateZ(.15),'#d8232f']])));const w=o||Q.me;rb.position.set(0,w.y[0]+.1,w.r[0]+.05);w.g.add(rb)}
+  if(u>=1&&Q.stop<k){Q.stop=k;const S=Q.score,line=k<2?['Oh, how sweet!','Very tidy!','So silly, I love it!','What a big smile!'][Math.random()*4|0]:S.wish===3?'Everything I wished for!':S.wish?'You remembered my wish!':S.parts<3?'A bit bare, but charming!':'Now that is a snowman!';floatText(new V(x,3.4,z),line,ours());tone(660,880,.12,.1,'sine')}
+  if(Q.t>8.6&&!Q.told){Q.told=true;const o=Q.win?null:Q.rivals.reduce((a,b)=>b.pts>a.pts?b:a),wx=o?o.g.position.x:0;Q.wx=wx;confetti(new V(wx,5,0),70);confetti(new V(wx,4,0),50);say(Q.win?'The winner is... YOURS!':'So close! That one wins by a nose.',Q.win?ours():foes());(Q.win?[523,659,784,1046]:[523,659,587]).forEach((f,i)=>tone(f,f,.18,.14,'triangle',i*.11));const rb=bowlMesh(snowGeo.ribbon||(snowGeo.ribbon=merge([[new T.CylinderGeometry(.45,.45,.1,14).rotateX(Math.PI/2),'#ffd23f'],[new T.CylinderGeometry(.3,.3,.14,14).rotateX(Math.PI/2),'#ffffff'],[box(.22,.7,.06,-.18,-.6,0).rotateZ(-.15),'#d8232f'],[box(.22,.7,.06,.18,-.6,0).rotateZ(.15),'#d8232f']])));const w=o||Q.me;rb.position.set(0,w.y[0]+.1,w.r[0]+.05);w.g.add(rb)}
   if(Q.t>11.6)buildOver()}
 function buildOver(){const Q=GM,S=Q.score,best=loadBest('sbBuild');if(S.all>best)saveBest('sbBuild',S.all);if(S.wish===3)earn('wish');myPts=S.all;
   soloOver(Q.win,Q.win?'Best snowman in town!':'Snow close!',`Your snowman got ${S.all} points. ${S.all>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+[['Size',S.size+S.neat],['Wish',S.wish+' of 3'],['Parts',S.parts+' of 6']].map(([n,v])=>`<div><small>${n}</small>${v}</div>`).join('')+'</div>')}
@@ -2734,14 +2759,14 @@ const SGZ=40,SGH=3.4,SGB=.85,SGR=4.2,SGFLAG=-15,SGGAPS=Array.from({length:13},(_
 const sgL=(T,z)=>T?SGZ-z:z+SGZ,sgZ=(T,l)=>T?SGZ-l:l-SGZ;
 LAYOUTS.siege=({sbox,ramp,mesh,crate,bush,present})=>{const hide=[],doors=[],keep=[];
   for(const s of[1,-1]){sbox(s*25,0,2,134,2.2,'#e6effb',{stand:false});sbox(0,s*65.2,52,2,2.6,'#e6effb',{stand:false})}
-  for(const T of[0,1]){const F=T?-1:1,z=sgZ(T,0),ICE=T?'#c3daf7':'#f4dcd6',LINE=T?'#9cc0ea':'#e0b3aa',TOP=T?'#eef6ff':'#fff5f2',col=TEAMS[T].col;
+  for(const T of[0,1]){const F=T?-1:1,z=sgZ(T,0),ICE=tc(T,T?'#c3daf7':'#f4dcd6'),LINE=tc(T,T?'#9cc0ea':'#e0b3aa'),TOP=tc(T,T?'#eef6ff':'#fff5f2'),col=tc(T);
     // the front wall: two long halves with the gate between them, and a walkway on top
     for(const s of[1,-1]){const L=[];for(const y of[.85,1.7,2.55])L.push([box(18.06,.07,3.06,0,y,0),LINE]);for(let i=0;i<16;i++)L.push([box(.07,.8,3.06,-8.4+i*1.12,(i%4)*.85+.42,0),LINE]);
       for(const x of[-5,5])L.push([box(1.5,1.7,.08,x,1.9,F*1.54),col],[box(.42,.42,.1,x,1.95,F*1.57),'#ffffff']);
       sbox(s*11.1,z,18.2,3,SGH,ICE,{extra:L})}
     sbox(0,z,4,3,SGH,ICE,{y0:2.4});
     for(let i=0;i<14;i++)sbox((i-6.5)*3,z+F*1.15,1.3,.6,SGH+1.7,TOP,{y0:SGH,stand:false});
-    for(const s of[1,-1])ramp(s*9,z,[0,F],1.4,-9.5,-1.3,0,SGH,T?'#dfeaf8':'#f7e6e1',T?'#b7d0ee':'#e8c3bb');
+    for(const s of[1,-1])ramp(s*9,z,[0,F],1.4,-9.5,-1.3,0,SGH,tc(T,T?'#dfeaf8':'#f7e6e1'),tc(T,T?'#b7d0ee':'#e8c3bb'));
     // round corner towers with pointed roofs
     for(const s of[1,-1]){const m=mesh([[new THREE.CylinderGeometry(2,2.2,6,14).translate(0,3,0),ICE],[new THREE.TorusGeometry(2.12,.09,6,18).rotateX(Math.PI/2).translate(0,2.2,0),LINE],[new THREE.CylinderGeometry(2.35,2.1,.7,14).translate(0,6.1,0),TOP],[new THREE.ConeGeometry(2.5,3,14).translate(0,7.9,0),col],[new THREE.ConeGeometry(1.35,1.65,14).translate(0,8.62,0),'#ffffff'],[box(.7,1.1,.1,0,4.2,F*2.06),'#5a4a5e'],[ball(.2,0,9.5,0),'#ffd23f']],s*22.3,z);
       m.userData.dyn=true;hide.push({m,x:s*22.3,z,hx:2.3,hz:2.3,h:9});walls.push({x:s*22.3,z,hx:2,hz:2,h:6,y0:0,stand:false})}
@@ -2751,8 +2776,8 @@ LAYOUTS.siege=({sbox,ramp,mesh,crate,bush,present})=>{const hide=[],doors=[],kee
     // the yard: a flag to guard, and cozy things around it
     const g=new THREE.Group();g.position.set(0,0,sgZ(T,SGFLAG));g.userData.dyn=true;scene.add(g);
     const pole=new THREE.Mesh(merge([[new THREE.CylinderGeometry(.1,.13,5,8).translate(0,2.5,0),'#ffffff'],[ball(.2,0,5.1,0),'#ffd23f'],[new THREE.CylinderGeometry(.6,.75,.35,12).translate(0,.17,0),'#ffffff']]),vmat);pole.castShadow=true;
-    const flag=new THREE.Mesh(cloth(1.9,1.1).translate(.05,0,0),flagMat({color:col}));flag.position.y=4.3;flag.castShadow=true;
-    const ringM=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,depthWrite:false}),ring=new THREE.Mesh(new THREE.RingGeometry(SGR-.35,SGR,44).rotateX(-Math.PI/2),ringM);ring.position.y=.06;
+    const flag=new THREE.Mesh(cloth(1.9,1.1).translate(.05,0,0),teamMat(flagMat({color:TEAMS[T].col}),T));flag.position.y=4.3;flag.castShadow=true;
+    const ringM=teamMat(new THREE.MeshBasicMaterial({color:TEAMS[T].col,transparent:true,opacity:.7,depthWrite:false}),T),ring=new THREE.Mesh(new THREE.RingGeometry(SGR-.35,SGR,44).rotateX(-Math.PI/2),ringM);ring.position.y=.06;
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,34,12,1,true).translate(0,17,0),new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,fog:false}));beam.visible=T===1;
     g.add(pole,flag,ring,beam);keep.push({flag,ringM,ring,beam});
     for(const s of[1,-1]){crate(s*17,sgZ(T,-13),1.5,1.25);crate(s*18.6,sgZ(T,-13),1.3,1);present(s*19,sgZ(T,-19),1.4,col);bush(s*21,sgZ(T,-9),.8);lantern(s*6.5,sgZ(T,-20));snowman(s*13,sgZ(T,-21),T?Math.PI:0)}}
@@ -2784,12 +2809,12 @@ const sgTall=(p,c)=>{let n=0;for(let i=0;i<p.n;i++)if(p.ord[i]===c)n++;return n}
 function sgWalls(p,on){p.ws.forEach((w,c)=>{const i=walls.indexOf(w);if(i>=0)walls.splice(i,1);w.h=p.y0+sgTall(p,c)*SGB;if(on&&w.h>p.y0)walls.push(w)});
   if(p.kind==='heap'){const i=COVERS.indexOf(p.cv);if(i>=0)COVERS.splice(i,1);if(on&&p.n>1)COVERS.push(p.cv=p.cv||{x:p.x,z:p.z,r:.98})}}
 function sgAdd(p,me){if(sgFull(p))return false;p.n++;p.hp=2;p.pop=1;sgWalls(p,true);wallGrid();const c=p.ord[p.n-1],w=p.ws[c],at=new V(w.x,w.h,w.z),v=me?1:vol(at);poof(at,1.4);if(me||v>.35){sfx.scoop();tone(260+p.n*60,420+p.n*70,.1,.08*v,'sine')}
-  if(p.kind==='stairs'&&sgFull(p)){confetti(at,18);if(p.T===0){say(me?'Your stairway is ready! Hop on up!':'Our stairway is ready! Hop on up!','#c8402f');tone(523,1046,.3,.1,'triangle')}else say('They built a stairway to our castle! Knock it down!','#2f6fd0')}
+  if(p.kind==='stairs'&&sgFull(p)){confetti(at,18);if(p.T===0){say(me?'Your stairway is ready! Hop on up!':'Our stairway is ready! Hop on up!',ours());tone(523,1046,.3,.1,'triangle')}else say('They built a stairway to our castle! Knock it down!',foes())}
   return true}
 // an enemy snowball chips the top block. Two hits, or one full-power throw, and it is gone
 function sgChip(p,b){if(!GM||!GM.parts||b.owner.team===p.T||p.n<1)return;p.hp-=b.pw>=1?2:1;p.shake=1;if(p.hp>0)return;
-  const w=p.ws[p.ord[p.n-1]],at=new V(w.x,w.h-.4,w.z);p.n--;p.hp=2;sgWalls(p,true);wallGrid();burst(at,1.8);splat(at,16,null,1.3,1.6);const v=vol(at);if(v>.15)sfx.splat(v);if(b.owner===player)floatText(new V(w.x,w.h+1.2,w.z),p.kind==='stairs'?'Stairs down!':'Crumble!','#c8402f')}
-const sgM=new THREE.Object3D(),sgCol=['#ffe9e4','#e2efff'].map(c=>new THREE.Color(c));
+  const w=p.ws[p.ord[p.n-1]],at=new V(w.x,w.h-.4,w.z);p.n--;p.hp=2;sgWalls(p,true);wallGrid();burst(at,1.8);splat(at,16,null,1.3,1.6);const v=vol(at);if(v>.15)sfx.splat(v);if(b.owner===player)floatText(new V(w.x,w.h+1.2,w.z),p.kind==='stairs'?'Stairs down!':'Crumble!',ours())}
+const sgM=new THREE.Object3D(),sgCol=['#ffe9e4','#e2efff'].map((c,t)=>teamMat({color:new THREE.Color(c)},tc(t,c)).color);
 function sgDraw(){const S=GM;let n=0;for(const p of S.parts){p.pop=Math.max(0,p.pop-STEP*5);p.shake=Math.max(0,(p.shake||0)-STEP*4);const seen=[0,0,0];for(let i=0;i<p.n&&n<420;i++){const c=p.ord[i],w=p.ws[c],top=i===p.n-1,j=top?p.shake*.07:0;
       sgM.position.set(w.x+rnd(-j,j),p.y0+seen[c]++*SGB,w.z+rnd(-j,j));sgM.scale.set(w.hx*2,SGB*(top?1-.35*p.pop-(p.hp<2?.14:0):1),w.hz*2);sgM.updateMatrix();S.im.setMatrixAt(n,sgM.matrix);S.im.setColorAt(n++,sgCol[p.T])}}
   S.im.count=S.ink.count=n;S.im.instanceMatrix.needsUpdate=true;if(S.im.instanceColor)S.im.instanceColor.needsUpdate=true}
@@ -2805,7 +2830,7 @@ function sgSpot(){const S=GM,T=player.team,E=1-T,F=[Math.sin(camYaw),Math.cos(ca
   return{kind:'heap',ok:player.gh<.3&&free&&!(has&&(sgFull(p)||p.T!==T)),full:has&&sgFull(p),x,z,y:has?p.n*SGB:0,sx:1.96,sz:1.96,put:()=>{const q=sgHeap(T,x,z);if(!q.n)q.T=T;return q}}}
 function sgBuild(){const S=GM;if(!S||mode!=='siege'||state!=='play'||player.state!=='up'||player.leaving||S.pick&&S.pick.lost)return;const q=sgSpot();
   if(!q.ok||S.bag<1){tone(220,160,.12,.08,'square');if(!S.no||playTime-S.no>1.2){S.no=playTime;floatText(player.pts[0].clone().add(new V(0,1.1,0)),S.bag<1?'Out of blocks! More in a moment':q.full?q.kind==='stairs'?'All done! Hop up!':'As high as it goes!':'No room there!','#2f6fd0')}return}
-  S.bag--;S.built=(S.built||0)+1;const p=q.put();sgAdd(p,true);if(q.kind==='stairs'&&!sgFull(p))floatText(new V(q.x,q.y+2,q.z),p.n+' of 6','#c8402f')}
+  S.bag--;S.built=(S.built||0)+1;const p=q.put();sgAdd(p,true);if(q.kind==='stairs'&&!sgFull(p))floatText(new V(q.x,q.y+2,q.z),p.n+' of 6',ours())}
 const bBuild=$('bBuild');btn('bBuild',sgBuild);
 function sgLabel(q){const s=q.kind==='stairs',t=s+'|'+GM.bag;if(sgLabel.t!==t){sgLabel.t=t;bBuild.firstChild.textContent=s?'🪜':'🧱';bBuild.childNodes[1].data=s?'Stairs':'Wall';bBuild.querySelector('em').textContent=GM.bag}bBuild.classList.toggle('off',GM.bag<1||!q.ok)}
 
@@ -2877,7 +2902,7 @@ const sgHearts=c=>c.lives>1?'❤️❤️':'❤️🤍';
 function sgHurt(c){const S=GM;if(!S||S.demo||state!=='play')return;c.lives--;sgCount();
   if(c===player){floatText(c.pts[0].clone().add(new V(0,1.8,0)),c.lives>0?'1 life left!':'Cocoa time!','#2f6fd0');if(c.lives>0)sgOffer(false)}}
 function sgHome(c){const S=GM;c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.inv=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;c.wind=c.scoopT=c.crouch=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
-  c.door=[(c.x<0?-1:1)*23,c.z];S.out[c.team]++;sgCount();if(c.team===player.team&&c!==player||vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),c.name+': '+MOM[Math.random()*MOM.length|0],TEAMS[c.team].col);
+  c.door=[(c.x<0?-1:1)*23,c.z];S.out[c.team]++;sgCount();if(c.team===player.team&&c!==player||vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),c.name+': '+MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink);
   if(c===player)sgOffer(true)}
 // who you can play next: your first gnome if they are still in, then whoever is close by, on our wall, or nearest to the other castle
 function sgWhere(c){const[A,a]=sgAt(c.x,c.z,c.gh);return A===c.team?a==='top'?'On our wall':'In our castle':A<0?sgL(1-c.team,c.z)<14?'At their wall':'In the valley':'In their castle!'}
@@ -2889,14 +2914,14 @@ function sgPaint(){const S=GM,P=S&&S.pick,el=$('swap');el.hidden=!P;if(!P)return
 function sgTake(i){const S=GM,P=S&&S.pick;if(!P||state!=='play')return;const c=P.L[i];if(i<0||!c){if(!P.lost){S.pick=null;sgPaint()}return}
   if(c.leaving||c.gone||c.lives<1){P.L=sgList();sgPaint();return}
   S.pick=null;sgPaint();const old=player;npcs.splice(npcs.indexOf(c),1);if(!old.gone)npcs.push(old);old.ai=true;old.mx=old.mz=0;if(old.sj==='you')old.sj='atk';old.brain.goal=null;old.brain.phase=null;
-  c.ai=false;c.brain.jb=null;c.sj='you';player=c;assist=null;holding=false;c.wind=0;c.mx=c.mz=0;c.ammo=Math.max(c.ammo,3);c.inv=Math.max(c.inv,1.5);camYaw=c.a;updAmmo();poof(new V(c.x,c.y+1,c.z),1.6);floatText(c.pts[0].clone().add(new V(0,1.8,0)),'You are '+(c===S.main?'back!':c.name+' now!'),'#c8402f');tone(520,1040,.2,.1,'triangle')}
+  c.ai=false;c.brain.jb=null;c.sj='you';player=c;assist=null;holding=false;c.wind=0;c.mx=c.mz=0;c.ammo=Math.max(c.ammo,3);c.inv=Math.max(c.inv,1.5);camYaw=c.a;updAmmo();poof(new V(c.x,c.y+1,c.z),1.6);floatText(c.pts[0].clone().add(new V(0,1.8,0)),'You are '+(c===S.main?'back!':c.name+' now!'),ours());tone(520,1040,.2,.1,'triangle')}
 $('swap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx.scoop();sgTake(+b.dataset.i)}});
 // on a computer, the number keys pick
 function sgKey(n){const P=mode==='siege'&&GM&&GM.pick;if(!P)return false;sgTake(P.lost?n-1:n-2);return true}
 
 function sgKeep(){const S=GM,W=WORLDS.siege;for(const T of[0,1]){const K=W.keep[T],v=S.v[T];K.flag.position.y=4.3-v*3.1;K.flag.rotation.y=Math.sin(playTime*2+T)*.35;K.ringM.opacity=v>0?.55+Math.sin(playTime*12)*.35:.7;K.ringM.color.set(v>.02?TEAMS[1-T].col:TEAMS[T].col);
     const open=S.phase==='fight'&&chars.some(c=>c.team===T&&!c.leaving&&Math.abs(c.x)<2.6&&Math.abs(sgL(T,c.z))<4.5),d=W.doors[T];d.scale.y+=((open?.12:1)-d.scale.y)*.14}}
-function sgOpen(){const S=GM;S.phase='fight';S.t=SGTIME;S.bag=Math.max(S.bag,SGBAG[1]);whistle();say('Sgt. Sprinkles: Open the gate! Look after each other!','#c8402f')}
+function sgOpen(){const S=GM;S.phase='fight';S.t=SGTIME;S.bag=Math.max(S.bag,SGBAG[1]);whistle();say('Sgt. Sprinkles: Open the gate! Look after each other!',ours())}
 const sgClock=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function sgStep(){const S=GM;if(!S)return;const T=player.team;
   if(!S.demo){S.t-=STEP;if(S.phase==='build'&&S.t<=0)sgOpen()}
@@ -2905,7 +2930,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   if(S.pick){const P=S.pick;P.t-=STEP;if(P.L.some(c=>c.leaving||c.gone||c.lives<1)||P.lost&&!P.L.length){P.L=sgList();sgPaint()}if(P.t<=0){if(P.lost)sgTake(0);else{S.pick=null;sgPaint()}}}
   // holding the ring at a flag brings it down. More gnomes are faster, and one defender in the ring is enough to stop it
   if(S.phase==='fight'&&!S.demo)for(const C of[0,1]){let on=0,off=0;for(const c of chars){if(c.state!=='up'||c.leaving||c.y>1.5||Math.hypot(c.x,sgL(C,c.z)-SGFLAG)>SGR)continue;if(c.team===C)off++;else on+=c===player?2:1}
-    if(on&&!off){if(!S.v[C]&&S.warn<=0){S.warn=12;say(C===T?'They are at our flag! Hurry home!':'We are at their flag! Stay in the ring!',C===T?'#2f6fd0':'#c8402f')}S.v[C]+=Math.min(on,3)*STEP/36}else if(!on)S.v[C]=Math.max(0,S.v[C]-STEP/10);
+    if(on&&!off){if(!S.v[C]&&S.warn<=0){S.warn=12;say(C===T?'They are at our flag! Hurry home!':'We are at their flag! Stay in the ring!',C===T?foes():ours())}S.v[C]+=Math.min(on,3)*STEP/36}else if(!on)S.v[C]=Math.max(0,S.v[C]-STEP/10);
     if(S.v[C]>=1){sgOver(C!==T,'flag');return}}
   S.warn-=STEP;S.quiet+=STEP;
   if((S.tick-=STEP)<=0){S.tick=.4;for(const C of[0,1]){S.intr[C]=chars.filter(c=>c.team!==C&&c.state==='up'&&!c.leaving&&sgAt(c.x,c.z,c.gh)[0]===C);
@@ -2916,11 +2941,11 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   if(!S.demo){if(!S.left[1-T]){sgOver(true,'out');return}if(!S.left[T]){sgOver(false,'out');return}if(S.phase==='fight'&&S.t<=0){sgOver(S.left[T]>S.left[1-T],'time');return}}
   sgKeep();sgDraw();const q=sgSpot();sgLabel(q);const G=S.ghost;G.visible=player.state==='up'&&!player.leaving&&(q.ok&&S.bag>0)&&(q.kind!=='heap'||S.phase==='build');if(G.visible){G.position.set(q.x,q.y+.02,q.z);G.scale.set(q.sx,SGB,q.sz)}
   readyBtn(S.phase==='build'&&!S.demo?'Open the gate!':'');
-  const v=S.v[1-T],w=S.v[T];goalSay(S.demo?'':S.phase==='build'?`<span>🧱 Build!</span><b>${sgClock(S.t)}</b>`:`<span>${S.pick&&S.pick.lost?'☕':sgHearts(player)}</span><span class="w">${player.name}</span><span style="color:${TEAMS[0].col}">Red ${S.left[0]}</span><span style="color:${TEAMS[1].col}">Blue ${S.left[1]}</span><b>${v>.02?'🚩 '+Math.round(v*100)+'%':w>.02?'⚠️ '+Math.round(w*100)+'%':sgClock(S.t)}</b>`)}
+  const v=S.v[1-T],w=S.v[T];goalSay(S.demo?'':S.phase==='build'?`<span>🧱 Build!</span><b>${sgClock(S.t)}</b>`:`<span>${S.pick&&S.pick.lost?'☕':sgHearts(player)}</span><span class="w">${player.name}</span><span style="color:${TEAMS[0].col}">${TEAMS[0].name} ${S.left[0]}</span><span style="color:${TEAMS[1].col}">${TEAMS[1].name} ${S.left[1]}</span><b>${v>.02?'🚩 '+Math.round(v*100)+'%':w>.02?'⚠️ '+Math.round(w*100)+'%':sgClock(S.t)}</b>`)}
 function sgOver(win,why){const S=GM;if(win){CAMP[3]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}$('swap').hidden=true;S.pick=null;S.won=win;S.why=why;const n=S.left[player.team];
-  soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team Blue went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and Blue has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} Blue gnomes.`)}
+  soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team {Them} went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and {Them} has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} {Them} gnomes.`)}
 function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle siege';$('stH').textContent='Battle of Two Castles';
-  $('stP').textContent='Team Blue built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It is 20 against 20, and everybody has only 2 lives, so take care of each other!';$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
+  $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It is 20 against 20, and everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
@@ -3009,7 +3034,7 @@ function rnHurt(c){const G=GM;if(!G||G.demo||state!=='play')return;if(c.team){c.
   if(c===player){G.hp--;floatText(c.pts[0].clone().add(new V(0,1.8,0)),G.hp>0?G.hp+(G.hp===1?' heart left!':' hearts left!'):'Brrr! Time to warm up!','#2f6fd0')}}
 // out of the game for now: run to the nearest door
 function rnOut(c){c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
-  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].col)}
+  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
 function rnGoal(c,b){const G=GM;if(!G||G.demo){b.goal=null;return true}
   if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.03){c.scoopT=.3;return true}
   const home=c.team?c.post:{x:player.x+c.off[0],z:player.z+c.off[1]},d=Math.hypot(home.x-c.x,home.z-c.z),p=b.target,near=p&&Math.hypot(p.x-c.x,p.z-c.z)<22;
@@ -3025,13 +3050,13 @@ function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.h
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
   if(on){G.next++;G.since=0;G.back={x:q.x,z:q.z};if(!G.demo){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
       for(const c of npcs)if(!c.team&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
-  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!','#c8402f');else if(!last)say(on?G.next===5?'Cocoa time! The big house is next!':'Cocoa time! On to the next house!':'Cocoa time! An extra house!','#c8402f');
+  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!last)say(on?G.next===5?'Cocoa time! The big house is next!':'Cocoa time! On to the next house!':'Cocoa time! An extra house!',ours());
   rnMarks()}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
-  if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.','#c8402f')}
+  if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<2.2;q.foe=on&&!G.demo&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
-    if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the Blue gnomes home first!','#2f6fd0')}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
+    if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
   if(at){rnVisit(at);if(at.i===5&&!G.demo){rnOver();return}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
@@ -3062,20 +3087,20 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
 /* ---------- Rule the Neighborhood: the story campaign director (posts to take and hold) ---------- */
 const CHAPTERS=[
  {name:'Chapter 1: Mitten Beach',title:'Operation Snow-verlord',own:[0],time:240,need:3,atk:[.75,.2],
-  intro:'Sgt. Sprinkles here, snow troops! Team Blue has iced over the whole neighborhood, and all we hold is Mitten Beach. Take three more posts! Dash from cover to cover (run, then duck to slide in!), step inside a post\'s ring, and stay there till our red flag flies. Snow guts, snow glory!',
-  win:'Three posts taken and the cocoa is still warm. Ice work, soldier!',lost:'Blue held their posts this time. Snow worries, we\'ll thaw them out next try!'},
+  intro:'Sgt. Sprinkles here, snow troops! Team {Them} has iced over the whole neighborhood, and all we hold is Mitten Beach. Take three more posts! Dash from cover to cover (run, then duck to slide in!), step inside a post\'s ring, and stay there till our {Us} flag flies. Snow guts, snow glory!',
+  win:'Three posts taken and the cocoa is still warm. Ice work, soldier!',lost:'{Them} held their posts this time. Snow worries, we\'ll thaw them out next try!'},
  {name:'Chapter 2: Cocoa Ridge',title:'Hold the Cocoa Line',own:[0,1,2,3],time:150,hold:true,atk:[.3,.8],
-  intro:'We hold four posts, all the way up to Cocoa Ridge! Blue is coming from every side. Keep at least two posts for 2 and a half minutes. If they grab one, sneak around and grab it back. Chill-dren, hold the line!',
+  intro:'We hold four posts, all the way up to Cocoa Ridge! {Them} is coming from every side. Keep at least two posts for 2 and a half minutes. If they grab one, sneak around and grab it back. Chill-dren, hold the line!',
   win:'They couldn\'t crack us! That\'s what I call a cool head under pressure.',lost:'They pushed us off the ridge. Let\'s re-group, re-warm, and re-snow!'},
  {name:'Chapter 3: Fort Frostbite',title:'Rule the Neighborhood',own:[0,1],time:360,fort:true,atk:[.8,.3],
-  intro:'This is it. Fort Frostbite! Work your way post by post, left side or right, and claim the fort. Blue will try to sneak behind us, so keep an eye on our posts. Let it snow!',
+  intro:'This is it. Fort Frostbite! Work your way post by post, left side or right, and claim the fort. {Them} will try to sneak behind us, so keep an eye on our posts. Let it snow!',
   win:'FORT FROSTBITE IS OURS! You rule the neighborhood! Cocoa and cookies for everyone!',lost:'So close! Fort Frostbite is a tough nut to crack. Brrr-ing it on again!'}];
 let CH=0,storyOpen=false;const W={byTeam:[[],[]],ord:[[],[]],planT:0,shT:0,endT:0,sayT:0,miniT:0,won:false};
 let CAMP={};try{CAMP=JSON.parse(localStorage.getItem('sbCamp')||'{}')}catch(e){}
-function say(txt,col){const b=$('banner');b.textContent=txt;b.style.color=col||'#4a2e1c';b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>b.classList.remove('show'),Math.min(3200,1300+txt.length*35))}
+function say(txt,col){const b=$('banner');b.textContent=txt=tw(txt);b.style.color=col||'#4a2e1c';b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>b.classList.remove('show'),Math.min(3200,1300+txt.length*35))}
 function whistle(){tone(1900,2300,.12,.08,'square');tone(2300,1900,.18,.08,'square',.14)}
-const TCOL=['#e0412f','#2f6fd0'];
-function postCol(p){p.fm.color.set(p.own===0?TCOL[0]:p.own===1?TCOL[1]:'#ffffff');p.ringM.color.set(p.own===0?TCOL[0]:p.own===1?TCOL[1]:'#ffffff')}
+const PALE=['#f3a093','#97b6ea'],paleCol=v=>v>0?tint(tc(0,PALE[0])):v<0?tint(tc(1,PALE[1])):'#ffffff'; // a post's flag on its way up
+function postCol(p){p.fm.color.set(p.own===0?TEAMS[0].col:p.own===1?TEAMS[1].col:'#ffffff');p.ringM.color.set(p.own===0?TEAMS[0].col:p.own===1?TEAMS[1].col:'#ffffff')}
 function owned(T){return POSTS.filter(p=>p.own===T).length}
 // a team can claim a post only next to one it holds (or right by its home base)
 function canTake(T,i){const p=POSTS[i];if(p.own===T)return false;if((T===0&&i===0)||(T===1&&i===6))return true;return p.nb.some(j=>POSTS[j].own===T)}
@@ -3104,7 +3129,7 @@ function warPlan(init){const C=CHAPTERS[CH];
     if(!init){if(tgt.length&&cnt('atk')<wantA){const f=O.findIndex(o=>o&&o.k==='def');if(f>=0){O[f]={k:'atk',p:pick('atk',tgt)};if(T===0)squadCall(f,O[f].p)}}
       else if(cnt('atk')>wantA+1&&guard.length&&!full()){const f=O.findIndex(o=>o&&o.k==='atk');if(f>=0)O[f]={k:'def',p:pick('def',guard)}}}
     for(const c of W.byTeam[T]){if(!c.ai)continue;const o=O[c.ft];if(!c.ord||c.ord.k!==o.k||c.ord.p!==o.p){c.ord=o;if(c.brain.spot&&c.brain.spot.by===c)c.brain.spot.by=null;c.brain.spot=null;c.brain.mode=null}}}}
-function squadCall(f,p){if(W.sayT>0)return;W.sayT=6;whistle();say('Sgt. Sprinkles: Squad '+(f+1)+', go take '+POSTS[p].n+'! Cover them, everyone!','#c8402f')}
+function squadCall(f,p){if(W.sayT>0)return;W.sayT=6;whistle();say('Sgt. Sprinkles: Squad '+(f+1)+', go take '+POSTS[p].n+'! Cover them, everyone!',ours())}
 function nearPost(x,z){let best=-1,bd=1e9;POSTS.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=i}});return[best,bd]}
 // come back at the nearest post your team holds (or your home base)
 function warSpawn(c){const T=c.team,ref=c.ai&&c.ord?POSTS[c.ord.p]:{x:c.pts[2].x,z:c.pts[2].z};let best=null,bd=1e9;
@@ -3125,7 +3150,7 @@ function warStep(){
     if(d)p.v=clamp(p.v+d*STEP/(d>0?CAPT:CAPT*1.25),-1,1);else if(!r&&!b){if(p.own===0)p.v=Math.min(1,p.v+STEP*.12);else if(p.own===1)p.v=Math.max(-1,p.v-STEP*.12)}
     if(p.own===1&&p.v>0||p.own===0&&p.v<0){p.own=-1;postCol(p);updObj();if(vol(new V(p.x,0,p.z))>.2)tone(500,400,.12,.06,'triangle')}
     if(p.v>=1&&p.own!==0)postTaken(i,0);else if(p.v<=-1&&p.own!==1)postTaken(i,1);
-    p.flag.position.y=.9+Math.abs(p.v)*2.1;if(p.own===-1)p.fm.color.set(p.v>0?'#f3a093':p.v<0?'#97b6ea':'#ffffff');
+    p.flag.position.y=.9+Math.abs(p.v)*2.1;if(p.own===-1)p.fm.color.set(paleCol(p.v));
     p.flag.rotation.y=Math.sin(performance.now()*.002+i)*.35;
     p.beam.visible=canTake(0,i);p.beamM.opacity=r&&b?.32+Math.sin(performance.now()*.012)*.12:.2});
   warCheck();if(state!=='play')return;
@@ -3136,19 +3161,19 @@ function warStep(){
   W.miniT-=STEP;if(W.miniT<=0){W.miniT=.15;drawMini()}
 }
 function postTaken(i,T){const p=POSTS[i];p.own=T;p.v=T===0?1:-1;postCol(p);postStash(p,2);const C=CHAPTERS[CH];
-  if(T===0){confetti(new V(p.x,p.y+2.5,p.z),30);[523,659,784].forEach((f,k)=>tone(f,f,.18,.12,'triangle',k*.1));say(i===6?'We took FORT FROSTBITE!':'We took '+p.n+'! Ice going, troops!','#c8402f')}
-  else{[392,330].forEach((f,k)=>tone(f,f*.98,.2,.12,'triangle',k*.14));say('Blue took '+p.n+'! Snow worries, go get it back!','#2f6fd0')}
+  if(T===0){confetti(new V(p.x,p.y+2.5,p.z),30);[523,659,784].forEach((f,k)=>tone(f,f,.18,.12,'triangle',k*.1));say(i===6?'We took FORT FROSTBITE!':'We took '+p.n+'! Ice going, troops!',ours())}
+  else{[392,330].forEach((f,k)=>tone(f,f*.98,.2,.12,'triangle',k*.14));say('{Them} took '+p.n+'! Snow worries, go get it back!',foes())}
   W.planT=Math.min(W.planT,.3);updObj()}
 function warCheck(){const C=CHAPTERS[CH],r=owned(0);if(W.endT>0)return;
   if(C.fort?POSTS[6].own===0:!C.hold&&r>=C.own.length+3){W.endT=1.6;return}
   if(C.hold?r<2:r===0)warEnd(false)}
 // the end card for the games you play on your own team: story and the party games
 function soloOver(win,title,sub,rank=''){$('board').hidden=$('waitHost').hidden=true;$('again').hidden=false;$('toMenu').textContent='☕ Cocoa break';state='over';holding=false;try{stickersAtEnd(win)}catch(e){}
-  $('res').textContent=title;$('res').style.color=win?'#c8402f':'#2f6fd0';$('resSub').textContent=sub;$('rank').innerHTML=rank;$('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;
+  $('res').textContent=title;$('res').style.color=win?ours():foes();$('resSub').textContent=tw(sub);$('rank').innerHTML=rank;$('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;
   if(win){confetti(new V(player.x,player.y+2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 function warEnd(win){if(state!=='play')return;W.won=win;const C=CHAPTERS[CH];
   if(win){CAMP[CH]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}
-  soloOver(win,win?(CH===2?'You rule the neighborhood!':'Victory! '+C.title):'Snowed under!',(win?C.win:C.lost)+' You hit '+myPts+' Blue dwarves.');
+  soloOver(win,win?(CH===2?'You rule the neighborhood!':'Victory! '+C.title):'Snowed under!',(win?C.win:C.lost)+' You hit '+myPts+' {Them} dwarves.');
   $('again').textContent=win&&CH<2?'Next chapter ▶':win?'Play it again':'Try again'}
 // the little map in the corner: posts, who holds them, where everybody is. Up is north, and left on the map is left on the screen when you face north.
 function drawMini(){const cv=$('mini');if(!cv||$('obj').hidden||$('hud').hidden)return;const Wd=cv.clientWidth,Hd=cv.clientHeight,dp=Math.min(3,window.devicePixelRatio||1);if(!Wd)return;
@@ -3156,10 +3181,10 @@ function drawMini(){const cv=$('mini');if(!cv||$('obj').hidden||$('hud').hidden)
   const g=cv.getContext('2d'),sx=Wd/76,sz=Hd/174,k=Wd/92,big=Wd>145,fs=Math.max(11,Math.min(14,Wd*.066)),X=x=>Wd/2-x*sx,Z=z=>Hd/2-z*sz,dot=(x,z,R)=>{g.beginPath();g.arc(X(x),Z(z),R,0,7)};
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,Wd,Hd);g.fillStyle='#dfeafa';g.strokeStyle='#4a2e1c';g.lineWidth=2;g.beginPath();g.roundRect(1,1,Wd-2,Hd-2,10);g.fill();g.stroke();
   g.strokeStyle='#8fa6c9';g.lineWidth=2.5*k;for(const[a,b]of PLINK){g.beginPath();g.moveTo(X(POSTS[a].x),Z(POSTS[a].z));g.lineTo(X(POSTS[b].x),Z(POSTS[b].z));g.stroke()}
-  for(const c of chars){if(c.state==='down'||c.leaving||c===player||c.team>1)continue;g.fillStyle=c.team===0?'#f08a7e':'#7ba6ea';dot(c.x,c.z,1.7*Math.sqrt(k));g.fill()}
+  const dots=[tint(tc(0,'#f08a7e')),tint(tc(1,'#7ba6ea'))];for(const c of chars){if(c.state==='down'||c.leaving||c===player||c.team>1)continue;g.fillStyle=dots[c.team];dot(c.x,c.z,1.7*Math.sqrt(k));g.fill()}
   const t=performance.now()*.006;POSTS.forEach((p,i)=>{const R=(i===6?10:8)*Math.min(k,2);if(canTake(0,i)){g.strokeStyle='#4a2e1c';g.lineWidth=6;dot(p.x,p.z,R+4+Math.sin(t));g.stroke();g.strokeStyle='#ffc21f';g.lineWidth=4;g.stroke()}
-    g.fillStyle=p.own===0?TCOL[0]:p.own===1?TCOL[1]:'#ffffff';g.strokeStyle='#ffffff';g.lineWidth=2;dot(p.x,p.z,R);g.fill();g.stroke();
-    if(p.own===-1||Math.abs(p.v)<1){g.fillStyle=p.v>0?TCOL[0]:TCOL[1];g.beginPath();g.moveTo(X(p.x),Z(p.z));g.arc(X(p.x),Z(p.z),R,-Math.PI/2,-Math.PI/2+Math.abs(p.v)*6.283);g.fill()}
+    g.fillStyle=p.own===0?TEAMS[0].col:p.own===1?TEAMS[1].col:'#ffffff';g.strokeStyle='#ffffff';g.lineWidth=2;dot(p.x,p.z,R);g.fill();g.stroke();
+    if(p.own===-1||Math.abs(p.v)<1){g.fillStyle=p.v>0?TEAMS[0].col:TEAMS[1].col;g.beginPath();g.moveTo(X(p.x),Z(p.z));g.arc(X(p.x),Z(p.z),R,-Math.PI/2,-Math.PI/2+Math.abs(p.v)*6.283);g.fill()}
     if(big){g.font='700 '+fs+'px Fredoka,system-ui,sans-serif';g.textAlign='center';g.lineWidth=3.5;g.lineJoin='round';g.fillStyle='#4a2e1c';p.n.split(' ').forEach((w,j)=>{const y=Z(p.z)+R+fs+3+j*fs,m=g.measureText(w).width/2+4,x=clamp(X(p.x),m,Wd-m);g.strokeText(w,x,y);g.fillText(w,x,y)})}});
   g.save();g.translate(X(player.x),Z(player.z));g.rotate(-player.a);g.scale(Math.min(k,1.6),Math.min(k,1.6));g.fillStyle='#ffd23f';g.strokeStyle='#4a2e1c';g.lineWidth=2.2;g.lineJoin='round';g.beginPath();g.moveTo(0,-10);g.lineTo(7.5,8);g.lineTo(0,4);g.lineTo(-7.5,8);g.closePath();g.stroke();g.fill();g.restore();
   // where am I: the post I am standing in, or the closest one to take
@@ -3218,8 +3243,8 @@ function shellStep(){for(const s of SHELLS){if(!s.on)continue;s.v.y-=BG*STEP;s.p
 function shellsOff(){for(const s of SHELLS){s.on=false;s.m.visible=false}}
 function campUI(){[...$('chapters').children].forEach((b,i)=>{b.classList.toggle('on',i===(picked().mode==='siege'?3:picked().CH));b.textContent=(CAMP[i]?'⭐ ':'')+['1 Mitten Beach','2 Cocoa Ridge','3 Fort Frostbite','🏰 Castle siege'][i]})}
 $('chapters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$('chapters').children].indexOf(b),was=picked().mode;if(pick(i>2?{mode:'siege'}:{mode:'war',CH:i})&&mode!==was){setMap(modeMap());reset()}});
-function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stGo').textContent='Charge! ❄';$('stN').hidden=false;$('stT').textContent=C.name;$('stH').textContent=C.title;$('stP').textContent=C.intro;$('story').hidden=false}
-$('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say(mode==='siege'?'Sgt. Sprinkles: Build, troops! Fill those gaps!':'Sgt. Sprinkles: Let it snow, troops!','#c8402f')});
+function storyShow(){storyOpen=true;const C=CHAPTERS[CH];$('stGo').textContent='Charge! ❄';$('stN').hidden=false;$('stT').textContent=C.name;$('stH').textContent=C.title;$('stP').textContent=tw(C.intro);$('story').hidden=false}
+$('stGo').addEventListener('click',()=>{$('story').hidden=true;storyOpen=false;last=performance.now();whistle();say(mode==='siege'?'Sgt. Sprinkles: Build, troops! Fill those gaps!':'Sgt. Sprinkles: Let it snow, troops!',ours())});
 campUI();
 
 /* ---------- tilt aim, the way phone shooters do it: the thumb makes big turns, turning or tipping the device fine-tunes ---------- */
@@ -3239,7 +3264,7 @@ function tiltListen(){if(TILT.on)return;TILT.on=true;
     TILT.yaw+=yaw*steady*dt;TILT.pit+=pit*steady*dt})}
 function tiltStep(){const yaw=TILT.yaw,pit=TILT.pit;TILT.yaw=TILT.pit=0;if(!OPT.aimTilt||(OPT.aimTilt===1&&!holding))return;
   const k=TILT_K[OPT.aimTiltK];camYaw+=yaw*DEG*k;aimDist=clamp(aimDist+pit*TILT_M*k/aimStretch(),6,42)} // a charged throw stretches the aim; this keeps the pace the same
-function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'&&!stage)say(t,'#c8402f')};$('tiltMsg').textContent='';
+function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'&&!stage)say(t,ours())};$('tiltMsg').textContent='';
   const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent;if(!DM||!DO){msg('This device has no motion sensors.');return}
   const go=()=>{tiltListen();setTimeout(()=>{if(OPT.aimTilt&&!TILT.got)msg('No tilt data from this device.')},1500)};
   if(typeof DM.requestPermission!=='function'){go();return}
@@ -3380,14 +3405,14 @@ const HOWTO={
   moves:[['hRun','🏃','Run','Slide your thumb on the snow.|Use W, A, S, and D, or the arrow keys.'],['hLook','👀','Look around','Drag the other side of the screen. You throw where you look.|Move the mouse. You throw where you look.'],['hScoop','✋','Scoop','Tap Scoop to make snowballs. You can carry 5.|Right-click or press E to make snowballs. You can carry 5.'],
     ['hThrow','❄','Throw','Tap Throw for a short toss. A red arrow means you are on target.|Click for a short toss. A red arrow means you are on target.'],['hFar','💪','Throw far','Hold Throw, then let go. The longer you hold, the farther and wobblier it flies.|Hold the mouse button, then let go. The longer you hold, the farther and wobblier it flies.'],['hHop','⤒','Hop and duck','Tap Jump to hop. Flick the stick down to duck.|Press Space to hop and C to duck.']],
   games:[['hFight','❄','Fight','Hit the other teams to score. Hits in a row score more!'],['hFlags','🚩','Flags','Grab a flag from another fort and run it home.'],['hHill','👑','Hill','Get on top and stay there. The team with the most gnomes up there scores.'],
-    ['hStreet','🚧','Street','Red against Blue. Every hit costs a life. Watch out for snow plows!'],
+    ['hStreet','🚧','Street','{Us} against {Them}. Every hit costs a life. Watch out for snow plows!'],
     ['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Start a game, and friends tap your 4 pictures.','crew']],
-  solo:[['hRunHouses','🏠','Cocoa Run','Go up two streets, house to house. Send the Blue gnomes home, then stand in the gold ring for cocoa. If your hearts run out, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
+  solo:[['hRunHouses','🏠','Cocoa Run','Go up two streets, house to house. Send the {Them} gnomes home, then stand in the gold ring for cocoa. If your hearts run out, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
     ['hBuild','⛄','Snowman','Roll a ball over fresh snow so it grows, and push it to the ring. Stack three, then tap parts to dress it up. Mom picks the winner!'],
-    ['hStory','📜','Story','Stand in a ring until its flag turns red.'],['hSiege','🏰','Castle siege','Only 2 lives each! Fill the gaps in your wall, then tap Stairs at the other castle and hop in.']],
+    ['hStory','📜','Story','Stand in a ring until its flag is {Us}.'],['hSiege','🏰','Castle siege','Only 2 lives each! Fill the gaps in your wall, then tap Stairs at the other castle and hop in.']],
   extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
-    ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a hat, coat, beard, and skin.','looks']]};
-for(const t in HOWTO)document.querySelector('#opts [data-tab='+t+']').innerHTML=HOWTO[t].map(([k,em,name,txt,go])=>`<div class="set" data-k="${k}"><button class="sh"><span><i>${em}</i>${name}</span><em></em></button><div class="sb">${txt.split('|').map((s,i,a)=>`<p${a[1]?` class="${i?'keys':'touch'}"`:''}>${s}</p>`).join('')}${go?`<button data-go="${go}">${go==='crew'?'Link up':'Change it'} ›</button>`:''}</div></div>`).join('');
+    ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a team color, hat, coat, beard, and skin.','looks']]};
+for(const t in HOWTO)document.querySelector('#opts [data-tab='+t+']').innerHTML=HOWTO[t].map(([k,em,name,txt,go])=>`<div class="set" data-k="${k}"><button class="sh"><span><i>${em}</i>${name}</span><em></em></button><div class="sb">${txt.split('|').map((s,i,a)=>`<p${a[1]?` class="${i?'keys':'touch'}"`:''}>${s.replace(/\{(\w+)\}/g,'<span data-tw="$1"></span>')}</p>`).join('')}${go?`<button data-go="${go}">${go==='crew'?'Link up':'Change it'} ›</button>`:''}</div></div>`).join('');
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx.scoop();const to={looks:'lookBtn',crew:'crewBtn'}[b.dataset.go];if(to){tuneOn(false);$(to).click();return}other=b.dataset.go.split(',');tuneOn(true)});
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),MOVES={...PATCH,zoom:.3};
 const put=(kind,x,z)=>{pkClear();const g=PKT[kind].clone(),h=new T.Mesh(pkHaloG,pkHaloM[kind]);h.add(new T.Mesh(pkBeamG,pkBeamM[kind]));g.position.set(x,.6,z);h.position.set(x,.04,z);__add(g);__add(h);PK.push({kind,x,z,y:0,g,h,t:0,ct:0,alive:true})};
@@ -3407,7 +3432,7 @@ const PLAYS={hRun:MOVES,hLook:MOVES,hScoop:MOVES,hThrow:MOVES,hFar:{...MOVES,cas
   hBuild:{map:'build',mode:'build',zoom:.35,me:[-5,6,Math.PI],cast:[],home(){buildNew(true)}},
   hStory:{map:'trench',mode:'war',zoom:.3,me:[-28.7,-32.7,.785],cast:[[-26,-30,0],[-18,-23,0],[-23,-15,1],[-14,-14,1]],
     home(){const p=POSTS[1];p.own=1;p.v=-1;p.beam.visible=true;postCol(p)},
-    step(){const p=POSTS[1];if(p.own&&inPost(player,p)){p.v+=STEP*.75;p.own=-1;p.fm.color.set(p.v>0?'#f3a093':'#97b6ea');if(p.v>=1){p.own=0;p.v=1;postCol(p);confetti(new V(p.x,2.5,p.z),30);floatText(new V(p.x,3,p.z),p.n+' is ours!','#c8402f')}}p.flag.position.y=.9+Math.abs(p.v)*2.1}},
+    step(){const p=POSTS[1];if(p.own&&inPost(player,p)){p.v+=STEP*.75;p.own=-1;p.fm.color.set(paleCol(p.v||-1));if(p.v>=1){p.own=0;p.v=1;postCol(p);confetti(new V(p.x,2.5,p.z),30);floatText(new V(p.x,3,p.z),p.n+' is ours!',ours())}}p.flag.position.y=.9+Math.abs(p.v)*2.1}},
   hSiege:{map:'siege',mode:'siege',zoom:.35,me:[-6,30.4,0],cast:[],home(){sgNew(true)}},
   hCrew:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,14,-2.4],cast:[[13,12,0,1],[7.5,16.5,0,1],[5.5,9,1,1],[12,4,3,1]]},
   hGold:{map:'yard',mode:'fight',tally:1,zoom:.35,me:[10,17,-2.4],cast:[[9.8,7,1,1]],home(){put('gold',8.2,14.6)},step:pkOnly},
@@ -3449,7 +3474,7 @@ Object.assign(DEMO,{
   *hStack(){player.ammo=0;updAmmo();yield*wait(.6);yield*walk(...forts[0].stack,3);yield*wait(1.6)},
   *hPile(){yield*wait(.4);for(let i=0;i<2;i++){yield*press(bS,doScoop);yield*wait(.35)}const{x,z}=player;yield*walk(x+4,z);player.ammo=1;updAmmo();yield*wait(.6);yield*walk(PILES[0]?PILES[0].x:x,PILES[0]?PILES[0].z:z);yield*wait(1.3)},
   *hTour(){for(const k of['pond','market','castle','train']){setMap(k);hillReset();const f=forts[0],[x,z]=fortXZ(f,0,-.3);player.home=[x,z];goHome(player);player.a=camYaw=Math.atan2(f.f[0],f.f[1]);
-    floatText(new V(player.x,player.y+3,player.z),document.querySelector('#maps [data-m='+k+']').textContent,'#c8402f');yield*turn(camYaw+.35,2.2)}},
+    floatText(new V(player.x,player.y+3,player.z),document.querySelector('#maps [data-m='+k+']').textContent,ours());yield*turn(camYaw+.35,2.2)}},
   *hZoom(){yield*wait(.8);for(let t=0;t<1.2;t+=STEP){stage.zoom=t/1.2;yield}yield*wait(1.4);for(let t=0;t<1;t+=STEP){stage.zoom=1-t;yield}},
   *hTilt(){aimDist=8;point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(.3);point(mid($('hud'))[0],innerHeight*.8,phone);yield*rock(true);yield*wait(.2);throwUp();demoLift();yield*wait(1.3)},
   *hGnome(){player.a=0;for(const[hatStyle,beardStyle,c]of[[1,1,1],[2,2,3],[3,3,2],[0,0,5]]){dressUp({hatStyle,beardStyle,coat:MINE.coat.cols[c][1]});poof(new V(player.x,1.2,player.z),1.4);yield*wait(1.2)}dressUp()}
@@ -3535,7 +3560,7 @@ function pkGrab(c,p){if(NET.on&&!GUEST())netAll({k:'pkx',i:p.id,c:c.id});p.alive
   if(p.kind==='gold'){c.gold=true;c.ammo=Math.max(c.ammo,1)}else c.cocoa=6;
   if(c===player){if(p.kind==='gold'){floatText(at.clone().setY(2.4),'Golden snowball! Next hit x3!','#c98a12');[660,880,1320].forEach((f,i)=>tone(f,f,.16,.1,'triangle',i*.07))}
     else{floatText(at.clone().setY(2.4),'Hot cocoa! Zoom zoom!','#b5532c');tone(300,900,.3,.1,'sine');earn('cocoa')}updAmmo()}
-  else if(p.kind==='gold'&&Math.hypot(c.x-player.x,c.z-player.z)<28)floatText(at.clone().setY(2.4),TEAMS[c.team].name+' got a golden snowball!',TEAMS[c.team].col)}
+  else if(p.kind==='gold'&&Math.hypot(c.x-player.x,c.z-player.z)<28)floatText(at.clone().setY(2.4),TEAMS[c.team].name+' got a golden snowball!',TEAMS[c.team].ink)}
 function pkStep(){
   if(!PK_MODES[mode])return;
   if(!GUEST()&&(pkT-=STEP)<=0){pkT=rnd(11,18);if(PK.length<2)pkSpawn()}
@@ -3550,7 +3575,7 @@ function updPerk(){const s=player?(player.gold?'🌟 Golden snowball ready!':'')
 // fort snow slowly piles back up
 function fortGrow(){if(GUEST())return;for(const f of forts){f.grow=(f.grow||0)+STEP;if(f.grow<7)continue;f.grow=0;if(f.snow>=f.pieces.length)continue;const hid=f.pieces.filter(c=>!c.visible);const c=hid[Math.floor(Math.random()*hid.length)];if(!c)continue;c.visible=true;f.snow++;const w=new V();c.getWorldPosition(w);poof(w,1.2)}}
 function stackRefill(c){if(c.refT>0){c.refT-=STEP;return}if(!forts.length||c.ammo>=MAXAMMO||c.gh>.3)return;const f=forts[c.team];if(!f||!f.stack||Math.hypot(c.x-f.stack[0],c.z-f.stack[1])>1.8)return;
-  c.ammo=MAXAMMO;c.refT=2;if(c===player){sfx.scoop();updAmmo();floatText(new V(c.x,c.y+2.2,c.z),'Fort refill! Snow-tally full!','#c8402f');earn('refill')}}
+  c.ammo=MAXAMMO;c.refT=2;if(c===player){sfx.scoop();updAmmo();floatText(new V(c.x,c.y+2.2,c.z),'Fort refill! Snow-tally full!',ours());earn('refill')}}
 
 // snow angels: stand still on the snow for a few seconds and your dwarf flops down and flaps
 const angelTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(95,135,200,.7)';
@@ -3619,14 +3644,14 @@ function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(ev
 function eveStep(){if(!eve)return;const L=EVE[curMap];if(L)houseTwinkle(L.house);if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
   for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true;}
 $('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
-// my gnome: pick a hat, coat, beard and skin, and see it right away
+// my gnome: pick a team color, hat, coat, beard and skin, and see it right away
 const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
 function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight(LIT.sc,LIT.si);l.position.set(2.5,4,5);
   s.add(new T.HemisphereLight(LIT.hs,LIT.hg,LIT.hi),new T.AmbientLight(LIT.ac,LIT.ai),l,GN.g);
   const m=new T.Mesh(new T.CylinderGeometry(1.05,1.15,.12,28).translate(0,-.06,0),lam({color:'#ffffff'}));s.add(m);GN.cam.position.set(0,1.9,7.2);GN.cam.lookAt(0,1.34,0)}
 // borrow the game's own gnome builder, then copy its parts into the little preview scene
 function gnBuild(){gnInit();kbInit();const n={};for(const k in KB)n[k]=[KB[k].n,KB[k].on];
-  const c=mkChar(0,0,0,myLook(),true,0);c.ammo=0;c.hide=true;c.kid.ring.visible=false;syncKid(c);for(const k in KB)[KB[k].n,KB[k].on]=n[k];
+  const c=mkChar(0,0,0,{...myLook(),team:PAL[ME.team].col},true,0);c.ammo=0;c.hide=true;c.kid.ring.visible=false;syncKid(c);for(const k in KB)[KB[k].n,KB[k].on]=n[k];
   for(const m of GN.mats)m.dispose();GN.mats=[];GN.g.clear();
   const add=(geo,mat,M)=>{const m=new T.Mesh(geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(M);GN.g.add(m)};
   for(const o of c.kid.parts){if(!o.visible||o===c.kid.ring)continue;const geo=KB[o.userData.kind].m.geometry,mat=lam({color:o.userData.c},true);GN.mats.push(mat);add(geo,mat,o.matrixWorld);if(o.userData.o!==undefined)add(geo,outM,o.matrixWorld)}}
@@ -3635,8 +3660,9 @@ function gnDraw(now){if(!GN.on)return;const v=$('lkView'),pr=renderer.getPixelRa
   GN.g.rotation.y=Math.sin(now*.0009)*.65;renderer.setViewport(0,0,w/pr,h/pr);renderer.render(GN.scene,GN.cam);
   GN.ctx.drawImage(cv,0,cv.height-h,w,h,0,0,v.width,v.height);renderer.setViewport(0,0,cv.width/pr,cv.height/pr)}
 function gnUI(){$('lkRows').innerHTML=Object.keys(MINE).map(k=>{const m=MINE[k];return`<div class="${k==='hair'&&ME.beard===3?'dim':''}"><p class="lb">${m.label}</p><div class="ch" data-k="${k}">`+
-  (m.opts?m.opts.map((n,i)=>`<button class="${i===ME[k]?'on':''}">${n}</button>`):m.cols.map(([n,c],i)=>`<button class="sw${i===ME[k]?' on':''}" style="--sw:${c}" aria-label="${n}"></button>`)).join('')+'</div></div>'}).join('')}
+  (m.opts?m.opts.map((n,i)=>`<button class="${i===ME[k]?'on':''}">${n}</button>`):m.cols.map(([n,c],i)=>`<button class="sw${i===ME[k]?' on':''}" style="--sw:${c}" aria-label="${n}"></button>`)).join('')+'</div>'+(k==='team'&&NET.on?'<p class="lb">Starts with the next match.</p>':'')+'</div>'}).join('')}
 $('lkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
+  if(!NET.on)teamSet(teamLine([[0,ME.team]]));
   // redo everybody's parts so your new look is there right away, even in a paused game
   kbReset();for(const c of chars){if(c.mine)c.look=myLook();dress(c)}chars.forEach(syncKid);netMyLook()});
 $('lookBtn').addEventListener('click',()=>{au();gnUI();gnBuild();GN.on=true;$('menu').hidden=true;$('looks').hidden=false});
@@ -3645,7 +3671,7 @@ $('lookX').addEventListener('click',()=>{GN.on=false;$('looks').hidden=true;$('m
 // glue: called from the main loop
 function extrasReset(){pkClear();for(const m of angels)m.visible=false;for(const o of embs)o.d.remove();embs.length=0;emoCd=0;$('emoTray').hidden=true;
   $('emo').classList.toggle('low',mode==='war');updPerk()}
-let edgeT=0;function edgeStep(){if(edgeT>0)edgeT-=STEP;else if(curMap==='forest'&&player.state==='up'&&Math.hypot(player.x,player.z)>MATCH-.1){edgeT=8;say('That\'s the candy cane line! The snow fight is back this way.','#c8402f')}}
+let edgeT=0;function edgeStep(){if(edgeT>0)edgeT-=STEP;else if(curMap==='forest'&&player.state==='up'&&Math.hypot(player.x,player.z)>MATCH-.1){edgeT=8;say('That\'s the candy cane line! The snow fight is back this way.',ours())}}
 function extrasStep(){edgeStep();pkStep();fortGrow();if(emoCd>0)emoCd-=STEP;updPerk()}
 function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({koth:'hill',street:'street',war:'story',siege:'story'})[mode];if(k)earn(k)}}
   const el=$('newStk');el.textContent=stkNew.length?'New stickers: '+stkNew.map(id=>STK.find(s=>s[0]===id)[1]).join(' '):'';el.hidden=!stkNew.length}
@@ -3656,7 +3682,7 @@ function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({
    If a direct link won't work, backup.js passes the match through free public message boards instead, encrypted.
    No accounts, no typed names, no chat: people are pictures, and the host lets each person in. */
 const PICS=['⛄','🧤','🛷','☕','⭐','🌲','🔔','🎁','🌙','🍪','🧣','🎩','🍎','🚀','🌈','🎈'],WHO=['🐻','🐧','🦊','🦉','🐰','🐸','🦄','🐼'];
-const NET_V=4,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+const NET_V=5,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
 const netBytes=d=>d instanceof ArrayBuffer?d.slice(0):d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength);
 const byId=id=>chars.find(c=>c.id===id);
 NET.pic=NET.own=WHO.includes(localStorage.getItem('sbWho'))?localStorage.getItem('sbWho'):WHO[Math.floor(Math.random()*WHO.length)];
@@ -3740,9 +3766,9 @@ function netKick(id){const p=NET.peers.get(id);NET.room.j({k:p&&p.ok?'bye':'no'}
 // somebody's connection went away: a computer dwarf takes over, and the seat is kept for when they come back
 function netGone(id){
   if(NET.role===1){const p=NET.peers.get(id);if(!p)return;if(!p.ok)NET.peers.delete(id);else{p.lost=1;netDrop(p)}crewPaint();return}
-  if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+NET.hpic+'! Trying to get back in…','#c8402f');else crewMsg('Lost '+NET.hpic+'. Trying to get back in…')}}
+  if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+NET.hpic+'! Trying to get back in…',ours());else crewMsg('Lost '+NET.hpic+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
-  if(state==='play')say(p.pic+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].col);netHum()}
+  if(state==='play')say(p.pic+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
 function netEnded(why){cardsAway();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
@@ -3753,11 +3779,14 @@ function netSeat(p){netSlot(p);const t=netTeam(p.slot),L=npcs.filter(c=>c.team==
 function netHostStart(){player.pic=NET.pic;NET.hits=0;NET.k=0;NET.pz=null;NET.pileT=0;
   for(const p of NET.peers.values())p.slot=0;for(const[,p]of netFriends()){netSlot(p);p.hits=0;netSeat(p);if(p.c)respawn(p.c)}
   if(!NET.npc){for(const c of npcs){c.gone=true;writeKid(c.kid,true)}npcs=[];chars=chars.filter(c=>!c.gone)}
+  // the host's pick first, then each friend's, for the team they play on
+  if(teamSet(teamLine([[player.team,ME.team],...netFriends().filter(([,p])=>p.c).sort((a,b)=>a[1].slot-b[1].slot).map(([,p])=>[p.c.team,p.look?p.look[LOOK_TEAM]:0])]))){kbReset();for(const c of chars){dress(c);syncKid(c)}}
   for(const[id,p]of netFriends())netSendStart(id,p);netHum();netWake()}
 function netSendStart(id,p){
-  NET.room.j({k:'start',mode,map:selMap,hill:selHill,eve,diff,sp:OPT.speed,t:matchT,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
+  NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,diff,sp:OPT.speed,t:matchT,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
 // who is who, and what everybody's gnome looks like
 function netHum(){if(NET.role!==1||!NET.on)return;player.pic=NET.pic;player.nl=lookPack();for(const c of chars)c.mine=c===player;netDress();const h=chars.filter(c=>c.pic||c.nl).map(c=>[c.id,c.pic||0,c.nl||0]);for(const[id,p]of netFriends())if(p.c)NET.room.j({k:'hum',h,me:p.c.id},id);netTags()}
+const LOOK_TEAM=Object.keys(MINE).indexOf('team');
 const lookPack=()=>Object.keys(MINE).map(k=>ME[k]);
 const lookOk=a=>Array.isArray(a)&&Object.keys(MINE).every((k,i)=>Number.isInteger(a[i])&&a[i]>=0&&a[i]<(MINE[k].opts||MINE[k].cols).length)?a.slice(0,Object.keys(MINE).length):null;
 function netDress(){let any=false;for(const c of chars){const k=String(c.nl||'');if(k===(c.nk||''))continue;c.look0=c.look0||c.look;c.nk=k;c.look=c.nl?lookOf(Object.fromEntries(Object.keys(MINE).map((n,i)=>[n,c.nl[i]]))):c.look0;any=true}
@@ -3799,20 +3828,21 @@ function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits],...netFri
 function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);if(!has(MODE_T,m.mode)||!(m.map==='yard'||m.map==='forest'||has(LAYOUTS,m.map))||!has(HILLS,m.hill))return;
   cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;diff=DIFF[m.diff]?m.diff:'easy';setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
   for(const o of['over','pick','book','opts','crew','story','prac','pready'])$(o).hidden=true;if(adjusting)adjustOn(false);
-  Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});start();
+  Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
   matchT=m.t;player.mine=false;player.look0=LOOKS[0];player.nk='mine';for(const c of chars){c.ep=-1;c.pic=null}for(const q of m.pk)pkPut(...q);if(m.piles.length)netGot({k:'piles',p:m.piles},NET.host);
   if(document.body.classList.contains('desk'))say('Click to grab the mouse, then aim!');netWake()}
 function netWho(m){for(const c of chars)c.pic=c.nl=null;for(const[id,pic,nl]of m.h){const c=byId(id);if(!c)continue;c.nl=lookOk(nl);if(WHO.includes(pic)){c.pic=pic;c.ai=false}}netDress();
   const n=byId(m.me);if(n&&n!==player){const old=player;if(!npcs.includes(old))npcs.push(old);old.ai=!old.pic;const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);n.ai=false;n.ep=-1;player=n;assist=null;holding=false;camYaw=n.a;NET.face=true;
-    if(old.lives<=0&&mode==='street')floatText(n.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!','#c8402f')}
-  for(const c of chars)c.mine=c===player;updMine();updAmmo();netTags()}
+    if(old.lives<=0&&mode==='street')floatText(n.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours())}
+  for(const c of chars)c.mine=c===player;updMine();updAmmo();netTags();
+  if(n&&!NET.told){NET.told=true;const t=TEAMS[player.team];if(ME.team&&t.name!==PAL[ME.team].name)say('You are on Team '+t.name+' this time!',t.ink)}}
 function netSnap(buf){if(!GUEST()||buf.byteLength<8)return;const a=new Int16Array(buf),t=((a[0]&0xffff)|(a[1]<<16))/1000,m=new Map(),n=Math.min(a[2],(a.length-4)/ROW|0);
   for(let i=0,o=4;i<n;i++,o+=ROW)m.set(a[o]&255,{down:!!(a[o]&256),f:a[o+1],x:a[o+2]/100,y:a[o+3]/100,z:a[o+4]/100,a:a[o+5]/10000,ep:a[o+6],ammo:a[o+7]&255,lives:a[o+7]>>8});
   NET.at=performance.now();NET.snaps.push({t,m});if(NET.snaps.length>12)NET.snaps.shift()}
 function netState(m){if(GSPD[m.sp])NET.sp=m.sp;const old=teamScore;teamScore=m.s;m.s.forEach((v,i)=>{if(v!==old[i])updScore(i)});if(Math.abs(matchT-m.t)>.35)matchT=m.t;
   m.f.forEach((b,i)=>{const f=forts[i];if(!f)return;let n=0;f.pieces.forEach((c,k)=>{c.visible=!!(b>>k&1);if(c.visible)n++});f.snow=n});
   if(m.c){const had=flags.map(f=>f.carrier);for(const c of chars)c.flag=null;m.c.forEach(([s,ci,x,y,z],i)=>{const f=flags[i],c=ci>=0?byId(ci):null;f.state=s===2&&c?'carried':s===1?'dropped':'home';f.carrier=s===2?c:null;if(f.carrier)c.flag=f;f.pos.set(x,y,z);
-    if(f.carrier===player&&had[i]!==player){floatText(player.pts[0].clone().add(new V(0,1.4,0)),'Got the '+TEAMS[f.team].name+' flag! Run home!','#c8402f');tone(440,880,.2,.1,'triangle')}})}
+    if(f.carrier===player&&had[i]!==player){floatText(player.pts[0].clone().add(new V(0,1.4,0)),'Got the '+TEAMS[f.team].name+' flag! Run home!',ours());tone(440,880,.2,.1,'triangle')}})}
   if(m.p){for(let i=plows.length-1;i>=0;i--)if(!m.p.some(q=>q[0]===plows[i].id)){scene.remove(plows[i].g);plows.splice(i,1)}
     for(const[id,x,z,dir,side]of m.p){let p=plows.find(q=>q.id===id);if(!p){p=mkPlow(z,dir);p.id=id;p.x=x}p.side=side;if(Math.abs(p.x-x)>1)p.x=x}}
   // the train: start it when the host's starts, unless ours just left
@@ -3825,7 +3855,7 @@ function netHitGot(m){const c=byId(m.c),th=m.o<0?PLOW_OWNER:byId(m.o);if(!c||!th
 function netPose(c){c.gh=groundAt(c.x,c.z,c.y+.3);c.crouch+=((c.scoopT>0||c.duckT>0?1:0)-c.crouch)*Math.min(1,STEP*12);const sp=Math.hypot(c.vx,c.vz);c.walkAmt+=((sp>.6&&c.gr?1:0)-c.walkAmt)*.2;c.walkT+=STEP*Math.min(sp,7)*2.9;if(c.throwT>0)c.throwT-=STEP;
   if(sp>1&&c.gr&&(c.stepT-=STEP)<=0){c.stepT=.13;if(c.gh<.05&&!onIce(c))footprint(c)}if(c.cocoa>0&&Math.random()<.1)poof(new V(c.x+rnd(-.2,.2),c.y+1.7,c.z+rnd(-.2,.2)),.4);setPose(c,c.angel>0?.16:1)}
 function netArrive(c,r){const was=c.state;c.ep=r.ep;c.state='up';c.x=r.x;c.y=r.y;c.z=r.z;c.a=r.a;c.vx=c.vy=c.vz=0;c.gr=true;c.gh=groundAt(c.x,c.z,c.y+.3);c.wind=c.scoopT=c.duckT=0;c.idle=c.angel=c.angOut=0;c.crouch=1;c.inv=c===player?1.1:.4;
-  setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);if(was==='down'){const p=new V(c.x,c.y+1,c.z);confetti(p,10);if(c===player){tone(500,900,.15,.1,'triangle');floatText(p.add(new V(0,.8,0)),backAt(c),'#c8402f')}}
+  setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);if(was==='down'){const p=new V(c.x,c.y+1,c.z);confetti(p,10);if(c===player){tone(500,900,.15,.1,'triangle');floatText(p.add(new V(0,.8,0)),backAt(c),ours())}}
   if(c===player){c.ammo=Math.max(c.ammo,r.ammo);updAmmo();if(NET.face){NET.face=false;camYaw=c.a}}}
 function netGuestStep(){
   const S=NET.snaps;if(!S.length)return;playTime+=STEP;const now=S[S.length-1],to=now.t-(NET.way==='backup'?.25:.1);NET.rt+=STEP;{const d=to-NET.rt;if(Math.abs(d)>.6)NET.rt=to;else NET.rt+=d*.05}
@@ -3921,7 +3951,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(msLocked()&&(state!=='play'||msCard())){document.exitPointerLock();return}if(!msLocked()&&state==='play'&&!msCard()){holding=false;scoopHeld=false;$('pause').click()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;scoopHeld=false});
 // the game opens on Cocoa Run
-mode='run';setMap(modeMap());
+mode='run';setMap(modeMap());teamPaint();
 /*HOOK*/
 const ccLoad=(async()=>{for(const u of['https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/dist/camera-controls.module.min.js','./camera-controls.module.min.js']){try{return(await import(u)).default}catch(e){}}return null})();
 ccLoad.then(C=>{
