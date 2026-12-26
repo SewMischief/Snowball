@@ -327,7 +327,7 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 #hud:has(#swap:not([hidden])) #banner{display:none}body.big #swap button{font-size:18px}body.big #swap small{font-size:15px}body.big #swap p{font-size:18px}
 @media (max-width:480px){#swap{max-width:calc(100vw - 20px);top:calc(max(12px,env(safe-area-inset-top)) + 72px)}#swap button{min-width:82px;padding:5px 5px;font-size:14px}}
 .frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.frames div{flex-direction:column;padding:6px 0!important;gap:0}.frames small{font-size:12px;font-weight:500}
-@media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}}
+@media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}#goal .st{display:none}}
 /* upright phones are too narrow for the stick beside Scoop, so it rests above */
 @media (max-width:480px) and (orientation:portrait){#stick{left:20px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 100px*var(--bs) + 46px)}body.lefty #stick{right:20px}}
 /* View: an eye button under Pause opens the three view sliders over the running game */
@@ -351,7 +351,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v49</div>
+<div id="ver" aria-hidden="true">v51</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -795,12 +795,12 @@ function mushrooms(x,z){
   const m=new T.Mesh(merge(L),vmat);m.position.set(x,0,z);m.castShadow=true;scene.add(m);
 }
 const ponds=[{x:42,z:-38,r:13},{x:-58,z:-52,r:9}];
-function snowman(x,z,ry,fat){
+function snowman(x,z,ry,fat,hat='#c8402f',scarf='#3f8f5a',tall=1){
   const m=new T.Mesh(merge([[new T.SphereGeometry(.7,12,10).translate(0,.6,0),'#ffffff'],[new T.SphereGeometry(.5,12,10).translate(0,1.55,0),'#ffffff'],[new T.SphereGeometry(.34,12,10).translate(0,2.25,0),'#ffffff'],
     [new T.ConeGeometry(.07,.4,8).rotateX(Math.PI/2).translate(0,2.25,.5),'#ff8a3d'],[new T.SphereGeometry(.05,6,6).translate(.12,2.35,.3),'#2a1d16'],[new T.SphereGeometry(.05,6,6).translate(-.12,2.35,.3),'#2a1d16'],
-    [new T.ConeGeometry(.3,.6,10).translate(0,2.8,0),'#c8402f'],[new T.TorusGeometry(.36,.08,6,14).rotateX(Math.PI/2).translate(0,1.92,0),'#3f8f5a'],
+    [new T.ConeGeometry(.3,.6,10).translate(0,2.8,0),hat],[new T.TorusGeometry(.36,.08,6,14).rotateX(Math.PI/2).translate(0,1.92,0),scarf],
     [new T.CylinderGeometry(.03,.03,1,5).rotateZ(1.1).translate(.85,1.75,0),'#7a4b2a'],[new T.CylinderGeometry(.03,.03,1,5).rotateZ(-1.1).translate(-.85,1.75,0),'#7a4b2a']]),vmat);
-  m.position.set(x,0,z);m.rotation.y=ry;m.castShadow=true;if(fat){m.scale.set(fat*1.4,fat,fat*1.4);outline(m)}scene.add(m);
+  m.position.set(x,0,z);m.rotation.y=ry;m.castShadow=true;if(fat){m.scale.set(fat*1.4,fat,fat*1.4);outline(m)}else m.scale.setScalar(tall);scene.add(m);
 }
 /* ---------- team snow forts: a two-story wall with a parapet, a ramp up the back, and a little snow on top ---------- */
 const FH=2.6,forts=[];
@@ -1209,12 +1209,13 @@ function pracSpot(team){return[team===0?0:0,team===0?PR.dist/2:-PR.dist/2]}
 function pracApply(){BALLSPD=mode==='practice'?PR_SPD[PR.speed]:1;$('pdist').textContent=PR.dist+' m';
   for(const [id,val] of[['prate',PR.rate],['paim',PR.aim],['pspd',PR.speed],['phelp',PR.help?1:0],['pdodge',PR.dodge?1:0],['pmove',PR.move?1:0]])[...$(id).children].forEach((b,i)=>b.classList.toggle('on',i===val));
   if(mode==='practice'&&state!=='menu')for(const c of chars){if(c.state!=='up')continue;const[x,z]=pracSpot(c.team);c.x=x+(c===player?0:0);c.z=z;c.y=0;c.vx=c.vz=0;c.a=c.team===0?Math.PI:0;if(c===player)camYaw=Math.PI}}
-/* ---------- Mom: she judges the snowmen ---------- */
-const mom=(()=>{const col='#9cc9b4',hair='#2a1d16',L=[[new T.ConeGeometry(.7,1.5,14).translate(0,.75,0),col],[new T.BoxGeometry(.7,.9,.05).translate(0,.75,.48),'#ffffff'],
-    [new T.SphereGeometry(.36,12,10).scale(1,1.2,.9).translate(0,1.65,0),col],[new T.SphereGeometry(.3,12,10).translate(0,2.2,0),'#f6c9a8'],[new T.SphereGeometry(.32,12,8,0,Math.PI*2,0,Math.PI/1.9).translate(0,2.26,-.03),hair],[new T.SphereGeometry(.16,10,8).translate(0,2.5,-.18),hair],
+/* ---------- Mom: she judges the snowmen, and brings the cocoa in Cocoa Run ---------- */
+function momMake(col='#9cc9b4',hair='#2a1d16',skin='#f6c9a8'){const L=[[new T.ConeGeometry(.7,1.5,14).translate(0,.75,0),col],[new T.BoxGeometry(.7,.9,.05).translate(0,.75,.48),'#ffffff'],
+    [new T.SphereGeometry(.36,12,10).scale(1,1.2,.9).translate(0,1.65,0),col],[new T.SphereGeometry(.3,12,10).translate(0,2.2,0),skin],[new T.SphereGeometry(.32,12,8,0,Math.PI*2,0,Math.PI/1.9).translate(0,2.26,-.03),hair],[new T.SphereGeometry(.16,10,8).translate(0,2.5,-.18),hair],
     [new T.SphereGeometry(.035,6,6).translate(-.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.035,6,6).translate(.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.06,6,6).translate(-.18,2.14,.24),'#ff9fb0'],[new T.SphereGeometry(.06,6,6).translate(.18,2.14,.24),'#ff9fb0'],
     [new T.CylinderGeometry(.08,.08,.8,6).rotateZ(.3).translate(-.48,1.5,.1),col],[new T.CylinderGeometry(.08,.08,.8,6).rotateZ(-.3).translate(.48,1.5,.1),col]];
-  const m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);const g=new T.Group();g.add(m);return g})();
+  const m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);const g=new T.Group();g.add(m);return g}
+const mom=momMake();
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
 function farParts(W,cp){if(!W.parts)W.parts=W.group.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.userData.dyn).map(m=>{m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;return{m,x:s.center.x+m.position.x,z:s.center.z+m.position.z,r:s.radius}}).filter(q=>q.r<50);
   for(const q of W.parts)q.m.visible=Math.hypot(q.x-cp.x,q.z-cp.z)<W.far+q.r*.5}
@@ -2993,7 +2994,8 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
-   A house you reach is a checkpoint: it fills your hearts, and you start again from there when they run out.
+   A house you reach is a checkpoint: Mom comes out with cocoa, which fills your hearts and gives you an extra life.
+   Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
 const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],RNCD={easy:2.3,normal:1.6,hard:1.1},RNHEARTS={easy:5,normal:4,hard:3},RNLIVES={easy:1,normal:2,hard:2},RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
 LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=MOUND0.length,hide=[],doors=[],stops=[],dice=fixedDice(21),geos=new Map(),pick=a=>a[dice()*a.length|0];
@@ -3016,22 +3018,29 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
   const kennel=(x,z,c)=>{sbox(x,z,1.5,1.7,1.15,'#c58a55',{extra:[[box(.06,.7,.7,.76,.4,0),'#4a2e1c'],[box(.06,.7,.7,-.76,.4,0),'#4a2e1c'],[box(1.75,.12,1.9,0,1.2,0),c]]})};
   const wall=(x,z,w,d)=>sbox(x,z,w,d,1.25,'#f1f6fe'),man=(x,z,ry,fat)=>{snowman(x,z,ry,fat);walls.push({x,z,hx:.6,hz:.6,h:2.1,y0:0,stand:false})};
   const fort=(x,z)=>{wall(x,z-1.5,3.4,.8);wall(x-1.4,z+.4,.8,2.2);wall(x+1.4,z+.4,.8,2.2)};
+  const busy=[]; // what stands in the yards so far: [x, z, size]
   const clear=(x,z,r)=>stops.every(q=>Math.hypot(q.x-x,q.z-z)>r+2.4);
   // big things for the back yard, or for a lot with no house
   const BIG=[(x,z,f)=>swing(x,z),(x,z,f)=>igloo(x,z,f*Math.PI/2),(x,z)=>fort(x,z),(x,z)=>addTree(x,z,.42+dice()*.12,true),(x,z)=>{man(x,z-1.3,dice()*6);man(x+.4,z+.9,dice()*6);man(x-.7,z+2.6,dice()*6)},(x,z)=>{tramp(x,z,1.5,pick(PC))},(x,z,f)=>{kennel(x,z,pick(PC));sled(x,z+2.6,pick(PC))}];
   const SMALL=[(x,z,f)=>man(x,z,f*Math.PI/2),(x,z)=>bush(x,z,.8),(x,z)=>present(x,z,1.1,pick(PC)),(x,z,f)=>man(x,z,f*Math.PI/2+.4),(x,z)=>crate(x,z,1.3,1.1),(x,z)=>wall(x,z,.8,2.2),(x,z)=>sled(x,z,pick(PC)),(x,z)=>bush(x,z,.7)];
   const COL=[[-32,1],[-8.5,-1],[8.5,1],[32,-1]];let big=0,small=0;
-  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c})}});stops.push({x:0,z:109.6,i:5,s:2});
+  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c,home:[x+f*1.9,mz+11.8]})}});stops.push({x:0,z:109.6,i:5,s:2,home:[0,114]}); // home: where Mom waits, just inside the door
   RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8,stop=stops.some(q=>q.i===b&&q.c===c)&&i===2,open=!stop&&(b*5+c*3+i)%6===1,bx=x-f*(c%3?6.2:6.8);
-      if(open){BIG[big++%BIG.length](x-f*1.5,z-1.5,f);man(x+f*3,z+2.4,f*Math.PI/2,dice()<.5?1.15:0)}
+      if(open){busy.push([x-f*1.5,z-1.5,2.7],[x+f*3,z+2.4,1]);BIG[big++%BIG.length](x-f*1.5,z-1.5,f);man(x+f*3,z+2.4,f*Math.PI/2,dice()<.5?1.15:0)}
       else home(x,z,f*Math.PI/2,stop?'#fff3dc':WALL[(b*7+c*2+i)%6],stop?'#d8232f':ROOF[(b+c*3+i)%4]);
       if(stop){for(const u of[-1.2,1.2]){const L=[];for(let k=0;k<6;k++)L.push([new T.CylinderGeometry(.13,.13,.42,8).translate(0,.21+k*.42,0),k%2?'#ffffff':'#d8232f']);L.push([ball(.24,0,2.7,0),'#ffd23f']);mesh(L,x+f*7.4,z+u*2,0)}}
       else mesh([flat(4.6,1.5,x+f*4.9,z,path,.035)],0,0,0,{noInk:true});
       // the front yard: one or two things beside the path, and a low fence in front of some
-      if(!open){for(const u of dice()<.6?[-3.4,3.6]:[dice()<.5?-3.5:3.5])if(clear(x+f*4.6,z+u,1))SMALL[small++%SMALL.length](x+f*4.6,z+u,f)}
+      if(!open){for(const u of dice()<.6?[-3.4,3.6]:[dice()<.5?-3.5:3.5])if(clear(x+f*4.6,z+u,1))busy.push([x+f*4.6,z+u,1.1]),SMALL[small++%SMALL.length](x+f*4.6,z+u,f)}
       if(!stop&&(b+c+i)%2===0)for(const u of[-1,1])fence(x+f*6.4,z+u*1.6,x+f*6.4,z+u*4.9);
       // the back yard
-      if(c===0||c===3||i!==1)BIG[big++%BIG.length](bx,z+(c===1?2.5:c===2?-2.5:0),-f)}}));
+      if(c===0||c===3||i!==1){const bz=z+(c===1?2.5:c===2?-2.5:0);busy.push([bx,bz,2.7]);BIG[big++%BIG.length](bx,bz,-f)}}}));
+  // one more snowman in every front yard and back yard, all sizes, wherever there is still room to walk around them
+  const deal=fixedDice(8),any=a=>a[deal()*a.length|0],HAT=['#c8402f','#2f6fd0','#8a5fbf','#f2b929','#2f9e9e','#d96c8a'];
+  RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8;
+      for(const out of[1,-1])for(let t=0;t<24;t++){const mx=x+f*out*(out>0?3.9+deal()*1.4:4.6+deal()*4),wz=z+(deal()-.5)*10.4,tall=.68+deal()*.42;
+        if(Math.abs(mx)>41||out>0&&Math.abs(wz-z)<1.9||!clear(mx,wz,1.2)||busy.some(q=>Math.hypot(q[0]-mx,q[1]-wz)<q[2]+1.35)||RNSIDE.some(q=>Math.abs(q-wz)<5.4)||walls.some(w=>Math.abs(w.x-mx)<w.hx+1.5&&Math.abs(w.z-wz)<w.hz+1.5)||trees.some(q=>Math.hypot(q.x-mx,q.z-wz)<2.4))continue;
+        busy.push([mx,wz,.9]);snowman(mx,wz,f*out*Math.PI/2+(deal()-.5)*.9,0,any(HAT),any(HAT),tall);walls.push({x:mx,z:wz,hx:.6*tall,hz:.6*tall,h:2.1*tall,y0:0,stand:false});break}}}));
   // cars along the curbs, low snow walls to hide behind, and lamps on the corners
   const CC=['#e0412f','#2f6fd0','#2fa35a','#f2b929','#c77dff','#ff9f43','#7ec8f2','#e9a7a0'];
   RNMID.forEach((mz,b)=>{for(const s of[-1,1]){const e=(b+(s>0?1:0))%2?1:-1;car(s*RNX+e*3,mz-9,CC[(b*2+(s>0?1:0))%8]);car(s*RNX-e*3.1,mz+4,CC[(b*3+4+(s>0?1:0))%8]);wall(s*RNX-e*2,mz-2.5,2.8,.9);wall(s*RNX+e*2,mz+15,2.8,.9)}});MOUND0.length=n; // these cars have no drifts to climb
@@ -3056,12 +3065,24 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
   return best||p}
 
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
-function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],since:0,plowT:9,tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
+function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],extra:0,since:0,plowT:9,tick:0,back:{x:0,z:-113},moms:[],stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
   for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.cup=PKT.cocoa.clone();q.cup.scale.setScalar(2);q.goldM=gold;q.gotM=got;q.busyM=busy;g.add(q.ring,q.fill,q.beam,q.cup);G.g.add(g)}
   G.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));G.arrow.material.side=T.DoubleSide;G.arrow.renderOrder=2;G.g.add(G.arrow);
   rnMarks();return G}
+// Mom walks out of the house you just reached, hands you a cocoa, waves for a moment, and goes back in. Every house has its own mom
+const RNMOMS=[['#d96c8a','#2a1d16','#f6c9a8'],['#5b9be0','#7a4325','#c98d62'],['#9cc9b4','#d9a441','#fbdcc4'],['#8a5fbf','#2a1d16','#8d5a3b'],['#e8964a','#b5523b','#f6c9a8'],['#2f9e9e','#cfd6e2','#e0ab84']],rnMomG=[];
+function rnMom(q){const k=(q.i*2+q.s)%RNMOMS.length,g=(rnMomG[k]||(rnMomG[k]=momMake(...RNMOMS[k]))).clone(),cup=PKT.cocoa.clone();cup.scale.setScalar(.8);cup.position.set(0,1.55,.7);g.add(cup);g.position.set(q.home[0],0,q.home[1]);g.rotation.y=Math.atan2(q.x-q.home[0],q.z-q.home[1]);GM.g.add(g);GM.moms.push({q,g,cup,x:q.home[0],z:q.home[1],t:0,step:'out'})}
+function rnMoms(){const G=GM;for(const M of G.moms){const{q,g}=M,near=Math.hypot(player.x-q.x,player.z-q.z)<3&&player.state==='up',at=near?player:q,l=Math.hypot(q.x-q.home[0],q.z-q.home[1]),ux=(q.x-q.home[0])/l,uz=(q.z-q.home[1])/l, // from the door to the ring
+      to=M.step==='in'?{x:q.home[0],z:q.home[1]}:{x:at.x-uz*1.5-ux*.2,z:at.z+ux*1.5-uz*.2},dx=to.x-M.x,dz=to.z-M.z,d=Math.hypot(dx,dz)||1,go=d>.15&&M.step!=='wave',face=go?Math.atan2(dx,dz):Math.atan2(at.x-M.x,at.z-M.z); // beside you, so your hat doesn't hide her
+    M.t+=STEP;
+    if(go){const v=Math.min(2.4*STEP,d);M.x+=dx/d*v;M.z+=dz/d*v}
+    if(M.step==='out'&&(!go||M.t>3)){M.step='wave';M.t=0;M.cup.visible=false;floatText(new V(M.x,3.3,M.z),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());tone(660,880,.12,.1,'sine')}
+    else if(M.step==='wave'&&M.t>2.2){M.step='in';M.t=0}
+    else if(M.step==='in'&&(!go||M.t>5)){g.removeFromParent();M.step='gone'}
+    g.rotation.y+=angD(g.rotation.y,face)*.2;g.rotation.z=M.step==='wave'?Math.sin(M.t*7)*.07:0;g.position.set(M.x,go?Math.abs(Math.sin(M.t*9))*.12:0,M.z)}
+  G.moms=G.moms.filter(M=>M.step!=='gone')}
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=q.cup.visible=on;if(on){q.cup.position.y=3.6+Math.sin(playTime*2.5)*.25;q.cup.rotation.y=playTime*1.4}q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
     if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1])}}
@@ -3090,18 +3111,21 @@ function rnThink(c){const G=GM;if(!G)return;const b=c.brain;
   if(c.leaving){c.mx=c.mz=0;c.faceTo=null;if(c.away||c.state!=='up')return;const w=rnRoute(c,{x:c.door[0],z:c.door[1]}),dx=w.x-c.x,dz=w.z-c.z,l=Math.hypot(dx,dz)||1;c.mx=dx/l;c.mz=dz/l;
     if((c.lvT+=STEP)>3.5||Math.hypot(c.door[0]-c.x,c.door[1]-c.z)<.8){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}return}
   aiThink(c);b.sp=b.phase}
-function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];player.cocoa=4;player.ammo=MAXAMMO;updAmmo();
+function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;rnMom(q);player.cocoa=4;player.ammo=MAXAMMO;updAmmo();
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
   if(on){G.next++;G.since=0;G.back={x:q.x,z:q.z};if(!G.demo){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
       for(const c of npcs)if(!c.team&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
-  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!last)say(on?G.next===5?'Cocoa time! The big house is next!':'Cocoa time! On to the next house!':'Cocoa time! An extra house!',ours());
+  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else say(last?'Cocoa time! You made it!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
   rnMarks()}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
-  if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
+  rnMoms();
+  if(G.won){player.inv=1;plowStep();rnMarks();if((G.won-=STEP)<=0)rnOver();return} // the big house: time for one last cocoa
+  if(!G.demo&&G.hp<=0&&player.state!=='down'&&G.extra>0){G.extra--;G.hp=RNHEARTS[diff];player.inv=2;confetti(new V(player.x,1,player.z),14);tone(500,900,.15,.1,'triangle');say('Extra life! Up you go!',ours())}
+  else if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<2.2;q.foe=on&&!G.demo&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
-  if(at){rnVisit(at);if(at.i===5&&!G.demo){rnOver();return}}
+  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(playTime);G.arrow.visible=false;return}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
   if(!G.demo&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
@@ -3110,8 +3134,8 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // the arrow at your feet shows the way to the closest house of the next stop
   const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
   if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
-  goalSay(G.demo?'':`<span>Stop ${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span><b>🏠 ${G.houses}</b>`)}
-function rnOver(){const G=GM,t=Math.round(playTime),best=loadBest('sbRun'),all=G.stops.length;if(!best||t<best)saveBest('sbRun',t);
+  goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
+function rnOver(){const G=GM,t=G.time,best=loadBest('sbRun'),all=G.stops.length;if(!best||t<best)saveBest('sbRun',t);
   soloOver(true,'Cocoa for everybody!',`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. ${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
@@ -3123,7 +3147,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Cocoa fills your hearts. Knocked out? You start again from here.':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -3451,7 +3475,7 @@ const HOWTO={
   games:[['hFight','❄','Fight','Hit the other teams to score. Hits in a row score more!'],['hFlags','🚩','Flags','Grab a flag from another fort and run it home.'],['hHill','👑','Hill','Get on top and stay there. The team with the most gnomes up there scores.'],
     ['hStreet','🚧','Street','{Us} against {Them}. Every hit costs a life. Watch out for snow plows!'],
     ['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Type a nickname, start a game, and friends tap your 4 pictures.','crew']],
-  solo:[['hRunHouses','🏠','Cocoa Run','Go up two streets, house to house. Send the {Them} gnomes home, then stand in the gold ring for cocoa. If your hearts run out, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
+  solo:[['hRunHouses','🏠','Cocoa Run','Go house to house. Send the {Them} gnomes home, then stand in the gold ring for Mom\'s cocoa. Each cocoa is an extra life. With none left, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
     ['hBuild','⛄','Snowman','Roll a ball over fresh snow so it grows, and push it to the ring. Stack three, then tap parts to dress it up. Mom picks the winner!'],
     ['hStory','📜','Story','Stand in a ring until its flag is {Us}.'],['hSiege','🏰','Castle siege','Only 2 lives each! Fill the gaps in your wall, then tap Stairs at the other castle and hop in.']],
   extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
