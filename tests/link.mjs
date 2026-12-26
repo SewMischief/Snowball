@@ -35,7 +35,15 @@ await Promise.all([
 (async()=>{ // the direct link works: use it, and don't bother the message boards
   const W=world(),[h,a]=await Promise.all([open(W,false,0),open(W,false,1)]);await host(h);await join(h,a);await letIn(h);
   ok('open Wi-Fi: links directly',await until(()=>a.E("NET.way==='direct'&&!!NET.host"),9000));ok('says it is a direct link',(await a.textContent('#crWhy')).startsWith('Direct link'));await sleep(8000);
-  ok('both sides got the other\'s same-Wi-Fi address',(await Promise.all([h,a].map(p=>p.E('NET.room.why()')))).every(t=>/Them [1-9]\d* home/.test(t)));ok('nothing went through the backup',W.boards.every(b=>b.n===0));await h.close();await a.close()})(),
+  ok('both sides got the other\'s same-Wi-Fi address',(await Promise.all([h,a].map(p=>p.E('NET.room.why()')))).every(t=>/Them [1-9]\d* home/.test(t)));ok('nothing went through the backup',W.boards.every(b=>b.n===0));
+  // team colors: the host's pick first, the same colors on every device, and no two teams alike
+  const cols=p=>p.E("TEAMS.map(t=>t.name).join()"),go=async()=>{ok('a match starts',await until(()=>a.E("state==='play'&&NET.on&&chars.some(c=>c.pic)"),8000));const[x,y]=[await cols(h),await cols(a)];ok('same team colors on both devices',x===y,x);return x};
+  const paint=p=>p.E("(()=>{const o=new T.Color();return chars.every(c=>{KB.ring.m.getColorAt(c.kid.ring.userData.s,o);return o.getHexString()===new T.Color(TEAMS[c.team].col).getHexString()})})()");
+  await h.E('ME.team=4');await a.E('ME.team=4;netMyLook()');await sleep(500);await h.click('#crGo');await h.click('#modes [data-g=fight]');await h.click('#pickGo');
+  ok('both picked pink: the host keeps it, the friend gets blue',(await go()).startsWith('Pink,Blue')&&await a.E("player.team")===1);ok('and the friend is told',await until(()=>a.E("$('banner').textContent.includes('Team Blue')"),3000));ok('gnomes wear them',await paint(h)&&await paint(a));
+  await a.E("document.querySelector('#lookBtn').click();document.querySelector('#lkRows [data-k=team] button:nth-child(6)').click();$('lookX').click();$('menu').hidden=true");await sleep(500);ok('a new pick waits for the next match',await cols(h)===await cols(a)&&(await cols(a)).startsWith('Pink,Blue'));
+  await h.E('start()');ok('then it is there',(await go()).startsWith('Pink,Purple'));await h.E('NET.sides=1;start()');await sleep(500);ok('on one team: the host\'s color for both',(await go()).startsWith('Pink,Blue')&&await a.E('player.team')===0);
+  await h.E('netLeave()');ok('alone again: back to your own color',await until(()=>a.E("!NET.role&&TEAMS[0].name==='Purple'"),4000));await h.close();await a.close()})(),
 (async()=>{ // direct links blocked: the backup carries a whole match, and survives a board going away
   const W=world(),[h,a,b]=await Promise.all([open(W,true,0),open(W,true,1),open(W,true,2)]);await host(h);await join(h,a);const t0=Date.now();await letIn(h);
   ok('blocked Wi-Fi: gets in through the backup',await until(()=>a.E("NET.way==='backup'&&!!NET.host"),20000),((Date.now()-t0)/1000).toFixed(1)+' s');ok('says it is the backup',(await a.textContent('#crWhy')).startsWith('Backup link'));await pic(a,'backup');

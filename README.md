@@ -18,6 +18,10 @@ To get the newest version, tap the gear, **Game**, then **Refresh/update**. Sett
 - A sticker book with stickers to collect (📒 on the home screen).
 - Evening rounds with twinkly string lights, and Christmas lights on every house (🌙 on the Pick a game card).
 
+## Your team color
+
+Tap **My gnome**, then pick red, blue, yellow, orange, pink, purple, or green. Hats, flags, forts, and the words on the screen follow your pick, and the other teams wear colors that are easy to tell apart from yours. In Play together, if two teams pick the same color, the host's pick counts first.
+
 ## Play together
 
 Up to 4 people on iPads, iPhones, and computers. One person taps **Play together**, then **Start a game**, and the others tap the same 4 pictures (or open the link). The host lets each person in. It needs the internet to connect; playing alone still works offline.
