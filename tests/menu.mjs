@@ -19,11 +19,12 @@ const look=()=>p.evaluate(()=>{const card=document.querySelector('#menu .card'),
   return{n:B.length,odd,scroll:card.scrollHeight-card.clientHeight}});
 for(const[name,width,height]of[['iPad',1180,820],['iPad tall',820,1180],['iPhone',844,390],['iPhone tall',390,844],['iPhone tall in Safari',390,664],['small iPhone',667,331],['small iPhone tall',375,553]]){
   await p.setViewportSize({width,height});await p.waitForTimeout(150);
-  for(const paused of[false,true])for(const big of[false,true]){
-    await p.evaluate(([a,b])=>{const $=i=>document.getElementById(i);$('play').textContent=a?'Back to the snow!':'Play';$('pickBtn').hidden=!a;document.body.classList.toggle('big',b)},[paused,big]);
-    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}`;ok(n+': big buttons, all in view',r.n===(paused?9:8)&&!r.odd.length&&r.scroll<=1,r);
+  for(const paused of[false,true])for(const big of[false,true])for(const upd of[false,true]){
+    await p.evaluate(([a,b,u])=>{const $=i=>document.getElementById(i);$('play').textContent=a?'Back to the snow!':'Play';$('pickBtn').hidden=!a;document.body.classList.toggle('big',b);
+      document.body.classList.toggle('newer',u)},[paused,big,upd]);
+    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}${upd?' update':''}`;ok(n+': big buttons, all in view',r.n===(paused?9:8)&&!r.odd.length&&r.scroll<=1,r);
     if(shots)await p.screenshot({path:`${shots}/${n.replace(/ /g,'-')}.png`})}}
-await p.evaluate(()=>{document.body.classList.remove('big');document.getElementById('pickBtn').hidden=true});
+await p.evaluate(()=>{document.body.classList.remove('big');document.body.classList.remove('newer');document.getElementById('pickBtn').hidden=true});
 for(const[b,to]of[['lookBtn','looks'],['howBtn','opts'],['crewBtn','crew'],['optBtn','opts'],['bookBtn','book'],['play','pick']]){await p.tap('#'+b);ok(b+' opens its page',await p.evaluate(t=>!document.getElementById(t).hidden,to));
   if(to==='opts')await p.tap('#odone');await p.evaluate(()=>document.querySelectorAll('.ov').forEach(o=>o.hidden=o.id!=='menu'))}
 await br.close();srv.close();console.log(bad?bad+' FAILED':'all ok');process.exit(bad?1:0);

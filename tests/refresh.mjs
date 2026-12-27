@@ -51,6 +51,18 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   ok(name+' Story progress and settings are kept',await p.evaluate(()=>localStorage.getItem('sbCamp')==='{"1":1}'&&JSON.parse(localStorage.getItem('sbOpts')).zoom===35));
   // linked with friends counts as a match; and right after a publish, the 10 minute browser cache doesn't hide it
   S.live=V3;await p.evaluate(()=>G.host(true));await open();await p.tap('#upBtn');ok(name+' playing together: asks first',/End match/.test(await label()),await label());await gone();await p.tap('#upBtn');await again();ok(name+' right after another publish: newest version',await ver()===V3,await ver());
-  await S.down();await p.reload();await ready();ok(name+' and the new version opens offline',await ver()===V3,await ver());
+  // the game stays open while a newer version comes out: the gear turns red when you come back to it, and Update is the first thing behind it
+  const V4='v10000',V5='v10001',back=()=>p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+60000*(window.later=(window.later||0)+1);document.dispatchEvent(new Event('visibilitychange'));Date.now=n}),red=()=>p.evaluate(()=>document.body.classList.contains('newer'));
+  const turns=()=>p.waitForFunction(()=>document.body.classList.contains('newer'),null,{timeout:8000,polling:50}).then(()=>true,()=>false);
+  await back();await p.waitForTimeout(400);ok(name+' newest already: the gear stays plain',!await red());
+  S.live=V4;await back();ok(name+' a newer version: the gear turns red',await turns());await snap('new');
+  const page=await p.evaluate(()=>window.same=1);await p.waitForTimeout(500);ok(name+' and it never reloads by itself',page===1&&await p.evaluate(()=>window.same===1)&&await ver()===V3);
+  await p.tap('#optBtn');const first=await p.evaluate(()=>{const s=document.querySelector('#opts [data-tab=game]'),b=document.getElementById('upBtn'),r=b.getBoundingClientRect();return{shown:b.checkVisibility()&&r.top>=0&&r.bottom<=innerHeight,first:s.firstElementChild.contains(b),fits:b.scrollWidth<=b.clientWidth,text:b.textContent}});
+  ok(name+' Update is the first thing behind it',first.shown&&first.first&&first.fits&&first.text==='Update Snowball'+V3+' → '+V4,first);await snap('new-settings');
+  await S.down();await p.tap('#upBtn');ok(name+' update with no internet: says so and stays',await says('No internet')&&await p.evaluate(()=>window.same===1));await S.up();
+  await says(V3+' → '+V4);await p.tap('#upBtn');await again();ok(name+' one more tap updates, and the gear is plain again',await ver()===V4&&!await red(),await ver());
+  await p.evaluate(()=>{document.querySelectorAll('.ov').forEach(o=>o.hidden=true);G.go()});S.live=V5;await back();await turns();await snap('new-paused');
+  await p.tap('#optBtn');await gone();await p.tap('#upBtn');await p.waitForTimeout(400);ok(name+' paused match: asks before updating',/End match/.test(await label())&&await p.evaluate(()=>window.same===1),await label());await p.tap('#upBtn');await again();ok(name+' and the second tap updates',await ver()===V5,await ver());
+  await S.down();await p.reload();await ready();ok(name+' and the new version opens offline',await ver()===V5,await ver());
   await c.close()}));
 await br.close();console.log(bad?bad+' FAILED':'all ok');process.exit(bad?1:0);

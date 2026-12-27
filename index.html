@@ -171,6 +171,9 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
+/* a newer version is out: the menu's gear turns red and says so, and Update is the first row behind it */
+.newer #optBtn{width:auto;padding:0 14px 0 10px;border-radius:99px;background:#c8402f;color:#fff;box-shadow:0 2px 0 #8a2519}.newer #optBtn::after{content:'Update';font-size:17px;margin-left:5px;vertical-align:middle}
+.newer #upBtn{background:#c8402f;color:#fff;border-radius:inherit}.newer #upBtn em{color:#fff;opacity:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
 .tiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;font-size:13px;min-height:0;border-radius:16px}
@@ -364,7 +367,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v55</div>
+<div id="ver" aria-hidden="true">v57</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -431,7 +434,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
   </div>
   <div data-tab="game">
     <div class="set" data-k="speed"><button class="sh"><span>Game speed</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="speed"><button data-h="Everything moves a little slower.">Cozy</button><button data-h="The regular pace.">Normal</button><button data-h="Everything moves a little faster.">Zippy</button></div></div></div>
-    <div class="set"><button class="sh act" id="upBtn"><span>Refresh/update</span><em aria-live="polite"></em></button></div>
+    <div class="set"><button class="sh act" id="upBtn"><span id="upName">Refresh/update</span><em aria-live="polite"></em></button></div>
     <div class="set"><button class="sh act" id="oreset"><span>Reset all settings</span><em></em></button></div>
   </div>
 </div></div>
@@ -3431,22 +3434,30 @@ function showSet(t,k){tab=t;setK=k;for(const b of document.querySelectorAll('.ta
   for(const d of document.querySelectorAll('#opts .set'))d.classList.toggle('open',d.dataset.k===k);
   // In a linked match the others are still there, so no demo. The View group shows your own paused match. Everything else plays out on the practice patch.
   if(NET.on||t==='view'&&(stage?stage.was.state:state)==='paused')stageOff();else{stageOn();demoPlay(k)}}
-for(const id of['tabs','howTabs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.scoop();showSet(b.dataset.t,document.querySelector('#opts [data-tab='+b.dataset.t+'] .set').dataset.k)});
+for(const id of['tabs','howTabs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx.scoop();showSet(b.dataset.t,document.querySelector('#opts [data-tab='+b.dataset.t+'] .set[data-k]').dataset.k)});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.sh:not(.act)');if(b){sfx.scoop();showSet(tab,b.parentElement.dataset.k)}});
-$('optBtn').addEventListener('click',()=>{au();tuneOn(true)});$('howBtn').addEventListener('click',()=>{au();tuneOn(true,true)});$('odone').addEventListener('click',()=>tuneOn(false));
+$('optBtn').addEventListener('click',()=>{au();tuneOn(true);if(NEWER)showSet('game','speed')});$('howBtn').addEventListener('click',()=>{au();tuneOn(true,true)});$('odone').addEventListener('click',()=>tuneOn(false));
 $('oreset').addEventListener('click',()=>{OPT=Object.assign({},OPT0);LAYOUT={};saveLS('sbOpts',OPT);saveLS('sbLayout',LAYOUT);optUI();sfx.scoop()});
 /* ---------- Refresh / update: loads the newest game. sw.js swaps in a new version only once all of it is here, so the game still opens offline ---------- */
-{const b=$('upBtn'),em=b.querySelector('em'),say=t=>em.textContent=t||$('ver').textContent,wait=s=>new Promise(r=>setTimeout(r,s*1000));let sure=0,back=0;
+let NEWER='';
+{const b=$('upBtn'),em=b.querySelector('em'),V=$('ver').textContent,say=t=>em.textContent=t||(NEWER?V+' → '+NEWER:V),wait=s=>new Promise(r=>setTimeout(r,s*1000));let sure=0,back=0,looked=0;
   const newest=async()=>{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(!g)return;await g.update();const w=g.installing||g.waiting;
     if(w)await new Promise((ok,no)=>{const f=()=>{if(w.state==='activated')ok();else if(w.state==='redundant')no(Error('download stopped'))};w.addEventListener('statechange',f);f()})};
-  const later=()=>{clearTimeout(back);back=setTimeout(()=>{sure=0;say()},4000)};
+  const later=()=>{clearTimeout(back);back=setTimeout(()=>{back=sure=0;say()},4000)};
   say();b.addEventListener('click',async()=>{sfx.scoop();
     if(!sure&&(NET.role||(stage?stage.was.state:state)==='paused')){sure=1;say('End match?');later();return}
     clearTimeout(back);b.disabled=true;say('Refreshing…');
     // HEAD skips the offline copy, so it only works with real internet
     try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch('index.html',{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t);if(!r.ok)throw 0}catch(e){b.disabled=false;say('No internet');later();return}
     try{await Promise.race([newest(),wait(30)])}catch(e){b.disabled=false;say('Try again');later();return}
-    location.reload()})}
+    location.reload()});
+  // Opening the game always loads the newest version. A Home Screen app that stays open doesn't, so look when you come back to it, when the internet comes back, and every few minutes.
+  // This only reads the version in sw.js (sw.js never keeps a copy of itself). It never reloads by itself: that takes the tap.
+  const look=async()=>{if(document.hidden||!navigator.serviceWorker||!navigator.serviceWorker.controller||Date.now()-looked<20000)return;looked=Date.now();
+    try{const r=await fetch('sw.js',{cache:'no-store'}),m=r.ok&&/snowball-v(\d+)/.exec(await r.text());if(!m||+m[1]<=+(NEWER||V).slice(1))return;
+      NEWER='v'+m[1];document.body.classList.add('newer');$('optBtn').setAttribute('aria-label','Update to '+NEWER);$('upName').textContent='Update Snowball';
+      const row=b.parentElement;row.parentElement.prepend(row);if(!back&&!b.disabled)say()}catch(e){}};
+  document.addEventListener('visibilitychange',look);addEventListener('online',look);setInterval(look,180000)}
 /* ---------- the stage: sets the match aside, puts you on the practice patch, and puts every bit back after ---------- */
 const PATCH={map:'field',mode:'practice',me:[0,16,Math.PI],cast:[[1.3,4.1,1,1],[-9,8.1,1,1]]};
 function stageOn(){if(stage)return;
