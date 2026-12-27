@@ -6,7 +6,7 @@ A cozy 3D snowball fight for kids. Free, runs in the browser, works offline.
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play it like an app.
 
-To get the newest version, tap the gear, **Game**, then **Refresh/update**. Settings and Story progress stay.
+When a newer version is out, the gear on the main menu and the pause screen turns red and says **Update**. Tap it, then tap **Update Snowball**. You can also check any time: tap the gear, **Game**, then **Refresh/update**. Settings and Story progress stay.
 
 ## What's new (free winter update)
 
