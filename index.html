@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 .red{color:#c8402f}.blue{color:#2f6fd0}
 #gear{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 62px);width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94);font-size:26px}
 #gear[hidden]{display:none}
-#prac .card{max-width:520px;padding:18px 20px}#prac .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700}#prac .pr div{display:flex;gap:6px}#prac button{min-height:42px;padding:6px 12px;font-size:16px}
+#prac .card{max-width:520px;padding:18px 20px}#prac .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700}#prac .pr div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#prac button{min-height:42px;padding:6px 12px;font-size:16px}
 #pause{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94)}
 .btn{pointer-events:auto;position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:17px;touch-action:none;box-shadow:0 6px 0 rgba(60,30,10,.25);border:4px solid #fffaf0}
 .btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1);touch-action:manipulation}
@@ -279,8 +279,8 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 .who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}.who button{width:44px;height:44px;min-height:0;padding:0;font-size:25px;border-radius:50%}.who button.on{background:#4a2e1c}
 .code{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.code span{width:62px;height:62px;border-radius:16px;background:#fbeed8;box-shadow:inset 0 0 0 2px #f2dfbf;font-size:38px;line-height:62px}
 .pad{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 8px}.pad[hidden]{display:none}.pad button{padding:0;min-height:44px;font-size:26px}
-.crow{display:flex;align-items:center;gap:8px;background:#fbeed8;border-radius:14px;padding:4px 10px;margin:0 0 6px;font-weight:700;min-height:40px}.crow span{flex:1;text-align:left}.crow button{min-height:32px;font-size:14px;padding:4px 12px}
-#board{font-size:20px;font-weight:700;white-space:pre-wrap;margin:8px 0 0}#board[hidden]{display:none}
+.crow{display:flex;align-items:center;gap:8px;background:#fbeed8;border-radius:14px;padding:4px 10px;margin:0 0 6px;font-weight:700;min-height:40px}.crow span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}.crow button{min-height:32px;font-size:14px;padding:4px 12px}
+#board{font-size:20px;font-weight:700;white-space:pre-wrap;margin:8px 0 0}#board span{display:inline-block;max-width:100%;overflow-wrap:anywhere}#board[hidden]{display:none}
 #modes button:disabled{opacity:.35}
 .tag{position:absolute;left:0;top:0;font-size:21px;line-height:30px;width:32px;height:32px;text-align:center;background:#fffaf0;border:3px solid;border-radius:16px;box-sizing:content-box;pointer-events:none}.tag.named{display:flex;gap:4px;width:auto;padding:0 9px 0 4px;white-space:nowrap}.tag b{font-size:13px;color:#4a2e1c}
 #knock{pointer-events:auto;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);background:#fffaf0}#knock[hidden]{display:none}
@@ -347,13 +347,24 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  #opts [data-tab=game]:not([hidden]){grid-template-columns:1fr}#opts .set:not(.open) .sh{height:100%;font-size:15px;line-height:1.15;gap:4px}.forSet .sh,#opts [data-tab] .sh{padding:3px 9px}.forHow .sh em{display:none}.sb p{margin:-6px 0 7px}
  body.tune #hud{right:0}body.tune .ft{max-width:calc(100vw - 40px)}body.tune #tryMe{top:calc(var(--ph,0px) + 14px)}body.tally #score{top:calc(var(--ph,0px) + 10px)!important}body.tune.tally #tryMe{top:calc(var(--ph,0px) + 54px)}body.big.tune.tally #tryMe{top:calc(var(--ph,0px) + 66px)}}
 @media (orientation:portrait) and (max-width:900px) and (max-height:700px){#opts .tabs button{padding:3px 0}#opts .tabs b{font-size:17px}#opts [data-tab]:not([hidden]){gap:4px}#opts .sh{min-height:36px}#opts .set:not(.open) .sh{font-size:14px;line-height:1.05}#opts .set.open{padding-bottom:6px}.sb .ch button{min-height:36px}#opts .zm input{height:34px}}
+/* upright phones: the score fits between the emote button and Pause. In Story it sits beside the map, with the emote button below it */
+@media (max-width:480px) and (orientation:portrait){#hud{--l:calc(max(12px,env(safe-area-inset-left)) + 44px);--r:calc(max(12px,env(safe-area-inset-right)) + 66px)}
+ body:not(.party):not(.stage) #score{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));margin:0 auto;transform:none;box-sizing:border-box;justify-content:center;padding:3px 6px;gap:1px}
+ body:not(.party):not(.stage) #score .tm{gap:3px;padding:1px 5px 1px 3px}body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:17px}body:not(.party):not(.stage) #clock{min-width:40px}
+ #perk{left:var(--l);right:var(--r);width:fit-content;margin:0 auto;transform:none;white-space:normal;text-align:center}
+ #goal{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));box-sizing:border-box;margin:0 auto;transform:none}body.big #goal{font-size:14px}
+ @media (max-width:360px){body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:14px}body:not(.party):not(.stage) #clock{min-width:32px}body:not(.party):not(.stage) #score .tm i{width:9px;height:9px}body #goal,body.big #goal{font-size:12px;gap:4px;padding:5px 7px}body.big #hud:not(.bigmap){--ow:178px}}
+ #hud.map{--l:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 6px)}body.lefty #hud.map{--l:max(12px,env(safe-area-inset-left));--r:calc(max(12px,env(safe-area-inset-right)) + var(--ow) + 76px)}
+ body:not(.stage) #hud.map #score{flex-wrap:wrap;border-radius:18px}#hud.map #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}#hud.map #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 144px)}#hud.map:has(#vpan:not([hidden])) #emo,#hud.map:has(#vpan:not([hidden])) #emoTray{display:none}
+ /* the big map leaves no room beside it */
+ #hud.map.bigmap #score{display:none}#hud.map.bigmap #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 146px)}#hud.map.bigmap #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}}
 /* these have a camera of their own, so the sliders would do nothing */
 body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
 </style>
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v54</div>
+<div id="ver" aria-hidden="true">v55</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -1488,7 +1499,7 @@ const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   g.visible=false;scene.add(g);return{team:i,g,m,beam,ring,home:new V(),pos:new V(),carrier:null,state:'home',t:0}});
 const carryRing=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false});
 function flagHome(f){const ft=forts[f.team];if(!ft)return;const[x,z]=fortXZ(ft,0,-.3);f.home.set(x,FH,z);f.pos.copy(f.home);f.state='home';f.carrier=null;f.t=0}
-function setupMode(){clearPlows();resetMounds();updModes.pt=5;for(const i of[2,3])$('t'+i).style.display=mode==='street'||mode==='practice'||mode==='war'?'none':'';$('obj').hidden=mode!=='war';pilesReset();shellsOff();if(mode==='war')warSetup();$('clock').style.display=mode==='practice'?'none':'';$('gear').hidden=mode!=='practice';pracApply();for(const f of flags){f.g.visible=mode==='ctf';f.ring.visible=false;if(mode==='ctf')flagHome(f);f.beam.visible=false}
+function setupMode(){clearPlows();resetMounds();updModes.pt=5;for(const i of[2,3])$('t'+i).style.display=mode==='street'||mode==='practice'||mode==='war'?'none':'';$('obj').hidden=mode!=='war';$('hud').classList.toggle('map',mode==='war');pilesReset();shellsOff();if(mode==='war')warSetup();$('clock').style.display=mode==='practice'?'none':'';$('gear').hidden=mode!=='practice';pracApply();for(const f of flags){f.g.visible=mode==='ctf';f.ring.visible=false;if(mode==='ctf')flagHome(f);f.beam.visible=false}
   hillReset()}
 function dropFlag(c){const f=c.flag;if(!f)return;c.flag=null;f.carrier=null;f.state='dropped';f.t=0;f.pos.set(c.x,groundAt(c.x,c.z,c.y+.5),c.z);
   if(c===player||f.team===player.team)floatText(f.pos.clone().add(new V(0,2.6,0)),c===player?'You dropped the flag!':TEAMS[f.team].name+' flag dropped!',TEAMS[f.team].ink)}
@@ -2459,7 +2470,7 @@ $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick(picked().mode==='koth'?{selHill:b.dataset.m}:{selMap:b.dataset.m})){setMap(b.dataset.m);reset()}});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({diff:b.dataset.d})});
-function start(kind){ez=kind===true;DAD.on=kind==='dad';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
   dadOff();if(!ez){EZ.mode=mode;EZ.diff=diff;mode='run';diff='easy';setMap(modeMap())}start(true)});
@@ -2473,15 +2484,16 @@ $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left t
   b.addEventListener('click',()=>{if(on()){(D.exitFullscreen||D.webkitExitFullscreen).call(D);return}if(!go){tip.hidden=!tip.hidden;return}
     try{const q=go.call(R);if(q&&q.catch)q.catch(()=>{tip.hidden=false})}catch(e){tip.hidden=false}})}
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;if(PICK){pickUse(PICK);setMap(modeMap())}start()});
-function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='over';holding=false;const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];
+function endMatch(){if(mode==='war'){warEnd(W.endT>0||!!CHAPTERS[CH].hold);return}state='over';holding=false;const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];
   $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].ink;
   {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===player.team&&!tie?'Ice work, your team won! '+did+'.':did+' for the '+TEAMS[player.team].name+' team.'}
   $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}" style="--tm:${TEAMS[t].col}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
-  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n,name])=>(name=nameOk(name))?whoIs(p,name)+':\u00a0'+n:p+'\u00a0'+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
+  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').replaceChildren('Hits: ',...NET.board.flatMap(([p,n,name])=>{const s=document.createElement('span');s.textContent=(name=nameOk(name))?whoIs(p,name)+': '+n:p+' '+n;return[s,'   ']}).slice(0,-1));$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
-$('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':ez)});
+$('again').addEventListener('click',()=>{if(NET.role===1&&(mode==='war'||mode==='practice'||GAMES[mode])){$('toMenu').click();$('menu').hidden=true;pickShow();return} // friends are waiting: pick a game for everybody
+  $('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':ez)});
 $('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();reset();$('menu').hidden=false});
-$('pause').addEventListener('click',()=>{if(adjusting)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
+$('pause').addEventListener('click',()=>{if(adjusting||pracOpen||storyOpen)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
 /* ---------- snowball stockpiles: stay put and keep scooping, and anyone nearby can grab them ---------- */
 const PILES=[],PILEMAX=90,PILEOFF=[];
 {const r=.17;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;PILEOFF.push([Math.cos(a)*r*1.9,.12,Math.sin(a)*r*1.9])}for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;PILEOFF.push([Math.cos(a)*r*1.05,.36,Math.sin(a)*r*1.05])}PILEOFF.push([0,.58,0])}
@@ -3466,7 +3478,7 @@ function stageOff(){if(!stage)return;const w=stage.was;demoStop();stageClear();
   setMap(w.map);({state,mode,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD}=w);shake=0;PR.help=w.help;Object.assign(tipDone,w.tips);aimSpot.copy(w.spot);
   GM=w.gm;if(GM&&GM.g){GM.g.visible=true;if(GM.on)GM.on()}partyUI();if(mode==='koth'){updModes.kt=0;hillStep(playTime)}else hillReset(); // paint the hill the way it was
   Object.assign(updModes,w.modes);[2,3].forEach((i,k)=>{$('t'+i).style.display=w.pills[k]});
-  stage=null;document.body.classList.remove('stage','tally');$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
+  stage=null;document.body.classList.remove('stage','tally');document.body.classList.toggle('dad',dadOn());$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
 function goHome(c){const[x,z,a]=c.home;if(c.flag)flagHome(c.flag);Object.assign(c,{x,z,y:groundAt(x,z,99),vx:0,vz:0,vy:0,mx:0,mz:0,state:'up',downT:0,inv:0,wind:0,scoopT:0,duckT:0,slideT:0,crouch:0,streak:0,idle:0,angel:0,cocoa:0,gold:false,flag:null,leaving:false,gr:true,faceTo:null});c.gh=c.y;if(a!==undefined)c.a=a;setPose(c,1)}
 // every run of a demo starts from the same spot
 function demoHome(){const P=stage.P,[x,z,a]=P.me;if(Math.hypot(player.x-x,player.z-z)>1)poof(new V(x,1,z),1.2);
@@ -3885,10 +3897,10 @@ function netGot(m,id){
   else if(m.k==='piles'){PILES.length=0;for(const[x,z,y,n]of m.p)PILES.push({x,z,y,n});pileInit();pileDirty=true}
   else if(m.k==='give'){player.ammo=Math.min(MAXAMMO,player.ammo+m.n);updAmmo();sfx.scoop();floatText(player.pts[0].clone().add(new V(0,1.2,0)),'+'+m.n+' ready-made!','#3f8f5a')}
   else if(m.k==='emo'){const c=byId(m.c);if(c&&c!==player)emote(c,m.e)}
-  else if(m.k==='end'){cardsAway();teamScore=m.s;NET.board=m.b;$('menu').hidden=true;endMatch();NET.on=false}
+  else if(m.k==='end'){cardsAway();teamScore=m.s;NET.board=m.b;for(const o of['menu','book','crew','pick'])$(o).hidden=true;endMatch();NET.on=false}
 }
 function netWelcome(id,p){p.ok=true;p.tok=p.tok||Math.random().toString(36).slice(2);NET.room.j({k:'yes',tok:p.tok,pic:p.pic,n:NET.name},id);
-  if(NET.on){if(!p.c||!chars.includes(p.c)||p.c.peer!==p)netSeat(p);netSendStart(id,p);netHum()}}
+  if(NET.on){if(!p.c||!chars.includes(p.c)||p.c.peer!==p)netSeat(p);if(p.c){netSendStart(id,p);netHum()}}} // nobody left to play as (Just us): they wait for the next match
 function netAdmit(id){const p=NET.peers.get(id);if(!p)return;if([...NET.peers.values()].filter(q=>q.ok).length>=NET_MAX-1){NET.room.j({k:'no'},id);NET.peers.delete(id)}else netWelcome(id,p);crewPaint()}
 function netKick(id){const p=NET.peers.get(id);NET.room.j({k:p&&p.ok?'bye':'no'},id);NET.peers.delete(id);netDrop(p);crewPaint()}
 // somebody's connection went away: a computer dwarf takes over, and the seat is kept for when they come back
@@ -3897,7 +3909,7 @@ function netGone(id){
   if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
   if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
-function netEnded(why){cardsAway();ezOff();dadOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
+function netEnded(why){cardsAway();ezOff();dadOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;PICK=null;setMap(modeMap());reset();pickUI()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
