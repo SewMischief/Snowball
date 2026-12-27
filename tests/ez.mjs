@@ -17,7 +17,7 @@ await Promise.all([['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844],
   const shot=async n=>{if(!shots)return;await p.evaluate(()=>D());await p.waitForTimeout(450);await p.screenshot({path:`${shots}/${name.replaceAll(' ','-')}-${n}.png`})};
   const press=async q=>{const l=await p.locator(q).elementHandle();await l.waitForElementState('stable');const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)},opts=await E('JSON.stringify(OPT)');
   await E(`mode='ctf';selMap='yard';diff='hard';0`);await press('#ezBtn');is('one tap starts it',await E(`state==='play'&&ez&&mode==='run'&&diff==='easy'`));await run(90);await shot('play');
-  is('the normal buttons are there',await p.evaluate(()=>['stick','bThrow','bScoop','bJump','pause','ammo'].every(i=>document.getElementById(i).checkVisibility())));
+  is('the normal buttons are there, without Jump (flick the stick)',await p.evaluate(()=>['stick','bThrow','bScoop','pause','ammo'].every(i=>document.getElementById(i).checkVisibility())&&!document.getElementById('bJump').checkVisibility()));
   // the stick walks, and the view turns along
   const y0=await E('camYaw'),z0=await E('[player.x,player.z]'),st=await p.locator('#stick').boundingBox(),s=await c.newCDPSession(p),at=[st.x+st.width/2,st.y+st.height/2];
   await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:at[0],y:at[1],id:1}]});await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:at[0]+st.width*.4,y:at[1]-st.width*.3,id:1}]});await run(60);

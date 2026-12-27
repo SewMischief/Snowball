@@ -273,6 +273,7 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 @keyframes goldglow{to{box-shadow:0 4px 0 rgba(60,30,10,.18),0 0 0 7px rgba(255,210,63,.5)}}
 #me{position:absolute;left:0;top:0;width:38px;height:38px;margin:-38px 0 0 -19px}#me svg{display:block;width:100%;height:100%;overflow:visible;animation:mebob .7s ease-in-out infinite alternate}
 #me path{fill:currentColor;stroke:#fffaf0;stroke-width:4;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 0 1px #4a2e1c) drop-shadow(0 2px 1px rgba(60,30,10,.45))}
+#foe{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px}#foe[hidden],body.stage #foe{display:none}#foe svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(60,30,10,.4))}#foe path.p{transform-origin:30px 34px}#foe .p{fill:currentColor;stroke:#fffaf0;stroke-width:3;stroke-linejoin:round}@media (max-height:560px){#foe{width:46px;height:46px;margin:-23px 0 0 -23px}}
 @keyframes mebob{to{transform:translateY(-6px)}}@media (max-height:560px){#me{width:28px;height:28px;margin:-28px 0 0 -14px}.ft{font-size:15px}}@media (prefers-reduced-motion:reduce){#me svg{animation:none}}
 #newStk{font-size:15px;opacity:1;color:#c4502a;font-weight:700}#newStk[hidden]{display:none}
 /* ---- play together, computers ---- */
@@ -317,11 +318,11 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
 /* ---- party games: one pill with the goal instead of the four team scores ---- */
 #goal{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,250,240,.86);border-radius:99px;padding:5px 16px;font-size:17px;font-weight:700;color:#4a2e1c;white-space:nowrap;box-shadow:0 2px 8px rgba(60,30,10,.12)}
-#goal b{color:#c8402f}body:not(.party) #goal,body.party #score,body.party #perk,body.stage #goal{display:none}
+#goal b{color:#c8402f}#goal .ck{font-variant-numeric:tabular-nums}#goal .hn{display:none}body:not(.party) #goal,body.party #score,body.party #perk,body.stage #goal{display:none}
 #ready{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);min-height:44px;padding:6px 20px;font-size:17px;border-radius:99px;background:#3f8f5a;color:#fff;white-space:nowrap;pointer-events:auto}body.stage #ready,body:not(.party) #ready{display:none}
 #tray{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;background:rgba(255,250,240,.9);border-radius:22px;padding:8px}#tray[hidden]{display:none}#tray button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:56px;padding:5px 8px;font-size:14px;border-radius:15px;white-space:nowrap}#tray b{font-size:23px;line-height:1.1}#tray .on{background:#4a2e1c;color:#fff}
 body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-height:500px){body.plan #ready{left:auto;right:max(20px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none}body.lefty.plan #ready{right:auto;left:max(20px,env(safe-area-inset-left))}#hud:has(#ready:not([hidden])) #banner{margin-top:0}}@media (max-width:480px){#goal .w{display:none}#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
-body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.sling .btn,body.sling #stick,body.sling #ammo,body.sling #me,body.sling #emo,body.roll .btn,body.roll #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
+body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.sling .btn,body.sling #stick,body.sling #ammo,body.sling #me,body.sling #emo,body.roll .btn,body.roll #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump,body.ez.flick:not(.stage) #bJump{display:none}
 /* castle siege: a Build button beside Scoop, and a row of gnomes to switch to */
 #bBuild{width:84px;height:84px;right:calc(max(26px,env(safe-area-inset-right)) + 242px);bottom:max(22px,env(safe-area-inset-bottom));background:#4a78b8;transform-origin:100% 100%;white-space:nowrap}body:not(.siege) #bBuild{display:none}#bBuild i{font-size:24px;margin-bottom:2px}#bBuild em{position:absolute;top:-5px;right:-5px;min-width:26px;height:26px;border-radius:13px;background:#fffaf0;color:#4a2e1c;font-style:normal;font-size:14px;line-height:26px;text-align:center}
 @media (max-height:500px){.card #chapters{gap:5px;flex-wrap:nowrap}.card #chapters button{font-size:11.5px;padding-left:7px;padding-right:7px;white-space:nowrap}body.siege #hud:has(#ready:not([hidden])) #banner{margin-top:48px}}@media (orientation:portrait){body.siege #tip{top:calc(max(12px,env(safe-area-inset-top)) + 178px)}}
@@ -356,8 +357,8 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  body:not(.party):not(.stage) #score{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));margin:0 auto;transform:none;box-sizing:border-box;justify-content:center;padding:3px 6px;gap:1px}
  body:not(.party):not(.stage) #score .tm{gap:3px;padding:1px 5px 1px 3px}body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:17px}body:not(.party):not(.stage) #clock{min-width:40px}
  #perk{left:var(--l);right:var(--r);width:fit-content;margin:0 auto;transform:none;white-space:normal;text-align:center}
- #goal{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));box-sizing:border-box;margin:0 auto;transform:none}body.big #goal{font-size:14px}
- @media (max-width:360px){body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:14px}body:not(.party):not(.stage) #clock{min-width:32px}body:not(.party):not(.stage) #score .tm i{width:9px;height:9px}body #goal,body.big #goal{font-size:12px;gap:4px;padding:5px 7px}body.big #hud:not(.bigmap){--ow:178px}}
+ #goal{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));box-sizing:border-box;margin:0 auto;transform:none}body.big #goal{font-size:14px}body.run #goal{gap:4px;padding:5px 9px}@media (max-width:389px){body.run #goal{font-size:13px}}
+ @media (max-width:360px){body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:14px}body:not(.party):not(.stage) #clock{min-width:32px}body:not(.party):not(.stage) #score .tm i{width:9px;height:9px}body #goal,body.big #goal{font-size:12px;gap:4px;padding:5px 7px}#goal .hs{display:none}#goal .hn{display:inline}body.big #hud:not(.bigmap){--ow:178px}}
  #hud.map{--l:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 6px)}body.lefty #hud.map{--l:max(12px,env(safe-area-inset-left));--r:calc(max(12px,env(safe-area-inset-right)) + var(--ow) + 76px)}
  body:not(.stage) #hud.map #score{flex-wrap:wrap;border-radius:18px}#hud.map #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}#hud.map #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 144px)}#hud.map:has(#vpan:not([hidden])) #emo,#hud.map:has(#vpan:not([hidden])) #emoTray{display:none}
  /* the big map leaves no room beside it */
@@ -368,7 +369,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v57</div>
+<div id="ver" aria-hidden="true">v58</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -388,6 +389,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
   <button id="knock" hidden><span></span><kbd>Y</kbd></button>
   <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini"></canvas></div>
   <div id="me" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M14 4h12v14h9L20 36 5 18h9z"/></svg></div>
+  <div id="foe" aria-hidden="true" hidden><svg viewBox="0 0 60 60"><path class="p" d="M30 2 44 17H16z"/><circle class="p" cx="30" cy="34" r="19"/><circle cx="30" cy="36" r="9" fill="#f6c9a8"/><path d="M19 34Q30 27 41 34L31 17z" fill="#fffaf0"/><circle cx="26.5" cy="37" r="1.7" fill="#2a1d16"/><circle cx="33.5" cy="37" r="1.7" fill="#2a1d16"/></svg></div>
   <div id="goal"></div><button id="ready" hidden></button><div id="tray" hidden></div><div id="swap" hidden></div>
   <div id="tryMe">Watch, or try it yourself!</div>
   <div id="tip">Tap Scoop to make a snowball</div>
@@ -1253,11 +1255,20 @@ const mom=momMake();
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
 function farParts(W,cp){if(!W.parts)W.parts=W.group.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.userData.dyn).map(m=>{m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;return{m,x:s.center.x+m.position.x,z:s.center.z+m.position.z,r:s.radius}}).filter(q=>q.r<50);
   for(const q of W.parts)q.m.visible=Math.hypot(q.x-cp.x,q.z-cp.z)<W.far+q.r*.5}
+// a house in the way turns see-through, like a tree does. It never disappears, so you can tell what you bumped into
+const GHOST=.22;
+function seeThru(m,on){m.userData.thru=on;m.visible=true;const want=on?GHOST:1;let k=m.userData.op;if(k===undefined)k=1;if(k===want)return;
+  k+=(want-k)*Math.min(1,camDt*12);if(Math.abs(k-want)<.02)k=want;m.userData.op=k;
+  m.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(isInk(o.material)){o.visible=k===1;return}
+    if(!u.thruM){u.solidM=o.material;u.thruM=o.material.clone();u.thruM.transparent=true;u.thruM.depthWrite=false}
+    o.material=k===1?u.solidM:u.thruM;u.thruM.opacity=k})}
 function houseFade(){const cp=cam.position;
-  // Street Fight: hide a house while it blocks the view of your dwarf (only the part of the view below its roof counts)
-  if(curMap==='alley'){for(const h of AHOUSES){const y=player.y+.3,k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}return}
+  // Street Fight: see through a house while it blocks the view of your dwarf (only the part of the view below its roof counts)
+  if(curMap==='alley'){for(const h of AHOUSES){const y=player.y+.3,k=clamp((h.h-y)/(cp.y-y||1),0,1);seeThru(h.m,state!=='menu'&&seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h))}return}
   // the party layouts list what may get in the way, with its height. On a long layout (far), whatever is far down the street is not drawn
-  const list=WORLDS[curMap].hide,far=WORLDS[curMap].far;if(far&&frameN%8===0)farParts(WORLDS[curMap],cp);if(list){const y=player.y+.6;for(const h of list){if(far&&Math.hypot(h.x-cp.x,h.z-cp.z)>far){h.m.visible=false;continue}const k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||h.h<y||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}}}
+  const list=WORLDS[curMap].hide,far=WORLDS[curMap].far;if(far&&frameN%8===0)farParts(WORLDS[curMap],cp);if(list){const y=player.y+.6;for(const h of list){if(far&&Math.hypot(h.x-cp.x,h.z-cp.z)>far){h.m.visible=false;continue}const at=v=>clamp((v-y)/(cp.y-y||1),0,1),cut=(a,b,q)=>seg2box(player.x+(cp.x-player.x)*a,player.z+(cp.z-player.z)*a,player.x+(cp.x-player.x)*b,player.z+(cp.z-player.z)*b,q),k=at(h.h);
+    // body = the walls, and eave = where the wider roof starts. Standing right at a wall is not enough: the house has to be in between
+    seeThru(h.m,state!=='menu'&&h.h>=y&&(h.body?cut(0,k,h.body)||cut(at(h.eave),k,h):cut(0,k,h)))}}}
 
 /* ---------- more layouts: Frozen Pond, Holiday Market, Snow Castle, and Train Station ----------
    Each one is built the first time it is picked, so the game still starts as fast as before. */
@@ -2296,7 +2307,7 @@ function updTip(){
 }
 const pv=new V();
 // floating words stay on screen and slide up or down until they clear each other, the score, the buttons, and your own gnome
-const WORD_CLEAR=['score','perk','banner','obj','pause','vw','vpan','goal','ready','tray','emo','emoTray','swap','bBuild','bThrow','bScoop','bJump','ammo','tip','tryMe'];let wordBoxes=[],meBox=null;
+const WORD_CLEAR=['score','perk','banner','obj','pause','vw','vpan','goal','ready','tray','emo','emoTray','swap','bBuild','bThrow','bScoop','bJump','ammo','tip','tryMe','foe'];let wordBoxes=[],meBox=null;
 function updFloat(){
   if(!fts.length)return;
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
@@ -2315,6 +2326,22 @@ function updFloat(){
 function meStep(){const el=$('me'),P=player.pts[0];pv.set(P.x,P.y+(isDad(player)&&player.ammo>0?2.6:1.15),P.z).project(cam);const on=state!=='menu'&&!player.gone&&pv.z<1&&!embs.some(o=>o.c===player);el.style.display=on?'':'none';meBox=null;
   if(on){const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight,b=OPT.text?50:38,feet=(1-pv.set(P.x,Math.min(...player.pts.map(q=>q.y))-.15,P.z).project(cam).y)/2*innerHeight,w=Math.max(b,(feet-y)*.55)/2;meBox=[x-w,y-b-6,x+w,feet];el.style.color=TEAMS[player.team].col;el.style.translate=x+'px '+y+'px'}}
 
+// Cocoa Run: when you can't see any gnome of the other team, a badge in their color points to the closest one
+const FOE={c:null,t:0};
+// can you really see them: on the screen, not too far to make out, and not behind a house
+function foeSeen(c){pv.set(c.x,c.y+1,c.z).project(cam);if(pv.z>1||Math.abs(pv.x)>.94||Math.abs(pv.y)>.94||Math.hypot(c.x-player.x,c.z-player.z)>38)return false;
+  const p=cam.position;return!WORLDS.blocks.hide.some(h=>{const k=clamp((h.h-c.y-1)/(p.y-c.y-1||1),0,1);return!h.m.userData.thru&&seg2box(c.x,c.z,c.x+(p.x-c.x)*k,c.z+(p.z-c.z)*k,h)})}
+function foeStep(){const el=$('foe'),G=GM;let show=false;
+  if(state==='play'&&!stage&&mode==='run'&&G&&!G.demo&&!G.won&&player.state==='up'){let near=null,nd=1e9,seen=false;
+    for(const c of npcs){if(!c.team||c.leaving)continue;const d=Math.hypot(c.x-player.x,c.z-player.z)-(c===FOE.c?4:0);if(d<nd){nd=d;near=c}if(!seen&&foeSeen(c))seen=true}
+    FOE.c=near;FOE.t=seen||!near?0:FOE.t+camDt;show=FOE.t>.4; // not for somebody who only ducks out of view
+    if(show){const x=near.x-player.x,z=near.z-player.z,s=Math.sin(camYaw),c=Math.cos(camYaw),sx=z*s-x*c,sy=-(x*s+z*c),l=Math.hypot(sx,sy)||1,r=Math.min(innerWidth,innerHeight)*.3;
+      pv.set(player.x,player.y+.8,player.z).project(cam);
+      const tall=innerHeight>innerWidth,H=innerHeight,low=tall?$('ammo').getBoundingClientRect().top-34:H-84,y=Math.min((1-pv.y)/2*H,tall?H*.585:H); // around your gnome, but clear of the buttons and the hint
+      el.style.translate=((pv.x+1)/2*innerWidth+sx/l*r)+'px '+Math.min(low,y+sy/l*r)+'px';el.style.color=TEAMS[near.team].col;el.firstChild.firstElementChild.style.transform=`rotate(${Math.atan2(sx,-sy)}rad)`}}
+  else FOE.t=0;
+  el.hidden=!show;FOE.on=show}
+
 /* ---------- main loop ---------- */
 let menuT=0;
 function playerInput(){
@@ -2325,6 +2352,10 @@ function playerInput(){
   if(mag<.15){player.mx=player.mz=0}
   else{const F=[Math.sin(camYaw),Math.cos(camYaw)],R=[-Math.cos(camYaw),Math.sin(camYaw)];
     const mx=F[0]*-jy+R[0]*jx,mz=F[1]*-jy+R[1]*jx,l=Math.hypot(mx,mz)||1;player.mx=mx/l*mag;player.mz=mz/l*mag;}
+  // over a trampoline, a short flick only bounces you. Hold the stick to hop off
+  player.stT=mag<.15||(player.stX||0)*jx+(player.stY||0)*jy<0?0:(player.stT||0)+STEP;player.stX=jx;player.stY=jy;
+  {const q=!player.gr&&tramps.find(q=>Math.hypot(player.x-q.x,player.z-q.z)<q.r&&player.y>q.h-.1);
+    if(q){player.jumpDir=null;const k=clamp((player.stT-.35)/.15,0,1);player.mx=player.mx*k+(q.x-player.x)*.12*(1-k);player.mz=player.mz*k+(q.z-player.z)*.12*(1-k)}}
   dirHist.push([player.mx,player.mz]);if(dirHist.length>20)dirHist.shift();
   if(player.jumpDir){if(player.gr&&player.vy<=0&&player.airT>.1){player.jumpDir=null}else{const l=Math.hypot(player.jumpDir[0],player.jumpDir[1]);player.mx=player.jumpDir[0]/l;player.mz=player.jumpDir[1]/l}}
   player.airT=player.gr?0:(player.airT||0)+STEP;
@@ -2451,7 +2482,7 @@ function render(){
   if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
   flakes.position.set(px,0,pz);sparkles.position.set(px,0,pz);glU.uC.value.set(px,0,pz);
   renderer.render(scene,cam);
-  meStep();if(state==='play'){updFloat();embStep()}if(!$('vpan').hidden&&(state!=='play'||!$('vw').offsetWidth))viewOpen(false);
+  meStep();foeStep();if(state==='play'){updFloat();embStep()}if(!$('vpan').hidden&&(state!=='play'||!$('vw').offsetWidth))viewOpen(false);
 }
 let last=performance.now(),acc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[GUEST()?NET.sp:OPT.speed]*(ezOn()?EZ.speed:1);netTick(now);let n=0;while(acc>=STEP&&n<3){if(stage||!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;gnDraw(now);render();
@@ -3088,7 +3119,7 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
   // houses with the same colors share one shape
   function home(x,z,ry,wall,roof,s=1){const k=wall+roof;if(!geos.has(k))geos.set(k,cottageGeo(wall,roof));const m=new T.Mesh(geos.get(k),vmat),turned=Math.abs(Math.sin(ry))>.5,a=turned?1:0;
     m.castShadow=m.receiveShadow=true;m.add(new T.Mesh(panes,glow));m.position.set(x,0,z);m.rotation.y=ry;m.scale.setScalar(s);m.userData.dyn=true;scene.add(m);
-    hide.push({m,x,z,hx:(a?3.1:3.8)*s,hz:(a?3.8:3.1)*s,h:6*s});walls.push({x,z,hx:(a?2.6:3.1)*s,hz:(a?3.1:2.6)*s,h:5*s,y0:0,stand:false,house:true});strings(m,x,z,ry,COTLIGHTS.map(l=>l.map(p=>p.map(v=>v*s))));
+    hide.push({m,x,z,hx:(a?3.1:3.8)*s,hz:(a?3.8:3.1)*s,h:6*s,eave:3*s,body:{x,z,hx:(a?2.6:3.1)*s,hz:(a?3.1:2.6)*s}});walls.push({x,z,hx:(a?2.6:3.1)*s,hz:(a?3.1:2.6)*s,h:5*s,y0:0,stand:false,house:true});strings(m,x,z,ry,COTLIGHTS.map(l=>l.map(p=>p.map(v=>v*s))));
     doors.push([x+Math.sin(ry)*3.4*s,z+Math.cos(ry)*3.4*s])}
   const flat=(w,d,x,z,c,y=.03)=>[new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z),c],road='#b4c3dd',path='#c9d5e8';
   // the two streets, the side streets, and an open square at each end
@@ -3148,6 +3179,7 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
   for(const s of[-1,1])for(const t of[-1,1]){const x=hit.x+s*(hit.hx+.6),z=hit.z+t*(hit.hz+.6),d=Math.hypot(x-c.x,z-c.z);if(d<.7||seg2box(c.x,c.z,x,z,B))continue;const l=d+Math.hypot(p.x-x,p.z-z);if(l<bd){bd=l;best={x,z}}}
   return best||p}
 
+const rnTime=()=>playTime/(ez?EZ.speed:1); // Mom mode runs a bit slower, but its clock shows real seconds
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
 function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],extra:0,since:0,plowT:9,tick:0,back:{x:0,z:-113},moms:[],stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
@@ -3175,7 +3207,9 @@ function rnPlace(c,x,z){const o={x,z,y:0};pushOut(o,.5);Object.assign(c,{x:o.x,z
 // a Blue gnome who is inside, waiting for a turn farther up
 function rnHide(c){c.leaving=c.away=true;c.mx=c.mz=c.vx=c.vz=0;c.state='up';c.lvT=0}
 // send waiting Blue gnomes to the next two stops, half of them on each street
-function rnGuards(){const G=GM,GN=dadOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
+function rnGuards(){const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
+  // everybody sent home, but no cocoa yet: two more come out at the stop after this one, so the street is never empty
+  if(!out&&G.next<5&&G.sent&&G.sent[G.next+1])G.sent[G.next+1]=Math.max(0,G.sent[G.next+1]-2);
   for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);let n=npcs.filter(c=>c.team&&!c.leaving&&c.at===i).length;if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
     while(wait.length&&G.sent[i]<Math.ceil(GN[i]*(ez&&!G.demo?EZ.guards:1))){const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-(GN===RNGUARDS?[1,5,13,3]:[1,3,5,4])[k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
       c.at=i;c.post={x,z};c.lives=RNLIVES[diff];c.leaving=c.away=false;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,x,z)}}}
@@ -3211,7 +3245,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
-  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(playTime);G.arrow.visible=false;return}}
+  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(rnTime());G.arrow.visible=false;return}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
   if(!G.demo&&!ez&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
@@ -3220,7 +3254,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // the arrow at your feet shows the way to the closest house of the next stop
   const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
   if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
-  goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
+  goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span class="hs">${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span><span class="hn">❤️ ${Math.max(0,G.hp)}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`)}
 function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
   soloOver(true,'Cocoa for everybody!',`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. ${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
@@ -3233,7 +3267,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Walk with the stick. Follow the orange arrow!':'Tap Throw. It aims by itself!':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(FOE.on&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Walk with the stick. Follow the orange arrow!':'Tap Throw. It aims by itself!':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -3824,7 +3858,7 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
-  viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);document.body.classList.toggle('flick',!!OPT.flick);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 // The same three sliders live in ⚙ and in the quick View panel, so both always show the same numbers
 const VIEWS={zoom:()=>OPT.zoom?OPT.zoom+'%':'Off',fov:()=>Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°',angle:()=>OPT.angle?OPT.angle+'%':'High'};
@@ -4138,7 +4172,7 @@ function fortGrow(){if(GUEST())return;for(const f of forts){f.grow=(f.grow||0)+S
 function stackRefill(c){if(c.refT>0){c.refT-=STEP;return}if(!forts.length||c.ammo>=MAXAMMO||c.gh>.3)return;const f=forts[c.team];if(!f||!f.stack||Math.hypot(c.x-f.stack[0],c.z-f.stack[1])>1.8)return;
   c.ammo=MAXAMMO;c.refT=2;if(c===player){sfx.scoop();updAmmo();floatText(new V(c.x,c.y+2.2,c.z),'Fort refill! Snow-tally full!',ours());earn('refill')}}
 
-// snow angels: stand still on the snow for a few seconds and your dwarf flops down and flaps
+// snow angels: stand still on the snow for a few seconds, without looking around, and your dwarf flops down and flaps
 const angelTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(95,135,200,.7)';
   const fan=(cx,cy,r,a0,a1,sd)=>{x.beginPath();x.moveTo(cx,cy);for(let k=0;k<=16;k++){const a=a0+(a1-a0)*k/16;x.lineTo(cx+Math.sin(a)*r*sd,cy+Math.cos(a)*r)}x.closePath();x.fill()};
   for(const sd of[-1,1]){fan(64+sd*12,46,36,.7,2.6,sd);fan(64+sd*5,76,36,.02,.65,sd)}x.beginPath();x.arc(64,22,13,0,6.3);x.fill();x.fillRect(52,38,24,40);
@@ -4149,7 +4183,9 @@ function angelPose(c){const s=(Math.sin(c.angel*7-1.57)+1)/2,F=[Math.sin(c.a),Ma
   for(const sd of[-1,1]){const ph=.1+s*.5,dx=Math.sin(ph)*sd,dz=Math.cos(ph);L.push([sd*.12+dx*.32,.18,dz*.32],[sd*.12+dx*.64,.13,dz*.64])}
   return L.map(([x,y,z])=>new V(c.x+R[0]*x+F[0]*z,c.y+y,c.z+R[1]*x+F[1]*z))}
 function angelStep(c){
-  const still=state==='play'&&c.gr&&c.gh<.05&&!c.mx&&!c.mz&&!holding&&c.scoopT<=0&&c.throwT<=0&&!c.flag&&!(c.duckT>0)&&Math.hypot(c.vx,c.vz)<.4;
+  // turning the view with a finger or by tilting, or turning the whole device, counts as moving
+  const turned=look.id!==null||c.lookW!==innerWidth||Math.abs(angD(c.lookA??camYaw,camYaw))>.12;if(turned||c.lookA===undefined){c.lookA=camYaw;c.lookW=innerWidth}
+  const still=!turned&&state==='play'&&c.gr&&c.gh<.05&&!c.mx&&!c.mz&&!holding&&c.scoopT<=0&&c.throwT<=0&&!c.flag&&!(c.duckT>0)&&Math.hypot(c.vx,c.vz)<.4;
   if(still)c.idle=(c.idle||0)+STEP;else{if(c.angel>0)c.angOut=.4;c.idle=0}
   const was=c.angel||0;c.angel=c.idle>4.5?c.idle-4.5:0;
   if(c.angel>0&&!was){const m=angels[angelI=(angelI+1)%angels.length],F=[Math.sin(c.a),Math.cos(c.a)];m.position.set(c.x-F[0]*.2,.03,c.z-F[1]*.2);m.rotation.y=c.a;m.material.opacity=0;m.visible=true;c.angelM=m;
