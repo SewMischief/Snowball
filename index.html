@@ -157,17 +157,17 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .menu{display:flex;flex-wrap:wrap;gap:12px}
 .menu button{flex:1 1 100%;min-height:64px;padding:6px 8px;font-size:22px;border-radius:20px;white-space:nowrap}
 .menu #play{flex-basis:100%;min-height:88px;font-size:34px;border-radius:24px}
-.menu #ezBtn{line-height:1.15}body.ez #ezBtn{display:none}#ezBtn small{display:block;font-size:14px;font-weight:600;opacity:.75}
+.menu #ezBtn,.menu #dadBtn{flex-basis:calc(50% - 12px);line-height:1.15}body.ez #ezBtn,body.dad #dadBtn,body.dad #ammo span+span{display:none}body.dad #ammo span{width:24px;height:24px}#ezBtn small,#dadBtn small{white-space:normal;display:block;font-size:14px;font-weight:600;opacity:.75}
 .menu #crewNote{flex:1 1 100%;margin:0}
 .home .corner{width:52px;height:52px;font-size:28px}.home .corner.left{font-size:32px}
 .home .logo{font-size:34px;line-height:1;animation:spin 6s linear infinite;display:inline-block;color:#7fb8ff}
 @keyframes spin{to{transform:rotate(360deg)}}
 .home h1{font-size:38px;line-height:1;margin:6px 0 18px;letter-spacing:.3px}
 @media (max-height:700px){.menu{gap:10px}.menu button{flex-basis:calc(50% - 10px);min-height:58px;font-size:18px}.menu #play{min-height:72px;font-size:28px}}
-@media (max-width:480px){body.big .menu #play{font-size:27px}}
+@media (max-width:480px){body.big .menu #play{font-size:27px}.menu #ezBtn,.menu #dadBtn{font-size:18px;padding:6px 2px}#ezBtn small,#dadBtn small{font-size:12.5px}body.big .menu #ezBtn,body.big .menu #dadBtn{font-size:16px}}
 @media (max-width:480px) and (max-height:700px){body.big .home .logo{display:none}body.big .home h1{font-size:30px}body.big .home .corner{width:44px;height:44px}body.big .menu button{font-size:14px;min-height:52px;padding:6px 2px}body.big .menu #play{min-height:60px}}
 @media (max-height:500px){.card.home{max-width:580px;padding:12px 16px 16px}.home .logo,.home h1 br{display:none}.home h1{font-size:28px;margin:8px 52px 16px;word-spacing:.1em}.menu button{min-height:54px;font-size:19px}.menu #play{min-height:66px}.home .corner{top:8px;width:46px;height:46px}body.big .home h1{margin-bottom:12px}body.big .menu{gap:8px}body.big .menu button{min-height:46px}body.big .menu #play{min-height:54px}}
-@media (max-height:500px){.menu #play{flex-basis:calc(50% - 10px);font-size:24px}}
+@media (max-height:500px){.menu button,.menu #ezBtn,.menu #dadBtn{flex-basis:calc(33.3% - 10px);padding:4px;font-size:17px}#ezBtn small,#dadBtn small{font-size:13px}.menu #play{flex-basis:calc(33.3% - 10px);font-size:24px}.menu:has(#pickBtn:not([hidden])) #play{flex-basis:calc(60% - 10px)}.menu:has(#pickBtn:not([hidden])) :is(#play,#pickBtn){order:-1}}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
@@ -353,7 +353,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v53</div>
+<div id="ver" aria-hidden="true">v54</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -458,7 +458,8 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <h1>Snowball <br>Showdown</h1>
     <div class="menu">
       <button class="go" id="play">Play</button>
-      <button id="ezBtn">💐 Mom mode<small>The easy version. It aims for you!</small></button>
+      <button id="ezBtn">💐 Mom mode<small>Easy. It aims for you!</small></button>
+      <button id="dadBtn">🧔 Dad mode<small>Massive snowballs!</small></button>
       <button id="lookBtn">🧙 My gnome</button>
       <button id="howBtn">❓ How to play</button>
       <button id="crewBtn">👋 Play together</button>
@@ -1748,7 +1749,7 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
 function reset(){
   if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
   kbReset();
-  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=MAXAMMO;
+  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=bagSize(player);
   const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach((c,i)=>{c.lives=10;c.id=i});setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=bagSize(player);
@@ -1759,13 +1760,13 @@ function reset(){
 /* ---------- Dad mode: Cocoa Run, but your snowballs are massive ----------
    You carry one over your head. Thrown, it knocks down everybody in its way, lands, rolls on, and bursts, which gets whoever stands close.
    One at a time: the next one is only ready once the last one has burst. Bigger crowds of the other team wait at the houses. */
-const DAD={r:1,on:false,was:'run',scoop:.7,splash:2.6,land:1.9,awe:{easy:1,normal:.9,hard:.75},guards:[6,8,8,9,10,12]},dadOn=()=>DAD.on&&mode==='run'&&!stage,isDad=c=>c===player&&dadOn(),bagSize=c=>isDad(c)?1:MAXAMMO,dadOut=()=>balls.some(b=>b.big);
+const DAD={r:1,on:false,mode:'run',scoop:.7,splash:2.6,land:1.9,awe:{easy:1,normal:.9,hard:.75},guards:[6,8,8,9,10,12]},dadOn=()=>DAD.on&&mode==='run'&&!stage,isDad=c=>c===player&&dadOn(),bagSize=c=>isDad(c)?1:MAXAMMO,dadOut=()=>balls.some(b=>b.big);
 const DADJOKES=['Hi, Cold. I\'m Dad!','Snow problem!','Dad\'s still got it!','Too cool for school!','That\'s how we roll!','Who\'s your snowman?','Back in my day...','Ice to meet you!','Go ask your mother!','Chill out, kiddo!'],DADMANY=['Two','Three','Four','Five','Six','Seven','Eight'];
 let dadHeld=null;
 const dadPoint=c=>new V(c.x+Math.sin(c.a)*.12,c.y+1.75+DAD.r-.55*c.crouch,c.z+Math.cos(c.a)*.12);
 // the one you hold: it grows on the ground while you scoop, then goes up over your head
 function dadCarry(){const c=player,o=dadHeld||(dadHeld=ballObj(1)),roll=c.scoopT>0&&c.ammo<1;if(!isDad(c)||c.state!=='up'||c.throwT>.12||!roll&&c.ammo<1)return null;
-  const k=roll?.25+.75*clamp(1-c.scoopT/DAD.scoop,0,1):1;o.userData.big=true;o.userData.gold=!!c.gold;o.scale.setScalar(DAD.r*k/BALLR);
+  const k=roll?.25+.75*clamp(1-c.scoopT/DAD.scoop,0,1):.88;o.userData.big=true;o.userData.gold=!!c.gold;o.scale.setScalar(DAD.r*k/BALLR);
   if(roll){o.position.set(c.x+Math.sin(c.a)*(.5+DAD.r*k),c.gh+DAD.r*k,c.z+Math.cos(c.a)*(.5+DAD.r*k));o.rotation.set(c.scoopT*9,c.a,0,'YXZ')}
   else{const p=dadPoint(c);o.position.copy(p);if(c.wind>0){o.position.x-=Math.sin(c.a)*.3;o.position.z-=Math.cos(c.a)*.3}o.position.y+=Math.abs(Math.sin(c.walkT))*.06*c.walkAmt;o.rotation.set(0,c.a,Math.sin(c.walkT)*.05*c.walkAmt)}
   o.visible=c.kid.g.visible;return o.visible?o:null}
@@ -1788,7 +1789,7 @@ function dadBall(b){const R=DAD.r,p=b.p,v=b.v;b.t+=STEP;if(!(b.roll>=0))v.y-=BG*
   for(const t of trees){const d=Math.hypot(p.x-t.x,p.z-t.z),y=p.y/t.s;if(y<CAN0+.5?d<TR*t.s+R*.7:y<CAN1&&d<CANR*t.s*(CAN1-y)/(CAN1-CAN0)){treeHit(t,b,y>=CAN0);return dadBoom(b)}}
   const m=R*.6;for(const w of wallsNear(p.x,p.z))if(Math.abs(p.x-w.x)<w.hx+m&&Math.abs(p.z-w.z)<w.hz+m&&p.y-m<w.h&&p.y+m>(w.y0||0)){if(w.h>1.35||w.y0)return dadBoom(b);p.y=Math.max(p.y,w.h+m);v.y=2.2;b.roll=undefined;splat(p,8,null,1.2,1.6)} // it hops over low things
   for(const q of plows)if(Math.abs(p.x-q.x)<2.6+m&&Math.abs(p.z-q.z)<1.3+m&&p.y<3.4+m)return dadBoom(b)}
-function dadLeave(){if(!DAD.on)return;DAD.on=false;mode=DAD.was;setMap(modeMap())}
+function dadOff(){if(!DAD.on)return;DAD.on=false;document.body.classList.remove('dad');mode=DAD.mode;setMap(modeMap())}
 
 /* ---------- movement and ragdoll ---------- */
 function pushOut(o,pad){
@@ -2040,6 +2041,7 @@ function onHit(c,ball,where){
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(th===player){score[0]++;if(mode==='fight')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war'||mode==='siege'||mode==='run')myPts++;
       const msg=ball.big?(ball.n>1?DADMANY[Math.min(ball.n,8)-2]+' at once!':DADJOKES[Math.random()*DADJOKES.length|0]):GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
+      if(ball.n>1)for(const f of fts)if(f.d.textContent.endsWith(' at once!'))f.life=0; // only the biggest count stays
       floatText(P[0].clone().add(new V(0,1.6,0)),msg,ours());confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
     else if(v>.15)sfx.hit(v)
@@ -2054,7 +2056,7 @@ function treeHit(t,ball,canopy){splat(ball.p,12,ball.v);
   for(let i=0;i<14;i++){const q=parts[pi=(pi+1)%parts.length];q.m.visible=true;q.m.position.copy(top).add(new V(rnd(-2,2),rnd(-.3,.3),rnd(-2,2)));q.m.scale.setScalar(rnd(.05,.11));q.v.set(rnd(-.3,.3),rnd(-.4,0),rnd(-.3,.3));q.life=rnd(1.2,2)}
   const v=vol(ball.p);if(v>.15)sfx.splat(v)}
 function updBalls(){
-  for(const b of balls){
+  for(const b of balls){if(b.big){dadBall(b);continue}
     if(b.tgt&&b.tgt.state==='up'&&!b.tgt.leaving){const q=b.tgt.pts[2],left=b.tt-b.t;if(left>.06)b.v.copy(ballistic(b.p,q,0,()=>left))} // Mom mode: it follows whoever it was thrown at
     b.v.y-=BG*STEP;b.p.addScaledVector(b.v,STEP);b.t+=STEP;b.m.position.copy(b.p);{if(!b.base){b.base=b.m.scale.x;b.spin=Math.random()*6}const sp=b.v.length(),sq=Math.min(.32,sp/48);b.spin+=STEP*10;tvB.copy(b.p).add(b.v);b.m.lookAt(tvB);b.m.rotateZ(b.spin);const w=b.base*(1+Math.sin(b.t*26)*.06);b.m.scale.set(w*(1-sq*.45),w*(1-sq*.45),w*(1+sq));if(Math.random()<(b.plow?.25:.5))glint(b.p)}
     if(b.fast&&Math.random()<.7){const q=parts[pi=(pi+1)%parts.length];q.m.visible=true;q.m.position.copy(b.p);q.m.scale.setScalar(rnd(.03,.07));q.v.set(rnd(-.4,.4),rnd(-.2,.4),rnd(-.4,.4));q.life=rnd(.2,.4)}
@@ -2199,7 +2201,7 @@ function aimSolve(){
   aimSpot.lerp(aimGoal,.35);
 }
 // tap = short, neat toss; hold = faster and further, but wilder the harder and further you throw
-function maxReach(pw){return 11+pw*43}
+function maxReach(pw){return dadOn()?11+pw*17:11+pw*43}
 function throwReach(){return ezOn()?EZ.see+2:maxReach(OPT.power?.75:charge)}
 function aimStretch(){return 1+1.6*charge}
 function aimReach(){return Math.min(aimDist*aimStretch(),throwReach())}
@@ -2224,11 +2226,12 @@ const ring=new T.Group();
 {const r1=new T.Mesh(new T.RingGeometry(.55,.72,32).rotateX(-Math.PI/2),ringMat),dot=new T.Mesh(new T.CircleGeometry(.14,16).rotateX(-Math.PI/2),ringMat);ring.add(r1,dot);
  for(let i=0;i<4;i++){const t=new T.Mesh(new T.PlaneGeometry(.12,.32).rotateX(-Math.PI/2).translate(0,0,-.95),ringMat);t.rotation.y=i*Math.PI/2;ring.add(t)}}
 scene.add(ring);
-const pip=new T.Mesh(new T.ConeGeometry(.22,.4,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:'#ff5d5d'}));scene.add(pip);
+const pip=new T.Mesh(new T.ConeGeometry(.22,.4,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:'#ff5d5d'}));scene.add(pip);pip.renderOrder=1;
 function updArc(){
   const show=state==='play'&&player.state==='up'&&!(GM&&GM.plan)&&!(GAMES[mode]&&GAMES[mode].solo);
   if(show)aimSolve();
   arc.visible=ring.visible=show&&player.ammo>0;pip.visible=show&&!!assist;
+  if(ringMat.depthTest===dadOn())for(const o of[ringMat,arcMat,pip.material])o.depthTest=!dadOn(); // the aim shows through the snowball over your head
   if(!show)return;
   const on=!!assist,fast=charge>=1;
   ringMat.color.set(on?'#ff5d5d':'#ffd23f');arcMat.color.set(fast?'#bfe9ff':'#fff3c4');arcMat.size=fast?.26:.2;
@@ -2456,10 +2459,12 @@ $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick(picked().mode==='koth'?{selHill:b.dataset.m}:{selMap:b.dataset.m})){setMap(b.dataset.m);reset()}});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({diff:b.dataset.d})});
-function start(easy){ez=easy===true;document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+function start(kind){ez=kind===true;DAD.on=kind==='dad';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
-  if(!ez){EZ.mode=mode;EZ.diff=diff;mode='run';diff='easy';setMap(modeMap())}start(true)});
+  dadOff();if(!ez){EZ.mode=mode;EZ.diff=diff;mode='run';diff='easy';setMap(modeMap())}start(true)});
+$('dadBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Dad mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
+  ezOff();if(!DAD.on){DAD.mode=mode;mode='run';setMap(modeMap())}start('dad')});
 $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('menu').hidden=true;pickShow()});$('pickBack').addEventListener('click',()=>{PICK=null;$('pick').hidden=true;$('menu').hidden=false});
 // full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
 {const D=document,R=D.documentElement,go=R.requestFullscreen||R.webkitRequestFullscreen,on=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('fsBtn'),tip=$('fsTip');
@@ -2474,8 +2479,8 @@ function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='o
   $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}" style="--tm:${TEAMS[t].col}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n,name])=>(name=nameOk(name))?whoIs(p,name)+':\u00a0'+n:p+'\u00a0'+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
-$('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(ez)});
-$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();reset();$('menu').hidden=false});
+$('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':ez)});
+$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();reset();$('menu').hidden=false});
 $('pause').addEventListener('click',()=>{if(adjusting)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
 /* ---------- snowball stockpiles: stay put and keep scooping, and anyone nearby can grab them ---------- */
 const PILES=[],PILEMAX=90,PILEOFF=[];
@@ -3139,7 +3144,7 @@ function rnHide(c){c.leaving=c.away=true;c.mx=c.mz=c.vx=c.vz=0;c.state='up';c.lv
 // send waiting Blue gnomes to the next two stops, half of them on each street
 function rnGuards(){const G=GM,GN=dadOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
   for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);let n=npcs.filter(c=>c.team&&!c.leaving&&c.at===i).length;if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
-    while(wait.length&&G.sent[i]<Math.ceil(RNGUARDS[i]*(ez&&!G.demo?EZ.guards:1))){const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-[1,5,13,3][k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
+    while(wait.length&&G.sent[i]<Math.ceil(GN[i]*(ez&&!G.demo?EZ.guards:1))){const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-(GN===RNGUARDS?[1,5,13,3]:[1,3,5,4])[k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
       c.at=i;c.post={x,z};c.lives=RNLIVES[diff];c.leaving=c.away=false;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,x,z)}}}
 function rnHurt(c){const G=GM;if(!G||G.demo||state!=='play')return;if(c.team){c.lives--;return}
   if(c===player){G.hp--;floatText(c.pts[0].clone().add(new V(0,1.8,0)),G.hp>0?G.hp+(G.hp===1?' heart left!':' hearts left!'):'Brrr! Time to warm up!','#2f6fd0')}}
@@ -3183,7 +3188,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
   if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
   goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
-function rnOver(){const G=GM,t=G.time,best=ez?0:loadBest('sbRun'),all=G.stops.length;if(!ez&&(!best||t<best))saveBest('sbRun',t);
+function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
   soloOver(true,'Cocoa for everybody!',`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. ${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
@@ -3195,7 +3200,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Walk with the stick. Follow the orange arrow!':'Tap Throw. It aims by itself!':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Walk with the stick. Follow the orange arrow!':'Tap Throw. It aims by itself!':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -3892,7 +3897,7 @@ function netGone(id){
   if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
   if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
-function netEnded(why){cardsAway();ezOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
+function netEnded(why){cardsAway();ezOff();dadOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
@@ -4061,7 +4066,7 @@ $('crGo').addEventListener('click',()=>{au();$('crew').hidden=true;pickShow()});
 $('crClose').addEventListener('click',()=>{netLeave();crewShow()});
 $('knock').addEventListener('click',e=>{e.stopPropagation();const k=[...NET.peers].find(([,p])=>!p.ok);if(k)netAdmit(k[0])});
 // story, practice, and the party games are for one player
-function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:null;pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.dataset.g===(mode==='siege'?'war':mode))$('modes').querySelector('[data-g=fight]').click()}}
+function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on?{...picked(),mode:DAD.mode}:null;pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.dataset.g===(mode==='siege'?'war':mode))$('modes').querySelector('[data-g=fight]').click()}}
 function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;NET.code=c;crewJoin()}
 addEventListener('hashchange',crewLinkOpen);crewView('crHome');
 
