@@ -11,7 +11,7 @@ const HOOK=`const draw=renderer.render.bind(renderer);renderer.render=()=>{};win
  draw(){camDt=1/60;for(let i=0;i<120;i++)render();draw(scene,cam)},set(k,v){OPT[k]=v;optUI();demoPlay(k)},reset(){OPT=Object.assign({},OPT0);optUI()},
  get s(){return JSON.stringify({state,mode,curMap,matchT,teamScore,myPts,score,camYaw,aimDist,playTime,balls:balls.length,plows:plows.length,words:fts.length,walls:walls.length,lights:['pond','market'].map(k=>{const W=WORLDS[k];return W&&[W.mark.visible,W.mark.material.color.getHex(),W.star&&W.star.material.color.getHex()]}),ammo:$('ammo').querySelectorAll('.full').length,shown:[0,1,2,3].map(i=>$('s'+i).textContent),
   props:scene.children.map(o=>o.visible?1:0).join(''),kb:Object.values(KB).map(K=>[K.n,K.on]),stk:Object.keys(STKS),chars:chars.map(c=>[c.x,c.y,c.z,c.a,c.state,c.ammo,c.team])})},
- get auto(){return stage&&stage.auto},get on(){return!!stage},get x(){return player.x}};window.requestAnimationFrame=()=>0;`;
+ get plain(){return!cam.view||!cam.view.enabled},get auto(){return stage&&stage.auto},get on(){return!!stage},get x(){return player.x}};window.requestAnimationFrame=()=>0;`;
 const types={'.html':'text/html','.js':'text/javascript'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url==='/'?'index.html':q.url.split('?')[0]);let b;try{b=fs.readFileSync(f)}catch{r.writeHead(404).end();return}
   if(f.endsWith('index.html'))b=b.toString().replace('/*HOOK*/',HOOK);r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}).end(b)});
@@ -62,4 +62,22 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   // move my buttons returns to the panel
   await p.evaluate(()=>document.getElementById('pause').click());await p.click('#optBtn');await tab('buttons');await p.click('#adjBtn');ok(name+' move my buttons hides the panel',await p.locator('#opts').isHidden());await p.click('#adjDone');ok(name+' then brings it back',await p.locator('#opts').isVisible());
   await c.close()}));
+// held upright the panel goes across the top: every control stays on the screen, below the panel, and clear of the others
+await Promise.all([['iPhone upright',402,812],['small iPhone upright',375,667],['iPad mini upright',744,1133],['iPad upright',820,1180]].map(async([name,width,height])=>{
+  const c=await br.newContext({viewport:{width,height},hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>ok(name+' no page error',false,e.message));
+  await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(url);await p.waitForFunction(()=>window.G&&!document.getElementById('load'),null,{timeout:120000,polling:100});
+  const look=()=>p.evaluate(()=>{G.run(1);const B=e=>e.getBoundingClientRect(),c=document.querySelector('#opts .card'),b=B(c),ids=['stick','bThrow','bScoop','bJump'],R=ids.map(i=>B(document.getElementById(i))),t=B(document.getElementById('tryMe')),bad=[];
+    if(b.left<0||b.right>innerWidth)bad.push('panel off the screen');if(c.scrollHeight>c.clientHeight+1)bad.push('panel scrolls');
+    ids.forEach((n,i)=>{const r=R[i];if(r.left<0||r.right>innerWidth||r.bottom>innerHeight)bad.push(n+' off the screen');if(r.top<b.bottom)bad.push(n+' under the panel');
+      for(let j=i+1;j<4;j++){const q=R[j],d=Math.hypot((r.left+r.right-q.left-q.right)/2,(r.top+r.bottom-q.top-q.bottom)/2);if(d<(r.width+q.width)/2-2)bad.push(n+' on '+ids[j])}});
+    if(t.width&&(t.left<0||t.right>innerWidth||t.top<b.bottom))bad.push('message cut off');
+    for(const e of c.querySelectorAll('button'))if(e.offsetWidth&&e.scrollWidth>e.clientWidth+1)bad.push('words too wide: '+e.textContent);
+    const m=B(document.getElementById('me'));if(m.width&&(m.left<0||m.right>innerWidth||m.top<b.bottom))bad.push('your gnome is out of view');return bad});
+  for(const[btn,tabs]of[['#optBtn',['view','aim','buttons','game']],['#howBtn',['moves','games','solo','extras']]]){await p.click(btn);
+    for(const t of tabs){await p.click(`.tabs [data-t=${t}]`);const r=await look();if(shots){await p.evaluate(()=>G.draw());await p.screenshot({path:`${shots}/${name}-${t}.png`})}ok(`${name} ${t}: all in view`,!r.length,r)}
+    await p.click('#odone')}
+  await p.evaluate(()=>G.set('hand',1));await p.click('#optBtn');await p.click('.tabs [data-t=buttons]');let r=await look();ok(name+' other thumb: all in view',!r.length,r);
+  // turning the device while the panel is open, and closing it, both put the picture back
+  await p.setViewportSize({width:height,height:width});await p.evaluate(()=>G.run(1));ok(name+' turned sideways: panel is at the side',await p.evaluate(()=>{const b=document.querySelector('#opts .card').getBoundingClientRect();return b.left>innerWidth/2}));
+  await p.setViewportSize({width,height});await p.evaluate(()=>G.run(1));await p.click('#odone');ok(name+' closed: picture is back in place',await p.evaluate(()=>{G.run(2);return G.plain}));await c.close()}));
 await br.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);

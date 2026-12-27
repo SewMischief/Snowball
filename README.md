@@ -22,9 +22,15 @@ To get the newest version, tap the gear, **Game**, then **Refresh/update**. Sett
 
 Tap **My gnome**, then pick red, blue, yellow, orange, pink, purple, or green. Hats, flags, forts, and the words on the screen follow your pick, and the other teams wear colors that are easy to tell apart from yours. In Play together, if two teams pick the same color, the host's pick counts first.
 
+## Boy or girl
+
+Tap **My gnome**, then Boy or Girl under the picture. Girls pick a hairdo (braids, puffs, long, or curly) and a hair color where boys pick a beard. Friends in Play together see it too.
+
 ## Play together
 
 Up to 4 people on iPads, iPhones, and computers. One person taps **Play together**, then **Start a game**, and the others tap the same 4 pictures (or open the link). The host lets each person in. It needs the internet to connect; playing alone still works offline.
+
+Type a nickname at the top of the Play together card if you like (up to 12 letters). Friends see it over your gnome, in the list of players, and next to your hits at the end. Without one, you are just your animal.
 
 On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, B to build in Castle siege, 1 to 6 for emotes, and P or Esc to pause.
 
@@ -32,7 +38,7 @@ The host's device runs the match. Devices find each other through free public re
 
 ## Games to play on your own
 
-- **Cocoa Run** (the game opens on this one): two long streets side by side, with side streets and open yards between them. Go house to house, send the Blue gnomes home, and stand in the ring for cocoa. Each house is where you start again if your hearts run out.
+- **Cocoa Run** (the game opens on this one): two long streets side by side, with side streets and open yards between them. Go house to house, send the Blue gnomes home, and stand in the ring. Mom comes out with cocoa, and each cocoa is an extra life: out of hearts, you get up right where you are. With none left, you start again from your last house.
 - **Mom mode:** a slow and easy game for one, from its own button on the first screen. It plays on the Cocoa Run streets. Tap a gnome to throw, tap the arrow or the snow to walk. Reach six houses to win, and you can't lose.
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
 - **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.

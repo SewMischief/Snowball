@@ -152,13 +152,21 @@ body.quick.lefty #ammo{right:auto;left:calc(max(18px,env(safe-area-inset-left)) 
 h2{font-size:22px;margin:0 0 10px}
 button{font-size:15px;min-height:38px;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 #dcc29b}
 button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
-.card.home{max-width:300px;padding:22px 22px 18px;position:relative}
+/* main menu: one big button per row. Short screens put the small ones side by side, and a lone last one fills its row */
+.card.home{max-width:420px;padding:22px 22px 24px;position:relative}
+.menu{display:flex;flex-wrap:wrap;gap:12px}
+.menu button{flex:1 1 100%;min-height:64px;padding:6px 8px;font-size:22px;border-radius:20px;white-space:nowrap}
+.menu #play{flex-basis:100%;min-height:88px;font-size:34px;border-radius:24px}
+.menu #crewNote{flex:1 1 100%;margin:0}
+.home .corner{width:52px;height:52px;font-size:28px}.home .corner.left{font-size:32px}
 .home .logo{font-size:34px;line-height:1;animation:spin 6s linear infinite;display:inline-block;color:#7fb8ff}
 @keyframes spin{to{transform:rotate(360deg)}}
-.home h1{font-size:34px;line-height:1;margin:6px 0 16px;letter-spacing:.3px}
-.home #play{font-size:24px;padding:12px 0;width:100%}
+.home h1{font-size:38px;line-height:1;margin:6px 0 18px;letter-spacing:.3px}
+@media (max-height:700px){.menu{gap:10px}.menu button{flex-basis:calc(50% - 10px);min-height:58px;font-size:18px}.menu #play{min-height:72px;font-size:28px}}
+@media (max-width:480px){body.big .menu #play{font-size:27px}}
+@media (max-width:480px) and (max-height:700px){body.big .home .logo{display:none}body.big .home h1{font-size:30px}body.big .home .corner{width:44px;height:44px}body.big .menu button{font-size:14px;min-height:52px;padding:6px 2px}body.big .menu #play{min-height:60px}}
+@media (max-height:500px){.card.home{max-width:580px;padding:12px 16px 16px}.home .logo,.home h1 br{display:none}.home h1{font-size:28px;margin:8px 52px 16px;word-spacing:.1em}.menu button{min-height:54px;font-size:19px}.menu #play{min-height:66px}.home .corner{top:8px;width:46px;height:46px}body.big .home h1{margin-bottom:12px}body.big .menu{gap:8px}body.big .menu button{min-height:46px}body.big .menu #play{min-height:54px}}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
-.links{display:flex;justify-content:center}.links .link{padding:6px 8px;white-space:nowrap}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
@@ -178,7 +186,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .ov>.card:not(.home):not(.pick){position:relative;padding-top:20px}
 #prac .card{max-width:470px;padding:18px 16px 14px}#prac .pr{margin:5px 0;font-size:14px}#prac button{min-height:32px;font-size:13px;padding:4px 9px;border-radius:11px}
 /* ---- Cozy Controls: a side panel, so the game stays in view and shows what each setting does ---- */
-:root{--pw:min(340px,44vw)}@media (orientation:portrait){:root{--pw:min(340px,62vw)}}
+:root{--pw:min(340px,44vw)}
 #opts{z-index:11;background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding-right:max(12px,env(safe-area-inset-right))}
 #opts .card{pointer-events:auto;position:relative;width:var(--pw);padding:14px;text-align:left}
 #opts h2{font-size:21px;margin:4px 40px 12px 2px}
@@ -189,7 +197,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .set{margin-top:6px;border-radius:16px;background:#fbf0dd;border:3px solid transparent}.set[hidden]{display:none}
 .set.open{border-color:#e2a23b;padding-bottom:11px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 11px;font-size:16px;text-align:left;background:none;box-shadow:none}
-.sh em{font-style:normal;font-weight:500;color:#85532f;text-align:right}.sh em::after{content:" ▾"}.sh.act em::after{content:" ›"}.open .sh em{visibility:hidden}
+.sh em{font-style:normal;font-weight:500;color:#85532f;text-align:right}.sh em::after{content:"\a0▾"}.sh.act em::after{content:" ›"}.open .sh em{visibility:hidden}
 .sb{display:none;padding:0 11px}.open .sb{display:block}
 .sb p{margin:-4px 0 9px;font-size:14px;line-height:1.3}
 .sb .ch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sb .ch button{padding:6px 2px;min-height:42px;font-size:14px;line-height:1.1;background:#fffaf0}
@@ -233,7 +241,7 @@ body.stage:not(.tally) #score,body.stage #clock,body.stage #obj,body.stage #perk
 body.lefty #obj{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 70px)}@media (max-height:560px){body.lefty #obj{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}}
 body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low+#emoTray{left:max(8px,env(safe-area-inset-left))}.btn,#pause,#emo,#emoTray{z-index:1}
 #banner{font-size:13px;padding:4px 12px;border:0;background:rgba(255,250,240,.8)}
-@media (max-height:560px){.home h1{font-size:28px;margin-bottom:12px}.card.home{padding:16px}.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
+@media (max-height:560px){.tiles button{padding:6px 2px}.tiles button b{font-size:20px}.desc{font-size:12.5px;margin-bottom:6px}#score{font-size:13px}}
 /* ---- free update: stickers, emotes, perks ---- */
 #book .card{max-width:540px}
 .chiprow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chiprow .chips{margin:0}#when{padding-left:6px;border-left:2px solid #efe0c6}
@@ -262,35 +270,39 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 @keyframes mebob{to{transform:translateY(-6px)}}@media (max-height:560px){#me{width:28px;height:28px;margin:-28px 0 0 -14px}.ft{font-size:15px}}@media (prefers-reduced-motion:reduce){#me svg{animation:none}}
 #newStk{font-size:15px;opacity:1;color:#c4502a;font-weight:700}#newStk[hidden]{display:none}
 /* ---- play together, computers ---- */
-#crewBtn{width:100%;margin-top:10px}
+/* 16px or bigger, or iPhones zoom in on the box */
+.nm{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px;font-weight:700;font-size:14px;color:#6b4a2f}
+.nm[hidden]{display:none}.nm input{font:inherit;font-size:17px;color:#4a2e1c;width:190px;min-width:0;height:40px;padding:4px 12px;border:2px solid #dcc29b;border-radius:13px;background:#fff;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}.nm input::placeholder{color:#8f7860;font-weight:500}.nm input:focus{outline:none;border-color:#c8402f}
+@media (max-height:560px){.nm{margin:0 0 5px}.nm input{height:34px;font-size:16px}}
 .who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}.who button{width:44px;height:44px;min-height:0;padding:0;font-size:25px;border-radius:50%}.who button.on{background:#4a2e1c}
 .code{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.code span{width:62px;height:62px;border-radius:16px;background:#fbeed8;box-shadow:inset 0 0 0 2px #f2dfbf;font-size:38px;line-height:62px}
 .pad{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 8px}.pad[hidden]{display:none}.pad button{padding:0;min-height:44px;font-size:26px}
 .crow{display:flex;align-items:center;gap:8px;background:#fbeed8;border-radius:14px;padding:4px 10px;margin:0 0 6px;font-weight:700;min-height:40px}.crow span{flex:1;text-align:left}.crow button{min-height:32px;font-size:14px;padding:4px 12px}
 #board{font-size:20px;font-weight:700;white-space:pre-wrap;margin:8px 0 0}#board[hidden]{display:none}
 #modes button:disabled{opacity:.35}
-.tag{position:absolute;left:0;top:0;font-size:21px;line-height:30px;width:32px;height:32px;text-align:center;background:#fffaf0;border:3px solid;border-radius:50%;box-sizing:content-box;pointer-events:none}
+.tag{position:absolute;left:0;top:0;font-size:21px;line-height:30px;width:32px;height:32px;text-align:center;background:#fffaf0;border:3px solid;border-radius:16px;box-sizing:content-box;pointer-events:none}.tag.named{display:flex;gap:4px;width:auto;padding:0 9px 0 4px;white-space:nowrap}.tag b{font-size:13px;color:#4a2e1c}
 #knock{pointer-events:auto;position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);background:#fffaf0}#knock[hidden]{display:none}
 kbd{display:none;font:inherit}
 body.desk #hud kbd{display:block;font-size:11px;background:rgba(74,46,28,.55);color:#fff;border-radius:6px;padding:1px 6px;margin-top:2px}
 body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick,body.desk.stage #stick{display:block}body.stage .tag{display:none}
 @media (max-height:560px){.code span{width:46px;height:46px;font-size:28px;line-height:46px}.who button{width:38px;height:38px;font-size:21px}.pad button{min-height:36px;font-size:22px}}
 @media (prefers-reduced-motion:reduce){.emb,#emoTray,#bThrow.gold{animation:none}}
-/* ---- my gnome: team color, hat, coat, beard, skin ---- */
+/* ---- my gnome: boy or girl, team color, hat, coat, beard or hair, skin ---- */
 #looks .card{max-width:560px;padding:18px 18px 14px}#looks h2{margin:0 0 8px}
 .lk{display:flex;gap:14px;align-items:center}
 #lkView{position:static;flex:none;width:170px;height:236px;border-radius:20px;background:#cfe6fa}
+#lkMe{flex:none}#lkView{display:block}#lkGirl{display:flex;justify-content:center;gap:6px;margin-top:8px}
 #lkRows{flex:1;min-width:0;display:grid;gap:9px;text-align:left}
 #lkRows .lb{font-size:13px;font-weight:700;color:#6b4a2f;margin:0 0 3px}#lkRows .ch{display:flex;gap:6px;flex-wrap:wrap}
-#lkRows button{font-size:13px;min-height:36px;padding:4px 11px;border-radius:12px}
+#lkRows button,#lkGirl button{font-size:13px;min-height:36px;padding:4px 11px;border-radius:12px}
 #lkRows button.sw{width:38px;height:38px;padding:0;border-radius:50%;background:var(--sw);border:3px solid #fffaf0;box-shadow:0 0 0 2px #dcc29b}
 #lkRows button.sw.on{background:var(--sw);box-shadow:0 0 0 4px #4a2e1c}
 #lkRows .dim{opacity:.35;pointer-events:none}
 @media (max-width:480px){.lk{flex-direction:column;gap:8px}#lkView{width:150px;height:170px}#lkRows{width:100%;gap:7px}#lkRows .lb{text-align:center}#lkRows .ch{justify-content:center}}
-@media (max-height:480px){#looks .card{padding:14px 14px 10px}#looks h2{font-size:17px;margin:0 0 4px}#lkRows{grid-template-columns:1fr 1fr;gap:6px 12px}#lkRows .ch{gap:4px}#lkRows button{min-height:32px;font-size:12px;padding:3px 5px}#lkRows button.sw{width:32px;height:32px}#lkView{height:210px;width:150px}#looks .card{max-width:720px}}
+@media (max-height:480px){#looks .card{padding:14px 14px 10px}#looks h2{font-size:17px;margin:0 0 4px}#lkRows{grid-template-columns:1fr 1fr;gap:6px 12px}#lkRows .ch{gap:4px}#lkRows button,#lkGirl button{min-height:32px;font-size:12px;padding:3px 5px}#lkGirl{margin-top:5px}#lkGirl button{padding:3px 12px}#lkRows button.sw{width:32px;height:32px}#lkView{height:196px;width:141px}#looks .card{max-width:720px}}
 /* ---- big text ---- */
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
-:root:has(body.big){--pw:min(408px,48vw)}@media (orientation:portrait){:root:has(body.big){--pw:min(408px,72vw)}}body.big #opts .card{width:calc(var(--pw)/1.2)}
+:root:has(body.big){--pw:min(408px,48vw)}body.big #opts .card{width:calc(var(--pw)/1.2)}
 body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:18px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}body.big #tip{font-size:18px}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}
@@ -298,12 +310,12 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 @media (max-width:700px){body.big.lefty #hud,body.big.lefty #hud.bigmap{--ow:154px}}@media (max-width:700px) and (max-height:560px){body.big #tip{font-size:16px;line-height:1.15}body.big.lefty #hud.bigmap{--mh:calc(var(--vvh,100dvh) - 145px)}}
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
 /* ---- Mom mode: no stick, one huge Throw button, big words ---- */
-.home #ezBtn{width:100%;margin-top:10px;font-size:20px;line-height:1.15;padding:9px 0}#ezBtn small{display:block;font-size:14px;font-weight:600;opacity:.75}
+#ezBtn{line-height:1.15}#ezBtn small{display:block;font-size:14px;font-weight:600;opacity:.75}
 body.ez #me{display:none!important}
-body.ez #stick,body.ez #bScoop,body.ez #bJump,body.ez #ammo,body.ez #emo,body.ez #emoTray,body.ez #vw,body.ez #tKnob,body.ez #banner,body.ez #bThrow kbd,body.ez .home>.corner,body.ez #ezBtn,body.ez .home .links,body.ez #crewBtn{display:none}
+body.ez #stick,body.ez #bScoop,body.ez #bJump,body.ez #ammo,body.ez #emo,body.ez #emoTray,body.ez #vw,body.ez #tKnob,body.ez #banner,body.ez #bThrow kbd,body.ez .home>.corner,body.ez #ezBtn,body.ez #lookBtn,body.ez #howBtn,body.ez #crewBtn{display:none}
 body.ez #bThrow{width:170px;height:170px;inset:auto max(26px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) auto!important;scale:1;font-size:28px;border-width:5px;opacity:1}body.ez.lefty #bThrow{inset:auto auto max(30px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))!important}body.ez #bThrow i{font-size:58px}
-body.ez #goal{font-size:26px;padding:8px 22px}body.ez #tip{font-size:26px;padding:12px 24px;--tk:220px;background:rgba(74,46,28,.88)}body.ez #pickBtn{font-size:18px;min-height:44px}body.ez #over button{font-size:22px;min-height:56px}body.ez #resSub{font-size:20px}
-@media (max-height:500px){body.ez #bThrow{width:134px;height:134px;font-size:23px}body.ez #bThrow i{font-size:44px}body.ez #goal{font-size:21px;padding:5px 18px}body.ez #tip{font-size:21px;padding:8px 18px;--tk:176px}body.ez #over button{min-height:48px}.home #ezBtn{margin-top:6px;padding:5px 0}}
+body.ez #goal{font-size:26px;padding:8px 22px}body.ez #tip{font-size:26px;padding:12px 24px;--tk:220px;background:rgba(74,46,28,.88)}body.ez #over button{font-size:22px;min-height:56px}body.ez #resSub{font-size:20px}
+@media (max-height:500px){body.ez #bThrow{width:134px;height:134px;font-size:23px}body.ez #bThrow i{font-size:44px}body.ez #goal{font-size:21px;padding:5px 18px}body.ez #tip{font-size:21px;padding:8px 18px;--tk:176px}body.ez #over button{min-height:48px}.menu #play{flex-basis:calc(50% - 10px);font-size:24px}}
 @media (orientation:portrait){body.ez #tip{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}}@media (max-width:480px){body.ez #goal{font-size:21px;padding:7px 16px}body.ez #tip{font-size:22px}}
 /* ---- party games: one pill with the goal instead of the four team scores ---- */
 #goal{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,250,240,.86);border-radius:99px;padding:5px 16px;font-size:17px;font-weight:700;color:#4a2e1c;white-space:nowrap;box-shadow:0 2px 8px rgba(60,30,10,.12)}
@@ -323,7 +335,7 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 #hud:has(#swap:not([hidden])) #banner{display:none}body.big #swap button{font-size:18px}body.big #swap small{font-size:15px}body.big #swap p{font-size:18px}
 @media (max-width:480px){#swap{max-width:calc(100vw - 20px);top:calc(max(12px,env(safe-area-inset-top)) + 72px)}#swap button{min-width:82px;padding:5px 5px;font-size:14px}}
 .frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.frames div{flex-direction:column;padding:6px 0!important;gap:0}.frames small{font-size:12px;font-weight:500}
-@media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}}
+@media (max-width:480px){#goal{font-size:14px;gap:8px;padding:5px 12px}}body.big #goal{font-size:21px}@media (max-width:480px){body.big #goal{font-size:16px}#goal .st{display:none}}
 /* upright phones are too narrow for the stick beside Scoop, so it rests above */
 @media (max-width:480px) and (orientation:portrait){#stick{left:20px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 100px*var(--bs) + 46px)}body.lefty #stick{right:20px}}
 /* View: an eye button under Pause opens the three view sliders over the running game */
@@ -334,13 +346,20 @@ body.lefty #bBuild{right:auto;left:calc(max(26px,env(safe-area-inset-left)) + 24
 /* sideways phones: the panel goes up top, in place of the score, so it covers neither your gnome nor Jump */
 @media (max-height:560px){#vw{top:calc(max(12px,env(safe-area-inset-top)) + 62px);right:calc(max(12px,env(safe-area-inset-right)) + 1px);width:48px;height:48px;border-width:3px;font-size:11px}#vw svg{width:24px;height:16px}#vpan{top:max(8px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 60px);width:310px;font-size:14px;transform-origin:100% 80px}#vpan div{height:36px}#hud:has(#vpan:not([hidden])) :is(#score,#gear){visibility:hidden}}
 body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{width:50px}
+/* held upright there is no room beside the panel, so it goes across the top, closed rows sit two by two, and the game slides down below it. --ph is where the panel ends (panelShift) */
+@media (orientation:portrait) and (max-width:900px){:root,:root:has(body.big){--pw:min(560px,100vw - 24px)}#opts{justify-content:center;padding-left:12px;padding-right:12px}
+ #opts .card{padding:10px}#opts h2{display:none}.tabs{margin-right:46px}#tabs button,#howTabs button{font-size:13px}
+ #opts [data-tab]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-auto-flow:dense}#opts .set{margin:0;min-width:0}#opts .set.open{grid-column:1/-1;padding-bottom:8px}
+ #opts [data-tab=game]:not([hidden]){grid-template-columns:1fr}#opts .set:not(.open) .sh{height:100%;font-size:15px;line-height:1.15;gap:4px}.forSet .sh,#opts [data-tab] .sh{padding:3px 9px}.forHow .sh em{display:none}.sb p{margin:-6px 0 7px}
+ body.tune #hud{right:0}body.tune .ft{max-width:calc(100vw - 40px)}body.tune #tryMe{top:calc(var(--ph,0px) + 14px)}body.tally #score{top:calc(var(--ph,0px) + 10px)!important}body.tune.tally #tryMe{top:calc(var(--ph,0px) + 54px)}body.big.tune.tally #tryMe{top:calc(var(--ph,0px) + 66px)}}
+@media (orientation:portrait) and (max-width:900px) and (max-height:700px){#opts .tabs button{padding:3px 0}#opts .tabs b{font-size:17px}#opts [data-tab]:not([hidden]){gap:4px}#opts .sh{min-height:36px}#opts .set:not(.open) .sh{font-size:14px;line-height:1.05}#opts .set.open{padding-bottom:6px}.sb .ch button{min-height:36px}#opts .zm input{height:34px}}
 /* these have a camera of their own, so the sliders would do nothing */
 body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
 </style>
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v45</div>
+<div id="ver" aria-hidden="true">v52</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -442,13 +461,16 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <button id="optBtn" class="corner" aria-label="Cozy Controls">⚙</button>
     <button id="bookBtn" class="corner left" aria-label="Sticker book">📒</button>
     <div class="logo" aria-hidden="true">❄</div>
-    <h1>Snowball<br>Showdown</h1>
-    <button class="go" id="play">Play</button>
-    <button id="ezBtn">💐 Mom mode<small>Slow and easy. Just tap!</small></button>
-    <div class="links"><button class="link" id="lookBtn">🧙 My gnome</button><button class="link" id="howBtn">❓ How to play</button></div>
-    <button id="crewBtn">👋 Play together</button>
-    <p class="small" id="crewNote" hidden></p>
-    <button class="link" id="pickBtn" hidden>New game</button>
+    <h1>Snowball <br>Showdown</h1>
+    <div class="menu">
+      <button class="go" id="play">Play</button>
+      <button id="ezBtn">💐 Mom mode<small>Slow and easy. Just tap!</small></button>
+      <button id="lookBtn">🧙 My gnome</button>
+      <button id="howBtn">❓ How to play</button>
+      <button id="crewBtn">👋 Play together</button>
+      <p class="small" id="crewNote" hidden></p>
+      <button id="pickBtn" hidden>New game</button>
+    </div>
   </div>
 </div>
 <div class="ov" id="book" hidden><div class="card">
@@ -460,16 +482,17 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 <div class="ov" id="looks" hidden><div class="card">
   <button id="lookX" class="corner" aria-label="Close">✕</button>
   <h2>My gnome</h2>
-  <div class="lk"><canvas id="lkView" width="340" height="472" aria-label="Your gnome"></canvas><div id="lkRows"></div></div>
+  <div class="lk"><div id="lkMe"><canvas id="lkView" width="340" height="472" aria-label="Your gnome"></canvas><div class="ch" id="lkGirl" data-k="girl" role="group" aria-label="Gnome"></div></div><div id="lkRows"></div></div>
 </div></div>
 <div class="ov" id="crew" hidden><div class="card pick">
   <button id="crBack" class="corner left" aria-label="Back">‹</button>
   <h2>Play together</h2>
+  <label class="nm" id="crNm">Your name<input id="crName" type="text" maxlength="12" placeholder="Nickname" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
   <div id="crHome">
-    <p class="desc">Up to 4 people on iPads, phones, and computers. Who are you?</p>
+    <p class="desc">Up to 4 people on iPads, phones, and computers. Pick your animal:</p>
     <div class="who" id="crWho"></div>
     <div class="row"><button class="go" id="crStart">Start a game</button><button id="crFind">Join a game</button></div>
-    <p class="small" id="crHint">It runs between your devices. If they can't link directly, the match goes scrambled through a free public message service. Only share your pictures with people you know.</p>
+    <p class="small" id="crHint">It runs between your devices. If they can't link directly, the match goes scrambled through a free public message service. Use a nickname, not your full name, and only share your pictures with people you know.</p>
   </div>
   <div id="crHost" hidden>
     <p class="desc">Friends tap Join a game, then these 4 pictures:</p>
@@ -781,12 +804,12 @@ function mushrooms(x,z){
   const m=new T.Mesh(merge(L),vmat);m.position.set(x,0,z);m.castShadow=true;scene.add(m);
 }
 const ponds=[{x:42,z:-38,r:13},{x:-58,z:-52,r:9}];
-function snowman(x,z,ry,fat){
+function snowman(x,z,ry,fat,hat='#c8402f',scarf='#3f8f5a',tall=1){
   const m=new T.Mesh(merge([[new T.SphereGeometry(.7,12,10).translate(0,.6,0),'#ffffff'],[new T.SphereGeometry(.5,12,10).translate(0,1.55,0),'#ffffff'],[new T.SphereGeometry(.34,12,10).translate(0,2.25,0),'#ffffff'],
     [new T.ConeGeometry(.07,.4,8).rotateX(Math.PI/2).translate(0,2.25,.5),'#ff8a3d'],[new T.SphereGeometry(.05,6,6).translate(.12,2.35,.3),'#2a1d16'],[new T.SphereGeometry(.05,6,6).translate(-.12,2.35,.3),'#2a1d16'],
-    [new T.ConeGeometry(.3,.6,10).translate(0,2.8,0),'#c8402f'],[new T.TorusGeometry(.36,.08,6,14).rotateX(Math.PI/2).translate(0,1.92,0),'#3f8f5a'],
+    [new T.ConeGeometry(.3,.6,10).translate(0,2.8,0),hat],[new T.TorusGeometry(.36,.08,6,14).rotateX(Math.PI/2).translate(0,1.92,0),scarf],
     [new T.CylinderGeometry(.03,.03,1,5).rotateZ(1.1).translate(.85,1.75,0),'#7a4b2a'],[new T.CylinderGeometry(.03,.03,1,5).rotateZ(-1.1).translate(-.85,1.75,0),'#7a4b2a']]),vmat);
-  m.position.set(x,0,z);m.rotation.y=ry;m.castShadow=true;if(fat){m.scale.set(fat*1.4,fat,fat*1.4);outline(m)}scene.add(m);
+  m.position.set(x,0,z);m.rotation.y=ry;m.castShadow=true;if(fat){m.scale.set(fat*1.4,fat,fat*1.4);outline(m)}else m.scale.setScalar(tall);scene.add(m);
 }
 /* ---------- team snow forts: a two-story wall with a parapet, a ramp up the back, and a little snow on top ---------- */
 const FH=2.6,forts=[];
@@ -1195,12 +1218,13 @@ function pracSpot(team){return[team===0?0:0,team===0?PR.dist/2:-PR.dist/2]}
 function pracApply(){BALLSPD=mode==='practice'?PR_SPD[PR.speed]:1;$('pdist').textContent=PR.dist+' m';
   for(const [id,val] of[['prate',PR.rate],['paim',PR.aim],['pspd',PR.speed],['phelp',PR.help?1:0],['pdodge',PR.dodge?1:0],['pmove',PR.move?1:0]])[...$(id).children].forEach((b,i)=>b.classList.toggle('on',i===val));
   if(mode==='practice'&&state!=='menu')for(const c of chars){if(c.state!=='up')continue;const[x,z]=pracSpot(c.team);c.x=x+(c===player?0:0);c.z=z;c.y=0;c.vx=c.vz=0;c.a=c.team===0?Math.PI:0;if(c===player)camYaw=Math.PI}}
-/* ---------- Mom: she judges the snowmen ---------- */
-const mom=(()=>{const col='#9cc9b4',hair='#2a1d16',L=[[new T.ConeGeometry(.7,1.5,14).translate(0,.75,0),col],[new T.BoxGeometry(.7,.9,.05).translate(0,.75,.48),'#ffffff'],
-    [new T.SphereGeometry(.36,12,10).scale(1,1.2,.9).translate(0,1.65,0),col],[new T.SphereGeometry(.3,12,10).translate(0,2.2,0),'#f6c9a8'],[new T.SphereGeometry(.32,12,8,0,Math.PI*2,0,Math.PI/1.9).translate(0,2.26,-.03),hair],[new T.SphereGeometry(.16,10,8).translate(0,2.5,-.18),hair],
+/* ---------- Mom: she judges the snowmen, and brings the cocoa in Cocoa Run ---------- */
+function momMake(col='#9cc9b4',hair='#2a1d16',skin='#f6c9a8'){const L=[[new T.ConeGeometry(.7,1.5,14).translate(0,.75,0),col],[new T.BoxGeometry(.7,.9,.05).translate(0,.75,.48),'#ffffff'],
+    [new T.SphereGeometry(.36,12,10).scale(1,1.2,.9).translate(0,1.65,0),col],[new T.SphereGeometry(.3,12,10).translate(0,2.2,0),skin],[new T.SphereGeometry(.32,12,8,0,Math.PI*2,0,Math.PI/1.9).translate(0,2.26,-.03),hair],[new T.SphereGeometry(.16,10,8).translate(0,2.5,-.18),hair],
     [new T.SphereGeometry(.035,6,6).translate(-.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.035,6,6).translate(.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.06,6,6).translate(-.18,2.14,.24),'#ff9fb0'],[new T.SphereGeometry(.06,6,6).translate(.18,2.14,.24),'#ff9fb0'],
     [new T.CylinderGeometry(.08,.08,.8,6).rotateZ(.3).translate(-.48,1.5,.1),col],[new T.CylinderGeometry(.08,.08,.8,6).rotateZ(-.3).translate(.48,1.5,.1),col]];
-  const m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);const g=new T.Group();g.add(m);return g})();
+  const m=new T.Mesh(merge(L),vmat);m.castShadow=true;outline(m);const g=new T.Group();g.add(m);return g}
+const mom=momMake();
 function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo=[h.x-h.hx,h.z-h.hz],hi=[h.x+h.hx,h.z+h.hz];for(let i=0;i<2;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i])return false}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
 function farParts(W,cp){if(!W.parts)W.parts=W.group.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.userData.dyn).map(m=>{m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;return{m,x:s.center.x+m.position.x,z:s.center.z+m.position.z,r:s.radius}}).filter(q=>q.r<50);
   for(const q of W.parts)q.m.visible=Math.hypot(q.x-cp.x,q.z-cp.z)<W.far+q.r*.5}
@@ -1588,15 +1612,20 @@ const LOOKS=[
   {coat:'#5b8bd9',pants:'#5a4636',skin:'#e0aa82',hat:'#e0412f',beard:'#a0522d',mitt:'#e0412f',boot:'#4a2e1c',belt:'#4a2e1c'}
 ];
 // your own gnome: a few simple choices, saved for next time. Hat and mittens always wear your team's color.
+// Girls have a hairdo (hairdo, locks) where boys have a beard (beard, hair); the card shows only the rows in WEARS.
 const MINE={
   team:{label:'Team color',cols:PAL.map(p=>[p.name,p.col])},
+  girl:{label:'Gnome',opts:['Boy','Girl']},
   hat:{label:'Hat',opts:['Pointy','Bobble','Top hat','Bunny']},
   coat:{label:'Coat',cols:[['Pine','#3f8f5a'],['Plum','#8a5fbf'],['Berry','#d96c8a'],['Lagoon','#2f9e9e'],['Cocoa','#8a5a3c'],['Midnight','#3d4668']]},
   beard:{label:'Beard',opts:['Fluffy','Long','Mustache','None']},
+  hairdo:{label:'Hair',opts:['Braids','Puffs','Long','Curly']},
   hair:{label:'Beard color',cols:[['Snow','#ffffff'],['Silver','#b5b5b5'],['Honey','#e8c069'],['Ginger','#d9822b'],['Chestnut','#7a4526'],['Coal','#2b2320']]},
+  locks:{label:'Hair color',cols:[['Honey','#e8c069'],['Ginger','#d9822b'],['Chestnut','#7a4526'],['Coal','#2b2320'],['Silver','#b5b5b5'],['Snow','#ffffff']]},
   skin:{label:'Skin',cols:[['Light','#ffd8bd'],['Peach','#f1c09a'],['Tan','#e0aa82'],['Bronze','#c68a5e'],['Brown','#a86f4c'],['Deep','#74472f']]}};
+const WEARS=[['beard','hair'],['hairdo','locks']];
 const ME={};{const L=loadLS('sbLook',{});for(const k in MINE){const n=(MINE[k].opts||MINE[k].cols).length,v=L&&L[k];ME[k]=Number.isInteger(v)&&v>=0&&v<n?v:0}}
-const lookOf=m=>Object.assign({},LOOKS[0],{coat:MINE.coat.cols[m.coat][1],skin:MINE.skin.cols[m.skin][1],beard:MINE.hair.cols[m.hair][1],hatStyle:m.hat,beardStyle:m.beard}),myLook=()=>lookOf(ME);
+const lookOf=m=>Object.assign({},LOOKS[0],{coat:MINE.coat.cols[m.coat][1],skin:MINE.skin.cols[m.skin][1],beard:(m.girl?MINE.locks.cols[m.locks]:MINE.hair.cols[m.hair])[1],hatStyle:m.hat,beardStyle:m.beard,hairdo:m.girl?m.hairdo+1:0}),myLook=()=>lookOf(ME);
 const unitCyl=new T.CylinderGeometry(1,1,1,10),unitSph=new T.SphereGeometry(1,14,10);
 // a felt hat: a little plump in the middle, with a tip that flops back
 const HATTIP=[1.02,-.17],hatG=(()=>{const g=new T.LatheGeometry([[.45,0],[.43,.1],[.37,.3],[.29,.5],[.2,.7],[.115,.88],[.05,1],[.001,1.05]].map(q=>new T.Vector2(...q)),16),p=g.attributes.position;
@@ -1611,18 +1640,20 @@ function kbInit(){if(KB.sph)return;
   kbMake('sph',unitSph,4,lam({color:'#ffffff'},true),4,true);kbMake('sphS',new T.SphereGeometry(1,7,5),18,lam({color:'#ffffff'},true),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'},true),1,true);
   kbMake('cap',new T.CapsuleGeometry(.31,.18,4,14),1,lam({color:'#ffffff'},true),1,true);kbMake('torB',new T.TorusGeometry(.3,.06,5,12).rotateX(Math.PI/2),1,lam({color:'#ffffff'},true),0,true);
   kbMake('torH',new T.TorusGeometry(.4,.07,6,14).rotateX(Math.PI/2),1,lam({color:'#ffffff'},true),0,true);kbMake('cone',hatG,1,lam({color:'#ffffff'},true),1,true);
+  kbMake('skirt',new T.LatheGeometry([[.4,-.29],[.45,-.3],[.46,-.27],[.4,-.14],[.33,0],[.27,.1]].map(q=>new T.Vector2(...q)),18),1,lam({color:'#ffffff',side:T.DoubleSide},true),1,true);
   kbMake('star',starGeo,3,new T.MeshBasicMaterial({color:'#ffffff',side:T.DoubleSide}),0,false);
   kbMake('ring',new T.RingGeometry(.57,.76,48).rotateX(-Math.PI/2),1,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-5000}),0,false)}
 function kbReset(){kbInit();for(const k in KB){KB[k].n=0;KB[k].on=0}}
-function kbFlush(){for(const k in KB){const K=KB[k];K.m.count=K.n;K.m.instanceMatrix.needsUpdate=true;if(K.dirty){K.m.instanceColor.needsUpdate=true;K.dirty=false}if(K.o){K.o.count=K.on;K.o.instanceMatrix.needsUpdate=true}}}
+function kbFlush(){for(const k in KB){const K=KB[k];K.m.count=K.n;K.m.visible=K.n>0;K.m.instanceMatrix.needsUpdate=true;if(K.dirty){K.m.instanceColor.needsUpdate=true;K.dirty=false}if(K.o){K.o.count=K.on;K.o.instanceMatrix.needsUpdate=true}}}
 function writeKid(k,hide){k.g.updateMatrixWorld(true);const vis=!hide&&k.g.visible;
   for(const o of k.parts){const K=KB[o.userData.kind],show=vis&&o.visible&&o.parent.visible,M=show?o.matrixWorld:ZM;K.m.setMatrixAt(o.userData.s,M);if(o.userData.o!==undefined)K.o.setMatrixAt(o.userData.o,M)}}
 function mkDwarf(col){
   kbInit();const g=new T.Object3D(),k={g,parts:[]};
-  const hatS=col.hatStyle||0,brdS=col.beardStyle||0,C={};for(const key of['coat','pants','skin','hat','beard','mitt','boot','belt'])C[key]=new T.Color(col[key]);C.nose=new T.Color(col.skin).lerp(new T.Color('#ff6f6f'),.35);C.eye=new T.Color('#2a1d16');C.smile=new T.Color('#8a3b32');C.pink=new T.Color('#ff9fb0');C.gold=new T.Color('#ffcc4d');C.white=new T.Color('#ffffff');C.band=C.hat.clone().lerp(C.white,.28);C.star=new T.Color('#ffd23f');
+  const hatS=col.hatStyle||0,do_=col.hairdo||0,brdS=do_?3:col.beardStyle||0,C={};for(const key of['coat','pants','skin','hat','beard','mitt','boot','belt'])C[key]=new T.Color(col[key]);C.nose=new T.Color(col.skin).lerp(new T.Color('#ff6f6f'),.35);C.eye=new T.Color('#2a1d16');C.smile=new T.Color('#8a3b32');C.pink=new T.Color('#ff9fb0');C.gold=new T.Color('#ffcc4d');C.white=new T.Color('#ffffff');C.band=C.hat.clone().lerp(C.white,.28);C.star=new T.Color('#ffd23f');
   const part=(kind,c,ol,par)=>{const o=new T.Object3D();(par||g).add(o);const K=KB[kind];o.userData.kind=kind;o.userData.s=K.n++;K.m.setColorAt(o.userData.s,c);o.userData.c=c;K.dirty=true;if(ol)o.userData.o=K.on++;k.parts.push(o);return o};
   k.torso=part('cap',C.coat,true);
   k.belt=part('torB',C.belt);
+  if(do_)k.skirt=part('skirt',C.coat,true);
   k.segs=SEGS.map(s=>part('cyl',C[s[3]]));
   k.joints=[3,5,7,9].map(i=>{const m=part('sphS',i<7?C.coat:C.pants);m.scale.setScalar(i<7?.09:.11);return[i,m]});
   k.mitts=[4,6].map(i=>{const m=part('sphS',C.mitt,true);m.scale.setScalar(.11);return[i,m]});
@@ -1632,9 +1663,19 @@ function mkDwarf(col){
   hm('sph',C.skin,0,0,0,[.4,.4,.4],null,true);
   if(brdS<2)hm('sph',C.beard,0,brdS?-.36:-.22,brdS?.2:.16,brdS?[.3,.5,.24]:[.34,.32,.26],null,true);
   if(brdS<3)for(const sx of[-1,1])hm('sph',C.beard,sx*.1,-.08,brdS===2?.36:.33,brdS===2?[.16,.07,.07]:[.13,.06,.06]);
-  if(brdS>1)hm('sph',C.smile,0,-.2,.345,[.075,.035,.03]);
+  if(brdS>1)hm('sph',do_?C.smile.lerp(C.pink,.35):C.smile,0,-.2,.345,[.075,.035,.03]);
   hm('sph',C.nose,0,.0,.4,[.12,.11,.11]);
   for(const sx of[-.14,.14]){hm('sph',C.eye,sx,.12,.35,[.05,.064,.03]);hm('sph',C.white,sx+.016,.143,.376,[.016,.018,.01]);hm('sph',C.pink,sx*1.6,-.02,.31,[.07,.045,.04])}
+  if(do_){
+    // hair hugs the back and sides of the head, with a parted fringe under a hat that leaves room for one; then the hairdo itself, and eyelashes
+    hm('sph',C.beard,0,-.02,-.08,[.44,.42,.38],null,true);
+    for(const sx of[-1,1]){if(hatS%2===0){const f=hm('sph',C.beard,sx*.2,.27,.23,[.2,.1,.1]);f.rotation.z=-sx*.5}
+      for(const[x,y,a]of[[.185,.165,.75],[.2,.13,.35]]){const l=hm('sphS',C.eye,sx*x,y,.345,[.036,.011,.012]);l.rotation.z=sx*a}
+      if(do_===1){[[.37,-.2,.1,.115],[.4,-.36,.13,.105],[.41,-.5,.15,.09]].forEach(([x,y,z,q])=>hm('sph',C.beard,sx*x,y,z,[q,q,q]));hm('sph',C.hat,sx*.41,-.585,.155,[.07,.045,.07]);hm('sph',C.beard,sx*.415,-.66,.16,[.06,.075,.06])}
+      else if(do_===2){hm('sph',C.hat,sx*.43,-.1,-.06,[.08,.08,.08]);hm('sph',C.beard,sx*.56,-.17,-.08,[.21,.22,.2],null,true)}
+      else if(do_===3)hm('sph',C.beard,sx*.32,-.32,-.03,[.14,.36,.17]);
+      else[[.4,.04,.12],[.44,-.14,.06],[.38,-.31,.02],[.2,-.38,-.2]].forEach(([x,y,z])=>hm('sph',C.beard,sx*x,y,z,[.16,.16,.16]))}
+    if(do_===3)hm('sph',C.beard,0,-.36,-.24,[.38,.46,.2],null,true)}
   const hat=new T.Object3D();hat.position.set(0,.16,-.02);hat.rotation.x=-.28;h.add(hat);
   if(hatS===0){hm('cone',C.hat,0,0,0,null,hat,true);hm('torH',C.band,0,.02,0,[1.04,1.2,1.04],hat);hm('sph',C.gold,0,HATTIP[0]+.05,HATTIP[1],[.1,.1,.1],hat)}
   else if(hatS===2){hm('cyl',C.hat,0,.34,0,[.33,.6,.33],hat,true);hm('cyl',C.hat,0,.03,0,[.56,.07,.56],hat);hm('torB',C.gold,0,.13,0,[1.1,1.1,1.1],hat)}
@@ -1696,7 +1737,7 @@ function syncKid(c){
   tm.makeBasis(tr,tu,tf);tq.setFromRotationMatrix(tm);
   k.head.position.copy(P[0]);k.head.quaternion.copy(tq);
   for(const[i,m]of k.boots){m.position.copy(P[i]);m.quaternion.copy(tq)}
-  k.belt.position.lerpVectors(P[2],P[1],.15);k.belt.quaternion.copy(tq);
+  k.belt.position.lerpVectors(P[2],P[1],.15);k.belt.quaternion.copy(tq);if(k.skirt){k.skirt.position.copy(k.belt.position);k.skirt.quaternion.copy(tq)}
   k.snowball.visible=c.state==='up'&&!c.ride&&c.ammo>0&&(c.wind>0||!c.ai)&&c.crouch<.3;
   k.snowball.position.copy(P[6]);k.snowball.position.y+=.07;
   k.g.visible=!(c.inv>0&&c===player&&Math.floor(c.inv*10)%2===0);
@@ -2199,8 +2240,8 @@ function updFloat(){
   if(frameN%20===0||fts.some(f=>!f.w)){wordBoxes=[];
     for(const id of WORD_CLEAR){const el=$(id);if(id==='banner'&&!el.classList.contains('show')||id==='tip'&&getComputedStyle(el).opacity<.05)continue;const b=el.getBoundingClientRect();if(b.width)wordBoxes.push([b.left,b.top,b.right,b.bottom])}
     for(const f of fts)if(!f.w){f.w=f.d.offsetWidth/2+5;f.h=f.d.offsetHeight/2}}
-  const W=$('opts').hidden?innerWidth:$('opts').firstElementChild.getBoundingClientRect().left; // the side panel covers the rest
-  const taken=meBox?[...wordBoxes,meBox]:wordBoxes.slice();
+  const W=$('opts').hidden||UPRIGHT.matches?innerWidth:$('opts').firstElementChild.getBoundingClientRect().left; // the side panel covers the rest
+  const taken=meBox?[...wordBoxes,meBox]:wordBoxes.slice();if(panelEnd)taken.push([0,0,innerWidth,panelEnd]);
   for(let i=fts.length-1;i>=0;i--){const f=fts[i];f.life-=1/60;f.p.y+=.012;if(f.life<=0){f.d.remove();fts.splice(i,1);continue}
     pv.copy(f.p).project(cam);let x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;const on=pv.z<1&&x>0&&x<W&&y>0&&y<innerHeight;f.d.style.display=on?'block':'none';if(!on)continue;
     x=clamp(x,f.w,Math.max(f.w,W-f.w));
@@ -2299,11 +2340,15 @@ function throwView(p,ah,zv,ang){let a=0,tilt=0,k=1;
     const span=()=>{const c=Math.cos(ang+tilt),s=Math.sin(ang+tilt),D=zv.dist*k+.9*c;far=c>hi*s?(hi*D+.9*s)/(c-hi*s):1e3;near=(.9*s-lo*D)/(c+lo*s);return far-near};
     while(span()<R&&ang+tilt<1.2)tilt+=.02;while(span()<R&&k<2)k+=.05;a=Math.min(Math.max(0,R-far-ah),-near-ah)}
   const f=Math.min(1,camDt*7);EYE.a+=(a-EYE.a)*f;EYE.p+=(tilt-EYE.p)*f;EYE.k+=(k-EYE.k)*f}
-// with the settings panel open, slide the picture over so your dwarf stands in the middle of the free part
-let shiftNow=0;
-function panelShift(){const want=document.body.classList.contains('tune')?$('opts').firstElementChild.offsetWidth/2:0;if(!want&&!shiftNow)return;
-  shiftNow+=(want-shiftNow)*Math.min(1,camDt*10);if(Math.abs(want-shiftNow)<.5)shiftNow=want;
-  if(shiftNow)cam.setViewOffset(innerWidth,innerHeight,shiftNow,0,innerWidth,innerHeight);else cam.clearViewOffset()}
+// with the settings panel open, slide the picture over (or down, when the panel is across the top) so your dwarf stands in the middle of the free part
+const UPRIGHT=matchMedia('(orientation:portrait) and (max-width:900px)');let shiftX=0,shiftY=0,shiftK=1,panelEnd=0;
+function panelShift(){const on=document.body.classList.contains('tune');if(!on&&!shiftX&&!shiftY&&shiftK===1)return;
+  const c=$('opts').firstElementChild,up=on&&UPRIGHT.matches,end=up?Math.round(c.offsetTop+c.offsetHeight*(OPT.text?1.2:1)):0,ease=(v,want)=>{v+=(want-v)*Math.min(1,camDt*10);return Math.abs(want-v)<.5?want:v};
+  if(end!==panelEnd){panelEnd=end;document.documentElement.style.setProperty('--ph',end+'px')}
+  // demos also shrink a little on a phone, so the gnome you throw at shows too. View keeps the true size
+  const W=innerWidth,H=innerHeight,k=up&&stage&&tab!=='view'?clamp(620/(H-end),1,1.4):1;shiftK+=(k-shiftK)*Math.min(1,camDt*10);if(Math.abs(k-shiftK)<.005)shiftK=k;
+  shiftX=ease(shiftX,on&&!up?c.offsetWidth/2:0);shiftY=ease(shiftY,end/2);
+  if(shiftX||shiftY||shiftK>1)cam.setViewOffset(W,H,W/2*(1-shiftK)+shiftX,H/2*(1-shiftK)-shiftY*shiftK,W*shiftK,H*shiftK);else cam.clearViewOffset()}
 function placeCamera(){
   panelShift();
   const zv=zoomView(),own=state!=='menu'&&GAMES[mode]&&GAMES[mode].camera;
@@ -2394,7 +2439,7 @@ function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='o
   $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].ink;
   {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===player.team&&!tie?'Ice work, your team won! '+did+'.':did+' for the '+TEAMS[player.team].name+' team.'}
   $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}" style="--tm:${TEAMS[t].col}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
-  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n])=>p+' '+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+(NET.hpic||'')+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
+  $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n,name])=>(name=nameOk(name))?whoIs(p,name)+':\u00a0'+n:p+'\u00a0'+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start()});
 $('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezLeave();reset();$('menu').hidden=false});
@@ -2962,7 +3007,8 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
-   A house you reach is a checkpoint: it fills your hearts, and you start again from there when they run out.
+   A house you reach is a checkpoint: Mom comes out with cocoa, which fills your hearts and gives you an extra life.
+   Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
 const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],RNCD={easy:2.3,normal:1.6,hard:1.1},RNHEARTS={easy:5,normal:4,hard:3},RNLIVES={easy:1,normal:2,hard:2},RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
 LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=MOUND0.length,hide=[],doors=[],stops=[],dice=fixedDice(21),geos=new Map(),pick=a=>a[dice()*a.length|0];
@@ -2985,22 +3031,29 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
   const kennel=(x,z,c)=>{sbox(x,z,1.5,1.7,1.15,'#c58a55',{extra:[[box(.06,.7,.7,.76,.4,0),'#4a2e1c'],[box(.06,.7,.7,-.76,.4,0),'#4a2e1c'],[box(1.75,.12,1.9,0,1.2,0),c]]})};
   const wall=(x,z,w,d)=>sbox(x,z,w,d,1.25,'#f1f6fe'),man=(x,z,ry,fat)=>{snowman(x,z,ry,fat);walls.push({x,z,hx:.6,hz:.6,h:2.1,y0:0,stand:false})};
   const fort=(x,z)=>{wall(x,z-1.5,3.4,.8);wall(x-1.4,z+.4,.8,2.2);wall(x+1.4,z+.4,.8,2.2)};
+  const busy=[]; // what stands in the yards so far: [x, z, size]
   const clear=(x,z,r)=>stops.every(q=>Math.hypot(q.x-x,q.z-z)>r+2.4);
   // big things for the back yard, or for a lot with no house
   const BIG=[(x,z,f)=>swing(x,z),(x,z,f)=>igloo(x,z,f*Math.PI/2),(x,z)=>fort(x,z),(x,z)=>addTree(x,z,.42+dice()*.12,true),(x,z)=>{man(x,z-1.3,dice()*6);man(x+.4,z+.9,dice()*6);man(x-.7,z+2.6,dice()*6)},(x,z)=>{tramp(x,z,1.5,pick(PC))},(x,z,f)=>{kennel(x,z,pick(PC));sled(x,z+2.6,pick(PC))}];
   const SMALL=[(x,z,f)=>man(x,z,f*Math.PI/2),(x,z)=>bush(x,z,.8),(x,z)=>present(x,z,1.1,pick(PC)),(x,z,f)=>man(x,z,f*Math.PI/2+.4),(x,z)=>crate(x,z,1.3,1.1),(x,z)=>wall(x,z,.8,2.2),(x,z)=>sled(x,z,pick(PC)),(x,z)=>bush(x,z,.7)];
   const COL=[[-32,1],[-8.5,-1],[8.5,1],[32,-1]];let big=0,small=0;
-  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c})}});stops.push({x:0,z:109.6,i:5,s:2});
+  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c,home:[x+f*1.9,mz+11.8]})}});stops.push({x:0,z:109.6,i:5,s:2,home:[0,114]}); // home: where Mom waits, just inside the door
   RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8,stop=stops.some(q=>q.i===b&&q.c===c)&&i===2,open=!stop&&(b*5+c*3+i)%6===1,bx=x-f*(c%3?6.2:6.8);
-      if(open){BIG[big++%BIG.length](x-f*1.5,z-1.5,f);man(x+f*3,z+2.4,f*Math.PI/2,dice()<.5?1.15:0)}
+      if(open){busy.push([x-f*1.5,z-1.5,2.7],[x+f*3,z+2.4,1]);BIG[big++%BIG.length](x-f*1.5,z-1.5,f);man(x+f*3,z+2.4,f*Math.PI/2,dice()<.5?1.15:0)}
       else home(x,z,f*Math.PI/2,stop?'#fff3dc':WALL[(b*7+c*2+i)%6],stop?'#d8232f':ROOF[(b+c*3+i)%4]);
       if(stop){for(const u of[-1.2,1.2]){const L=[];for(let k=0;k<6;k++)L.push([new T.CylinderGeometry(.13,.13,.42,8).translate(0,.21+k*.42,0),k%2?'#ffffff':'#d8232f']);L.push([ball(.24,0,2.7,0),'#ffd23f']);mesh(L,x+f*7.4,z+u*2,0)}}
       else mesh([flat(4.6,1.5,x+f*4.9,z,path,.035)],0,0,0,{noInk:true});
       // the front yard: one or two things beside the path, and a low fence in front of some
-      if(!open){for(const u of dice()<.6?[-3.4,3.6]:[dice()<.5?-3.5:3.5])if(clear(x+f*4.6,z+u,1))SMALL[small++%SMALL.length](x+f*4.6,z+u,f)}
+      if(!open){for(const u of dice()<.6?[-3.4,3.6]:[dice()<.5?-3.5:3.5])if(clear(x+f*4.6,z+u,1))busy.push([x+f*4.6,z+u,1.1]),SMALL[small++%SMALL.length](x+f*4.6,z+u,f)}
       if(!stop&&(b+c+i)%2===0)for(const u of[-1,1])fence(x+f*6.4,z+u*1.6,x+f*6.4,z+u*4.9);
       // the back yard
-      if(c===0||c===3||i!==1)BIG[big++%BIG.length](bx,z+(c===1?2.5:c===2?-2.5:0),-f)}}));
+      if(c===0||c===3||i!==1){const bz=z+(c===1?2.5:c===2?-2.5:0);busy.push([bx,bz,2.7]);BIG[big++%BIG.length](bx,bz,-f)}}}));
+  // one more snowman in every front yard and back yard, all sizes, wherever there is still room to walk around them
+  const deal=fixedDice(8),any=a=>a[deal()*a.length|0],HAT=['#c8402f','#2f6fd0','#8a5fbf','#f2b929','#2f9e9e','#d96c8a'];
+  RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8;
+      for(const out of[1,-1])for(let t=0;t<24;t++){const mx=x+f*out*(out>0?3.9+deal()*1.4:4.6+deal()*4),wz=z+(deal()-.5)*10.4,tall=.68+deal()*.42;
+        if(Math.abs(mx)>41||out>0&&Math.abs(wz-z)<1.9||!clear(mx,wz,1.2)||busy.some(q=>Math.hypot(q[0]-mx,q[1]-wz)<q[2]+1.35)||RNSIDE.some(q=>Math.abs(q-wz)<5.4)||walls.some(w=>Math.abs(w.x-mx)<w.hx+1.5&&Math.abs(w.z-wz)<w.hz+1.5)||trees.some(q=>Math.hypot(q.x-mx,q.z-wz)<2.4))continue;
+        busy.push([mx,wz,.9]);snowman(mx,wz,f*out*Math.PI/2+(deal()-.5)*.9,0,any(HAT),any(HAT),tall);walls.push({x:mx,z:wz,hx:.6*tall,hz:.6*tall,h:2.1*tall,y0:0,stand:false});break}}}));
   // cars along the curbs, low snow walls to hide behind, and lamps on the corners
   const CC=['#e0412f','#2f6fd0','#2fa35a','#f2b929','#c77dff','#ff9f43','#7ec8f2','#e9a7a0'];
   RNMID.forEach((mz,b)=>{for(const s of[-1,1]){const e=(b+(s>0?1:0))%2?1:-1;car(s*RNX+e*3,mz-9,CC[(b*2+(s>0?1:0))%8]);car(s*RNX-e*3.1,mz+4,CC[(b*3+4+(s>0?1:0))%8]);wall(s*RNX-e*2,mz-2.5,2.8,.9);wall(s*RNX+e*2,mz+15,2.8,.9)}});MOUND0.length=n; // these cars have no drifts to climb
@@ -3025,12 +3078,24 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
   return best||p}
 
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
-function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],since:0,plowT:9,tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
+function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],extra:0,since:0,plowT:9,tick:0,back:{x:0,z:-113},moms:[],stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
   for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.cup=PKT.cocoa.clone();q.cup.scale.setScalar(2);q.goldM=gold;q.gotM=got;q.busyM=busy;g.add(q.ring,q.fill,q.beam,q.cup);G.g.add(g)}
   G.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));G.arrow.material.side=T.DoubleSide;G.arrow.renderOrder=2;G.g.add(G.arrow);
   rnMarks();return G}
+// Mom walks out of the house you just reached, hands you a cocoa, waves for a moment, and goes back in. Every house has its own mom
+const RNMOMS=[['#d96c8a','#2a1d16','#f6c9a8'],['#5b9be0','#7a4325','#c98d62'],['#9cc9b4','#d9a441','#fbdcc4'],['#8a5fbf','#2a1d16','#8d5a3b'],['#e8964a','#b5523b','#f6c9a8'],['#2f9e9e','#cfd6e2','#e0ab84']],rnMomG=[];
+function rnMom(q){const k=(q.i*2+q.s)%RNMOMS.length,g=(rnMomG[k]||(rnMomG[k]=momMake(...RNMOMS[k]))).clone(),cup=PKT.cocoa.clone();cup.scale.setScalar(.8);cup.position.set(0,1.55,.7);g.add(cup);g.position.set(q.home[0],0,q.home[1]);g.rotation.y=Math.atan2(q.x-q.home[0],q.z-q.home[1]);GM.g.add(g);GM.moms.push({q,g,cup,x:q.home[0],z:q.home[1],t:0,step:'out'})}
+function rnMoms(){const G=GM;for(const M of G.moms){const{q,g}=M,near=Math.hypot(player.x-q.x,player.z-q.z)<3&&player.state==='up',at=near?player:q,l=Math.hypot(q.x-q.home[0],q.z-q.home[1]),ux=(q.x-q.home[0])/l,uz=(q.z-q.home[1])/l, // from the door to the ring
+      to=M.step==='in'?{x:q.home[0],z:q.home[1]}:{x:at.x-uz*1.5-ux*.2,z:at.z+ux*1.5-uz*.2},dx=to.x-M.x,dz=to.z-M.z,d=Math.hypot(dx,dz)||1,go=d>.15&&M.step!=='wave',face=go?Math.atan2(dx,dz):Math.atan2(at.x-M.x,at.z-M.z); // beside you, so your hat doesn't hide her
+    M.t+=STEP;
+    if(go){const v=Math.min(2.4*STEP,d);M.x+=dx/d*v;M.z+=dz/d*v}
+    if(M.step==='out'&&(!go||M.t>3)){M.step='wave';M.t=0;M.cup.visible=false;floatText(new V(M.x,3.3,M.z),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());tone(660,880,.12,.1,'sine')}
+    else if(M.step==='wave'&&M.t>2.2){M.step='in';M.t=0}
+    else if(M.step==='in'&&(!go||M.t>5)){g.removeFromParent();M.step='gone'}
+    g.rotation.y+=angD(g.rotation.y,face)*.2;g.rotation.z=M.step==='wave'?Math.sin(M.t*7)*.07:0;g.position.set(M.x,go?Math.abs(Math.sin(M.t*9))*.12:0,M.z)}
+  G.moms=G.moms.filter(M=>M.step!=='gone')}
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=q.cup.visible=on;if(on){q.cup.position.y=3.6+Math.sin(playTime*2.5)*.25;q.cup.rotation.y=playTime*1.4}q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
     if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1])}}
@@ -3059,18 +3124,21 @@ function rnThink(c){const G=GM;if(!G)return;const b=c.brain;
   if(c.leaving){c.mx=c.mz=0;c.faceTo=null;if(c.away||c.state!=='up')return;const w=rnRoute(c,{x:c.door[0],z:c.door[1]}),dx=w.x-c.x,dz=w.z-c.z,l=Math.hypot(dx,dz)||1;c.mx=dx/l;c.mz=dz/l;
     if((c.lvT+=STEP)>3.5||Math.hypot(c.door[0]-c.x,c.door[1]-c.z)<.8){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}return}
   aiThink(c);b.sp=b.phase}
-function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];player.cocoa=4;player.ammo=MAXAMMO;updAmmo();
+function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;rnMom(q);player.cocoa=4;player.ammo=MAXAMMO;updAmmo();
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
   if(on){G.next++;G.since=0;G.back={x:q.x,z:q.z};if(!G.demo){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
       for(const c of npcs)if(!c.team&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
-  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!last)say(on?G.next===5?'Cocoa time! The big house is next!':'Cocoa time! On to the next house!':'Cocoa time! An extra house!',ours());
+  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else say(last?'Cocoa time! You made it!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
   rnMarks()}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
-  if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
+  rnMoms();
+  if(G.won){player.inv=1;plowStep();rnMarks();if((G.won-=STEP)<=0)rnOver();return} // the big house: time for one last cocoa
+  if(!G.demo&&G.hp<=0&&player.state!=='down'&&G.extra>0){G.extra--;G.hp=RNHEARTS[diff];player.inv=2;confetti(new V(player.x,1,player.z),14);tone(500,900,.15,.1,'triangle');say('Extra life! Up you go!',ours())}
+  else if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<2.2;q.foe=on&&!G.demo&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
-  if(at){rnVisit(at);if(at.i===5&&!G.demo){rnOver();return}}
+  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(playTime);G.arrow.visible=false;return}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
   if(!G.demo&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
@@ -3079,8 +3147,8 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // the arrow at your feet shows the way to the closest house of the next stop
   const to=mode==='ez'?ezNext():G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
   if(A.visible){const w=mode==='ez'?ezWay(to):rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=(mode==='ez'?3.7:2)+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
-  if(mode!=='ez')goalSay(G.demo?'':`<span>Stop ${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span><b>🏠 ${G.houses}</b>`)}
-function rnOver(){const G=GM,t=Math.round(playTime),best=loadBest('sbRun'),all=G.stops.length;if(!best||t<best)saveBest('sbRun',t);
+  if(mode!=='ez')goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
+function rnOver(){const G=GM,t=G.time,best=loadBest('sbRun'),all=G.stops.length;if(!best||t<best)saveBest('sbRun',t);
   soloOver(true,'Cocoa for everybody!',`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. ${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
@@ -3092,7 +3160,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Cocoa fills your hearts. Knocked out? You start again from here.':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -3134,7 +3202,7 @@ function ezWay(g){const[ex,ez]=EDGE[curMap],W=Math.ceil(ex*2),H=Math.ceil(ez*2),
   const cell=p=>{let x=clamp(Math.floor(p.x+ex),1,W-2),z=clamp(Math.floor(p.z+ez),1,H-2),b=z*W+x;if(M.free[b])return b;let bd=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const u=x+i,v=z+j;if(u<0||v<0||u>=W||v>=H||!M.free[v*W+u])continue;const d=Math.hypot(X(v*W+u)-p.x,Z(v*W+u)-p.z);if(d<bd){bd=d;b=v*W+u}}return b};
   const end=cell(g);if(M.to!==end){M.to=end;M.far.fill(65535);M.far[end]=0;let a=0,b=0;M.q[b++]=end;while(a<b){const i=M.q[a++],x=i%W,d=M.far[i]+1;for(const n of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(n>=0&&n<W*H&&M.free[n]&&M.far[n]>d){M.far[n]=d;M.q[b++]=n}}}
   // walk straight at the farthest square ahead that nothing blocks
-  const clear=i=>{const dx=X(i)-player.x,dz=Z(i)-player.z,n=Math.ceil(Math.hypot(dx,dz)*3);for(let k=2;k<n;k++)if(!M.free[Math.floor(player.z+dz*k/n+ez)*W+Math.floor(player.x+dx*k/n+ex)])return false;return true};
+  const clear=i=>{const dx=X(i)-player.x,dz=Z(i)-player.z,l=Math.hypot(dx,dz)||1,n=Math.ceil(l*3);for(const e of[-.35,.35])for(let k=2;k<n;k++)if(!M.free[Math.floor(player.z+dz*k/n+dx/l*e+ez)*W+Math.floor(player.x+dx*k/n-dz/l*e+ex)])return false;return true}; // as wide as a gnome, so nobody clips a corner
   let i=cell(player),out=i;if(M.far[i]===65535)return g;for(let k=0;k<14&&M.far[i];k++){const L=[i-1,i+1,i-W,i+W].filter(n=>M.far[n]<M.far[i]).sort((a,b)=>Math.hypot(X(a)-g.x,Z(a)-g.z)-Math.hypot(X(b)-g.x,Z(b)-g.z));if(!L.length)break;i=L[0];if(k<1||clear(i))out=i}
   return M.far[out]?{x:X(out),z:Z(out)}:g}
 // one step on foot toward g, around houses, and around small things on the side that is closer. If that side is shut, the other one
@@ -3175,7 +3243,7 @@ function ezStep(){const Q=GM;if(!Q)return;shake=0;rnStep();goalSay('House <b>'+M
   if((Q.cd-=STEP)<=0){const L=ezFoes().filter(c=>ezFar(c)<20&&!ezHid(c));if(L.length){L[Math.random()*L.length|0].wind=.8;Q.cd=rnd(...EZ.gap)}else Q.cd=.5}
   // the view slowly turns the way the arrow points
   if(Q.arrow.visible){const a=angD(camYaw,Q.arrow.rotation.y),w=cam.aspect<1?.2:.35;if(Math.abs(a)>w)Q.turn=true;else if(Math.abs(a)<.06)Q.turn=false;if(Q.turn)camYaw+=clamp(a*1.6,-.9,.9)*STEP}
-  if(Q.next>5&&!Q.end)Q.end=playTime+1.5;
+  if(Q.next>5&&!Q.end)Q.end=playTime+3; // time for Mom to bring the last cocoa
   if(Q.end&&playTime>Q.end){soloOver(true,'You did it!','6 houses, and '+score[0]+(score[0]===1?' hit':' hits')+'. Snow bad at all!');$('again').textContent='Play again'}}
 function ezCam(zv){const tall=cam.aspect<1;zv.dist*=tall?1.45:.92;camTarget.set(player.x+Math.sin(camYaw)*4.6,.9,player.z+Math.cos(camYaw)*4.6);return tall?.95:1.05}
 
@@ -3501,12 +3569,12 @@ const HOWTO={
     ['hThrow','❄','Throw','Tap Throw for a short toss. A red arrow means you are on target.|Click for a short toss. A red arrow means you are on target.'],['hFar','💪','Throw far','Hold Throw, then let go. The longer you hold, the farther and wobblier it flies.|Hold the mouse button, then let go. The longer you hold, the farther and wobblier it flies.'],['hHop','⤒','Hop and duck','Tap Jump to hop. Flick the stick down to duck.|Press Space to hop and C to duck.']],
   games:[['hFight','❄','Fight','Hit the other teams to score. Hits in a row score more!'],['hFlags','🚩','Flags','Grab a flag from another fort and run it home.'],['hHill','👑','Hill','Get on top and stay there. The team with the most gnomes up there scores.'],
     ['hStreet','🚧','Street','{Us} against {Them}. Every hit costs a life. Watch out for snow plows!'],
-    ['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Start a game, and friends tap your 4 pictures.','crew']],
-  solo:[['hRunHouses','🏠','Cocoa Run','Go up two streets, house to house. Send the {Them} gnomes home, then stand in the gold ring for cocoa. If your hearts run out, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
+    ['hCrew','👋','Play together','Up to 4 people on iPads, phones, and computers. Type a nickname, start a game, and friends tap your 4 pictures.','crew']],
+  solo:[['hRunHouses','🏠','Cocoa Run','Go house to house. Send the {Them} gnomes home, then stand in the gold ring for Mom\'s cocoa. Each cocoa is an extra life. With none left, you start again from your last house.'],['hPractice','🎯','Practice','One gnome, six snowmen, and no clock.'],['hBowl','🎳','Bowling','Hold Push, then let go. Steer into the blue fluff to grow, and dodge the rocks!'],['hZom','🍪','Zombies','Tap Stack to build with snow. They go around it, or burst through! Splat them before they eat the cookies.'],
     ['hBuild','⛄','Snowman','Roll a ball over fresh snow so it grows, and push it to the ring. Stack three, then tap parts to dress it up. Mom picks the winner!'],
     ['hStory','📜','Story','Stand in a ring until its flag is {Us}.'],['hSiege','🏰','Castle siege','Only 2 lives each! Fill the gaps in your wall, then tap Stairs at the other castle and hop in.']],
   extras:[['hGold','🌟','Golden ball','Run over it. Your next hit counts triple!'],['hCocoa','☕','Hot cocoa','Run over it for a few speedy seconds.'],['hStack','🏰','Fort stack','Run to the stack by your fort to fill up.'],['hPile','⛄','Snow pile','Scoop when you are full to save some for later.'],
-    ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Pick a team color, hat, coat, beard, and skin.','looks']]};
+    ['hTour','🗺️','Layouts','Pick a new place to play.'],['hZoom','🔍','Zoom','Make everyone bigger.','view,zoom'],['hTilt','📱','Tilt aim','Tilt your device a little to fine-tune your aim.','aim,aimTilt'],['hGnome','🧙','My gnome','Be a boy or a girl. Pick a team color, hat, coat, beard or hair, and skin.','looks']]};
 for(const t in HOWTO)document.querySelector('#opts [data-tab='+t+']').innerHTML=HOWTO[t].map(([k,em,name,txt,go])=>`<div class="set" data-k="${k}"><button class="sh"><span><i>${em}</i>${name}</span><em></em></button><div class="sb">${txt.split('|').map((s,i,a)=>`<p${a[1]?` class="${i?'keys':'touch'}"`:''}>${s.replace(/\{(\w+)\}/g,'<span data-tw="$1"></span>')}</p>`).join('')}${go?`<button data-go="${go}">${go==='crew'?'Link up':'Change it'} ›</button>`:''}</div></div>`).join('');
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx.scoop();const to={looks:'lookBtn',crew:'crewBtn'}[b.dataset.go];if(to){tuneOn(false);$(to).click();return}other=b.dataset.go.split(',');tuneOn(true)});
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),MOVES={...PATCH,zoom:.3};
@@ -3572,7 +3640,7 @@ Object.assign(DEMO,{
     floatText(new V(player.x,player.y+3,player.z),document.querySelector('#maps [data-m='+k+']').textContent,ours());yield*turn(camYaw+.35,2.2)}},
   *hZoom(){yield*wait(.8);for(let t=0;t<1.2;t+=STEP){stage.zoom=t/1.2;yield}yield*wait(1.4);for(let t=0;t<1;t+=STEP){stage.zoom=1-t;yield}},
   *hTilt(){aimDist=8;point(...mid(bT));yield*wait(.25);bT.classList.add('press','hold');throwDown();yield*wait(.3);point(mid($('hud'))[0],innerHeight*.8,phone);yield*rock(true);yield*wait(.2);throwUp();demoLift();yield*wait(1.3)},
-  *hGnome(){player.a=0;for(const[hatStyle,beardStyle,c]of[[1,1,1],[2,2,3],[3,3,2],[0,0,5]]){dressUp({hatStyle,beardStyle,coat:MINE.coat.cols[c][1]});poof(new V(player.x,1.2,player.z),1.4);yield*wait(1.2)}dressUp()}
+  *hGnome(){player.a=0;for(const[hatStyle,beardStyle,c,hairdo]of[[1,1,1,0],[2,2,3,2],[3,3,2,0],[0,0,5,1]]){dressUp({hatStyle,beardStyle,hairdo,coat:MINE.coat.cols[c][1]});poof(new V(player.x,1.2,player.z),1.4);yield*wait(1.2)}dressUp()}
 });
 // Adjust mode: drag the stick and buttons anywhere; saved for next time
 let drag=null;
@@ -3739,7 +3807,7 @@ function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(ev
 function eveStep(){if(!eve)return;const L=EVE[curMap];if(L)houseTwinkle(L.house);if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
   for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true;}
 $('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
-// my gnome: pick a team color, hat, coat, beard and skin, and see it right away
+// my gnome: boy or girl, team color, hat, coat, beard or hair, and skin, and see it right away
 const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
 function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight(LIT.sc,LIT.si);l.position.set(2.5,4,5);
   s.add(new T.HemisphereLight(LIT.hs,LIT.hg,LIT.hi),new T.AmbientLight(LIT.ac,LIT.ai),l,GN.g);
@@ -3754,9 +3822,11 @@ function gnBuild(){gnInit();kbInit();const n={};for(const k in KB)n[k]=[KB[k].n,
 function gnDraw(now){if(!GN.on)return;const v=$('lkView'),pr=renderer.getPixelRatio(),h=Math.min(v.height,cv.height),w=Math.min(cv.width,Math.round(h*v.width/v.height));
   GN.g.rotation.y=Math.sin(now*.0009)*.65;renderer.setViewport(0,0,w/pr,h/pr);renderer.render(GN.scene,GN.cam);
   GN.ctx.drawImage(cv,0,cv.height-h,w,h,0,0,v.width,v.height);renderer.setViewport(0,0,cv.width/pr,cv.height/pr)}
-function gnUI(){$('lkRows').innerHTML=Object.keys(MINE).map(k=>{const m=MINE[k];return`<div class="${k==='hair'&&ME.beard===3?'dim':''}"><p class="lb">${m.label}</p><div class="ch" data-k="${k}">`+
-  (m.opts?m.opts.map((n,i)=>`<button class="${i===ME[k]?'on':''}">${n}</button>`):m.cols.map(([n,c],i)=>`<button class="sw${i===ME[k]?' on':''}" style="--sw:${c}" aria-label="${n}"></button>`)).join('')+'</div>'+(k==='team'&&NET.on?'<p class="lb">Starts with the next match.</p>':'')+'</div>'}).join('')}
-$('lkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
+// Boy or Girl sits under the picture; the rows beside it follow that pick
+function gnUI(){const btns=k=>{const m=MINE[k];return m.opts?m.opts.map((n,i)=>`<button class="${i===ME[k]?'on':''}">${n}</button>`).join(''):m.cols.map(([n,c],i)=>`<button class="sw${i===ME[k]?' on':''}" style="--sw:${c}" aria-label="${n}"></button>`).join('')};
+  $('lkGirl').innerHTML=btns('girl');
+  $('lkRows').innerHTML=Object.keys(MINE).filter(k=>k!=='girl'&&!WEARS[1-ME.girl].includes(k)).map(k=>`<div class="${k==='hair'&&ME.beard===3?'dim':''}"><p class="lb">${MINE[k].label}</p><div class="ch" data-k="${k}">${btns(k)}</div>${k==='team'&&NET.on?'<p class="lb">Starts with the next match.</p>':''}</div>`).join('')}
+document.querySelector('.lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
   if(!NET.on)teamSet(teamLine([[0,ME.team]]));
   // redo everybody's parts so your new look is there right away, even in a paused game
   kbReset();for(const c of chars){if(c.mine)c.look=myLook();dress(c)}chars.forEach(syncKid);netMyLook()});
@@ -3775,12 +3845,15 @@ function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({
    where they are and what they throw, and draw everybody else from the host's snapshots.
    link.js (Trystero, MIT) finds the other devices through free public relays, then they talk directly, encrypted.
    If a direct link won't work, backup.js passes the match through free public message boards instead, encrypted.
-   No accounts, no typed names, no chat: people are pictures, and the host lets each person in. */
+   No accounts and no chat: people are pictures with a nickname if they like, and the host lets each person in.
+   Names come from other devices: always through nameOk(), and only ever shown as plain text (textContent), never as HTML. */
 const PICS=['⛄','🧤','🛷','☕','⭐','🌲','🔔','🎁','🌙','🍪','🧣','🎩','🍎','🚀','🌈','🎈'],WHO=['🐻','🐧','🦊','🦉','🐰','🐸','🦄','🐼'];
-const NET_V=5,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+const NET_V=6,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
 const netBytes=d=>d instanceof ArrayBuffer?d.slice(0):d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength);
+const nameOk=n=>typeof n==='string'?[...n.slice(0,60).normalize('NFC').replace(/[\p{C}\p{Z}{}]+/gu,' ').replace(/(\p{M}{2})\p{M}+/gu,'$1').trim()].slice(0,12).join('').trim():'',whoIs=(pic,name)=>name?pic+' '+name:pic,hostIs=()=>whoIs(NET.hpic||'',NET.hname);
 const byId=id=>chars.find(c=>c.id===id);
 NET.pic=NET.own=WHO.includes(localStorage.getItem('sbWho'))?localStorage.getItem('sbWho'):WHO[Math.floor(Math.random()*WHO.length)];
+{let n='';try{n=localStorage.getItem('sbName')}catch(e){}NET.name=nameOk(n)}NET.hname='';
 // no two people are the same animal: the host gives a newcomer a free one if theirs is taken. NET.own is your own pick, back again after the game
 function freePic(want){const used=[NET.pic,...[...NET.peers.values()].map(p=>p.pic)];return used.includes(want)&&WHO.find(w=>!used.includes(w))||want}
 async function netOpen(code){
@@ -3816,11 +3889,12 @@ function netLeave(){const r=NET.room,ids=NET.role===1?[...NET.peers.keys()]:NET.
 /* messages */
 function netGot(m,id){
   if(NET.role===1){const p=NET.peers.get(id);
-    if(m.k==='knock'){if(m.v!==NET_V)return;const pic=WHO.includes(m.pic)?m.pic:'🐧',look=lookOk(m.look),old=[...NET.peers].find(([,q])=>q.tok&&q.tok===m.tok);
-      if(old&&old[1].ok){NET.peers.delete(old[0]);old[1].lost=0;old[1].look=look;NET.peers.set(id,old[1]);netWelcome(id,old[1])}
-      else if(!p)NET.peers.set(id,{pic:freePic(pic),look,ok:false});
+    if(m.k==='knock'){if(m.v!==NET_V)return;const pic=WHO.includes(m.pic)?m.pic:'🐧',look=lookOk(m.look),name=nameOk(m.n),old=[...NET.peers].find(([,q])=>q.tok&&q.tok===m.tok);
+      if(old&&old[1].ok){NET.peers.delete(old[0]);old[1].lost=0;old[1].look=look;old[1].name=name;NET.peers.set(id,old[1]);netWelcome(id,old[1])}
+      else if(!p)NET.peers.set(id,{pic:freePic(pic),look,name,ok:false});
       crewPaint();if(!old)tone(660,880,.12,.1,'triangle');return}
     if(m.k==='bye'){NET.peers.delete(id);netDrop(p);crewPaint();return}
+    if(m.k==='name'&&p){p.name=nameOk(m.n);netHum();crewPaint();return}
     if(m.k==='look'&&p){p.look=lookOk(m.look);if(NET.on&&p.c){p.c.nl=p.look;netHum()}return}
     if(!p||!p.ok||!p.c||state!=='play'||!NET.on)return;const c=p.c;
     if(m.k==='throw'){if(!netNum(m.p)||!netNum(m.v)||c.state!=='up'||c.leaving)return;
@@ -3832,11 +3906,12 @@ function netGot(m,id){
     return}
   if(NET.role!==2)return;
   if(m.k==='host'&&!NET.host){if(m.v!==NET_V){crewMsg('One of you has an older game. Close it and open it again on both.');return}
-    NET.cand=id;NET.hpic=WHO.includes(m.pic)?m.pic:'🐻';clearTimeout(NET.wait);NET.room.j({k:'knock',v:NET_V,pic:NET.pic,look:lookPack(),tok:NET.tok},id);if(!NET.lostT)crewMsg('Knock knock! Waiting for '+NET.hpic+' to let you in…');return}
-  if(m.k==='yes'&&id===NET.cand){NET.host=id;NET.tok=m.tok;NET.lostT=0;const was=NET.pic;if(WHO.includes(m.pic))NET.pic=m.pic;crewMsg('You\'re in! '+(NET.pic===was?'':was+' was taken, so you are '+NET.pic+'. ')+'Waiting for '+NET.hpic+' to pick a game…');crewWhy(NET.way==='backup'?'Backup link: your devices couldn\'t link directly, so friends may look a little behind.':'Direct link: the fast one.');crewPaint();tone(660,1320,.2,.1,'triangle');return}
+    NET.cand=id;NET.hpic=WHO.includes(m.pic)?m.pic:'🐻';NET.hname='';clearTimeout(NET.wait);NET.room.j({k:'knock',v:NET_V,pic:NET.pic,look:lookPack(),n:NET.name,tok:NET.tok},id);if(!NET.lostT)crewMsg('Knock knock! Waiting for '+NET.hpic+' to let you in…');return}
+  if(m.k==='yes'&&id===NET.cand){NET.host=id;NET.hname=nameOk(m.n);NET.tok=m.tok;NET.lostT=0;const was=NET.pic;if(WHO.includes(m.pic))NET.pic=m.pic;crewMsg('You\'re in! '+(NET.pic===was?'':was+' was taken, so you are '+NET.pic+'. ')+'Waiting for '+hostIs()+' to pick a game…');crewWhy(NET.way==='backup'?'Backup link: your devices couldn\'t link directly, so friends may look a little behind.':'Direct link: the fast one.');crewPaint();tone(660,1320,.2,.1,'triangle');return}
   if(m.k==='no'&&id===NET.cand){netLeave();crewShow();crewMsg('That game is full or closed. Try another!');return}
   if(id!==NET.host)return;
-  if(m.k==='bye'){netEnded(NET.hpic+' closed the game.');return}
+  if(m.k==='bye'){netEnded(hostIs()+' closed the game.');return}
+  if(m.k==='name'){NET.hname=nameOk(m.n);return}
   if(m.k==='start'){netGuestStart(m);return}
   if(m.k==='pz'){NET.pz=!!m.z;NET.at=performance.now();return}
   if(!GUEST())return;
@@ -3854,16 +3929,16 @@ function netGot(m,id){
   else if(m.k==='emo'){const c=byId(m.c);if(c&&c!==player)emote(c,m.e)}
   else if(m.k==='end'){cardsAway();teamScore=m.s;NET.board=m.b;$('menu').hidden=true;endMatch();NET.on=false}
 }
-function netWelcome(id,p){p.ok=true;p.tok=p.tok||Math.random().toString(36).slice(2);NET.room.j({k:'yes',tok:p.tok,pic:p.pic},id);
+function netWelcome(id,p){p.ok=true;p.tok=p.tok||Math.random().toString(36).slice(2);NET.room.j({k:'yes',tok:p.tok,pic:p.pic,n:NET.name},id);
   if(NET.on){if(!p.c||!chars.includes(p.c)||p.c.peer!==p)netSeat(p);netSendStart(id,p);netHum()}}
 function netAdmit(id){const p=NET.peers.get(id);if(!p)return;if([...NET.peers.values()].filter(q=>q.ok).length>=NET_MAX-1){NET.room.j({k:'no'},id);NET.peers.delete(id)}else netWelcome(id,p);crewPaint()}
 function netKick(id){const p=NET.peers.get(id);NET.room.j({k:p&&p.ok?'bye':'no'},id);NET.peers.delete(id);netDrop(p);crewPaint()}
 // somebody's connection went away: a computer dwarf takes over, and the seat is kept for when they come back
 function netGone(id){
   if(NET.role===1){const p=NET.peers.get(id);if(!p)return;if(!p.ok)NET.peers.delete(id);else{p.lost=1;netDrop(p)}crewPaint();return}
-  if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+NET.hpic+'! Trying to get back in…',ours());else crewMsg('Lost '+NET.hpic+'. Trying to get back in…')}}
+  if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
-  if(state==='play')say(p.pic+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
+  if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
 function netEnded(why){cardsAway();ezLeave();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
@@ -3880,12 +3955,13 @@ function netHostStart(){player.pic=NET.pic;NET.hits=0;NET.k=0;NET.pz=null;NET.pi
 function netSendStart(id,p){
   NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,diff,sp:OPT.speed,t:matchT,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
 // who is who, and what everybody's gnome looks like
-function netHum(){if(NET.role!==1||!NET.on)return;player.pic=NET.pic;player.nl=lookPack();for(const c of chars)c.mine=c===player;netDress();const h=chars.filter(c=>c.pic||c.nl).map(c=>[c.id,c.pic||0,c.nl||0]);for(const[id,p]of netFriends())if(p.c)NET.room.j({k:'hum',h,me:p.c.id},id);netTags()}
+function netHum(){if(NET.role!==1||!NET.on)return;player.pic=NET.pic;player.nl=lookPack();for(const c of chars){c.mine=c===player;c.nm=c.mine?NET.name:c.peer&&c.peer.name||''}netDress();const h=chars.filter(c=>c.pic||c.nl).map(c=>[c.id,c.pic||0,c.nl||0,c.nm]);for(const[id,p]of netFriends())if(p.c)NET.room.j({k:'hum',h,me:p.c.id},id);netTags()}
 const LOOK_TEAM=Object.keys(MINE).indexOf('team');
 const lookPack=()=>Object.keys(MINE).map(k=>ME[k]);
 const lookOk=a=>Array.isArray(a)&&Object.keys(MINE).every((k,i)=>Number.isInteger(a[i])&&a[i]>=0&&a[i]<(MINE[k].opts||MINE[k].cols).length)?a.slice(0,Object.keys(MINE).length):null;
 function netDress(){let any=false;for(const c of chars){const k=String(c.nl||'');if(k===(c.nk||''))continue;c.look0=c.look0||c.look;c.nk=k;c.look=c.nl?lookOf(Object.fromEntries(Object.keys(MINE).map((n,i)=>[n,c.nl[i]]))):c.look0;any=true}
   if(any){kbReset();for(const c of chars){dress(c);syncKid(c)}}}
+function netMyName(){if(NET.role===1){netAll({k:'name',n:NET.name});netHum();crewPaint()}else if(NET.role===2&&(NET.host||NET.cand))NET.room.j({k:'name',n:NET.name},NET.host||NET.cand)}
 function netMyLook(){if(NET.role===1)netHum();else if(NET.host){NET.room.j({k:'look',look:lookPack()},NET.host);if(NET.on){player.nl=lookPack();netDress()}}}
 const netPiles=()=>PILES.map(p=>[+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),p.n]);
 // a street fighter who runs out of lives takes over a teammate, same as the host does
@@ -3917,7 +3993,7 @@ function netBall(b,skip){if(NET.role===1&&NET.on){if(!b.id)b.id=++NET.n;netAll({
   else if(GUEST()&&b.owner===player){const i=++NET.n;b.id='g'+player.id+'_'+i;NET.goldT=playTime;NET.room.j({k:'throw',i,p:netCopy(b.p),v:netCopy(b.v),s:+b.m.scale.x.toFixed(2),f:b.fast?1:0},NET.host)}}
 function netHit(c,b,w,was,inv){if(NET.role!==1||!NET.on)return;const th=b.owner;if(was&&!inv&&!b.plow){if(th===player)NET.hits++;else if(th.peer)th.peer.hits++}
   netAll({k:'hit',i:b.id,c:c.id,o:th===PLOW_OWNER?-1:th.id,w,p:netCopy(b.p),v:netCopy(b.v),u:was?1:0,n:inv?1:0,st:th.streak||0,s:teamScore,l:c.lives,f:b.fast?1:0,g:b.gold?1:0,q:b.plow?1:0})}
-function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits],...netFriends().map(([,p])=>[p.pic,p.hits||0])];netAll({k:'end',s:teamScore,b:NET.board});NET.on=false}
+function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits,NET.name],...netFriends().map(([,p])=>[p.pic,p.hits||0,p.name])];netAll({k:'end',s:teamScore,b:NET.board});NET.on=false}
 
 /* a friend's side */
 function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);if(!has(MODE_T,m.mode)||!(m.map==='yard'||m.map==='forest'||has(LAYOUTS,m.map))||!has(HILLS,m.hill))return;
@@ -3926,7 +4002,7 @@ function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,
   Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
   matchT=m.t;player.mine=false;player.look0=LOOKS[0];player.nk='mine';for(const c of chars){c.ep=-1;c.pic=null}for(const q of m.pk)pkPut(...q);if(m.piles.length)netGot({k:'piles',p:m.piles},NET.host);
   if(document.body.classList.contains('desk'))say('Click to grab the mouse, then aim!');netWake()}
-function netWho(m){for(const c of chars)c.pic=c.nl=null;for(const[id,pic,nl]of m.h){const c=byId(id);if(!c)continue;c.nl=lookOk(nl);if(WHO.includes(pic)){c.pic=pic;c.ai=false}}netDress();
+function netWho(m){for(const c of chars){c.pic=c.nl=null;c.nm=''}for(const[id,pic,nl,name]of m.h){const c=byId(id);if(!c)continue;c.nm=nameOk(name);c.nl=lookOk(nl);if(WHO.includes(pic)){c.pic=pic;c.ai=false}}netDress();
   const n=byId(m.me);if(n&&n!==player){const old=player;if(!npcs.includes(old))npcs.push(old);old.ai=!old.pic;const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);n.ai=false;n.ep=-1;player=n;assist=null;holding=false;camYaw=n.a;NET.face=true;
     if(old.lives<=0&&mode==='street')floatText(n.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours())}
   for(const c of chars)c.mine=c===player;updMine();updAmmo();netTags();
@@ -3972,7 +4048,7 @@ function netGuestStep(){
   if(++NET.k%2===0&&NET.host){const c=player;NET.room.i(new Float32Array([c.ep,c.mx,c.mz,c.x,c.y,c.z,c.vx,c.vy,c.vz,holding?camYaw:c.a,(c.gr?1:0)|(holding&&c.ammo>0?2:0)|(c.slideT>0?4:0),c.ammo,c.duckT||0,c.angel||0]),NET.host)}}
 
 // the match starts, ends, or goes away while you are in the settings: close them first, so the demo puts everything back
-function cardsAway(){if(adjusting)adjustOn(false);if(!$('opts').hidden)tuneOn(false);GN.on=false;$('looks').hidden=true}
+function cardsAway(){$('crName').blur();if(adjusting)adjustOn(false);if(!$('opts').hidden)tuneOn(false);GN.on=false;$('looks').hidden=true}
 
 /* every frame, playing or not */
 let wake=null;function netWake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})}).catch(()=>{})}catch(e){}}
@@ -3982,17 +4058,17 @@ function netTick(now){
   if(NET.role===1&&NET.on)netPause();
   if(NET.role===2){
     if(NET.lostT&&now-NET.lostT>25000){netEnded('Lost the other game. Ask for the pictures and join again!');return}
-    if(GUEST()&&state==='play'){const s=NET.pz?NET.hpic+' paused the game':now-NET.at>2500?'Waiting for '+NET.hpic+'…':'';if(s){tipEl.textContent=s;tipEl.style.opacity=1;tipT=0}}}
+    if(GUEST()&&state==='play'){const s=NET.pz?hostIs()+' paused the game':now-NET.at>2500?'Waiting for '+hostIs()+'…':'';if(s){tipEl.textContent=s;tipEl.style.opacity=1;tipT=0}}}
   if(state==='play'||state==='paused')for(const o of tags){const P=o.c.pts[0];pv.set(P.x,P.y+1.25,P.z).project(cam);o.d.style.transform=`translate(${(pv.x+1)/2*innerWidth}px,${(1-pv.y)/2*innerHeight}px) translate(-50%,-100%)`;o.d.style.visibility=pv.z>1?'hidden':''}}
 function netPause(){const z=state==='paused'||document.hidden;if(state!=='over'&&z!==NET.pz){NET.pz=z;netAll({k:'pz',z})}}
 document.addEventListener('visibilitychange',()=>{if(NET.role===1&&NET.on)netPause();if(!document.hidden&&NET.on)netWake()});
 addEventListener('pagehide',()=>{if(NET.role)netLeave()});
-// a little picture floats over every friend, so you can find each other in the crowd
-const tags=[];function netTags(){for(const o of tags)o.d.remove();tags.length=0;for(const c of chars)if(c.pic&&c!==player){const d=document.createElement('div');d.className='tag';d.textContent=c.pic;d.style.borderColor=TEAMS[c.team].col;$('hud').appendChild(d);tags.push({c,d})}}
+// a little picture, and a name if they typed one, floats over every friend, so you can find each other in the crowd
+const tags=[];function netTags(){for(const o of tags)o.d.remove();tags.length=0;for(const c of chars)if(c.pic&&c!==player){const d=document.createElement('div');d.className='tag';d.textContent=c.pic;if(c.nm){const b=document.createElement('b');b.textContent=c.nm;d.classList.add('named');d.append(b)}d.style.borderColor=TEAMS[c.team].col;$('hud').appendChild(d);tags.push({c,d})}}
 function updMine(){for(let i=0;i<4;i++)$('t'+i).classList.toggle('mine',!!player&&player.team===i)}
 
 /* the Play together card */
-function crewView(v){for(const x of['crHome','crHost','crJoin'])$(x).hidden=x!==v}
+function crewView(v){for(const x of['crHome','crHost','crJoin'])$(x).hidden=x!==v;$('crNm').hidden=v==='crHost'}
 function crewMsg(t){$('crMsg').textContent=t;crewWhy('')}
 function crewWhy(t){$('crWhy').textContent=t;$('crWhy').hidden=!t}
 function crewHome(){crewView('crHome');$('crewBtn').textContent='👋 Play together'}
@@ -4000,10 +4076,10 @@ function crewShow(){$('crewNote').hidden=true;$('menu').hidden=true;$('crew').hi
 function crewPaint(){for(const b of $('crWho').children)b.classList.toggle('on',b.textContent===NET.pic);
   [...$('crSides').children].forEach((b,i)=>b.classList.toggle('on',i===NET.sides));[...$('crNpc').children].forEach((b,i)=>b.classList.toggle('on',i===(NET.npc?0:1)));
   $('crPad').hidden=NET.code.length===4;$('crRedo').textContent=NET.host?'Leave this game':'↺ Try other pictures';$('crCodeJ').innerHTML=[0,1,2,3].map(i=>`<span>${NET.code[i]!==undefined?PICS[NET.code[i]]:''}</span>`).join('');
-  const knocks=[...NET.peers].filter(([,p])=>!p.ok);{const k=$('knock');k.hidden=!knocks.length||NET.role!==1;if(knocks.length)k.firstElementChild.textContent=knocks[0][1].pic+' is knocking! Let them in'}
+  const knocks=[...NET.peers].filter(([,p])=>!p.ok);{const k=$('knock');k.hidden=!knocks.length||NET.role!==1;if(knocks.length)k.firstElementChild.textContent=whoIs(knocks[0][1].pic,knocks[0][1].name)+' is knocking! Let them in'}
   if(NET.role!==1)return;$('crCode').innerHTML=NET.code.map(i=>`<span>${PICS[i]}</span>`).join('');const L=$('crList');L.innerHTML='';
   const row=(txt,acts)=>{const d=document.createElement('div');d.className='crow';const s=document.createElement('span');s.textContent=txt;d.append(s);for(const[t,l,f,go]of acts){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',l);if(go)b.className='go';b.onclick=()=>{au();f()};d.append(b)}L.append(d)};
-  row(NET.pic+' You',[]);for(const[id,p]of NET.peers)p.ok?row(p.pic+(p.lost?' is reconnecting…':' is in!'),[['✕','Remove '+p.pic,()=>netKick(id)]]):row(p.pic+' is knocking',[['Let in','Let in '+p.pic,()=>netAdmit(id),1],['✕','Turn away '+p.pic,()=>netKick(id)]]);
+  row(NET.name?whoIs(NET.pic,NET.name)+' (you)':NET.pic+' You',[]);for(const[id,p]of NET.peers){const w=whoIs(p.pic,p.name);p.ok?row(w+(p.lost?' is reconnecting…':' is in!'),[['✕','Remove '+w,()=>netKick(id)]]):row(w+' is knocking',[['Let in','Let in '+w,()=>netAdmit(id),1],['✕','Turn away '+w,()=>netKick(id)]])}
   if(!NET.peers.size){const d=document.createElement('p');d.className='small';d.textContent='Waiting for friends to tap your pictures…';L.append(d)}
   const n=netFriends().length;$('crewBtn').textContent=n?'👋 Crew of '+(n+1):'👋 Play together'}
 async function crewHost(){NET.role=1;NET.code=[0,1,2,3].map(()=>Math.floor(Math.random()*PICS.length));crewShow();try{await netOpen(NET.code)}catch(e){netLeave();crewShow();crewMsg('');$('crHint').textContent='No internet right now. Playing together needs it.'}}
@@ -4011,6 +4087,13 @@ async function crewJoin(){NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('
   try{await netOpen(NET.code)}catch(e){netLeave();NET.code=[];crewView('crJoin');crewPaint();crewMsg('No internet right now. Playing together needs it.')}}
 $('crWho').innerHTML=WHO.map(w=>`<button>${w}</button>`).join('');$('crPad').innerHTML=PICS.map((p,i)=>`<button data-i="${i}">${p}</button>`).join('');
 $('crWho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NET.pic=NET.own=b.textContent;try{localStorage.setItem('sbWho',NET.pic)}catch(_){}crewPaint();sfx.scoop()});
+// your name: kept while you type and sent to the others when you stop. Keys typed here never reach the game
+{const el=$('crName');let t=0;el.value=NET.name;
+  el.addEventListener('input',()=>{const n=nameOk(el.value);if(n===NET.name)return;NET.name=n;try{localStorage.setItem('sbName',n)}catch(_){}clearTimeout(t);t=setTimeout(netMyName,500)});
+  for(const k of['keydown','keyup'])el.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Enter'&&!e.isComposing)el.blur()});
+  // an iPhone can leave the page pushed up after its keyboard closes
+  el.addEventListener('blur',()=>{el.value=NET.name;scrollTo(0,0)});
+  $('crew').addEventListener('click',e=>{if(e.target.closest('button'))el.blur()})}
 $('crewBtn').addEventListener('click',()=>{au();crewShow()});
 // Back: a host keeps the game open, a friend who is still waiting leaves it
 $('crBack').addEventListener('click',()=>{if(NET.role!==1&&$('crHome').hidden){if(NET.role)netLeave();NET.code=[];crewView('crHome');return}$('crew').hidden=true;$('menu').hidden=false});
