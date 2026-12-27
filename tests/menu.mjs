@@ -21,7 +21,7 @@ for(const[name,width,height]of[['iPad',1180,820],['iPad tall',820,1180],['iPhone
   await p.setViewportSize({width,height});await p.waitForTimeout(150);
   for(const paused of[false,true])for(const big of[false,true]){
     await p.evaluate(([a,b])=>{const $=i=>document.getElementById(i);$('play').textContent=a?'Back to the snow!':'Play';$('pickBtn').hidden=!a;document.body.classList.toggle('big',b)},[paused,big]);
-    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}`;ok(n+': big buttons, all in view',r.n===(paused?7:6)&&!r.odd.length&&r.scroll<=1,r);
+    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}`;ok(n+': big buttons, all in view',r.n===(paused?8:7)&&!r.odd.length&&r.scroll<=1,r);
     if(shots)await p.screenshot({path:`${shots}/${n.replace(/ /g,'-')}.png`})}}
 await p.evaluate(()=>{document.body.classList.remove('big');document.getElementById('pickBtn').hidden=true});
 for(const[b,to]of[['lookBtn','looks'],['howBtn','opts'],['crewBtn','crew'],['optBtn','opts'],['bookBtn','book'],['play','pick']]){await p.tap('#'+b);ok(b+' opens its page',await p.evaluate(t=>!document.getElementById(t).hidden,to));

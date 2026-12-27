@@ -309,6 +309,14 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 @media (max-height:560px){body.big .ft{font-size:21px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:17px}body.big #tip{font-size:16px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #hud.bigmap{--ow:200px;--mh:calc(var(--vvh,100dvh) - 130px);--mw:calc(var(--mh)*.467)}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
 @media (max-width:700px){body.big.lefty #hud,body.big.lefty #hud.bigmap{--ow:154px}}@media (max-width:700px) and (max-height:560px){body.big #tip{font-size:16px;line-height:1.15}body.big.lefty #hud.bigmap{--mh:calc(var(--vvh,100dvh) - 145px)}}
 @media (max-width:480px){body.big #score{font-size:13px;gap:0}body.big #score .n,body.big #clock{font-size:20px}body.big #clock{min-width:50px}}
+/* ---- Mom mode: no stick, one huge Throw button, big words ---- */
+#ezBtn{line-height:1.15}#ezBtn small{display:block;font-size:14px;font-weight:600;opacity:.75}
+body.ez #me{display:none!important}
+body.ez #stick,body.ez #bScoop,body.ez #bJump,body.ez #ammo,body.ez #emo,body.ez #emoTray,body.ez #vw,body.ez #tKnob,body.ez #banner,body.ez #bThrow kbd,body.ez .home>.corner,body.ez #ezBtn,body.ez #lookBtn,body.ez #howBtn,body.ez #crewBtn{display:none}
+body.ez #bThrow{width:170px;height:170px;inset:auto max(26px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) auto!important;scale:1;font-size:28px;border-width:5px;opacity:1}body.ez.lefty #bThrow{inset:auto auto max(30px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))!important}body.ez #bThrow i{font-size:58px}
+body.ez #goal{font-size:26px;padding:8px 22px}body.ez #tip{font-size:26px;padding:12px 24px;--tk:220px;background:rgba(74,46,28,.88)}body.ez #over button{font-size:22px;min-height:56px}body.ez #resSub{font-size:20px}
+@media (max-height:500px){body.ez #bThrow{width:134px;height:134px;font-size:23px}body.ez #bThrow i{font-size:44px}body.ez #goal{font-size:21px;padding:5px 18px}body.ez #tip{font-size:21px;padding:8px 18px;--tk:176px}body.ez #over button{min-height:48px}.menu #play{flex-basis:calc(50% - 10px);font-size:24px}}
+@media (orientation:portrait){body.ez #tip{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}}@media (max-width:480px){body.ez #goal{font-size:21px;padding:7px 16px}body.ez #tip{font-size:22px}}
 /* ---- party games: one pill with the goal instead of the four team scores ---- */
 #goal{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,250,240,.86);border-radius:99px;padding:5px 16px;font-size:17px;font-weight:700;color:#4a2e1c;white-space:nowrap;box-shadow:0 2px 8px rgba(60,30,10,.12)}
 #goal b{color:#c8402f}body:not(.party) #goal,body.party #score,body.party #perk,body.stage #goal{display:none}
@@ -351,7 +359,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v51</div>
+<div id="ver" aria-hidden="true">v52</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -456,6 +464,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <h1>Snowball <br>Showdown</h1>
     <div class="menu">
       <button class="go" id="play">Play</button>
+      <button id="ezBtn">💐 Mom mode<small>Slow and easy. Just tap!</small></button>
       <button id="lookBtn">🧙 My gnome</button>
       <button id="howBtn">❓ How to play</button>
       <button id="crewBtn">👋 Play together</button>
@@ -1471,7 +1480,7 @@ for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;bat
 setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard',selHill='park';
-const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,war:240,bowl:99999,zom:99999,build:99999,siege:99999,run:99999};
+const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,war:240,bowl:99999,zom:99999,build:99999,siege:99999,run:99999,ez:99999};
 const flagMats=TEAMS.map((t,i)=>teamMat(new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}),i));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tc(i)],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
@@ -1741,7 +1750,7 @@ function reset(){
   if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
   kbReset();
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=MAXAMMO;
-  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
+  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates>=0?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach((c,i)=>{c.lives=10;c.id=i});setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=MAXAMMO;
   for(const b of balls)scene.remove(b.m);balls=[];score=[0,0];playTime=0;camYaw=player.a;camPolar=.98;updScore();updMine();fts.forEach(o=>o.d.remove());fts.length=0;
@@ -2043,8 +2052,9 @@ function stickAt(x,y){const r=stick.offsetWidth/2;stick.style.left=(x-r)+'px';st
 function stickHome(){stick.style.left='';stick.style.top='';stick.style.right='';stick.style.bottom='';stick.style.opacity='.6';knob.style.transform='';placeEl('stick')}
 stickHome();
 function cvDown(e){
-  if(e.pointerType==='mouse')return; // see msDown
+  if(e.pointerType==='mouse'&&!ezOn())return; // see msDown
   e.preventDefault();au();if(state!=='play'||adjusting||GM&&GM.plan&&!stage)return;
+  if(ezOn()){ezDown(e);return}
   if((OPT.hand?e.clientX>innerWidth*.55:e.clientX<innerWidth*.45)&&joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.dx=joy.dy=0;joy.h=[{t:performance.now(),y:e.clientY}];
     if(OPT.stick){const b=stick.getBoundingClientRect();joy.sx=b.left+b.width/2;joy.sy=b.top+b.height/2;stick.style.opacity='1'}else stickAt(e.clientX,e.clientY)}
   else if(look.id===null){look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY}
@@ -2091,7 +2101,7 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
   const all=()=>{for(const id of[...on.keys()])drop(id)};
   addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})}
 // a finger is gone without a lift: let go of whatever it held, without throwing
-function letGo(id){endPtr({pointerId:id});vDrag.delete(id);
+function letGo(id){endPtr({pointerId:id});ezUp({pointerId:id});vDrag.delete(id);
   if(tj.id===id){holding=false;charge=0;player.wind=0;bT.style.setProperty('--c','0');bT.classList.remove('full');tj.slid=0;tjEnd({pointerId:id})}
   if(scoopPid===id){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}
   if(planPid===id)planUp({pointerId:id});
@@ -2109,7 +2119,7 @@ btn('bJump',jumpBtn);
 btn('bScoop',()=>{scoopHeld=true;doScoop()},()=>{scoopHeld=false});
 let holding=false,holdT=0,charge=0;
 const bT=$('bThrow');
-function throwDown(){if(state!=='play'||GM&&GM.plan||mode==='bowl'&&GM.phase!=='aim')return;if(player.ammo<1){noSnow();return}holding=true;holdT=0;charge=0}
+function throwDown(){if(ezOn()){ezThrow(assist);return}if(state!=='play'||GM&&GM.plan||mode==='bowl'&&GM.phase!=='aim')return;if(player.ammo<1){noSnow();return}holding=true;holdT=0;charge=0}
 function noSnow(){tone(220,160,.12,.08,'square');bS.classList.remove('nudge');void bS.offsetWidth;bS.classList.add('nudge');if(!noSnow.t||playTime-noSnow.t>1.2){noSnow.t=playTime;floatText(player.pts[0],'Out of snow! Scoop!','#7fb8ff')}}
 const bS=$('bScoop');
 function throwUp(){if(!holding)return;holding=false;if(mode==='bowl'&&state==='play'){bowlPush();return}const pw=OPT.power?.75:charge,fast=pw>=1;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');player.wind=0;
@@ -2142,6 +2152,7 @@ let aimDist=13,assist=null;const aimSpot=new V(),aimGoal=new V();
 // how far ahead to throw: only part of the way, because gnomes on foot change their minds
 const LEAD=.6;
 function aimSolve(){
+  if(ezOn()){ezAim();return}
   camPolar=.86+Math.min(1,(Math.min(aimDist,throwReach())-6)/26)*.26;
   const F=[Math.sin(camYaw),Math.cos(camYaw)];
   // soft aim cone: only dwarves roughly in front of you count, the most centered and closest one wins
@@ -2186,6 +2197,7 @@ function updArc(){
   if(show)aimSolve();
   arc.visible=ring.visible=show&&player.ammo>0;pip.visible=show&&!!assist;
   if(!show)return;
+  if(ezOn()){ezMark();return}
   const on=!!assist,fast=charge>=1;
   ringMat.color.set(on?'#ff5d5d':'#ffd23f');arcMat.color.set(fast?'#bfe9ff':'#fff3c4');arcMat.size=fast?.26:.2;
   const pulse=1+Math.sin(performance.now()*.012)*(on?.12:.04);{const d=Math.hypot(aimSpot.x-player.x,aimSpot.z-player.z);ring.scale.setScalar(pulse*Math.max(1.5,d*throwWobble(charge)*1.1))} // a bigger ring means a wilder throw
@@ -2244,6 +2256,7 @@ function meStep(){const el=$('me'),P=player.pts[0];pv.set(P.x,P.y+1.15,P.z).proj
 /* ---------- main loop ---------- */
 let menuT=0;
 function playerInput(){
+  if(ezOn()){ezWalk();return}
   let jx=joy.dx,jy=joy.dy;
   if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
   if(OPT.face&&!OPT.aimTilt&&!msLocked()&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
@@ -2307,8 +2320,8 @@ let camDt=1/60;
 // The FOV slider narrows that automatic FOV by up to 40% and the camera stays where it is, so everything looks closer
 const FOV0=38,DIST0=46,halfTan=f=>Math.tan(f*Math.PI/360);let zoomNow=null,lowNow=null;
 const autoFov=z=>FOV0+22*z,fovAt=(z,low)=>autoFov(z)*(1-.4*low);
-function zoomView(){const want=state==='menu'?0:stage&&stage.zoom!==undefined?stage.zoom:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
-  const lw=state==='menu'?0:1-OPT.fov/100;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
+function zoomView(){const want=state==='menu'?0:stage&&stage.zoom!==undefined?stage.zoom:ezOn()?.5:OPT.zoom/100;zoomNow=zoomNow===null?want:zoomNow+(want-zoomNow)*Math.min(1,camDt*8);if(Math.abs(want-zoomNow)<.001)zoomNow=want;
+  const lw=state==='menu'||ezOn()?0:1-OPT.fov/100;lowNow=lowNow===null?lw:lowNow+(lw-lowNow)*Math.min(1,camDt*8);if(Math.abs(lw-lowNow)<.001)lowNow=lw;
   const fov=fovAt(zoomNow,lowNow);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   return{fov,dist:DIST0*halfTan(FOV0)/halfTan(autoFov(zoomNow))/(1+1.6*zoomNow),ahead:1-.65*zoomNow}}
 // Camera angle: tip the camera down toward the snow to see farther ahead. When a wall would then hide you, it rises until you show again
@@ -2377,7 +2390,7 @@ function render(){
   meStep();if(state==='play'){updFloat();embStep()}if(!$('vpan').hidden&&(state!=='play'||!$('vw').offsetWidth))viewOpen(false);
 }
 let last=performance.now(),acc=0;
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*GSPD[GUEST()?NET.sp:OPT.speed];netTick(now);let n=0;while(acc>=STEP&&n<3){if(stage||!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;gnDraw(now);render();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/60;acc+=dt*(ezOn()?EZ.speed:GSPD[GUEST()?NET.sp:OPT.speed]);netTick(now);let n=0;while(acc>=STEP&&n<3){if(stage||!pracOpen&&!storyOpen)update();acc-=STEP;n++}if(n===3)acc=0;gnDraw(now);render();
   AQ.ft=AQ.ft*.9+dt*1000*.1;AQ.t+=dt;if(AQ.t>.5&&state==='play'){AQ.t=0;
     const sharp=v=>{AQ.good=0;AQ.pr=v;renderer.setPixelRatio(v);render()}; // draw again right away, so the change doesn't flash
     if(AQ.ft>19&&AQ.pr>AQ.max)sharp(AQ.top=Math.max(AQ.max,AQ.pr-.15)); // too sharp for this device: step back and stay there
@@ -2414,7 +2427,7 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({diff:b.dataset.d})});
 function start(){au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
-$('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('menu').hidden=true;pickShow()});$('pickBack').addEventListener('click',()=>{PICK=null;$('pick').hidden=true;$('menu').hidden=false});
+$('pickBtn').addEventListener('click',()=>{if(mode==='ez'){state='menu';ezLeave();reset();$('play').textContent='Play';$('pickBtn').hidden=true;return}if(NET.role===2){netEnded('You left the game.');return}$('menu').hidden=true;pickShow()});$('pickBack').addEventListener('click',()=>{PICK=null;$('pick').hidden=true;$('menu').hidden=false});
 // full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
 {const D=document,R=D.documentElement,go=R.requestFullscreen||R.webkitRequestFullscreen,on=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('fsBtn'),tip=$('fsTip');
   $('fsSet').hidden=window.top!==window||navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
@@ -2429,8 +2442,8 @@ function endMatch(){if(mode==='war'){warEnd(!!CHAPTERS[CH].hold);return}state='o
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').textContent='Hits: '+NET.board.map(([p,n,name])=>(name=nameOk(name))?whoIs(p,name)+':\u00a0'+n:p+'\u00a0'+n).join('   ');$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{$('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start()});
-$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';reset();$('menu').hidden=false});
-$('pause').addEventListener('click',()=>{if(adjusting)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
+$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezLeave();reset();$('menu').hidden=false});
+$('pause').addEventListener('click',()=>{if(adjusting)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':mode==='ez'?'Leave Mom mode':'New game';$('pickBtn').hidden=false}});
 /* ---------- snowball stockpiles: stay put and keep scooping, and anyone nearby can grab them ---------- */
 const PILES=[],PILEMAX=90,PILEOFF=[];
 {const r=.17;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;PILEOFF.push([Math.cos(a)*r*1.9,.12,Math.sin(a)*r*1.9])}for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;PILEOFF.push([Math.cos(a)*r*1.05,.36,Math.sin(a)*r*1.05])}PILEOFF.push([0,.58,0])}
@@ -3132,9 +3145,9 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   plowStep();rnMarks();
   G.mat.light.opacity=.36+Math.sin(playTime*4)*.08;
   // the arrow at your feet shows the way to the closest house of the next stop
-  const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
-  if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
-  goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
+  const to=mode==='ez'?ezNext():G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
+  if(A.visible){const w=mode==='ez'?ezWay(to):rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=(mode==='ez'?3.7:2)+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
+  if(mode!=='ez')goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span>${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b>`)}
 function rnOver(){const G=GM,t=G.time,best=loadBest('sbRun'),all=G.stops.length;if(!best||t<best)saveBest('sbRun',t);
   soloOver(true,'Cocoa for everybody!',`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. ${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
@@ -3151,6 +3164,88 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
+
+/* ---------- Mom mode (called ez in the code: the moms of the other games are something else) ----------
+   For somebody who doesn't play games: the Cocoa Run streets, with other rules. Tap a gnome to throw at them, tap the arrow to walk
+   to the next house, tap the snow to walk there, or just press Throw. Snowballs never run out, throws aim themselves,
+   the view turns by itself, one slow snowball comes at a time, and you can't lose. */
+const EZ={speed:.7,foes:4,run:.55,gap:[3.5,6],was:'run'},ezOn=()=>mode==='ez'&&!stage,ezTall=()=>cam.aspect<1;
+const ezFar=c=>Math.hypot(c.x-player.x,c.z-player.z),ezHid=c=>blocked2D(player.x,player.z,c.x,c.z,player.y,c.y);
+// a snowman or a car in between is fine, a high throw goes over it. A house is too tall
+const ezHouse=c=>WORLDS[curMap].hide.some(h=>seg2box(player.x,player.z,c.x,c.z,h)),ezFoes=()=>npcs.filter(c=>c.state==='up'&&!ezHouse(c));
+GAMES.ez={map:'blocks',npcs:EZ.foes,mates:0,about:'Slow and easy. Just tap!',think:ezThink,step:ezStep,camera:ezCam,jump:['','',()=>{}],
+  setup(){camYaw=0;const q=rnNew(true);Object.assign(q,{cd:5,go:null,act:0,wait:0,face:0,side:1,sideT:0,slow:0,threw:false,walked:false,ep:player.ep,pid:null});
+    rnPlace(player,0,-113);const w=ezWay(ezNext());camYaw=player.a=q.arrow.rotation.y=Math.atan2(w.x-player.x,w.z-player.z);
+    npcs.forEach((c,i)=>{c.role='atk';c.brain.goal=null});npcs.forEach((c,i)=>{const s=ezSpot(c)||{x:i*2-3,z:-102};ezPut(c,s.x,s.z);c.brain.goal=s;c.brain.t=2+i});
+    q.arrow.scale.setScalar(2);q.spot=new T.Mesh(new T.RingGeometry(.5,.8,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#3f8f5a',transparent:true,opacity:.9,depthWrite:false}));q.spot.userData.own=true;q.spot.visible=false;q.g.add(q.spot);assist=null},
+  tip(){const Q=GM;return!Q||Q.end?'':!Q.threw?'Tap a gnome to throw a snowball!':!Q.walked&&!Q.go&&(score[0]||playTime-Q.act>3)?'Tap the orange arrow to walk to a house.':playTime-Q.act>7&&!Q.go?'Tap a gnome, or tap the arrow!':''}};
+$('ezBtn').addEventListener('click',()=>{au();if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;EZ.was=mode;mode='ez';setMap(modeMap());start()});
+function ezLeave(){if(mode!=='ez')return;mode=EZ.was;setMap(modeMap())}
+// the house the arrow points to. It stays on that house, unless you walk well over to the other street or tap the other one
+const ezNext=()=>{const Q=GM,L=Q.stops.filter(q=>q.i===Q.next),o=Q.to,g=Q.go&&L.find(q=>q.x===Q.go.x&&q.z===Q.go.z);return Q.to=g||L.reduce((a,b)=>!a||ezFar(b)<ezFar(a)-(a===o?12:0)?b:a,L.includes(o)?o:null)};
+// a finger on a gnome throws, a finger on the arrow or on a house's light walks all the way, a finger on the snow walks there.
+// Keep it down and slide, and you follow it
+function ezDown(e){const Q=GM;if(Q.pid===e.pointerId)return;Q.act=playTime;const r=cv.getBoundingClientRect(),at=(x,y,z)=>{pv.set(x,y,z).project(cam);return pv.z>1?[-1e5,-1e5]:[(pv.x+1)/2*r.width+r.left,(1-pv.y)/2*r.height+r.top]},off=(x,y,z)=>{const q=at(x,y,z);return Math.hypot(e.clientX-q[0],e.clientY-q[1])};const px=Math.min(64,Math.max(44,Math.min(r.width,r.height)*.09));let best=null,bd=1e9;
+  for(const c of ezFoes()){const d=off(c.x,c.y+.9,c.z);if(d<Math.max(58,(at(c.x,c.y,c.z)[1]-at(c.x,c.y+1.8,c.z)[1])*.8)&&d<bd){bd=d;best=c}}
+  const A=Q.arrow,to=ezNext();
+  if(to&&A.visible&&off(A.position.x,A.position.y,A.position.z)<Math.min(px,bd)){Q.go={x:to.x,z:to.z};Q.slow=0;return}
+  if(best){ezThrow(best);return}
+  const h=Q.stops.find(q=>rnOpen(q)&&ezFar(q)<60&&[1,3.6,6,9].some(y=>off(q.x,y,q.z)<px*.8));if(h){Q.go={x:h.x,z:h.z};Q.slow=0;return}
+  if(Q.pid!==null)return;Q.pid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}ezTo(e)}
+function ezTo(e){const p=planAt(e);if(!p)return;const[ex,ez]=EDGE[curMap],o={x:clamp(p.x,-ex+1,ex-1),z:clamp(p.z,-ez+1,ez-1),y:0};pushOut(o,.8);GM.go=o;GM.slow=0;GM.act=playTime}
+function ezUp(e){if(GM&&GM.pid===e.pointerId)GM.pid=null}
+cv.addEventListener('pointermove',e=>{if(ezOn()&&state==='play'&&GM&&GM.pid===e.pointerId)ezTo(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,ezUp);
+// the way on foot: squares of 1 m, marked once per layout as free or not, and counted outward from the spot you tapped
+const EZW={};
+function ezWay(g){const[ex,ez]=EDGE[curMap],W=Math.ceil(ex*2),H=Math.ceil(ez*2),X=i=>i%W-ex+.5,Z=i=>(i/W|0)-ez+.5;let M=EZW[curMap];
+  if(!M){M=EZW[curMap]={free:new Uint8Array(W*H),far:new Uint16Array(W*H),q:new Int32Array(W*H),to:-1};for(let i=0;i<W*H;i++){const o={x:X(i),z:Z(i),y:0};pushOut(o,.5);M.free[i]=Math.hypot(o.x-X(i),o.z-Z(i))<.05&&groundAt(X(i),Z(i),.3)<.5&&!tramps.some(q=>Math.hypot(q.x-o.x,q.z-o.z)<q.r+.4)?1:0}}
+  const cell=p=>{let x=clamp(Math.floor(p.x+ex),1,W-2),z=clamp(Math.floor(p.z+ez),1,H-2),b=z*W+x;if(M.free[b])return b;let bd=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const u=x+i,v=z+j;if(u<0||v<0||u>=W||v>=H||!M.free[v*W+u])continue;const d=Math.hypot(X(v*W+u)-p.x,Z(v*W+u)-p.z);if(d<bd){bd=d;b=v*W+u}}return b};
+  const end=cell(g);if(M.to!==end){M.to=end;M.far.fill(65535);M.far[end]=0;let a=0,b=0;M.q[b++]=end;while(a<b){const i=M.q[a++],x=i%W,d=M.far[i]+1;for(const n of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(n>=0&&n<W*H&&M.free[n]&&M.far[n]>d){M.far[n]=d;M.q[b++]=n}}}
+  // walk straight at the farthest square ahead that nothing blocks
+  const clear=i=>{const dx=X(i)-player.x,dz=Z(i)-player.z,l=Math.hypot(dx,dz)||1,n=Math.ceil(l*3);for(const e of[-.35,.35])for(let k=2;k<n;k++)if(!M.free[Math.floor(player.z+dz*k/n+dx/l*e+ez)*W+Math.floor(player.x+dx*k/n-dz/l*e+ex)])return false;return true}; // as wide as a gnome, so nobody clips a corner
+  let i=cell(player),out=i;if(M.far[i]===65535)return g;for(let k=0;k<14&&M.far[i];k++){const L=[i-1,i+1,i-W,i+W].filter(n=>M.far[n]<M.far[i]).sort((a,b)=>Math.hypot(X(a)-g.x,Z(a)-g.z)-Math.hypot(X(b)-g.x,Z(b)-g.z));if(!L.length)break;i=L[0];if(k<1||clear(i))out=i}
+  return M.far[out]?{x:X(out),z:Z(out)}:g}
+// one step on foot toward g, around houses, and around small things on the side that is closer. If that side is shut, the other one
+function ezStepTo(c,b,g,k){const w=c===player?ezWay(g):rnRoute(c,g),dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz)||1;b.sideT=(b.sideT||0)-STEP;
+  if(b.sideT<=0&&(b.stop=c.mv<1?(b.stop||0)+STEP:0)>.15){b.stop=0;const at=b.jam&&Math.hypot(b.jam.x-c.x,b.jam.z-c.z)<2.5&&b.jam.n;if(at)b.side=-b.side;
+    else{const q=wallsNear(c.x,c.z).reduce((a,e)=>!a||Math.hypot(e.x-c.x,e.z-c.z)<Math.hypot(a.x-c.x,a.z-c.z)?e:a,null);b.side=q&&(c.x-q.x)*-dz+(c.z-q.z)*dx<0?-1:1}
+    b.jam={x:c.x,z:c.z,n:(at||0)+1};b.sideT=.5+.35*Math.min(4,b.jam.n)}
+  const s=b.sideT>0?b.side:0,q=s?.25:1;c.mx=(dx*q-dz*s)/d*k;c.mz=(dz*q+dx*s)/d*k}
+function ezWalk(){const Q=GM,P=player;P.mx=P.mz=0;P.wind=0;P.faceTo=Q.face>0?Q.at:null;Q.face-=STEP;Q.wait-=STEP;if(!Q.go){Q.sideT=0;return}
+  const d=ezFar(Q.go);Q.act=playTime;if(P.mv<.6)Q.slow+=STEP;if(d<.45||Q.slow>6){if(Q.pid===null)Q.go=null;Q.walked=true;return}ezStepTo(P,Q,Q.go,EZ.run*Math.min(1,.35+d/2))}
+// who Throw goes to: somebody in front, close by, and not behind a snowman
+function ezAim(){camPolar=.98;let best=null,bs=1e9;for(const c of ezFoes()){const s=ezFar(c)*.35+Math.abs(angD(camYaw,Math.atan2(c.x-player.x,c.z-player.z)))*8+(ezHid(c)?8:0)-(c===assist?1.5:0);if(s<bs&&ezFar(c)<26){bs=s;best=c}}assist=best;if(best)aimSpot.set(best.x,0,best.z)}
+function ezMark(){arc.visible=ring.visible=false;const Q=GM;if(!assist||!Q)return;const h=assist.pts[0],k=1+Math.sin(performance.now()*.008)*.08;
+  ringMat.color.set('#ff5d5d');ring.visible=true;ring.scale.setScalar(1.9*k);ring.position.set(assist.x,.06,assist.z);pip.scale.setScalar(2.6);pip.position.set(h.x,h.y+2.1,h.z);pip.rotation.y+=.03}
+function ezThrow(c){const Q=GM,P=player;if(state!=='play'||!Q||P.state!=='up'||Q.wait>0)return;Q.wait=.55;Q.threw=true;Q.act=playTime;
+  const d=c?ezFar(c):12,t=c&&ezHid(c)?1.7+d*.02:.45+d/24; // something in between: a high one goes over the top
+  // most of the time they stop and stare at the snowball coming, always for the first hits and the high throws
+  const still=c&&(score[0]<3||ezHid(c)||Math.random()<.7);if(still)Object.assign(c.brain,{stare:t+.15,sx:c.x+c.vx*.06,sz:c.z+c.vz*.06});const lead=still?.06:t;
+  const x=c?c.x+c.vx*lead:P.x+Math.sin(camYaw)*d,z=c?c.z+c.vz*lead:P.z+Math.cos(camYaw)*d;Q.at=P.a=Math.atan2(x-P.x,z-P.z);Q.face=.5;P.ammo=MAXAMMO;
+  throwBall(P,ballistic(launchPoint(P),new V(x,(c?c.y:0)+.85,z),0,()=>t),false,.4);P.ammo=MAXAMMO;tipDone.throw=true}
+function ezPut(c,x,z){rnPlace(c,x,z);c.ep++;c.brain.goal=null;c.brain.t=0;c.brain.stare=c.brain.lost=0}
+// a free spot ahead of you, not behind a house
+function ezSpot(c){for(let i=0;i<16;i++){const w=ezTall()?.28:.6,a=camYaw+rnd(-w,w)*(i>8?1.8:1),r=rnd(8,13),o={x:player.x+Math.sin(a)*r,z:player.z+Math.cos(a)*r,y:0},[ex,ez]=EDGE[curMap],x=o.x,z=o.z;pushOut(o,.9);
+    if(Math.abs(x)<ex-1.5&&Math.abs(z)<ez-1.5&&Math.hypot(o.x-x,o.z-z)<.01&&!ezHouse(o)&&!npcs.some(q=>q!==c&&q.brain.goal&&Math.hypot(q.brain.goal.x-x,q.brain.goal.z-z)<3))return{x,z}}return null}
+// the others stroll around in front of you, and come along when you walk
+function ezThink(c){const Q=GM,b=c.brain,at=()=>Math.atan2(player.x-c.x,player.z-c.z);c.mx=c.mz=0;c.faceTo=null;if(!Q||c.state!=='up')return;const D=ezFar(c),side=g=>Math.abs(angD(camYaw,Math.atan2(g.x-player.x,g.z-player.z)));
+  if(b.stare>0){b.stare-=STEP;c.faceTo=at();c.vx=c.vz=0;c.x=b.sx;c.z=b.sz;return} // the others can't push them away
+  if(c.wind>0){c.wind-=STEP;c.faceTo=at();if(c.wind<=0){c.wind=0;const t=.7+D/12,m=()=>rnd(-1,1)*1.1;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(player.x+m(),player.y+.85,player.z+m()),0,()=>t),false)}return}
+  // left behind, or behind a house, for a while: hop out of the snow farther up
+  b.lost=D>19||side(c)>1.2||ezHouse(c)?(b.lost||0)+STEP:0;if(b.lost>2){const s=ezSpot(c);if(s){poof(new V(c.x,c.y+.8,c.z),1.4);ezPut(c,s.x,s.z);poof(new V(c.x,.8,c.z),1.6);return}}
+  b.t-=STEP;if(!b.goal||b.t<=0||ezFar(b.goal)<5||side(b.goal)>(ezTall()?.55:1.1)){b.t=rnd(3,6);b.goal=ezSpot(c)}
+  if(!b.goal){c.faceTo=at();return}
+  const d=Math.hypot(b.goal.x-c.x,b.goal.z-c.z);if(d>.5)ezStepTo(c,b,b.goal,(d>5?5.5:2.6)/(DIFF[diff].speed+.5));else c.faceTo=at()}
+function ezStep(){const Q=GM;if(!Q)return;shake=0;rnStep();goalSay('House <b>'+Math.min(6,Q.next+1)+'</b> of 6');
+  Q.spot.visible=!!Q.go;if(Q.go)Q.spot.position.set(Q.go.x,.09,Q.go.z);
+  // knocked over: the others wait until you are up and have looked around
+  if(player.ep!==Q.ep){Q.ep=player.ep;player.inv=3}if(player.state!=='up'){Q.go=null;Q.cd=Math.max(Q.cd,3)}
+  if((Q.cd-=STEP)<=0){const L=ezFoes().filter(c=>ezFar(c)<20&&!ezHid(c));if(L.length){L[Math.random()*L.length|0].wind=.8;Q.cd=rnd(...EZ.gap)}else Q.cd=.5}
+  // the view slowly turns the way the arrow points
+  if(Q.arrow.visible){const a=angD(camYaw,Q.arrow.rotation.y),w=cam.aspect<1?.2:.35;if(Math.abs(a)>w)Q.turn=true;else if(Math.abs(a)<.06)Q.turn=false;if(Q.turn)camYaw+=clamp(a*1.6,-.9,.9)*STEP}
+  if(Q.next>5&&!Q.end)Q.end=playTime+3; // time for Mom to bring the last cocoa
+  if(Q.end&&playTime>Q.end){soloOver(true,'You did it!','6 houses, and '+score[0]+(score[0]===1?' hit':' hits')+'. Snow bad at all!');$('again').textContent='Play again'}}
+function ezCam(zv){const tall=cam.aspect<1;zv.dist*=tall?1.45:.92;camTarget.set(player.x+Math.sin(camYaw)*4.6,.9,player.z+Math.cos(camYaw)*4.6);return tall?.95:1.05}
 
 /* ---------- Rule the Neighborhood: the story campaign director (posts to take and hold) ---------- */
 const CHAPTERS=[
@@ -3330,7 +3425,7 @@ function tiltListen(){if(TILT.on)return;TILT.on=true;
     // a turn counts fully whether you swivel the screen or your whole body, at any holding angle
     const yaw=Math.sign(turn)*Math.min(Math.abs(turn)*1.41,Math.hypot(wy,wz)),steady=Math.min(1,Math.hypot(yaw,pit)/TILT_STEADY);
     TILT.yaw+=yaw*steady*dt;TILT.pit+=pit*steady*dt})}
-function tiltStep(){const yaw=TILT.yaw,pit=TILT.pit;TILT.yaw=TILT.pit=0;if(!OPT.aimTilt||(OPT.aimTilt===1&&!holding))return;
+function tiltStep(){const yaw=TILT.yaw,pit=TILT.pit;TILT.yaw=TILT.pit=0;if(ezOn()||!OPT.aimTilt||(OPT.aimTilt===1&&!holding))return;
   const k=TILT_K[OPT.aimTiltK];camYaw+=yaw*DEG*k;aimDist=clamp(aimDist+pit*TILT_M*k/aimStretch(),6,42)} // a charged throw stretches the aim; this keeps the pace the same
 function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'&&!stage)say(t,ours())};$('tiltMsg').textContent='';
   const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent;if(!DM||!DO){msg('This device has no motion sensors.');return}
@@ -3844,7 +3939,7 @@ function netGone(id){
   if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
   if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
-function netEnded(why){cardsAway();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
+function netEnded(why){cardsAway();ezLeave();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;reset();$('modes').querySelector('[data-g='+mode+']').click()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
@@ -4024,12 +4119,12 @@ desk(matchMedia('(hover:hover) and (pointer:fine)').matches);
 addEventListener('pointerdown',e=>desk(e.pointerType==='mouse'),true);
 const msLocked=()=>document.pointerLockElement===cv;
 // a card over the snow (story, practice settings) needs the mouse back
-const msCard=()=>stage||!$('vpan').hidden||GM&&GM.plan||pracOpen||storyOpen||!$('pready').hidden;
+const msCard=()=>stage||mode==='ez'||!$('vpan').hidden||GM&&GM.plan||pracOpen||storyOpen||!$('pready').hidden;
 function msGrab(){if(msCard()||MS.free||msLocked()||!document.body.classList.contains('desk'))return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(++MS.no>2)MS.free=true})}catch(e){MS.free=true}}
-function msDown(e){e.preventDefault();au();if(!$('vpan').hidden)viewOpen(false);if(state!=='play'||adjusting||GM&&GM.plan)return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
+function msDown(e){e.preventDefault();au();if(!$('vpan').hidden)viewOpen(false);if(state!=='play'||adjusting||GM&&GM.plan||ezOn())return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
 cv.addEventListener('mousedown',msDown);
 addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&holding&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
-addEventListener('mousemove',e=>{if(state!=='play'||adjusting||!(msLocked()||(stage?!stage.auto&&e.target===cv:MS.free)))return;const s=LOOKS_SP[OPT.look];camYaw-=clamp(e.movementX,-150,150)*.0025*s;aimDist=clamp(aimDist-clamp(e.movementY,-150,150)*.035*s/aimStretch(),6,42)});
+addEventListener('mousemove',e=>{if(state!=='play'||adjusting||ezOn()||!(msLocked()||(stage?!stage.auto&&e.target===cv:MS.free)))return;const s=LOOKS_SP[OPT.look];camYaw-=clamp(e.movementX,-150,150)*.0025*s;aimDist=clamp(aimDist-clamp(e.movementY,-150,150)*.035*s/aimStretch(),6,42)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(msLocked()&&(state!=='play'||msCard())){document.exitPointerLock();return}if(!msLocked()&&state==='play'&&!msCard()){holding=false;scoopHeld=false;$('pause').click()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;scoopHeld=false});

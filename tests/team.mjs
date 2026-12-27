@@ -22,7 +22,7 @@ for(const[i,n]of NAMES.entries()){
     for(const g of TPAINT)if(!g.userData.gone)for(const[a,n,q]of g.userData.team){const C=g.attributes.color;c.set(tint(q));for(const k of[a,a+n-1])if(Math.abs(C.getX(k)-c.r)+Math.abs(C.getY(k)-c.g)+Math.abs(C.getZ(k)-c.b)>1e-4)odd.push(q)}
     return{L,uniq:new Set(L).size,odd,alike:L.slice(1).filter(x=>alike(PAL.findIndex(p=>p.name===x),${i})),saved:JSON.parse(localStorage.sbLook).team,mine:'#'+player.kid.ring.userData.c?.getHexString?.()}`);
   ok(n+': yours, with three others that are easy to tell apart',r.L[0]===n&&r.uniq===4&&!r.alike.length&&!r.odd.length&&r.saved===i,r);
-  for(const m of['fight','ctf','koth','street','practice','war','siege','run','bowl','zom','build']){
+  for(const m of['fight','ctf','koth','street','practice','war','siege','run','bowl','zom','build','ez']){
     const q=await p.E(`mode='${m}';pickUI();setMap(modeMap());$('banner').textContent='';start();$('story').hidden=true;storyOpen=false;const words=()=>document.body.innerText;let w='';for(let k=0;k<90;k++){update();render();if(k%30===0)w+=words()}
       w+=$('modeTip').textContent+(mode==='war'||mode==='siege'?$('stP').textContent:'')+$('opts').textContent;for(const c of CHAPTERS)w+=tw(c.intro+c.win+c.lost);
       say('{Them} took it!');w+=$('banner').textContent;soloOver(false,'x','All of Team {Them}');w+=$('resSub').textContent;$('over').hidden=true;state='menu';
