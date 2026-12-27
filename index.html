@@ -172,7 +172,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
 /* a newer version is out: the menu's gear turns red and says so, and Update is the first row behind it */
-.newer #optBtn{width:auto;padding:0 14px 0 10px;border-radius:99px;background:#c8402f;color:#fff;box-shadow:0 2px 0 #8a2519}.newer #optBtn::after{content:'Update';font-size:17px;margin-left:5px;vertical-align:middle}
+.newer #optBtn{width:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:24px;background:#c8402f;color:#fff;box-shadow:0 2px 0 #8a2519}.newer #optBtn::after{content:'Update';font-size:14px;margin-top:1px}@media (max-width:480px){.newer #optBtn{width:52px;height:46px;font-size:20px}.newer #optBtn::after{font-size:12.5px}}
 .newer #upBtn{background:#c8402f;color:#fff;border-radius:inherit}.newer #upBtn em{color:#fff;opacity:1}
 .card.pick{max-width:460px;position:relative;padding:14px 16px 16px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
@@ -180,6 +180,7 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .tiles button b{font-size:24px;line-height:1.1}
 .tiles .wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;font-size:16px}
 @media (max-height:500px) and (min-width:600px){.tiles{grid-template-columns:repeat(5,1fr)}.tiles .wide{grid-column:auto;flex-direction:column;gap:2px;font-size:13px}}
+.tiles[hidden]{display:none}@media (max-height:500px) and (min-width:600px){#modes{grid-template-columns:repeat(6,1fr)}#labs{grid-template-columns:repeat(7,1fr)}#pick .card{width:min(94vw,680px);max-width:none}}
 .tiles button.on{background:#4a2e1c;color:#fff}
 .desc{font-size:14px;margin:2px 0 8px;min-height:20px;color:#6b4a2f}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}.chips[hidden]{display:none!important}
@@ -320,7 +321,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 #ready{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);min-height:44px;padding:6px 20px;font-size:17px;border-radius:99px;background:#3f8f5a;color:#fff;white-space:nowrap;pointer-events:auto}body.stage #ready,body:not(.party) #ready{display:none}
 #tray{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;background:rgba(255,250,240,.9);border-radius:22px;padding:8px}#tray[hidden]{display:none}#tray button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:56px;padding:5px 8px;font-size:14px;border-radius:15px;white-space:nowrap}#tray b{font-size:23px;line-height:1.1}#tray .on{background:#4a2e1c;color:#fff}
 body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-height:500px){body.plan #ready{left:auto;right:max(20px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none}body.lefty.plan #ready{right:auto;left:max(20px,env(safe-area-inset-left))}#hud:has(#ready:not([hidden])) #banner{margin-top:0}}@media (max-width:480px){#goal .w{display:none}#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
-body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
+body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.sling .btn,body.sling #stick,body.sling #ammo,body.sling #me,body.sling #emo,body.roll .btn,body.roll #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
 /* castle siege: a Build button beside Scoop, and a row of gnomes to switch to */
 #bBuild{width:84px;height:84px;right:calc(max(26px,env(safe-area-inset-right)) + 242px);bottom:max(22px,env(safe-area-inset-bottom));background:#4a78b8;transform-origin:100% 100%;white-space:nowrap}body:not(.siege) #bBuild{display:none}#bBuild i{font-size:24px;margin-bottom:2px}#bBuild em{position:absolute;top:-5px;right:-5px;min-width:26px;height:26px;border-radius:13px;background:#fffaf0;color:#4a2e1c;font-style:normal;font-size:14px;line-height:26px;text-align:center}
 @media (max-height:500px){.card #chapters{gap:5px;flex-wrap:nowrap}.card #chapters button{font-size:11.5px;padding-left:7px;padding-right:7px;white-space:nowrap}body.siege #hud:has(#ready:not([hidden])) #banner{margin-top:48px}}@media (orientation:portrait){body.siege #tip{top:calc(max(12px,env(safe-area-inset-top)) + 178px)}}
@@ -362,7 +363,7 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  /* the big map leaves no room beside it */
  #hud.map.bigmap #score{display:none}#hud.map.bigmap #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 146px)}#hud.map.bigmap #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}}
 /* these have a camera of their own, so the sliders would do nothing */
-body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
+body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw,body.sling #vw,body.roll #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
 </style>
 </head>
 <body>
@@ -534,6 +535,16 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
       <button data-g="build"><b>⛄</b>Snowman</button>
       <button data-g="practice"><b>🎯</b>Practice</button>
       <button data-g="war"><b>📜</b>Story</button>
+      <button data-g="lab" class="wide"><b>🧪</b>Test levels</button>
+    </div>
+    <div class="tiles" id="labs" hidden>
+      <button data-g="back" class="wide"><b>‹</b>All games</button>
+      <button data-g="yeti"><b>👹</b>Yeti</button>
+      <button data-g="globe"><b>🔮</b>Snow globe</button>
+      <button data-g="table"><b>🐱</b>Marshmallows</button>
+      <button data-g="sling"><b>🪃</b>Slingshot</button>
+      <button data-g="roll"><b>🏘️</b>Roll it up</button>
+      <button data-g="moon"><b>🌙</b>Moon</button>
     </div>
     <p class="desc" id="modeTip">Hit = 1 point. Headshot = 2. Keep hitting without a miss for x3, x4, x5!</p>
     <div class="chips" id="chapters" hidden><button class="on">1</button><button>2</button><button>3</button><button>4</button></div>
@@ -548,7 +559,8 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 <script>
 {
 const T=THREE,V=T.Vector3,$=id=>document.getElementById(id);
-const STEP=1/60,G=20,BG=9,MAXAMMO=5,ARENA=110,NPCS=15,MATCH_T=60;let MATCH=46;
+let G=20,BG=9; // how hard things fall: people, and snowballs. A Test level may change it (see update)
+const STEP=1/60,MAXAMMO=5,ARENA=110,NPCS=15,MATCH_T=60;let MATCH=46;
 // the colors a team can have, in the order of the picker. ink is the same color, dark enough for words
 const PAL=[{name:'Red',col:'#e0412f',ink:'#c8402f'},{name:'Blue',col:'#2f6fd0',ink:'#2f6fd0'},{name:'Yellow',col:'#f2b929',ink:'#a87400'},{name:'Orange',col:'#f4801f',ink:'#c25a00'},{name:'Pink',col:'#f272b6',ink:'#cc3a86'},{name:'Purple',col:'#8a4fd0',ink:'#7a3fc0'},{name:'Green',col:'#2fa35a',ink:'#23864a'}];
 // the four teams. Team 0 is yours when you play alone. Which colors they wear can change (see "team colors"), so never write a color's name or number for a team: use TEAMS[t], tc(t), or {Us} and {Them}
@@ -1040,7 +1052,7 @@ scene.add=__add;
 {const fb=BASES.map(b=>b.slice());const C=[[24,24],[-24,24],[-24,-24],[24,-24]];BASES.forEach((b,i)=>{b[0]=C[i][0];b[1]=C[i][1]});snapWorld('park',G_PARK,{spawns:C});BASES.forEach((b,i)=>{b[0]=fb[i][0];b[1]=fb[i][1]})}
 
 let curMap='',SPAWNS=null;
-function setMap(name){if(curMap===name)return;if(!WORLDS[name])buildLayout(name);curMap=name;const W=WORLDS[name];MATCH=name==='alley'?72:name==='trench'||name==='siege'?96:name==='blocks'?130:46;
+function setMap(name){if(curMap===name)return;if(!WORLDS[name])buildLayout(name);curMap=name;const W=WORLDS[name];MATCH=name==='alley'?72:name==='trench'||name==='siege'?96:name==='blocks'?130:W.match||46;
   for(const k in WORLDS)WORLDS[k].group.visible=k===name;
   const put=(a,b)=>{a.length=0;a.push(...b)};put(trees,W.trees);put(walls,W.walls);wallGrid();put(forts,W.forts);put(ponds,W.ponds);put(ramps,W.ramps);put(tramps,W.tramps);SPAWNS=W.spawns||null;
   W.bases.forEach((b,i)=>{BASES[i][0]=b[0];BASES[i][1]=b[1]});
@@ -1245,7 +1257,7 @@ function houseFade(){const cp=cam.position;
   // Street Fight: hide a house while it blocks the view of your dwarf (only the part of the view below its roof counts)
   if(curMap==='alley'){for(const h of AHOUSES){const y=player.y+.3,k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}return}
   // the party layouts list what may get in the way, with its height. On a long layout (far), whatever is far down the street is not drawn
-  const list=WORLDS[curMap].hide,far=WORLDS[curMap].far;if(far&&frameN%8===0)farParts(WORLDS[curMap],cp);if(list){const y=player.y+.6;for(const h of list){if(far&&Math.hypot(h.x-cp.x,h.z-cp.z)>far){h.m.visible=false;continue}const k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}}}
+  const list=WORLDS[curMap].hide,far=WORLDS[curMap].far;if(far&&frameN%8===0)farParts(WORLDS[curMap],cp);if(list){const y=player.y+.6;for(const h of list){if(far&&Math.hypot(h.x-cp.x,h.z-cp.z)>far){h.m.visible=false;continue}const k=clamp((h.h-y)/(cp.y-y||1),0,1);h.m.visible=state==='menu'||h.h<y||!seg2box(player.x,player.z,player.x+(cp.x-player.x)*k,player.z+(cp.z-player.z)*k,h)}}}
 
 /* ---------- more layouts: Frozen Pond, Holiday Market, Snow Castle, and Train Station ----------
    Each one is built the first time it is picked, so the game still starts as fast as before. */
@@ -1253,16 +1265,16 @@ const LAYOUTS={},TREE_R=5.6;
 function buildLayout(name){
   const G=new T.Group();__add(G);scene.add=(...o)=>{G.add(...o);return scene};
   for(const a of[trees,walls,forts,ponds,ramps,tramps])a.length=0;
-  const{hedge}=__Y,hill=LAYOUTS[name].hill||__Y.hill,g=new T.PlaneGeometry(700,700,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+  const{hedge}=__Y,bare=LAYOUTS[name].bare,hill=LAYOUTS[name].hill||__Y.hill,g=new T.PlaneGeometry(700,700,110,110);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
   for(let i=0;i<p.count;i++){p.setY(i,hill(p.getX(i),p.getZ(i)));const s=.96+Math.random()*.04;col.push(s,s*.995,s*1.02)}
-  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,vmat);m.receiveShadow=true;scene.add(m);
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,vmat);m.receiveShadow=true;if(!bare)scene.add(m); // a bare layout brings its own floor, and has no woods around it
   const extra=LAYOUTS[name](__Y)||{},H=37;
   if(!extra.own){hedge(0,H+.5,2*H+2,1);hedge(0,-H-.5,2*H+2,1)}
   for(const s of[1,-1])if(extra.own)break;else if(extra.gap)for(const q of[1,-1])hedge(s*(H+.5),q*(H+extra.gap)/2,1,H-extra.gap);else hedge(s*(H+.5),0,1,2*H);
-  for(let i=0;i<90;i++){const a=rnd(0,6.28),r=rnd(58,190),x=Math.cos(a)*r,z=Math.sin(a)*r;if(extra.gap&&Math.abs(z)<9&&Math.abs(x)<64||extra.own&&Math.abs(x)<(extra.side||20)&&Math.abs(z)<(extra.deep||100))continue;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
+  for(let i=0;i<(bare?0:90);i++){const a=rnd(0,6.28),r=rnd(58,190),x=Math.cos(a)*r,z=Math.sin(a)*r;if(extra.front&&z>0||extra.gap&&Math.abs(z)<9&&Math.abs(x)<64||extra.own&&Math.abs(x)<(extra.side||20)&&Math.abs(z)<(extra.deep||100))continue;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
   scene.add=__add;
   for(const f of forts)for(const c of f.pieces)c.userData.dyn=true;for(const q of tramps)q.m.userData.dyn=true;
-  snapWorld(name,G,extra);WORLDS[name].bases=forts.map(f=>[f.x,f.z]);addDrifts(WORLDS[name]);if(!extra.own||extra.line)edgeLine(name);batchWorld(G);
+  snapWorld(name,G,extra);WORLDS[name].bases=forts.map(f=>[f.x,f.z]);if(!bare)addDrifts(WORLDS[name]);if(!extra.own||extra.line)edgeLine(name);batchWorld(G);
   if(eve)eveLights(name).pts.visible=true}
 const SIDES=[[0,1],[-1,0],[0,-1],[1,0]],CORNERS=[[1,1],[-1,1],[-1,-1],[1,-1]];
 const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z),ball=(r,x,y,z)=>new T.SphereGeometry(r,10,8).translate(x,y,z);
@@ -1493,7 +1505,7 @@ for(const k in WORLDS){for(const q of WORLDS[k].tramps)q.m.userData.dyn=true;bat
 setMap('yard');
 /* ---------- game modes: snowball fight, capture the flag, king of the hill ---------- */
 let mode='fight',selMap='yard',selHill='park';
-const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,war:240,bowl:99999,zom:99999,build:99999,siege:99999,run:99999};
+const MODE_T={fight:60,ctf:120,koth:60,street:120,practice:99999,war:240,bowl:99999,zom:99999,build:99999,siege:99999,run:99999,yeti:99999,globe:99999,table:99999,sling:99999,roll:99999,moon:99999};
 const flagMats=TEAMS.map((t,i)=>teamMat(new T.MeshBasicMaterial({color:t.col,transparent:true,opacity:.28,depthWrite:false,fog:false}),i));
 const flags=TEAMS.map((tm,i)=>{const g=new T.Group();
   const m=new T.Mesh(merge([[new T.CylinderGeometry(.06,.06,2.2,6).translate(0,1.1,0),'#6b4a2e'],[new T.BoxGeometry(1.1,.7,.05).translate(.55,1.8,0),tc(i)],[new T.SphereGeometry(.11,8,6).translate(0,2.25,0),'#ffd166']]),vmat);m.castShadow=true;outline(m);g.add(m);
@@ -1849,7 +1861,7 @@ function respawn(c){
   splat(c.pts[2].clone(),18,null,1);
   const f=forts[c.team],top=human(c)||c.role==='def',here=!!GAMES[mode]&&c.state==='down';let x,z,y=0; // here: get up where you fell
   if(mode==='war')[x,z]=warSpawn(c);
-  else if(here){x=c.pts[2].x;z=c.pts[2].z;const o={x,z,y:0};pushOut(o,.45);x=o.x;z=o.z;y=groundAt(x,z,c.pts[2].y+.5)}
+  else if(here){x=c.pts[2].x;z=c.pts[2].z;const o={x,z,y:0};pushOut(o,.45);x=o.x;z=o.z;y=groundAt(x,z,c.pts[2].y+.5);if(G<20)y=Math.max(y,c.pts[2].y-.6)}
   else if(mode==='practice'){[x,z]=pracSpot(c.team)}
   else if(!f){const sp=SPAWNS[c.team];x=sp[0]+rnd(-2.5,2.5);z=sp[1]+rnd(-2.5,2.5)}
   else if(top){[x,z]=fortXZ(f,rnd(-4.5,4.5),-.3);y=FH}else{[x,z]=fortXZ(f,(Math.random()<.5?-1:1)*rnd(7.6,9.5),rnd(-1,2.5))}
@@ -1893,7 +1905,7 @@ const BALLR=.165;
 function ballObj(sc,fast){if(!ballIM){ballIM=new T.InstancedMesh(ballGeo,fluffM,BMAX);ballIM.castShadow=true;ballIM.frustumCulled=false;ballIM.count=0;ballIM.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<BMAX;i++)ballIM.setColorAt(i,bWhite);__add(ballIM);
     ballInkIM=new T.InstancedMesh(ballGeo,ballInk,BMAX);ballInkIM.frustumCulled=false;ballInkIM.count=0;ballInkIM.instanceMatrix.setUsage(T.DynamicDrawUsage);__add(ballInkIM)}
   const o=new T.Object3D();o.scale.setScalar(sc);o.userData.fast=!!fast;return o}
-function ballFlush(){const held=player&&dadCarry();if(!ballIM)return;let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.gold?bGold:o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,o.userData.big?bInkBig:bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
+function ballFlush(){const held=player&&dadCarry();if(!ballIM)return;{const g=GM&&GM.ballG||ballGeo;if(ballIM.geometry!==g)ballIM.geometry=ballInkIM.geometry=g}let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.gold?bGold:o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,o.userData.big?bInkBig:bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
   for(const b of balls)put(b.m);if(held)put(held);for(const sh of SHELLS)if(sh.on)put(sh.m);
   ballIM.count=ballInkIM.count=k;ballIM.instanceMatrix.needsUpdate=ballInkIM.instanceMatrix.needsUpdate=true;if(ballIM.instanceColor)ballIM.instanceColor.needsUpdate=true}
 function throwBall(c,vel,fast,pw){
@@ -2052,6 +2064,7 @@ function onHit(c,ball,where){
     if(mode==='siege')sgHurt(c);if(mode==='run')rnHurt(c);
     const th=ball.owner;th.streak=(th.streak||0)+1;const mult=th.streak>=2?th.streak+1:1,base=where==='head'?2:1,pts=base*mult*(ball.gold?3:1);c.idle=0;c.angel=0;
     if(state==='play'&&mode==='fight'){teamScore[th.team]+=pts;th.score+=pts;updScore(th.team)}
+    if(state==='play'&&!stage&&GAMES[mode]&&GAMES[mode].tag)GAMES[mode].tag(c,ball);
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(th===player){score[0]++;if(mode==='fight')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war'||mode==='siege'||mode==='run')myPts++;
       const msg=ball.big?(ball.n>1?DADMANY[Math.min(ball.n,8)-2]+' at once!':DADJOKES[Math.random()*DADJOKES.length|0]):GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
@@ -2331,6 +2344,7 @@ function treeLOD(){if(++treeLOD.k<15)return;treeLOD.k=0;const cx=cam.position.x,
 treeLOD.k=0;
 function clockTick(){const now=Math.max(0,Math.ceil(matchT));if(now===clockTick.v)return;clockTick.v=now;$('clock').textContent=Math.floor(now/60)+':'+String(now%60).padStart(2,'0');$('clock').classList.toggle('hurry',now<=10);if(now<=5&&now>0)tone(660,660,.08,.08,'square')}
 function update(){
+  {const g=GM&&!stage&&state!=='menu'&&GAMES[mode]&&GAMES[mode].grav,k=g?g():1;G=20*k;BG=9*k}
   if(stage)stageStep();
   else if(state==='play'&&GUEST()){if(!NET.pz){netGuestStep();clockTick()}}
   else if(state==='play'&&GAMES[mode]&&GAMES[mode].solo){playTime+=STEP;GAMES[mode].step();updTip()}
@@ -2425,11 +2439,13 @@ function placeCamera(){
 }
 const FRU=new T.Frustum(),FRM=new T.Matrix4(),FRS=new T.Sphere(new V(),2.2);
 function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;if(!FRU.intersectsSphere(FRS)){if(!k.culled){writeKid(k,true);k.culled=true}return}if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
+// indoors and on the moon there are no clouds, snowflakes, or haze
+function roomSky(){roomSky.k=curMap+eve;const r=!!WORLDS[curMap].room;flakes.visible=sparkles.visible=glitter.visible=!r;for(const c of clouds)c.g.visible=!r;stars.visible=eve&&!r;scene.fog.near=r?400:eve?80:DAYL.fn;scene.fog.far=r?900:eve?250:DAYL.ff}
 let frameN=0;
 function render(){
   if(INKQ.length)inkFlush();
   frameN++;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(FRM);
-  chars.forEach(syncKidC);kbFlush();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLightsFade();ipFlush();ballFlush();
+  if(roomSky.k!==curMap+eve)roomSky();chars.forEach(syncKidC);kbFlush();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLightsFade();ipFlush();ballFlush();
   renderer.shadowMap.needsUpdate=AQ.shadow&&(frameN%2===0||chars.length<20);
   const px=state==='menu'?0:player.x,pz=state==='menu'?0:player.z;
   if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
@@ -2458,9 +2474,11 @@ const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other
 let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,diff};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
 function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null}
-$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick({mode:b.dataset.g})){setMap(modeMap());reset()}});
+// the Test levels tile swaps the games for the test levels, and "All games" swaps them back
+function labShow(on){$('labs').hidden=!on;$('modes').hidden=on}
+for(const id of['modes','labs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;if(g==='lab'||g==='back'){labShow(g==='lab');return}if(pick({mode:g})){setMap(modeMap());reset()}});
 // King of the Hill offers the layouts with a hill, the other games offer the rest
-function pickUI(){const p=picked(),g=p.mode,k=g==='koth';for(const x of $('modes').children)x.classList.toggle('on',x.dataset.g===(g==='siege'?'war':g));
+function pickUI(){const p=picked(),g=p.mode,k=g==='koth';const lab=!!(GAMES[g]&&GAMES[g].lab);for(const x of $('modes').children)x.classList.toggle('on',x.dataset.g===(lab?'lab':g==='siege'?'war':g));for(const x of $('labs').children)x.classList.toggle('on',x.dataset.g===g);
   $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]&&tw(MODE_TIP[g])||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
   $('maps').hidden=g==='street'||g==='practice'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
@@ -2531,11 +2549,11 @@ $('ready').addEventListener('click',()=>{const P=GAMES[mode];if(state==='play'&&
 function trayBtns(L){const t=$('tray'),h=L?L.map(([k,e,n,on])=>`<button data-k="${k}" class="${on?'on':''}"><b>${e}</b><span>${n}</span></button>`).join(''):'';document.body.classList.toggle('plan',!!L);t.hidden=!L;if(trayBtns.h!==h)t.innerHTML=trayBtns.h=h}
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state!=='play'||!GM||!GM.plan)return;sfx.scoop();GAMES[mode].tray(b.dataset.k)});
 const PRAY=new T.Raycaster(),PGROUND=new T.Plane(new V(0,1,0),0);let planPid=null;
-function planAt(e){const r=cv.getBoundingClientRect(),o=new V();PRAY.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);return PRAY.ray.intersectPlane(PGROUND,o)}
+function planAt(e){const r=cv.getBoundingClientRect(),o=new V();PRAY.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);return PRAY.ray.intersectPlane(GAMES[mode].plane||PGROUND,o)}
 function planOn(){return state==='play'&&!stage&&!adjusting&&GM&&GM.plan&&GAMES[mode].down}
-function planDown(e){if(!planOn()||planPid!==null)return;e.preventDefault();const p=planAt(e);if(!p)return;planPid=e.pointerId;try{cv.setPointerCapture(planPid)}catch(_){}GAMES[mode].down(p.x,p.z)}
+function planDown(e){if(!planOn()||planPid!==null)return;e.preventDefault();const p=planAt(e);if(!p)return;planPid=e.pointerId;try{cv.setPointerCapture(planPid)}catch(_){}GAMES[mode].down(p.x,p.z,p.y)}
 cv.addEventListener('pointerdown',planDown);
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==planPid||!planOn())return;const p=planAt(e);if(p)GAMES[mode].drag(p.x,p.z)});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==planPid||!planOn())return;const p=planAt(e);if(p)GAMES[mode].drag(p.x,p.z,p.y)});
 function planUp(e){if(e.pointerId!==planPid)return;planPid=null;if(GM&&GM.plan&&!stage)GAMES[mode].up()}
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,planUp);
 // the Jump button does something else in some games
@@ -3220,6 +3238,405 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
 
+/* ---------- Test levels: six wild ideas to try out, each in a place of its own ----------
+   They are party games like the ones above, with lab: true, so they show up behind the Test levels tile. grav() makes everything fall slower.
+   A layout with room: true has no clouds, snowflakes, or haze, and bare = it brings its own floor. */
+const PI=Math.PI,lbE=(a,b,c,x,y,z)=>new T.SphereGeometry(1,20,14).scale(a,b,c).translate(x,y,z),lbC=(a,b,h,x,y,z,n=16)=>new T.CylinderGeometry(a,b,h,n).translate(x,y,z),
+  lbRod=(a,b,r=.1,r2=r)=>{const p=new V(...a),q=new V(...b),d=q.clone().sub(p),g=new T.CylinderGeometry(r2,r,d.length(),12);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP,d.normalize()));p.add(q).multiplyScalar(.5);return g.translate(p.x,p.y,p.z)};
+// shapes that are used more than once are only made once
+const LBG=new Map(),lbGeo=(k,f)=>{if(!LBG.has(k))LBG.set(k,merge(f()));return LBG.get(k)};
+const LBG2=new Map(),lbGeo2=(k,f)=>{if(!LBG2.has(k))LBG2.set(k,f());return LBG2.get(k)}; // the same for anything else
+const lbPut=(k,f,x=0,y=0,z=0,ry=0)=>{const m=bowlMesh(lbGeo(k,f));m.position.set(x,y,z);m.rotation.y=ry;GM.g.add(m);return m};
+const lbFlat=(geo,col,op)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide}));m.position.y=.06;GM.g.add(m);return m};
+function lbRoom(col){const m=new T.Mesh(new T.SphereGeometry(420,32,20),new T.MeshBasicMaterial({color:col,side:T.BackSide,fog:false}));m.userData.dyn=true;scene.add(m)}
+// glass you only see well at its edge
+const lbGlass=(col,k,side=T.FrontSide)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side,uniforms:{c:{value:new T.Color(col)},k:{value:k}},
+  vertexShader:'varying vec3 n;varying vec3 e;void main(){vec4 p=vec4(position,1.0);vec3 m=normal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelViewMatrix*p;e=normalize(-p.xyz);n=normalize(normalMatrix*m);gl_Position=projectionMatrix*p;}',
+  fragmentShader:'uniform vec3 c;uniform float k;varying vec3 n;varying vec3 e;void main(){float f=1.0-abs(dot(normalize(n),normalize(e)));float s=smoothstep(.965,.985,dot(normalize(n),normalize(vec3(-.45,.6,.66))));gl_FragColor=vec4(c,clamp(.07+pow(f,2.4)*k+s*.7,0.0,.95));}'});
+// send somebody flying
+function lbFling(c,x,y,z){if(c.state!=='up')return;c.state='down';c.downT=1;c.wind=c.scoopT=c.duckT=0;c.vx=c.vz=c.vy=0;for(let i=0;i<11;i++){const p=c.pts[i],k=STEP*rnd(.75,1.25);c.prev[i].set(p.x-x*k,p.y-y*k,p.z-z*k)}
+  splat(c.pts[1],12);if(c===player){sfx.boing();holding=false;charge=0;bT.style.setProperty('--c','0')}}
+// whoever tumbles stays inside the edge
+function lbKeep(rx,rz){for(const c of chars){if(c.state!=='down')continue;const p=c.pts[2];let dx,dz;if(rz){dx=clamp(p.x,-rx,rx)-p.x;dz=clamp(p.z,-rz,rz)-p.z}else{const d=Math.hypot(p.x,p.z),k=d>rx?rx/d-1:0;dx=p.x*k;dz=p.z*k}if(dx||dz)for(const L of[c.pts,c.prev])for(const q of L){q.x+=dx;q.z+=dz}}}
+const lbBest=(k,n)=>{const b=loadBest(k);if(n>b)saveBest(k,n);return n>b?'That\'s your best yet!':'Your best is '+b+'.'};
+
+/* Two teams of five and a clock: every hit is a point. Used by the marshmallow fight, the snow globe, and the moon */
+function lbDuel(o){partyNew({left:90,pts:[0,0],...o});for(const c of chars){c.role='atk';c.job='fight'}return GM}
+function lbTag(c,b){const Q=GM,t=b.owner.team;if(!Q||!Q.pts||t===c.team||t>1)return;const n=Q.worth?Q.worth(c):1;Q.pts[t]+=n;if(b.owner===player)myPts+=n}
+function lbDuelStep(name){const Q=GM,[a,b]=Q.pts;Q.t+=STEP;Q.left-=STEP;const s=Math.max(0,Math.ceil(Q.left));
+  if(Q.left<=0&&(a!==b||Q.left<-25)){const win=a>=b;soloOver(win,a===b?'Cocoa for everybody!':win?tw('Team {Us} wins!'):tw('Team {Them} wins!'),`${a} to ${b}. You scored ${myPts}. ${lbBest('sb'+name,myPts)}`);return true}
+  if(Q.left<=0&&!Q.extra){Q.extra=true;say('It\'s a tie! Next hit wins!',ours())}
+  if(s<=5&&s>0&&s!==Q.beep){Q.beep=s;tone(660,660,.08,.08,'square')}
+  goalSay(`<b style="color:${TEAMS[0].ink}">${TEAMS[0].name} ${a}</b><span>⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span><b style="color:${TEAMS[1].ink}">${b} ${TEAMS[1].name}</b>`)}
+
+// a lower camera than usual, so you can see what looms over you: the cat, the giant kid, or the Earth
+function labCam(zv){const p=player.state==='up'?player:player.pts[2],y=player.state==='up'?p.y:Math.max(0,p.y-.6),a=Math.min(aimDist*.3,6)*zv.ahead+.6,ang=1.3+.1*OPT.angle/100;zv.dist=Math.max(zv.dist*1.1,11);throwView({x:p.x,y,z:p.z},a,zv,ang);zv.dist*=EYE.k;camTarget.set(p.x+Math.sin(camYaw)*(a+EYE.a),y+2.2,p.z+Math.cos(camYaw)*(a+EYE.a));return ang}
+
+/* ---------- Moon snowballs: everybody floats, and snowballs fly far. A hit on somebody in the air counts double ---------- */
+EDGE.moon=[27,27];
+// where the floating rocks are: x, z, width, depth, bottom, top
+const MOONROCKS=[[0,0,8,8,3,4],...[1,-1].flatMap(s=>[[s*14,0,6,6,5.2,6.2],[s*8,s*13,5,5,2.4,3.4],[-s*9,s*12,5,5,4.6,5.6],[s*20,-s*16,5,5,3.2,4.2],[-s*20,s*4,5,5,6.2,7.2]])];
+LAYOUTS.moon=({mesh,sbox})=>{const hide=[],dice=fixedDice(9),G=new T.PlaneGeometry(320,320,110,110).rotateX(-PI/2),P=G.attributes.position;lbRoom('#171a3d');
+  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),r=Math.max(Math.abs(x),Math.abs(z)),k=clamp((r-30)/12,0,1);P.setY(i,k*(Math.sin(x*.13)*Math.cos(z*.11)*2+Math.max(0,(Math.sin(x*.05+1)*Math.sin(z*.06))*7))-Math.max(0,r-60)*.1)}G.computeVertexNormals();
+  const g=new T.Mesh(G,lam({color:'#d6d6ee'}));g.receiveShadow=true;g.userData.dyn=true;scene.add(g);
+  const cr=[];for(const[x,z,r]of[[-15,7,3.6],[14,-9,4.2],[5,8,2],[-5,-9,2.4],[21,17,3],[-22,-18,3.4],[2,-19,1.8],[-3,18,2.2],[-38,20,7],[40,-6,8],[10,44,9],[-20,-42,8]])cr.push([new T.CircleGeometry(r,28).rotateX(-PI/2).translate(x,.03,z),'#b3b2d6'],[new T.TorusGeometry(r,.22,6,30).rotateX(PI/2).scale(1,.6,1).translate(x,.03,z),'#e6e5f8']);
+  mesh(cr,0,0,0,{noInk:true});
+  for(const[x,z,w,d,y0,h]of MOONROCKS){const L=[[box(w,h-y0,d,0,(h+y0)/2,0),'#a8a5d2'],[box(w+.16,.26,d+.16,0,h+.02,0),'#eceaff'],[new T.ConeGeometry(w*.6,1.8,6).rotateX(PI).translate(0,y0-.85,0),'#8f8cc0'],[new T.IcosahedronGeometry(.6,0).translate(w*.42,y0+.3,d*.42),'#8f8cc0']],m=mesh(L,x,z);m.userData.dyn=true;hide.push({m,x,z,hx:w/2,hz:d/2,h});walls.push({x,z,hx:w/2,hz:d/2,h,y0,stand:true})}
+  for(const s of[1,-1])for(const[x,z,w,d]of[[5,7,3.4,1.4],[-14,9,1.6,3.2],[17,8,3,1.6],[-4,16,3,1.4],[23,-3,1.6,3]])sbox(s*x,s*z,w,d,1.35,'#a8a5d2');
+  // home sweet thermos
+  {const L=[[lbC(2.2,2.2,6.4,0,4.8,0,24),'#c8402f'],[lbC(2.26,2.26,.8,0,3,0,24),'#ffffff'],[lbC(2.26,2.26,.5,0,7,0,24),'#ffffff'],[lbC(1.7,2.2,.8,0,8.4,0,24),'#9aa7bd'],[lbC(1.6,1.7,1.8,0,9.7,0,24),'#dfe6f0'],[lbE(1.6,.8,1.6,0,10.6,0),'#dfe6f0'],[lbE(1,1,.3,0,5.2,-2.1),'#ffcc4d'],[lbE(.75,.75,.3,0,5.2,-2.25),'#9fd4ff']];
+    for(let i=0;i<4;i++){const a=i*PI/2+.6,c=Math.cos(a),s=Math.sin(a);L.push([lbRod([c*2,2.4,s*2],[c*3.6,0,s*3.6],.24),'#ffcc4d'],[lbE(.7,.2,.7,c*3.6,.05,s*3.6),'#ffcc4d'])}mesh(L,-14,36,.2);
+    const F=[];for(let i=0;i<9;i++)F.push([lbC(.2,.2,.62,0,.3+i*.6,0),i%2?'#ffffff':'#e0412f']);F.push([box(2.6,1.6,.1,1.4,4.9,0),tc(0,'#e0412f')],[ball(.35,1.4,4.9,-.1),'#ffffff']);mesh(F,9,30.5,PI)}
+  mesh([[lbE(17,17,17,0,0,0),'#3f8fe0'],[lbE(9,6,3,-5,5,-14.2),'#5cc07a'],[lbE(5,7,3,7,-4,-13.8),'#5cc07a'],[lbE(7,2,2.4,2,11.5,-11.6),'#ffffff'],[lbE(8,1.7,2,-6,-7,-13.6),'#ffffff'],[lbE(5,1.4,2,9,5,-13),'#ffffff']],24,120,.2,{y:26});
+  const st=[];for(let i=0;i<900;i++){const a=dice()*6.283,u=dice()*1.1-.1,q=Math.sqrt(1-u*u);st.push(Math.cos(a)*400*q,u*400,Math.sin(a)*400*q)}
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(st,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:'#ffffff',size:2.4,sizeAttenuation:false,fog:false})));
+  return{own:true,room:true,hide,spawns:[[0,-21],[0,21],[21,0],[-21,0]]}};LAYOUTS.moon.bare=true;
+const MOONG=.3,moonM4=new T.Matrix4();
+function moonSetup(){const Q=lbDuel({worth:c=>c.y-c.gh>.8?2:1}),im=new T.InstancedMesh(new T.SphereGeometry(.86,22,16),lbGeo2('helmet',()=>lbGlass('#cfeaff',.95)),12);im.userData.own=true;im.frustumCulled=false;im.renderOrder=2;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;Q.hel=im;Q.g.add(im)}
+function moonThink(c){aiThink(c);if(c.state==='up'&&c.gr&&c.scoopT<=0&&Math.random()<.008){c.vy=8.5;c.gr=false}}
+function moonStep(){const Q=GM;if(!Q||lbDuelStep('Moon'))return;lbKeep(30,30);
+  let k=0;for(const c of chars){const h=c.pts[0];Q.hel.setMatrixAt(k++,moonM4.makeTranslation(h.x,h.y+.16,h.z))}Q.hel.count=k;Q.hel.instanceMatrix.needsUpdate=true}
+function moonTag(c,b){if(b.owner===player&&c.y-c.gh>.8)floatText(c.pts[0].clone().add(new V(0,2.4,0)),'Air hit! +2','#c98a00');lbTag(c,b)}
+
+/* ---------- Marshmallow fight: tiny gnomes on the kitchen table, with a very curious cat ---------- */
+EDGE.table=[24,16];
+const mmGeo=()=>[[new T.CylinderGeometry(.75,.75,1.05,18),'#ffffff'],[new T.CylinderGeometry(.62,.62,1.2,18),'#fff1ee']],MMBALL=merge([[new T.CylinderGeometry(.13,.13,.2,14),'#ffffff'],[new T.CylinderGeometry(.105,.105,.235,14),'#ffe9e6']]);
+const lbMug=(r,h,c,c2)=>[[new T.LatheGeometry([[0,0],[r*.86,0],[r*.97,h*.08],[r,h*.2],[r,h],[r*.88,h],[r*.88,h*.3]].map(q=>new T.Vector2(...q)),36),c],[new T.TorusGeometry(h*.29,h*.075,10,24).scale(1,1.1,1).translate(r*1.15,h*.52,0),c],[lbC(r*1.015,r*1.015,h*.16,0,h*.55,0,36),c2],[lbC(r*.88,r*.88,.1,0,h*.86,0,36),'#7a4526']];
+LAYOUTS.table=({mesh,sbox})=>{const hide=[];lbRoom('#8fd0c4');
+  const cv2=document.createElement('canvas');cv2.width=cv2.height=64;const g=cv2.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,64,64);g.fillStyle='rgba(224,65,47,.5)';g.fillRect(0,0,32,64);g.fillRect(0,0,64,32);
+  const tx=new T.CanvasTexture(cv2);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(16,11);const tb=new T.Mesh(new T.BoxGeometry(72,1.4,48),lam({map:tx}));tb.position.y=-.7;tb.receiveShadow=true;tb.userData.dyn=true;scene.add(tb);
+  mesh([[box(76,2,50,0,-2.4,0),'#a86f45']],0,0);
+  // the wall behind the cat: a window and a shelf of jars
+  mesh([[box(26,24,.6,0,0,0),'#fffaf0'],[box(23,21,.7,0,0,-.1),'#9fd4ff'],[box(1,21,.9,0,0,-.2),'#fffaf0'],[box(23,1,.9,0,0,-.2),'#fffaf0'],[box(29,1.6,2.6,0,-12.6,-.8),'#fffaf0']],-26,74,0,{y:24});
+  mesh([[box(44,1.2,6,0,0,0),'#b98a5e'],...['#e0412f','#f2b929','#2f6fd0','#2fa35a','#d96c8a'].flatMap((c,i)=>[[lbC(2.8,2.4,6,-17+i*8.5,3.6,0),c],[lbC(2.9,2.9,.8,-17+i*8.5,7,0),'#ffffff']])],26,74,0,{y:18});
+  const solid=(m,x,z,hx,hz,h,see)=>{if(see){m.userData.dyn=true;hide.push({m,x,z,hx,hz,h})}};
+  {const m=mesh([...lbMug(3.6,6.2,'#c8402f','#ffffff'),...[[-1.3,.6],[.9,-1.2],[1,1.3]].map(([x,z],i)=>[new T.CylinderGeometry(1,1,1.3,18).rotateX(.5+i).translate(x,5.5,z),'#ffffff'])],-17,0,.4);solid(m,-17,0,3.6,3.6,6.4,true);for(const[a,b]of[[3.4,1.6],[1.6,3.4],[2.6,2.6]])walls.push({x:-17,z:0,hx:a,hz:b,h:6.2,y0:0,stand:false})}
+  // sugar cubes to climb, marshmallow walls, cookies to hide behind, and a candy cane in the middle
+  sbox(15,0,5.4,5.4,1.2,'#f7f3ff');sbox(15,0,2.8,2.8,2.4,'#fffaf0',{y0:1.2});for(const s of[1,-1]){sbox(19.4,s*1.4,1.9,1.9,1.2,'#f7f3ff')}
+  for(const s of[1,-1]){
+    for(const[x,z,n]of[[-7,6,3],[7,7.4,3],[20,10,2],[-14,10.6,2],[1,2.6,2]]){const L=[];for(let r=0;r<2;r++)for(let i=0;i<n-r;i++)L.push(...mmGeo().map(([g,c])=>[g.translate((i-(n-1-r)/2)*1.62,.58+r*1.1,0),c]));mesh(L,s*x,s*z);walls.push({x:s*x,z:s*z,hx:n*.81,hz:.76,h:1.15,y0:0,stand:true},{x:s*x,z:s*z,hx:(n-1)*.81,hz:.76,h:2.2,y0:1,stand:true})}
+    for(const[x,z]of[[-1.5,10.5],[12,12]]){const chips=[[.5,.6],[-.8,.2],[0,-.9],[1,-.4],[-.4,1],[-1,-.6]],m=mesh([[lbC(1.75,1.75,.46,0,0,0,22).rotateX(PI/2).translate(0,1.7,0),'#d99a55'],...chips.flatMap(([a,b])=>[-1,1].map(q=>[ball(.24,a,1.7+b,q*.2),'#4a2a18'])),[lbE(1,.35,.6,0,.05,0),'#f7f3ff']],s*x,s*z);solid(m,s*x,s*z,1.5,.4,3.3,true);walls.push({x:s*x,z:s*z,hx:1.45,hz:.3,h:3.2,y0:0,stand:false})}}
+  {const L=[];for(let i=0;i<12;i++)L.push([new T.CylinderGeometry(.5,.5,.72,14).rotateZ(PI/2).translate((i-5.5)*.7,.5,0),i%2?'#ffffff':'#e0412f']);mesh(L,-3,0,0);walls.push({x:-3,z:0,hx:4.2,hz:.5,h:1,y0:0,stand:true})}
+  return{own:true,room:true,hide,spawns:[[0,-13],[0,13],[20,0],[-20,0]]}};LAYOUTS.table.bare=true;
+const CATC='#f0953c',CATD='#d9772a',CATL='#fff1dc',CATTELL={easy:1.9,normal:1.5,hard:1.15};
+function catGeo(){const L=[[lbE(7.6,6.6,6,0,0,0),CATC],[lbE(3.6,2.6,2.4,0,-2.2,5),CATL],[lbE(.8,.55,.5,0,-1,7.2),'#e8748a'],[lbE(1.5,1.9,.7,-3,1.3,5.1),'#d9f06a'],[lbE(1.5,1.9,.7,3,1.3,5.1),'#d9f06a'],[lbE(9,7,7,0,-10,-3),CATC]];
+  for(const s of[-1,1]){L.push([new T.ConeGeometry(2.4,4.6,4).rotateY(PI/4).rotateZ(-s*.35).translate(s*4.6,6.6,0),CATC],[new T.ConeGeometry(1.4,3,4).rotateY(PI/4).rotateZ(-s*.35).translate(s*4.5,6.4,1.1),'#ffb9a8']);for(const q of[-.5,.1,.7])L.push([lbRod([s*2.4,-1.9+q*.6,6.6],[s*8.4,-1.6+q*2.4,7],.09,.04),'#ffffff']);L.push([box(.7,2,.5,s*1.3,5.2,3.9),CATD])}
+  L.push([box(.7,2.4,.5,0,5.3,4),CATD]);return L}
+const pawGeo=()=>[[lbE(2.6,1.6,2.8,0,0,0),CATL],[lbE(2.4,1.9,2.6,0,.4,-2.4),CATC],...[-1,0,1].map(i=>[new T.SphereGeometry(1,12,9).translate(i*1.6,-.2,2.1),CATL])];
+function tableSetup(){const Q=lbDuel({ballG:MMBALL,claw:7,phase:'nap',at:[0,0]});
+  Q.cat=lbPut('cat',catGeo,0,8.6,32,PI);Q.eyes=[-3,3].map(x=>{const m=new T.Mesh(lbGeo('catEye',()=>[[lbE(.6,1.5,.5,0,0,0),'#1f1a17'],[ball(.3,.3,.7,.4),'#ffffff']]),vmat);m.position.set(x,1.2,5.7);Q.cat.add(m);return m});
+  Q.paws=[-1,1].map(s=>{const p=lbPut('paw',pawGeo,s*7,1.5,21,PI),a=lbPut('catArm',()=>[[new T.CylinderGeometry(1.9,2.1,1,14),CATC]]);a.castShadow=false;return{p,a,s,rest:new V(s*7,1.5,21)}});
+  Q.spot=lbFlat(new T.CircleGeometry(3.1,32).rotateX(-PI/2),'#4a2e1c',.4);Q.rim=lbFlat(new T.RingGeometry(3,3.3,36).rotateX(-PI/2),'#e0412f',.9);Q.spot.visible=Q.rim.visible=false}
+const catFrom=new V(),catTo=new V();
+function catStep(){const Q=GM,[x,z]=Q.at;Q.claw-=STEP;let P=Q.paw;const eye=Q.phase==='nap'?player:{x,z};
+  for(const e of Q.eyes){const l=Math.sign(e.position.x)*3;e.position.x+=(l+clamp((Q.cat.position.x-eye.x)*.05,-.7,.7)-e.position.x)*.1}
+  Q.cat.position.y=8.6+Math.sin(Q.t*1.4)*.25;Q.cat.rotation.y+=(PI-clamp(eye.x*.012,-.3,.3)-Q.cat.rotation.y)*.05;
+  if(Q.phase==='nap'){if(Q.claw<=0){ // looks for a crowd, or for you
+      const c=Math.random()<.45&&player.state==='up'?player:chars[Math.random()*chars.length|0];Q.at=[clamp(c.x+rnd(-1,1),-22,22),clamp(c.z+rnd(-1,1),-15,15)];Q.phase='aim';Q.claw=Q.tell=CATTELL[diff];Q.paw=P=Q.paws[Q.at[0]<0?0:1];for(const n of npcs)n.brain.cat=Math.random()<{easy:.5,normal:.65,hard:.8}[diff];
+      Q.spot.position.set(Q.at[0],.07,Q.at[1]);Q.rim.position.set(Q.at[0],.08,Q.at[1]);Q.spot.visible=Q.rim.visible=true;tone(700,420,.35,.12,'sawtooth');if(Math.hypot(player.x-Q.at[0],player.z-Q.at[1])<4.5)say('Paw! Run out of the circle!',foes())}}
+  else if(Q.phase==='aim'){const u=1-Q.claw/Q.tell;Q.spot.scale.setScalar(.25+.75*u);Q.rim.material.opacity=.6+Math.sin(Q.t*18)*.35;P.p.position.lerpVectors(P.rest,catTo.set(x,9.5,z+1),Math.min(1,u*2.2));
+    if(Q.claw<=0){Q.phase='slam';Q.claw=.12}}
+  else if(Q.phase==='slam'){P.p.position.y=1.4+8.1*Math.max(0,Q.claw/.12);if(Q.claw<=0){Q.phase='rest';Q.claw=.55;Q.spot.visible=Q.rim.visible=false;const at=new V(x,.4,z);shake=Math.max(shake,.35);burst(at,2.6);splat(at,24,null,2,2);tone(120,45,.3,.4*vol(at),'sine');noise(.25,300,.3*vol(at));let n=0;
+      for(const c of chars){const dx=c.x-x,dz=c.z-z,d=Math.hypot(dx,dz)||1;if(d>3.3||c.y>4||c.state!=='up')continue;lbFling(c,dx/d*rnd(6,10),rnd(9,13),dz/d*rnd(6,10));n++;if(c===player)floatText(c.pts[0].clone().add(new V(0,1.4,0)),'Bad kitty!','#2f6fd0')}
+      if(n>1)say(n+' gnomes in one swat!','#d9772a')}}
+  else if(Q.phase==='rest'){if(Q.claw<=0){Q.phase='back';Q.claw=.6}}
+  else{P.p.position.lerp(P.rest,.12);if(Q.claw<=0){P.p.position.copy(P.rest);Q.phase='nap';Q.claw=rnd(...{easy:[7,11],normal:[5,8],hard:[3,6]}[diff]);Q.paw=null}}
+  for(const q of Q.paws){catFrom.set(q.s*5,5.5,31);catTo.copy(q.p.position);catTo.z+=3;catTo.y+=.6;bone(q.a,catFrom,catTo,1);q.a.scale.set(1,q.a.scale.y,1)}}
+function tableThink(c){aiThink(c);const Q=GM;if(c.state!=='up'||!Q||Q.phase!=='aim'||!c.brain.cat)return;const dx=c.x-Q.at[0],dz=c.z-Q.at[1],d=Math.hypot(dx,dz)||1;if(d<4&&Q.claw<Q.tell-.35){c.mx=dx/d;c.mz=dz/d}}
+function tableStep(){const Q=GM;if(!Q||lbDuelStep('Table'))return;lbKeep(30,21);catStep()}
+
+/* ---------- Inside a snow globe: a giant kid picks it up now and then, and everybody floats ---------- */
+const GLR=24,GLY=9; // the glass ball: how big, and how high its middle is
+LAYOUTS.globe=({mesh,sbox,present})=>{const hide=[];lbRoom('#ffd9a8');
+  const put=(L,x,z,ry,y)=>mesh(L,x,z,ry||0,{y:y||0});
+  mesh([[new T.CylinderGeometry(22.3,22.3,.6,56).translate(0,-.3,0),'#ffffff']],0,0,0,{noInk:true});
+  put([[lbC(22.6,23.4,3.2,0,-2.2,0,56),'#a83a34'],[lbC(23.4,25.4,3.4,0,-5.4,0,56),'#8a2f2f'],[new T.TorusGeometry(23.5,.55,8,60).rotateX(PI/2).translate(0,-3.7,0),'#ffcc4d']],0,0);
+  mesh([[box(340,2,220,0,-8.2,0),'#c98b5a'],...[...Array(15)].map((_,i)=>[box(340,.12,.6,0,-7.15,(i-7)*14),'#a86f45'])],0,0,0,{noInk:true});
+  const home=(x,z,ry,wall,roof)=>{const m=new T.Mesh(cottageGeo(wall,roof),vmat);m.castShadow=m.receiveShadow=true;m.position.set(x,0,z);m.rotation.y=ry;m.scale.setScalar(.9);m.userData.dyn=true;outline(m);scene.add(m);hide.push({m,x,z,hx:2.9,hz:3.4,h:5.6});walls.push({x,z,hx:2.5,hz:2.9,h:4.6,y0:0,stand:false})};
+  home(-11,0,PI/2,'#f6e7c8','#b5523b');home(11,0,-PI/2,'#a9c4e8','#7a4b6a');sbox(0,0,4.6,4.6,1.1,'#dce9fb');sbox(0,0,2.4,2.4,2.1,'#e8f1fd',{y0:1.1});
+  for(const s of[1,-1]){addTree(s*13.5,s*9,.26,true);snowman(-s*13,s*9,s>0?2.6:.5,0);walls.push({x:-s*13,z:s*9,hx:.6,hz:.6,h:2.1,y0:0,stand:false});
+    for(const[x,z,w,d]of[[5.5,5.5,3.4,1],[-5.5,6.5,3.4,1],[0,11,3,1]])sbox(s*x,s*z,w,d,1.25,'#dce9fb');present(-s*4.2,s*13.4,1.2,'#2fa35a');present(s*9,s*12.5,1.1,'#f2b929')}
+  return{own:true,room:true,match:18.6,hide,spawns:[[0,-15],[0,15],[14,0],[-14,0]]}};LAYOUTS.globe.bare=true;
+function kidGeo(){const sk='#f1c09a',L=[[lbE(15,14,12,0,0,0),sk],[lbE(2,1.6,1.6,0,-1.2,12),'#eba981'],[lbE(2.4,1.4,1,-9,-3,8.4),'#ff9f9f'],[lbE(2.4,1.4,1,9,-3,8.4),'#ff9f9f'],[lbE(15.7,10,12.7,0,8.4,-1.4),'#2f9e9e'],[new T.TorusGeometry(14.6,2.3,10,40).rotateX(PI/2).scale(1,1,.86).translate(0,8,0),'#ffffff'],[new T.SphereGeometry(4,14,10).translate(0,20,-1),'#ffffff'],[lbE(3.4,2.3,1.4,0,-6.4,9.6),'#7c2f3c'],[lbE(2.4,1,1,0,-7.6,10.2),'#ff8fa3']];
+  for(const s of[-1,1])L.push([lbE(3.1,3.9,1.6,s*5.6,2.6,10.4),'#ffffff']);return L}
+const mittGeo=()=>[[lbE(3,4.6,3.8,0,0,0),'#e0412f'],[lbE(1.4,2.9,1.5,0,2,3).rotateX(.1),'#e0412f'],[lbC(3,3.4,3,0,-4.6,0),'#ffffff'],[lbC(2.7,3,14,0,-12.6,0),'#2f9e9e']];
+function globeSetup(){const Q=lbDuel({phase:'calm',sh:9,k:1,swirl:0,yaw:0});
+  Q.kid=new T.Group();Q.g.add(Q.kid);const f=bowlMesh(lbGeo('kid',kidGeo));f.castShadow=f.receiveShadow=false;f.material=lbGeo2('kidSkin',()=>lam({vertexColors:true,emissive:'#5a4438'}));f.scale.setScalar(1.7);f.position.set(0,10,74);f.rotation.y=PI;Q.kid.add(f);Q.face=f;
+  Q.eyes=[-1,1].map(s=>{const m=new T.Mesh(lbGeo('kidEye',()=>[[lbE(1.7,2.3,1,0,0,0),'#3b6db0'],[lbE(.9,1.3,.5,0,0,.75),'#1f1a17'],[ball(.7,.5,1,1),'#ffffff']]),vmat);m.position.set(s*5.4,2.4,11.6);f.add(m);return m});
+  Q.mitts=[-1,1].map(s=>{const m=bowlMesh(lbGeo('mitt',mittGeo));m.scale.setScalar(2);m.castShadow=false;Q.kid.add(m);return{m,s}});
+  const gl=new T.Mesh(lbGeo2('glass',()=>new T.SphereGeometry(GLR,56,40)),lbGeo2('globe',()=>lbGlass('#ffffff',.55,T.BackSide)));gl.position.y=GLY;gl.renderOrder=3;Q.g.add(gl);
+  // loose snow that swirls when it shakes
+  const n=700,p=new Float32Array(n*3);Q.fl=[];for(let i=0;i<n;i++){const a=rnd(0,6.283),r=Math.sqrt(Math.random())*21;Q.fl.push([a,r,rnd(0,24),rnd(.6,1.6)])}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));Q.snow=new T.Points(g,flMat2());Q.snow.frustumCulled=false;Q.g.add(Q.snow);Q.off=()=>Q.snow.geometry.dispose();
+  Q.blobs=new T.InstancedMesh(new T.SphereGeometry(.55,9,7).scale(1,1,.35),lam({color:'#ffffff'}),36);Q.blobs.userData.own=true;Q.blobs.frustumCulled=false;Q.blobs.count=0;Q.nb=0;Q.g.add(Q.blobs)}
+let flM2=null;const flMat2=()=>flM2||(flM2=new T.PointsMaterial({color:'#ffffff',size:.5,map:flTex,transparent:true,depthWrite:false,alphaTest:.02}));
+const glTop=(x,z)=>GLY+Math.sqrt(Math.max(1,GLR*GLR-x*x-z*z));
+function globeStep(){const Q=GM;if(!Q||lbDuelStep('Globe'))return;Q.sh-=STEP;lbKeep(20.5);
+  if(Q.phase==='calm'&&Q.sh<=0){Q.phase='warn';Q.sh=1.5;say('Hold on to your hat!','#2f6fd0');tone(300,900,.8,.12,'sine')}
+  else if(Q.phase==='warn'&&Q.sh<=0){Q.phase='float';Q.sh=5;Q.swirl=1;sfx.giggle();noise(.6,500,.2);for(const c of chars)if(c.state==='up'){c.vy=rnd(3.5,6);c.y+=.1;c.gr=false;c.scoopT=0}else for(const q of c.prev)q.y-=.08}
+  else if(Q.phase==='float'&&Q.sh<=0){Q.phase='calm';Q.sh=rnd(11,15)}
+  const float=Q.phase==='float';Q.k+=((float?.055:1)-Q.k)*(float?.2:.02);Q.swirl=Math.max(0,Q.swirl-STEP*(float?.12:.4));if(float&&Q.sh>4)shake=Math.max(shake,.4);
+  // nobody floats through the glass
+  for(const c of chars){if(c.state==='up'){const top=glTop(c.x,c.z)-2.3;if(c.y>top){c.y=top;c.vy=Math.min(0,c.vy)}}else for(const p of c.pts){const top=glTop(p.x,p.z)-.6;if(p.y>top)p.y=top}}
+  for(const b of balls){if(b.dead)continue;const y=b.p.y-GLY,d=Math.hypot(b.p.x,y,b.p.z);if(d<GLR-.3)continue;b.dead=1;b.owner.streak=0;const k=(GLR-.25)/d;tvO.position.set(b.p.x*k,GLY+y*k,b.p.z*k);tvO.lookAt(0,GLY,0);tvO.scale.setScalar(rnd(.8,1.5));tvO.updateMatrix();Q.blobs.setMatrixAt(Q.nb++%36,tvO.matrix);Q.blobs.count=Math.min(36,Q.nb);Q.blobs.instanceMatrix.needsUpdate=true;const v=vol(b.p);if(v>.15)sfx.splat(v)}
+  const P=Q.snow.geometry.attributes.position,s=Q.swirl;for(let i=0;i<Q.fl.length;i++){const f=Q.fl[i];f[0]+=STEP*s*f[3]*2.6/Math.max(.35,f[1]/14);f[2]+=STEP*(s>.05?s*f[3]*7*Math.sin(f[0]*2+i):0)-STEP*f[3]*(1.3-s);const top=glTop(f[1],0)-1;if(f[2]<.1)f[2]=s>.1?.1:rnd(4,top);if(f[2]>top)f[2]=top;P.setXYZ(i,Math.cos(f[0])*f[1],f[2],Math.sin(f[0])*f[1])}P.needsUpdate=true;
+  // the kid always leans around to where you look
+  Q.yaw+=angD(Q.yaw,camYaw)*.05;const busy=Q.phase!=='calm',j=float&&Q.sh>3.6?1:0,h=Q.hand=(Q.hand||0)+((busy&&Q.sh>(float?3:0)?1:0)-(Q.hand||0))*.09;Q.kid.rotation.y=Q.yaw;Q.face.position.set(Math.sin(Q.t*31)*j*1.4,10+Math.sin(Q.t*1.3)*.8+Math.sin(Q.t*37)*j,74-h*12);
+  for(const e of Q.eyes)e.position.y=2.4-.9*h;for(const{m,s:q}of Q.mitts){m.position.set(q*(46-h*24)+Math.sin(Q.t*31)*j,h*7+Math.sin(Q.t*37)*j,22);m.rotation.set(0,PI,q*.2)}}
+const tvO=new T.Object3D();
+
+/* ---------- Yeti stole the cocoa: one big, fluffy grump. Pelt him until he gives it back ---------- */
+const LBWALL=['#f6e7c8','#e9a7a0','#9cc9b4','#a9c4e8','#f2c48d','#b7a6d6'],LBROOF=['#b5523b','#3f6f8f','#4d7a5a','#7a4b6a'];
+EDGE.yeti=[23,23];
+const YS=.7,YHP={easy:45,normal:62,hard:80},YHEARTS={easy:6,normal:5,hard:4},YRING=17;
+LAYOUTS.yeti=({mesh,sbox,present,bush,hedge})=>{const hide=[];
+  const home=(x,z,ry,i)=>{const m=new T.Mesh(cottageGeo(LBWALL[i%6],LBROOF[i%4]),vmat);m.castShadow=m.receiveShadow=true;m.position.set(x,0,z);m.rotation.y=ry;m.userData.dyn=true;outline(m);scene.add(m);hide.push({m,x,z,hx:3.9,hz:3.9,h:6});strings(m,x,z,ry,COTLIGHTS)};
+  let i=0;for(const s of[-1,1])for(const q of[-20,-10,0,10,20]){home(s*28,q,-s*PI/2,i++);home(q,s*28,s>0?PI:0,i++)}
+  mesh([[new T.CircleGeometry(15,40).rotateX(-PI/2).translate(0,.03,0),'#dbe5f3'],[new T.RingGeometry(14.6,15.2,40).rotateX(-PI/2).translate(0,.04,0),'#c3d1e8']],0,0,0,{noInk:true});
+  for(const s of[1,-1])for(const q of[1,-1]){sbox(s*18.5,q*7,1,3.4,1.2,'#dce9fb');sbox(s*7,q*18.5,3.4,1,1.2,'#dce9fb');lantern(s*15.5,q*15.5);present(s*20,q*14,1.1,s*q>0?'#2fa35a':'#f2b929');addTree(s*21.3,q*21.3,.3,true)}
+  return{own:true,side:44,deep:44,hide,spawns:[[0,-19],[0,-19],[0,-19],[0,-19]]}};
+function yetiGeo(){const f='#86aeea',f2='#a9c8f5',w='#eef5ff',ink='#2a1d16',n='#4f74c4',L=[[lbE(4.3,4.8,3.6,0,6.2,0),f],[lbE(3.1,3.6,1.6,0,5.8,2.5),w],[lbE(3.3,3,2.9,0,11.7,.5),f],[lbE(2.5,2.05,1.2,0,11.5,2.6),w]];
+  for(const s of[-1,1])L.push([lbE(.62,.8,.3,s,12.2,3.55),'#ffffff'],[lbE(.32,.42,.2,s*.88,12.1,3.83),ink],[ball(.12,s*.88+.12,12.3,4.02),'#ffffff'],[lbE(.5,.3,.2,s*1.75,11.05,3.45),'#ffb0c4'],[lbRod([s*.6,13.3,3.35],[s*1.6,13.35,3.15],.15),n]);
+  L.push([lbE(.55,.38,.4,0,11.5,3.95),n],[lbE(1.15,.6,.3,0,10.55,3.55),'#7c2f3c'],[lbE(.6,.25,.2,0,10.3,3.8),'#ff8fa3'],[new T.ConeGeometry(.2,.55,8).translate(-.6,10.45,3.85),'#ffffff'],[new T.ConeGeometry(.2,.55,8).translate(.6,10.45,3.85),'#ffffff']);
+  for(let i=0;i<34;i++){const a=i*2.4,y=2.8+i*.2,r=Math.sqrt(Math.max(0,1-((y-6.2)/4.8)**2));if(Math.sin(a)>.55)continue;L.push([new T.ConeGeometry(.6,1.5,6).rotateX(PI*.8).rotateY(PI/2-a).translate(Math.cos(a)*4.25*r,y,Math.sin(a)*3.6*r),i%2?f:f2])}
+  L.push([new T.TorusGeometry(2.6,.55,10,26).rotateX(PI/2).translate(0,9.3,.5),'#c8402f'],[box(1.2,3,.5,1.5,7.6,3.5),'#c8402f'],[box(1.22,.4,.52,1.5,6.7,3.5),'#fffffe']);return L}
+// his hat is somebody's roof
+const yetiHat=()=>{const sh=p=>new T.Shape(p.map(q=>new T.Vector2(...q))),ex=(q,d)=>new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false}).translate(0,0,-d/2);return[[ex(sh([[-3.7,-.2],[3.7,-.2],[0,2.8]]),5.4),'#b5523b'],[ex(sh([[-3.4,.2],[3.4,.2],[0,3.1]]),5),'#fffffe'],[box(.8,1.9,.8,1.7,2.2,-.8),'#a99a8c']]};
+const yetiArm=()=>[[new T.SphereGeometry(1.4,14,10),'#86aeea'],[lbRod([0,0,0],[0,-3.4,.5],1.35,1.15),'#86aeea'],[lbRod([0,-3.2,.5],[0,-5.2,1.2],1.2,1.1),'#86aeea'],[lbE(1.45,1.4,1.45,0,-5.7,1.4),'#a9c8f5']];
+const yetiLeg=()=>[[lbE(1.8,1.5,2.3,0,1.2,.7),'#86aeea'],[lbC(1.5,1.6,2.6,0,2.6,0),'#86aeea'],...[-1,0,1].map(i=>[new T.SphereGeometry(.5,10,8).translate(i*.85,.7,2.8),'#4f74c4'])];
+const cocoaGeo=()=>[...lbMug(1.5,2.6,'#e0412f','#ffffff'),[box(.8,.6,.8,.3,2.6,.2),'#fffffe'],[box(.7,.6,.7,-.5,2.6,-.2),'#fffffe']];
+const SNORT=['Mine!','Slurp!','No sharing!','Grumble!'],YOUCH=['Brrr!','Not the fluff!','Hey, my nose!','That tickles!','Cold! Cold!'];
+function yetiSetup(){const Q=partyNew({phase:'intro',x:0,z:5,a:PI,hp:YHP[diff],hearts:YHEARTS[diff],ph:2.6,stage:0,rings:[],walk:0,hit:0,arm:[0,0],step:0,yell:4});Q.max=Q.hp;Q.full=Q.hearts;
+  const y=Q.y=new T.Group();y.scale.setScalar(YS);Q.g.add(y);const part=(k,f,x,h,z)=>{const m=bowlMesh(lbGeo(k,f));m.position.set(x,h,z);y.add(m);return m};
+  Q.body=part('yeti',yetiGeo,0,0,0);Q.hat=part('yHat',yetiHat,.1,14.1,.4);Q.hat.scale.setScalar(.95);Q.hat.rotation.z=-.13;Q.hat.position.y=14.1;
+  Q.armR=part('yArm',yetiArm,-3.7,8.9,.4);Q.armL=part('yArm',yetiArm,3.7,8.9,.4);Q.legs=[-1,1].map(s=>part('yLeg',yetiLeg,s*2.2,0,0));
+  Q.cocoa=bowlMesh(lbGeo('cocoa',cocoaGeo));Q.g.add(Q.cocoa);Q.big=bowlMesh(lbGeo('yBall',()=>bowlBall()));Q.big.visible=false;Q.g.add(Q.big);
+  Q.spot=lbFlat(new T.RingGeometry(2.7,3.1,36).rotateX(-PI/2),'#e0412f',.9);Q.shade=lbFlat(new T.CircleGeometry(2.7,32).rotateX(-PI/2),'#4a2e1c',.35);Q.spot.visible=Q.shade.visible=false;
+  Q.foes=[{x:0,z:5,y:6*YS,vx:0,vz:0,state:'up',team:9,leaving:false,pts:[new V(0,11.5,5)]}];
+  npcs.forEach((c,i)=>{c.role='atk';c.slot=(i-(npcs.length-1)/2)*.55;c.ammo=3});player.inv=2;return Q}
+const bowlBall=()=>{const L=[[new T.IcosahedronGeometry(1,3),'#ffffff']],d=fixedDice(4);for(let i=0;i<12;i++){const a=d()*6.283,u=d()*2-1,q=Math.sqrt(1-u*u);L.push([new T.IcosahedronGeometry(.24,1).translate(Math.cos(a)*q*.86,u*.86,Math.sin(a)*q*.86),i%2?'#d5e4f7':'#eaf2fd'])}return L};
+function yetiHurt(c){const Q=GM;if(c!==player||Q.phase==='beat'||Q.demo)return;Q.hearts--;shake=Math.max(shake,.25);floatText(c.pts[0].clone().add(new V(0,1.3,0)),Q.hearts>0?OUCH[Math.random()*OUCH.length|0]:'So cold!','#2f6fd0')}
+// a throw that reaches him: his face counts double, and so does a full-power throw
+function yetiHit(b){const Q=GM,c=Math.cos(Q.a),s=Math.sin(Q.a),dx=(b.p.x-Q.x)/YS,dz=(b.p.z-Q.z)/YS,x=dx*c-dz*s,z=dx*s+dz*c,y=(b.p.y-Q.y.position.y)/YS,in_=(a,h,d,oy,oz)=>(x/a)**2+((y-oy)/h)**2+((z-oz)/d)**2<1;
+  const head=in_(3.6,3.3,3.5,11.7,.5);if(!head&&!in_(4.8,5.2,4.2,6.2,0)&&!(y<3.4&&in_(4.2,4,3.2,0,.5)))return false;
+  b.dead=b.bonk=1;splat(b.p,12,b.v);if(Q.phase==='beat'||Q.phase==='intro')return true;const me=b.owner===player,n=me?(b.gold?3:1)*(1+(head?1:0)+(b.pw>=1?1:0))*(Q.phase==='dizzy'?1.5:1):.2;
+  Q.hp-=n;Q.hit=1;if(me){myPts++;score[0]++;b.owner.streak=(b.owner.streak||0)+1;earn('first');if(b.owner.streak>=3)earn('streak');sfx.hit(1);floatText(b.p.clone().add(new V(0,.8,0)),head?YOUCH[Math.random()*YOUCH.length|0]:WORDS[Math.random()*WORDS.length|0],ours())}else sfx.hit(vol(b.p)*.5);
+  const st=Q.hp<=0?3:Q.hp<Q.max/3?2:Q.hp<Q.max*2/3?1:0;if(st>Q.stage){Q.stage=st;yetiCalm();
+    if(st>2){Q.phase='beat';Q.ph=5;Q.hx=0;say('Okay, okay! Here is your cocoa!',ours());[523,659,784,1046].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));setTimeout(sfx.giggle,300)}
+    else{Q.phase='dizzy';Q.ph=3.2;say(st===1?'He\'s dizzy! Throw, throw, throw!':'One more push! He\'s wobbling!',ours());tone(500,200,.6,.12,'sine')}}
+  return true}
+function yetiCalm(){const Q=GM;Q.big.visible=Q.spot.visible=Q.shade.visible=false;Q.fly=null}
+function yetiRing(){const Q=GM,m=new T.Mesh(lbGeo2('wave',()=>new T.TorusGeometry(1,.09,6,48).rotateX(-PI/2)),lam({color:'#bfe0ff'}));m.position.set(Q.x,.12,Q.z);Q.g.add(m);Q.rings.push({x:Q.x,z:Q.z,r:2.5,m,hit:new Set()});
+  const at=new V(Q.x,.4,Q.z);shake=Math.max(shake,.3);splat(at,24,null,3,2);tone(90,38,.4,.4,'sine');noise(.3,240,.25)}
+function yetiNext(){const Q=GM;Q.phase='walk';Q.ph=rnd(1.6,2.6)-Q.stage*.4;Q.turns=(Q.turns||0)+1}
+function yetiStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.ph-=STEP;Q.hit=Math.max(0,Q.hit-STEP*5);const p=player,dx=p.x-Q.x,dz=p.z-Q.z,d=Math.hypot(dx,dz)||1,hard={easy:.85,normal:1,hard:1.2}[diff];
+  let up=0,arm=0,sit=0,wob=0,hop=0;const face=Q.phase!=='slam'&&Q.phase!=='beat'&&Q.phase!=='dizzy';if(face)Q.a+=clamp(angD(Q.a,Math.atan2(dx,dz)),-1.6*STEP*hard,1.6*STEP*hard);
+  if(Q.phase==='intro'){if(Q.ph<1.9&&!Q.said){Q.said=true;say('That Yeti took all the cocoa!',foes());tone(120,70,.7,.2,'sawtooth')}if(Q.ph<=0)yetiNext()}
+  else if(Q.phase==='walk'){if(d>6){const v=(2.4+Q.stage*.5)*hard;Q.x+=Math.sin(Q.a)*v*STEP;Q.z+=Math.cos(Q.a)*v*STEP;Q.walk+=STEP*v*1.5}const r=Math.hypot(Q.x,Q.z);if(r>10){Q.x*=10/r;Q.z*=10/r}
+    if((Q.yell-=STEP)<0){Q.yell=rnd(5,9);floatText(new V(Q.x,16*YS,Q.z),SNORT[Math.random()*SNORT.length|0],'#4f74c4')}
+    if(Q.ph<=0){if(d<8||Q.turns%2){Q.phase='stomp';Q.ph=Q.tell=1/hard;Q.more=Q.stage>1?2:Q.stage;if(Q.turns<3)say('Jump over the wave!',foes())}
+      else{Q.phase='lift';Q.ph=Q.tell=1.5/hard;Q.to=[p.x,p.z];if(Q.turns<4)say('Run out of the circle!',foes())}}}
+  else if(Q.phase==='stomp'){up=Math.sin(Math.min(1,1-Q.ph/Q.tell)*PI*.5);if(Q.ph<=0){yetiRing();Q.phase='slam';Q.ph=.45}}
+  else if(Q.phase==='slam'){if(Q.ph<=0){if(Q.more-->0){Q.phase='stomp';Q.ph=Q.tell=.55/hard}else yetiNext()}}
+  else if(Q.phase==='lift'){const u=1-Q.ph/Q.tell;arm=Math.min(1,u*2.5);if(u<.6){const l=Math.min(1,STEP*4);Q.to[0]+=(p.x-Q.to[0])*l;Q.to[1]+=(p.z-Q.to[1])*l}
+    Q.big.visible=Q.spot.visible=Q.shade.visible=true;const s=.6+1.3*Math.min(1,u*1.6);Q.big.scale.setScalar(s);Q.big.position.set(Q.x+Math.cos(Q.a)*3*-1,14*YS+s,Q.z+Math.sin(Q.a)*3);Q.big.rotation.x+=.05;
+    Q.spot.position.set(Q.to[0],.08,Q.to[1]);Q.shade.position.set(Q.to[0],.07,Q.to[1]);Q.shade.scale.setScalar(.2+.8*u);Q.spot.material.opacity=.6+Math.sin(Q.t*18)*.35;
+    if(Q.ph<=0){Q.phase='throw';Q.ph=.7;Q.fly={a:Q.big.position.clone(),b:new V(Q.to[0],1.4,Q.to[1])};tone(200,90,.3,.2,'sawtooth')}}
+  else if(Q.phase==='throw'){const u=1-Math.max(0,Q.ph)/.7,f=Q.fly;arm=1-u;Q.big.position.lerpVectors(f.a,f.b,u);Q.big.position.y+=Math.sin(u*PI)*2.4;Q.big.rotation.x+=.2;
+    if(u>=1){const at=f.b;yetiCalm();burst(at,3);poof(at,4.5);splat(at,30,null,2.4,2.2);shake=Math.max(shake,.3);tone(110,38,.4,.4,'sine');noise(.4,380,.3);for(const c of chars){const ex=c.x-at.x,ez=c.z-at.z,e=Math.hypot(ex,ez)||1;if(e<3.1&&c.state==='up'&&c.inv<=0&&c.y<3){lbFling(c,ex/e*8,8,ez/e*8);yetiHurt(c)}}yetiNext()}}
+  else if(Q.phase==='dizzy'){wob=1;sit=.35;if(Math.random()<.15)glint(new V(Q.x+rnd(-2,2),(15+rnd(0,2))*YS,Q.z+rnd(-2,2)));if(Q.ph<=0)yetiNext()}
+  else if(Q.phase==='beat'){sit=Math.min(1,(5-Q.ph)*1.6);if(Q.hop===undefined&&sit>=1){Q.hop=0;const at=new V(Q.x,1,Q.z);splat(at,30,null,3,2);shake=.3;tone(90,40,.4,.35,'sine')}if(Q.hop!==undefined){Q.hop+=STEP;const h=Q.hat.position;h.x+=STEP*5;h.y=Math.max(1,h.y+(6-Q.hop*16)*STEP*2);Q.hat.rotation.z-=STEP*(h.y>1?4:0)}
+    if(Q.ph<2.6&&!Q.joy){Q.joy=true;confetti(new V(p.x,4,p.z),50);confetti(new V(Q.x,6,Q.z),50);for(const c of chars)if(c.state==='up'){c.vy=8;c.gr=false}}
+    if(Q.ph<=0){yetiOver(true);return}}
+  // the waves run out over the snow: jump, or get knocked over
+  for(const w of Q.rings){w.r+=STEP*(9.5+Q.stage)*Math.sqrt(hard);w.m.scale.set(w.r,1+Math.max(0,3-w.r*.1),w.r);if(Math.random()<.7){const a=rnd(0,6.283);splat(new V(w.x+Math.cos(a)*w.r,.2,w.z+Math.sin(a)*w.r),3,null,.6,1.4)}
+    for(const c of chars){if(w.hit.has(c)||c.state!=='up')continue;const ex=c.x-w.x,ez=c.z-w.z,e=Math.hypot(ex,ez)||1;if(Math.abs(e-w.r)>.5)continue;if(c.y>.55||c.inv>0){w.hit.add(c);if(c===player&&c.y>.55){floatText(c.pts[0].clone().add(new V(0,1.2,0)),'Nice hop!',ours())}continue}w.hit.add(c);lbFling(c,ex/e*5,7,ez/e*5);yetiHurt(c)}}
+  Q.rings=Q.rings.filter(w=>{if(w.r<YRING)return true;Q.g.remove(w.m);w.m.material.dispose();return false});
+  // nobody walks through his feet
+  for(const c of chars){const ex=c.x-Q.x,ez=c.z-Q.z,e=Math.hypot(ex,ez)||1;if(c.state==='up'&&e<3.5){c.x=Q.x+ex/e*3.5;c.z=Q.z+ez/e*3.5}}
+  const f=Q.foes[0];f.x=Q.x;f.z=Q.z;f.pts[0].set(Q.x,(sit>.5?9:13)*YS+1,Q.z);f.y=(sit>.5?4:6)*YS;f.leaving=Q.phase==='beat'||Q.phase==='intro';
+  // move his parts
+  const y=Q.y,sw=Q.phase==='walk'?Math.sin(Q.walk):0,q=Q.hit*.05,ease=(i,v,k=.2)=>Q.arm[i]+=(v-Q.arm[i])*k;ease(0,arm*-2.9+sw*.5,.25);ease(1,Q.phase==='beat'?-1.35:-2.2+Math.sin(Q.t*2)*.05);Q.lean=(Q.lean||0)+(up*.16-(Q.lean||0))*.3;Q.sit=(Q.sit||0)+(sit-(Q.sit||0))*.15;
+  y.position.set(Q.x+Math.sin(Q.t*47)*q*3,up*.25+Math.abs(sw)*.25-Q.sit*1.7*YS,Q.z);y.rotation.set(Q.phase==='slam'?.12:0,Q.a,Q.lean+wob*Math.sin(Q.t*7)*.13+sw*.05);y.scale.set(YS*(1+q),YS*(1-q),YS*(1+q));
+  Q.armR.rotation.set(Q.arm[0],0,-.28);Q.armL.rotation.set(Q.arm[1],0,.28);Q.legs[0].position.set(-2.2,Math.max(0,sw)*1.1+Q.sit*1.7,Q.sit*2.6);Q.legs[1].position.set(2.2,up*3.2+Math.max(0,-sw)*1.1+Q.sit*1.7,Q.sit*2.6);for(const l of Q.legs)l.rotation.x=-Q.sit*.9;
+  y.updateMatrixWorld(true);const hand=catFrom.set(0,-6.2,2.6).applyMatrix4(Q.armL.matrixWorld);if(Q.phase==='beat'){const u=clamp((3.6-Q.ph)*1.2,0,1),tx=Q.x+dx/d*6,tz=Q.z+dz/d*6;Q.cocoa.position.set(hand.x+(tx-hand.x)*u,(hand.y-1)*(1-u)+Math.sin(u*PI)*2,hand.z+(tz-hand.z)*u);if(Math.random()<.2)poof(Q.cocoa.position.clone().add(new V(rnd(-.4,.4),2.8,rnd(-.4,.4))),.7)}else Q.cocoa.position.set(hand.x,hand.y-.6,hand.z);Q.cocoa.rotation.y=Q.a;
+  // your view leans toward him by itself, unless you turn it
+  if(look.id===null&&!holding&&!msLocked())camYaw+=angD(camYaw,Math.atan2(-dx,-dz))*STEP*1.6;
+  goalSay(`<span>${'❤️'.repeat(Math.max(0,Q.hearts))}${'🤍'.repeat(Q.full-Math.max(0,Q.hearts))}</span><span style="display:flex;align-items:center;gap:6px">👹<i style="display:block;width:92px;height:13px;border-radius:7px;background:#d8cbb8;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,Math.round(Q.hp/Q.max*100))}%;background:#4f74c4"></i></i></span>`);
+  if(Q.hearts<=0&&Q.phase!=='beat'&&player.state==='up'&&player.inv<1.2)yetiOver(false)}
+function yetiOver(win){const Q=GM,s=Math.round(playTime);soloOver(win,win?'You got the cocoa back!':'The Yeti is still thirsty!',win?`You hit him ${myPts} times and had ${Q.hearts} of ${Q.full} hearts left. He says sorry, and he'd love a marshmallow.`:'Jump over the waves, and run out of the red circles. You had him down to '+Math.round(Q.hp/Q.max*100)+'%!')}
+function yetiMate(c){const Q=GM,b=c.brain;c.mx=c.mz=0;c.faceTo=null;if(c.state!=='up'||!Q)return;b.cd-=STEP;
+  for(const w of Q.rings)if(!w.hit.has(c)&&c.gr){const e=Math.hypot(c.x-w.x,c.z-w.z)-w.r;if(e>0&&e<2.6&&b.jw!==w){b.jw=w;if(Math.random()<.7){c.vy=8.5;c.gr=false}}}
+  if(Q.phase==='beat')return;const face=Math.atan2(Q.x-c.x,Q.z-c.z);
+  if(c.wind>0){c.wind-=STEP;c.faceTo=face;if(c.wind<=0){c.wind=0;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(Q.x+rnd(-2,2),rnd(3,11)*YS,Q.z+rnd(-2,2)),0),0);c.ammo=3;b.cd=rnd(1.8,3.4)}return}
+  // they stand beside you, in a half circle around him
+  const a=Math.atan2(player.x-Q.x,player.z-Q.z)+c.slot+(c.slot<0?-.4:.4),r=12;let tx=clamp(Q.x+Math.sin(a)*r,-21,21)-c.x,tz=clamp(Q.z+Math.cos(a)*r,-21,21)-c.z;if(Q.to&&Q.spot.visible){const ex=c.x-Q.to[0],ez=c.z-Q.to[1],e=Math.hypot(ex,ez)||1;if(e<4){tx=ex/e*4;tz=ez/e*4}}
+  const l=Math.hypot(tx,tz);if(l>1.4){c.mx=tx/l;c.mz=tz/l;return}c.faceTo=face;if(b.cd<=0&&Q.phase!=='intro')c.wind=.35}
+function yetiCam(zv){const Q=GM;if(!Q)return null;const p=player.state==='up'?player:{x:player.pts[2].x,y:0,z:player.pts[2].z},D=clamp(zv.dist*1.25,19,32),k=Q.look?Math.min(1,camDt*8):1;Q.look=1;const x=p.x+Math.sin(camYaw)*4,z=p.z+Math.cos(camYaw)*4;
+  BFOC.x+=(x-BFOC.x)*k;BFOC.y+=(4.6+p.y*.4-BFOC.y)*k;BFOC.z+=(z-BFOC.z)*k;zv.dist=D;camTarget.copy(BFOC);return 1.27+.1*OPT.angle/100}
+
+/* ---------- Gnome slingshot: fling your friends at the wobbly ice castles ----------
+   The castles are boxes that can really tumble: a small two-dimensional physics engine, seen from the side. Nothing moves until the first bump. */
+EDGE.sling=[60,40];
+const SLX=-13,SLY=3.7,SLG=15,SLPULL=4.6,SLV=6.3,SLGO={easy:5,normal:4,hard:3};
+// each castle: boxes as x, bottom, width, height, and gnomes as x, bottom
+const CASTLES=[
+  {b:[[8,0,1.3,2.4],[13,0,1.3,2.4],[10.5,2.4,7,.8]],g:[[10.5,0],[10.5,3.2]]},
+  {b:[[8,0,1.2,2],[11,0,1.2,2],[14,0,1.2,2],[9.5,2,4,.7],[13,2,2.9,.7],[9.5,2.7,1.2,2],[13,2.7,1.2,2],[11.25,4.7,5.4,.7]],g:[[9.5,0],[12.5,0],[11.25,5.4]]},
+  {b:[[7,0,2.4,1.4],[7,1.4,2,1.4],[7,2.8,1.6,1.4],[14.5,0,2.4,1.4],[14.5,1.4,2,1.4],[14.5,2.8,1.6,1.4],[10.75,4.2,9,.7]],g:[[10,0],[11.6,0],[10.75,4.9]]},
+  {b:[[9,0,1,2.8],[12,0,1,2.8],[10.5,2.8,4.4,.7],[9.4,3.5,1,2.2],[11.6,3.5,1,2.2],[10.5,5.7,3.6,.7],[10.5,6.4,1.4,1.4],[15.5,0,1.6,1.6],[15.5,1.6,1.6,1.6]],g:[[10.5,0],[10.5,3.5],[15.5,3.2]]},
+  {b:[[5.5,0,1.4,3],[5.5,3,1.4,1.2],[9.5,0,1.1,2.4],[13,0,1.1,2.4],[11.25,2.4,5,.7],[10,3.1,1,2],[12.5,3.1,1,2],[11.25,5.1,4,.7],[17,0,1.4,3],[17,3,1.4,1.2]],g:[[5.5,4.2],[11.25,0],[11.25,3.1],[11.25,5.8],[17,4.2]]}];
+let slCastle=0;
+LAYOUTS.sling=({mesh})=>{for(const[x,z,k]of[[-24,-20,.7],[24,-22,.7],[-10,-27,.6],[8,-28,.65],[-31,-8,.6],[33,-7,.6],[0,-34,.7],[17,-31,.6]])addTree(x,z,k,true);cottage(-18,-28,0);cottage(19,-30,0);cottage(1,-26,0);
+  const w='#8a5a3a';mesh([[lbRod([0,0,0],[0,2.2,0],.5,.45),w],[lbRod([0,2,0],[0,4.2,-1.5],.42,.3),w],[lbRod([0,2,0],[0,4.2,1.5],.42,.3),w],[ball(.42,0,4.25,-1.5),'#ffffff'],[ball(.42,0,4.25,1.5),'#ffffff'],[lbE(1.5,.45,1.3,0,.1,0),'#ffffff'],[new T.TorusGeometry(.52,.14,6,14).rotateX(PI/2).translate(0,1.9,0),'#c8402f']],SLX,0);
+  mesh([[new T.PlaneGeometry(60,7).rotateX(-PI/2).translate(4,.03,0),'#dbe5f3']],0,0,0,{noInk:true});return{own:true,front:true,side:42,deep:44,spawns:[[-16,0],[-16,0],[-16,0],[-16,0]]}};
+const sbNew=(x,y,w,h,m,o)=>({x,y:y+h/2,a:0,vx:0,vy:0,w:0,hx:w/2,hy:h/2,im:m?1/m:0,ii:m?12/(m*(w*w+h*h)):0,...o});
+const SBGROUND=sbNew(0,-10,400,10,0);
+// where two boxes touch: up to two points, and the direction that pushes them apart
+function sbTouch(A,B){const ca=Math.cos(A.a),sa=Math.sin(A.a),cb=Math.cos(B.a),sb=Math.sin(B.a),dx=B.x-A.x,dy=B.y-A.y,ax=[[ca,sa,A.hx,A,B],[-sa,ca,A.hy,A,B],[cb,sb,B.hx,B,A],[-sb,cb,B.hy,B,A]];let best=null,bs=-1e9;
+  for(const[nx,ny,h,R,I]of ax){const c=Math.cos(I.a),s=Math.sin(I.a),e=I.hx*Math.abs(nx*c+ny*s)+I.hy*Math.abs(-nx*s+ny*c),d=nx*dx+ny*dy,g=Math.abs(d)-h-e;if(g>0)return null;if(g>bs+.01){bs=g;const k=(R===A?1:-1)*Math.sign(d)||1;best=[nx*k,ny*k,h,R,I]}}
+  const[nx,ny,h,R,I]=best,c=Math.cos(I.a),s=Math.sin(I.a),u=nx*c+ny*s,v=-nx*s+ny*c;let p,q; // the side of I that faces R
+  if(Math.abs(u)>Math.abs(v)){const x=-Math.sign(u)*I.hx;p=[x,-I.hy];q=[x,I.hy]}else{const y=-Math.sign(v)*I.hy;p=[-I.hx,y];q=[I.hx,y]}
+  const W=([x,y])=>[I.x+x*c-y*s,I.y+x*s+y*c];p=W(p);q=W(q);const tx=-ny,ty=nx,side=Math.abs(tx*Math.cos(R.a)+ty*Math.sin(R.a))>.7?R.hx:R.hy,m=tx*R.x+ty*R.y,a=tx*p[0]+ty*p[1]-m,b=tx*q[0]+ty*q[1]-m,at=(p,q,a,b)=>{const t=clamp(a,-side,side),k=Math.abs(b-a)<1e-6?0:(t-a)/(b-a);return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]};
+  if(Math.min(a,b)>side||Math.max(a,b)<-side)return null;const L=[];for(const z of[at(p,q,a,b),at(q,p,b,a)]){const g=(z[0]-R.x)*nx+(z[1]-R.y)*ny-h;if(g<=.005)L.push({x:z[0],y:z[1],g})}
+  return L.length?{A:R,B:I,nx,ny,L}:null}
+function sbSolve(D,dt){const C=[],all=[SBGROUND,...D];for(const b of D){b.vy-=SLG*dt;b.ov=[b.vx,b.vy]}
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const A=all[i],B=all[j];if(i&&(A.x-B.x)**2+(A.y-B.y)**2>(Math.hypot(A.hx,A.hy)+Math.hypot(B.hx,B.hy))**2)continue;const c=sbTouch(A,B);if(!c)continue;
+    for(const p of c.L){p.ax=p.x-c.A.x;p.ay=p.y-c.A.y;p.bx=p.x-c.B.x;p.by=p.y-c.B.y;const k=(nx,ny)=>{const a=p.ax*ny-p.ay*nx,b=p.bx*ny-p.by*nx;return 1/(c.A.im+c.B.im+a*a*c.A.ii+b*b*c.B.ii)};p.mn=k(c.nx,c.ny);p.mt=k(-c.ny,c.nx);p.pn=p.pt=0}C.push(c)}
+  const push=(c,p,x,y)=>{const{A,B}=c;A.vx-=x*A.im;A.vy-=y*A.im;A.w-=(p.ax*y-p.ay*x)*A.ii;B.vx+=x*B.im;B.vy+=y*B.im;B.w+=(p.bx*y-p.by*x)*B.ii};
+  for(let n=0;n<14;n++)for(const c of C)for(const p of c.L){const{A,B,nx,ny}=c;let vx=B.vx-B.w*p.by-A.vx+A.w*p.ay,vy=B.vy+B.w*p.bx-A.vy-A.w*p.ax;
+      let j=p.mn*(-(vx*nx+vy*ny)+.18/dt*Math.max(0,-p.g-.012)),o=p.pn;p.pn=Math.max(0,o+j);j=p.pn-o;push(c,p,j*nx,j*ny);
+      vx=B.vx-B.w*p.by-A.vx+A.w*p.ay;vy=B.vy+B.w*p.bx-A.vy-A.w*p.ax;j=p.mt*-(vx*-ny+vy*nx);o=p.pt;p.pt=clamp(o+j,-p.pn*.55,p.pn*.55);j=p.pt-o;push(c,p,j*-ny,j*nx)}
+  for(const b of D){b.jolt=Math.max(b.jolt||0,Math.hypot(b.vx-b.ov[0],b.vy-b.ov[1]));b.vx*=.9995;b.w*=.995;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt}}
+// a gnome held in the air, turned around his middle
+function sbPose(c,b){c.x=b.x;c.y=b.y-.75;c.z=b.z||0;c.a=b.face;c.crouch=0;c.walkAmt=0;c.gh=-9;const P=pose(c),C=Math.cos(b.a),S=Math.sin(b.a);for(let i=0;i<11;i++){const p=P[i],x=p.x-b.x,y=p.y-b.y;c.prev[i].copy(c.pts[i]);c.pts[i].set(b.x+x*C-y*S,b.y+x*S+y*C,p.z)}}
+function slingSetup(){const Q=partyNew({phase:'aim',plan:true,n:slCastle,shots:0,stars:[],pull:[0,0],rest:0});if(state==='menu'||Q.n>=CASTLES.length)Q.n=slCastle=0;player.ride=true;Q.first=Q.n;
+  Q.band=[-1.5,1.5].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.12,.12,1,8),lam({color:'#e0412f'}));m.userData.own=true;Q.g.add(m);return m});
+  Q.dots=new T.InstancedMesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({color:'#ff7a1a'}),16);Q.dots.userData.own=true;Q.dots.frustumCulled=false;Q.dots.count=0;Q.g.add(Q.dots);slingBuild()}
+function slingBuild(){const Q=GM,C=CASTLES[Q.n];for(const b of Q.D||[])if(b.m)Q.g.remove(b.m);Q.D=[];Q.awake=false;Q.shots=0;Q.left=SLGO[diff];Q.phase='aim';Q.pt=0;Q.f=null;
+  C.b.forEach(([x,y,w,h],i)=>{const m=lbPut('ice'+w+'x'+h+i%2,()=>[[box(w,h,2,0,0,0),i%2?'#cfe2fb':'#e3effd'],[box(w*.5,.1,2.04,w*.12,h*.2,0),'#ffffff'],[box(w*.3,.1,2.04,-w*.2,-h*.18,0),'#b4cdf0']],x,y+h/2,0);Q.D.push(sbNew(x,y,w,h,w*h*.5,{m}))});
+  npcs.forEach((c,i)=>{c.ride=true;c.state='up';c.away=c.out=false;c.body=null;c.ammo=0;if(c.team){const g=C.g[i-4];if(!g){c.away=true;return}c.body=sbNew(g[0],g[1],.75,1.5,.7,{c,face:-PI/2+.5});Q.D.push(c.body)}else c.wait=i});slingLine();if(state==='play'&&!Q.demo)say(`Castle ${Q.n+1} of ${CASTLES.length}`,ours())}
+// the friends who are still waiting for their turn. The first one sits in the sling
+function slingLine(){const Q=GM;const F=npcs.filter(c=>!c.team);F.forEach((c,i)=>{c.turn=((i-Q.shots)%4+4)%4;c.away=c.turn>=Q.left-Q.shots&&c!==Q.fc})}
+function slingFace(){const n=npcs.filter(c=>!c.team);return n.find(c=>c.turn===0)}
+function slingV(){const Q=GM;return[Q.pull[0]*SLV,Q.pull[1]*SLV]}
+function slingGo(){const Q=GM,l=Math.hypot(...Q.pull);if(l<.9){Q.pull=[0,0];return}const c=slingFace(),[vx,vy]=slingV();Q.fc=c;Q.f=sbNew(SLX-Q.pull[0],SLY-Q.pull[1]-.5,1.1,1.1,4,{vx,vy,w:-3,c,face:PI/2});Q.D.push(Q.f);Q.phase='fly';Q.ft=0;Q.shots++;Q.pull=[0,0];
+  tone(160,700,.28,.2,'triangle');noise(.2,900,.12);floatText(new V(SLX,6.4,0),['Wheee!','Geronimo!','Snow long!','To the castle!'][Math.random()*4|0],ours());setTimeout(sfx.giggle,250)}
+function slingOut(b){const Q=GM,c=b.c;if(c.out)return;c.out=true;Q.D.splice(Q.D.indexOf(b),1);c.body=null;const at=new V(b.x,b.y,0);sbPose(c,b);c.state='up';lbFling(c,b.vx*.5,Math.max(4,b.vy*.4+3),rnd(4,7));c.downT=99;poof(at,2);confetti(at,16);sfx.hit(1);myPts++;floatText(at.clone().add(new V(0,1.4,0)),WORDS[Math.random()*WORDS.length|0],ours())}
+function slingStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.pt+=STEP;camYaw=PI;const foe=npcs.filter(c=>c.team&&!c.out&&c.body);
+  if(Q.awake){for(let i=0;i<2;i++)sbSolve(Q.D,STEP/2);let mv=0;
+    for(const b of Q.D.slice()){const v=Math.hypot(b.vx,b.vy);mv=Math.max(mv,v+Math.abs(b.w));if(b.jolt>5&&b.m){const at=new V(b.x,b.y,1);splat(at,6,null,1,1.6);if(!Q.snd||Q.t-Q.snd>.07){Q.snd=Q.t;tone(900+rnd(0,500),500,.07,.07,'triangle');sfx.splat(.4)}}
+      if(b.c&&b!==Q.f){if(b.jolt>4||Math.abs(b.a)>.9||b.y<b.y0-.6)slingOut(b)}b.jolt=0}
+    Q.still=mv<.35?(Q.still||0)+STEP:0}
+  else if(Q.f){const f=Q.f;f.vy-=SLG*STEP;f.x+=f.vx*STEP;f.y+=f.vy*STEP;f.a+=f.w*STEP;if(f.y<.5||Q.D.some(b=>b!==f&&sbTouch(f,b))){Q.awake=true;Q.still=0;for(const b of Q.D){b.y0=b.y;b.jolt=0}if(f.y>.6)shake=Math.max(shake,.2);noise(.2,420,.25);burst(new V(f.x,f.y,1),1.6)}else if(Math.random()<.5)glint(new V(f.x,f.y,0))}
+  if(Q.phase==='fly'){Q.ft+=STEP;const f=Q.f;if(Q.ft>9||f.x>45||f.x<-45||Q.awake&&(Q.still>.5||Q.ft>1&&!foe.length&&Q.ft>2.2)){Q.phase='next';Q.pt=0;poof(new V(f.x,f.y,0),2.4);Q.D.splice(Q.D.indexOf(f),1);Q.f=null;Q.fc=null;for(const b of Q.D){b.vx=b.vy=b.w=0}Q.awake=false;slingLine()
+      if(!foe.length){const st=Q.shots<2?3:Q.shots<3?2:1;Q.stars.push(st);Q.phase='won';slCastle=Q.n+1;confetti(new V(11,6,2),60);say('⭐'.repeat(st)+(st>2?' One fling! Amazing!':st>1?' Ice job!':' Castle down!'),ours());[523,659,784,1046].forEach((k,i)=>tone(k,k,.16,.13,'triangle',i*.09))}
+      else if(Q.shots>=Q.left){slingOver(false);return}}}
+  else if(Q.phase==='next'){if(Q.pt>.5)Q.phase='aim'}
+  else if(Q.phase==='won'&&Q.pt>2){if(++Q.n>=CASTLES.length){slingOver(true);return}slingBuild()}
+  for(const b of Q.D)if(b.m){b.m.position.set(b.x,b.y,0);b.m.rotation.z=b.a}
+  // everybody: the one in the sling, the line behind it, you, and the other team
+  const px=SLX-Q.pull[0]-.2,py=SLY-Q.pull[1],hold=Q.hold;Q.band.forEach((m,i)=>{bone(m,catFrom.set(SLX,4.2,i?1.5:-1.5),catTo.set(px-.35,py,i?.35:-.35),1);m.scale.set(1,m.scale.y,1)});
+  for(const c of npcs){if(c.away)continue;if(c.team){if(c.out){ragdoll(c)}else if(c.body){c.body.z=0;sbPose(c,c.body)}continue}
+    if(c===Q.fc&&Q.f){Q.f.z=0;sbPose(c,Q.f);continue}
+    if(c.turn===0&&(Q.phase==='aim'||Q.phase==='next')){const u=Q.phase==='aim'?1:clamp(Q.pt*2,0,1);sbPose(c,{x:px,y:py+Math.sin(u*PI)*1.5+(u<1?0:Math.sin(Q.t*3)*.04),a:-1.1,face:PI/2});continue}
+    c.gh=0;c.gr=true;c.a=PI/2+.4;c.x=-17.8+c.turn*1.35;c.z=3.4+(c.turn%2)*.5;c.y=Q.phase==='won'?Math.abs(Math.sin(Q.t*8+c.turn))*.8:0;setPose(c,1)}
+  const p=player;p.state='up';p.ammo=0;p.gh=0;p.a=PI/2;p.x=px-1.5;p.z=.9;p.y=Q.phase==='won'?Math.abs(Math.sin(Q.t*8))*.8:0;p.walkAmt=0;p.crouch=hold?.25:0;setPose(p,1);if(hold||Q.phase==='aim'&&Math.hypot(...Q.pull)>.2)for(const i of[4,6]){p.pts[i].set(px-.7,Math.min(p.y+1.7,py),i>4?.55:.2)}
+  // the dotted line shows the first part of the flight
+  let k=0;if(hold&&Math.hypot(...Q.pull)>.9){const[vx,vy]=slingV(),m=catM4;for(let i=1;i<=16;i++){const t=i*.065,y=py+vy*t-SLG*.5*t*t;if(y<.1)break;m.makeTranslation(px+.2+vx*t,y,0);Q.dots.setMatrixAt(k++,m)}}Q.dots.count=k;Q.dots.instanceMatrix.needsUpdate=true;
+  goalSay(`<span>🏰 ${Math.min(Q.n+1,CASTLES.length)}/${CASTLES.length}</span><span>${tw('{Them}')} ${foe.length}</span><b>🎯 ${'●'.repeat(Math.max(0,Q.left-Q.shots))}${'○'.repeat(Math.min(Q.left,Q.shots))}</b>`)}
+const catM4=new T.Matrix4();
+function slingOver(win){const Q=GM,n=Q.stars.reduce((a,b)=>a+b,0),all=Q.first===0;if(win)slCastle=0;
+  soloOver(win,win?'Every castle is slush!':'Snow close!',win?`You got ${n} stars out of ${(CASTLES.length-Q.first)*3}. ${all?lbBest('sbSling',n):''}`:`Castle ${Q.n+1} still stands. Pull back farther for more speed, and lower for a flatter shot. Try again starts right here!`,win?'<div class="frames" style="background:none;padding:0;display:grid">'+Q.stars.map((s,i)=>`<div><small>${Q.first+i+1}</small>${'⭐'.repeat(s)}</div>`).join('')+'</div>':'')}
+function slingCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=cam.aspect,D=clamp(Math.max(18/(hv*a),8.5/hv),16,88);camTarget.set(a<1?-.6:1.2,Math.min(6,2.6+D*hv*.33),0);aimSpot.copy(camTarget);zv.dist=D;return 1.36}
+
+/* ---------- Roll up the town: a snowball that everything sticks to ----------
+   Whatever is smaller than the ball sticks and makes it grow. Bigger things bump it back. Win by growing big enough for the town's giant tree. */
+EDGE.roll=[55,55];
+const RLTIME={easy:130,normal:118,hard:110},RLGOAL={easy:4.2,normal:4.7,hard:5.2},RLK=.52;
+// what is lying around: how big the ball must be (need), how much room it takes (s), and how many there are
+const pine=()=>[[lbC(.3,.38,1.2,0,.6,0,8),'#8a5a3a'],...[0,1,2].map(i=>[new T.ConeGeometry(1.7-i*.42,1.9,10).translate(0,1.9+i*1.1,0),'#2f8a63']),...[0,1,2].map(i=>[new T.ConeGeometry(1.1-i*.3,.85,10).translate(0,2.5+i*1.1,0),'#fffffe'])];
+const RLKIND=[
+  {k:'cane',need:0,s:.34,n:70,g:()=>{const L=[];for(let i=0;i<5;i++)L.push([lbC(.09,.09,.2,0,.1+i*.2,0,8),i%2?'#ffffff':'#e0412f']);L.push([new T.TorusGeometry(.17,.09,6,10,PI).translate(.17,1,0),'#e0412f']);return L}},
+  {k:'gift',need:.85,s:.46,n:54,g:()=>[[box(.8,.65,.8,0,.33,0),'#2f6fd0'],[box(.84,.67,.16,0,.33,0),'#ffd23f'],[box(.16,.67,.84,0,.33,0),'#ffd23f'],[ball(.13,.1,.75,0),'#ffd23f'],[ball(.13,-.1,.75,0),'#ffd23f']]},
+  {k:'mail',need:1.05,s:.55,n:18,g:()=>[[lbC(.08,.1,1.1,0,.55,0,8),'#7a4b2a'],[box(.6,.5,.95,0,1.3,0),'#2f6fd0'],[box(.7,.12,1.05,0,1.6,0),'#fffffe'],[box(.07,.45,.25,.36,1.5,0),'#e0412f']]},
+  {k:'man',need:1.25,s:.72,n:34,g:()=>[[ball(.7,0,.6,0),'#ffffff'],[ball(.5,0,1.5,0),'#ffffff'],[ball(.36,0,2.2,0),'#ffffff'],[new T.ConeGeometry(.07,.42,8).rotateX(PI/2).translate(0,2.2,.5),'#ff8a3d'],[ball(.05,.13,2.3,.32),'#2a1d16'],[ball(.05,-.13,2.3,.32),'#2a1d16'],[new T.ConeGeometry(.3,.6,10).translate(0,2.75,0),'#c8402f'],[new T.TorusGeometry(.37,.09,6,14).rotateX(PI/2).translate(0,1.88,0),'#3f8f5a']]},
+  {k:'fence',need:1.45,s:.85,n:34,g:()=>[...[...Array(5)].map((_,i)=>[box(.24,1.2,.12,-.8+i*.4,.6,0),'#c98b5a']),[box(2,.14,.1,0,.4,.1),'#a86f45'],[box(2,.14,.1,0,.85,.1),'#a86f45']]},
+  {k:'lamp',need:1.7,s:.8,n:20,g:()=>[[lbC(.12,.14,2.6,0,1.3,0,8),'#4a2e1c'],[box(.6,.7,.6,0,2.8,0),'#ffcf6b'],[new T.ConeGeometry(.6,.5,4).rotateY(PI/4).translate(0,3.4,0),'#4a2e1c']]},
+  {k:'car',need:2.05,s:1.5,n:20,g:()=>[[box(2,.8,4,0,.8,0),'#f2b929'],[box(1.8,.8,2,0,1.6,-.2),'#cfe6f5'],[box(1.86,.2,2.1,0,2.05,-.2),'#f2b929'],[box(1.7,.2,1.9,0,2.2,-.2),'#fffffe'],...[-1,1].flatMap(s=>[-1.2,1.2].map(z=>[new T.CylinderGeometry(.42,.42,.3,12).rotateZ(PI/2).translate(s,.42,z),'#333333']))]},
+  {k:'pine',need:2.5,s:1.6,n:36,g:pine},
+  {k:'home',need:3.3,s:3,n:18,g:()=>[[cottageGeo(),null]]},
+  {k:'tree',need:9,s:4.2,n:1,g:()=>[[lbC(1,1.2,3,0,1.5,0),'#8a5a3a'],...[0,1,2,3].map(i=>[new T.ConeGeometry(5.4-i*1.15,4.4,16).translate(0,4.6+i*2.7,0),'#2f8a63']),...[0,1,2,3].map(i=>[new T.TorusGeometry(4.7-i*1.1,.22,6,26).rotateX(PI/2).translate(0,3+i*2.7,0),'#ffd23f']),...[...Array(26)].map((_,i)=>{const u=i/26,a=i*2.4,r=(1-u)*4.6+.5;return[ball(.36,Math.cos(a)*r,3.4+u*9.4,Math.sin(a)*r),['#e0412f','#2f6fd0','#ffffff','#f2b929'][i%4]]}),[new T.IcosahedronGeometry(1.1,0).translate(0,15.6,0),'#ffd23f']]}];
+const RLROAD=[-30,0,30];
+LAYOUTS.roll=({mesh,hedge})=>{for(const s of[1,-1]){hedge(0,s*57.5,116,1.4);hedge(s*57.5,0,1.4,116)}const R=[];for(const q of RLROAD){R.push([new T.PlaneGeometry(8,112).rotateX(-PI/2).translate(q,.03,0),'#c3d0e6'],[new T.PlaneGeometry(112,8).rotateX(-PI/2).translate(0,.034,q),'#c3d0e6'])}R.push([new T.CircleGeometry(10,36).rotateX(-PI/2).translate(0,.045,0),'#dbe5f3']);mesh(R,0,0,0,{noInk:true});
+  for(let i=0;i<14;i++)for(const s of[1,-1]){const m=new T.Mesh(cottageGeo(LBWALL[(i+s+1)%6],LBROOF[i%4]),vmat);m.castShadow=true;m.position.set(-65+i*10,0,s*68);m.rotation.y=s>0?PI:0;outline(m);scene.add(m)}return{own:true,side:80,deep:80,spawns:[[0,-46],[0,-46],[0,-46],[0,-46]]}};
+const rlM=new T.Matrix4(),rlM2=new T.Matrix4(),rlQ=new T.Quaternion(),rlS=new V(),rlP=new V(),rlO=new T.Object3D(),rlUnit=new V(1,1,1);
+function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,left:RLTIME[diff],goal:RLGOAL[diff],q:new T.Quaternion(),h:0,items:[],sets:[],n:0,phase:'go',cd:0,tick:0,hop:0,wedge:0,wx:0,wz:0,up:.8}),dice=fixedDice(Math.random()*1e6|0);
+  Q.m=bowlMesh(lbGeo('yBall',()=>bowlBall()));Q.g.add(Q.m);const took=[];
+  const free=(x,z,s)=>Math.abs(x)<53&&Math.abs(z)<53&&Math.hypot(x,z+45)>3+s&&Math.hypot(x,z)>7+s&&took.every(o=>(o.x-x)**2+(o.z-z)**2>(o.s+s+(o.s>1.4&&s>1.4?4.5:.25))**2),road=(x,z)=>RLROAD.some(q=>Math.abs(x-q)<5||Math.abs(z-q)<5);
+  // the big things first, and the little ones wherever there is room
+  for(const K of RLKIND.slice().reverse()){const L=[];if(K.k==='tree')L.push({x:0,z:0,a:0,s:K.s});else for(let t=0;t<4000&&L.length<K.n;t++){let x=dice()*106-53,z=dice()*106-53,a=dice()*6.283;
+        if(K.k==='car'){const q=RLROAD[dice()*3|0],e=dice()<.5?2:-2;if(dice()<.5){x=q+e;a=e>0?0:PI}else{z=q+e;a=e>0?-PI/2:PI/2}}else if(K.need>1.4&&road(x,z))continue;else if(K.k==='home')a=(dice()*4|0)*PI/2;
+        if(K.k==='cane'&&L.length<14){const b=dice()*6.283,r=3.5+dice()*8;x=Math.cos(b)*r;z=-45+Math.sin(b)*r}
+        if(K.k==='gift'&&L.length<10){const b=dice()*6.283,r=6+dice()*10;x=Math.cos(b)*r;z=-43+Math.sin(b)*r}
+        if(free(x,z,K.s)){const o={x,z,a,s:K.s};took.push(o);L.push(o)}}
+    const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmat,L.length),ink=new T.InstancedMesh(geo,outC,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix.setUsage(T.DynamicDrawUsage);Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
+    L.forEach((o,i)=>{const it={...o,K,S,i,on:null,need:K.k==='tree'?Q.goal:K.need};it.M=new T.Matrix4().compose(rlP.set(o.x,0,o.z),rlQ.setFromAxisAngle(UP,o.a),rlUnit);im.setMatrixAt(i,it.M);ink.setMatrixAt(i,it.M);Q.items.push(it)})}
+  npcs.forEach((c,i)=>{c.on=null;c.ride=false;c.role='atk';c.ammo=0;if(c.team){let x,z,t=0;do{x=rnd(-50,50);z=rnd(-50,50)}while(!free(x,z,1)&&t++<60);c.x=x;c.z=z}else{c.x=3;c.z=-49}c.y=0;setPose(c,1);c.prev.forEach((q,k)=>q.copy(c.pts[k]))});player.ride=true}
+function rollGrow(s,k=1){const Q=GM;Q.r=Math.cbrt(Q.r**3+s**3*RLK*k)}
+function rollStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.cd-=STEP;const go=Q.phase==='go';let jx=stickX(),jy=keys.KeyW||keys.ArrowUp?-1:keys.KeyS||keys.ArrowDown?1:Math.abs(joy.dy)>.12?joy.dy:0;if(!go)jx=jy=0;const l=Math.hypot(jx,jy);if(l>1){jx/=l;jy/=l}
+  if(go&&(Q.t>1||l>.1))Q.left-=STEP;
+  // steer: up on the stick is away from you, and the view slowly swings around behind the ball
+  const F=[Math.sin(camYaw),Math.cos(camYaw)],top=7.5+Q.r*2.1,ax=(-F[1]*jx-F[0]*jy)*top,az=(F[0]*jx-F[1]*jy)*top,grip=Math.min(1,STEP*(l>.1?3.6:2.2)/Math.sqrt(Q.r));Q.vx+=(ax-Q.vx)*grip;Q.vz+=(az-Q.vz)*grip;let sp=Math.hypot(Q.vx,Q.vz);
+  if(sp>1&&l>.2&&look.id===null){const d=angD(camYaw,Math.atan2(Q.vx,Q.vz));if(Math.abs(d)<2.5)camYaw+=d*STEP*1.1}
+  // pushing, but wedged between things that are too big: hop out over them
+  Q.hop=Math.max(0,Q.hop-STEP);if(l<.3||(Q.x-Q.wx)**2+(Q.z-Q.wz)**2>2.5){Q.wx=Q.x;Q.wz=Q.z;Q.wedge=0}else if((Q.wedge+=STEP)>1.3){Q.wedge=0;Q.hop=.8;tone(260,620,.2,.16,'sine');floatText(new V(Q.x,Q.r*2+1,Q.z),'Boing!',ours())}
+  Q.up=Q.r*.97+Math.sin(Q.hop/.8*PI)*(1.5+Q.r);
+  Q.x+=Q.vx*STEP;Q.z+=Q.vz*STEP;const lim=56-Q.r;if(Math.abs(Q.x)>lim){Q.x=Math.sign(Q.x)*lim;Q.vx*=-.5}if(Math.abs(Q.z)>lim){Q.z=Math.sign(Q.z)*lim;Q.vz*=-.5}
+  if(sp>.05){rlQ.setFromAxisAngle(rlP.set(Q.vz/sp,0,-Q.vx/sp),sp*STEP/Q.r);Q.q.premultiply(rlQ);if(Math.random()<sp*.02)splat(new V(Q.x+rnd(-.5,.5)*Q.r,.1,Q.z+rnd(-.5,.5)*Q.r),2,null,.7,1.2)}
+  rlM.compose(rlP.set(Q.x,Q.up,Q.z),Q.q,rlUnit);Q.m.position.copy(rlP);Q.m.quaternion.copy(Q.q);Q.m.scale.setScalar(Q.r);
+  let inv=null;
+  // a house or a tree that gets between you and the camera steps aside
+  if(++Q.tick%4===0)for(const o of Q.items){if(o.on||o.s<1.5)continue;const ex=cam.position.x-Q.x,ez=cam.position.z-Q.z,u=clamp(((o.x-Q.x)*ex+(o.z-Q.z)*ez)/(ex*ex+ez*ez||1),0,1.1),hid=u>.12&&Math.hypot(Q.x+ex*u-o.x,Q.z+ez*u-o.z)<o.s*1.15;if(hid===!!o.hid)continue;o.hid=hid;rlM2.copy(o.M);if(hid)rlM2.scale(rlS.set(0,0,0));o.S.im.setMatrixAt(o.i,rlM2);o.S.ink.setMatrixAt(o.i,rlM2);o.S.dirty=true}
+  for(const o of Q.items){if(o.on){if(o.gone)continue;if(o.far+o.s*2.2<Q.r){o.gone=true;o.S.im.setMatrixAt(o.i,rlM2.makeScale(0,0,0));o.S.ink.setMatrixAt(o.i,rlM2);o.S.dirty=true;continue}rlM2.multiplyMatrices(rlM,o.on);o.S.im.setMatrixAt(o.i,rlM2);o.S.ink.setMatrixAt(o.i,rlM2);o.S.dirty=true;continue}
+    const dx=o.x-Q.x,dz=o.z-Q.z,R=Q.r+o.s*.8;if(Math.abs(dx)>R||Math.abs(dz)>R)continue;const d=Math.hypot(dx,dz)||1;if(d>R)continue;
+    if(Q.r>=o.need){ // it sticks, just the way it stood
+      const pull=clamp((d-Q.r*.8)/d,0,.45);rlM2.copy(o.M);rlM2.elements[12]-=dx*pull;rlM2.elements[14]-=dz*pull;rlM2.elements[13]+=Q.r*.12;inv=inv||rlM.clone().invert();o.on=new T.Matrix4().multiplyMatrices(inv,rlM2);rlS.setFromMatrixPosition(o.on);o.far=rlS.length();rollGrow(o.s);Q.n++;myPts=Q.n;const at=new V(o.x,o.s,o.z);
+      if(o.K.need>1){splat(at,10,null,1.2,1.6);poof(at,1.5+o.s)}tone(320+Math.min(900,Q.n*5)+rnd(0,60),640+Math.min(900,Q.n*5),.08,.09,'triangle');
+      if(!Q['x'+o.K.k]){Q['x'+o.K.k]=1;const w={gift:'Ooh, presents!',man:'Chilly crew!',car:'Beep beep!',pine:'Tree-mendous!',home:'Home, snow home!'}[o.K.k];if(w)floatText(at.add(new V(0,o.s+1.5,0)),w,ours())}
+      if(o.K.k==='tree'){Q.phase='won';Q.wt=0;confetti(new V(Q.x,Q.r*2,Q.z),60);confetti(new V(Q.x,Q.r,Q.z),30);say('You rolled up the whole town!',ours());[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.15,'triangle',i*.11))}}
+    else if(Q.hop<=0){const nx=dx/d,nz=dz/d,v=Q.vx*nx+Q.vz*nz;Q.x=o.x-nx*R;Q.z=o.z-nz*R;if(v>0){Q.vx-=nx*v*1.45;Q.vz-=nz*v*1.45}if(v>4){shake=Math.max(shake,.12);tone(120,70,.12,.18,'sine')}
+      if(Q.cd<=0&&v>2){Q.cd=2.5;floatText(new V(Q.x,Q.r*2+1,Q.z),o.K.k==='tree'?'Grow a little more!':'Too big! Find smaller things!','#2f6fd0')}}
+    }
+  // the other team runs for it, and your friend runs along
+  for(const c of npcs){if(c.on){const at=rlP.set(Q.x,Q.up,Q.z);for(let i=0;i<11;i++){c.prev[i].copy(c.pts[i]);c.pts[i].copy(c.on[i]).addScaledVector(c.nn,Q.r-.1).applyQuaternion(Q.q).add(at)}continue}
+    const b=c.brain,dx=c.x-Q.x,dz=c.z-Q.z,d=Math.hypot(dx,dz)||1;b.t-=STEP;c.faceTo=null;
+    if(!c.team){const ex=Q.x-F[0]*(Q.r+2.4)+F[1]*(Q.r+1.5)-c.x,ez=Q.z-F[1]*(Q.r+2.4)-F[0]*(Q.r+1.5)-c.z,e=Math.hypot(ex,ez);c.mx=e>.8?ex/e:0;c.mz=e>.8?ez/e:0;if(e>14&&c.state==='up'){c.x=Q.x-F[0]*(Q.r+6);c.z=Q.z-F[1]*(Q.r+6)}}
+    else if(d<Q.r+7){c.mx=dx/d;c.mz=dz/d;if(!b.eek){b.eek=true;npcEmote(c,['😱','😮','🙈'])}}else{b.eek=false;if(b.t<=0){b.t=rnd(1.5,4);const a=rnd(0,6.283);b.go=Math.random()<.4?[0,0]:[Math.sin(a)*.4,Math.cos(a)*.4]}[c.mx,c.mz]=b.go||[0,0]}
+    updChar(c);for(const o of Q.items)if(!o.on&&o.K.need>1.2){const ex=c.x-o.x,ez=c.z-o.z,m=o.s*.8+.4,e=Math.hypot(ex,ez);if(e<m&&e>.01){c.x=o.x+ex/e*m;c.z=o.z+ez/e*m}}
+    if(c.team&&d<Q.r+.55&&go){ // stuck to the outside, boots and all
+      const n=rlP.set(dx/d*.9,.45,dz/d*.9).normalize().clone();rlQ.setFromUnitVectors(UP,n);const iq=Q.q.clone().invert();c.on=c.pts.map(p=>new V(p.x-c.x,p.y-c.y,p.z-c.z).applyQuaternion(rlQ).applyQuaternion(iq));c.nn=n.applyQuaternion(iq);c.ride=true;c.state='up';rollGrow(.5);Q.caught=(Q.caught||0)+1;floatText(new V(c.x,2.4,c.z),['Whoa!','Wheee!','Let me off!','Again, again!'][Math.random()*4|0],ours());setTimeout(sfx.giggle,100)}}
+  for(const S of Q.sets)if(S.dirty){S.dirty=false;S.im.instanceMatrix.needsUpdate=S.ink.instanceMatrix.needsUpdate=true}
+  // you push from behind
+  {const p=player,a=sp>.6?Math.atan2(Q.vx,Q.vz):camYaw;Q.h+=angD(Q.h,a)*Math.min(1,STEP*7);if(Q.t<.05)Q.h=camYaw;const k=Q.r*.92+.5;p.state='up';p.a=Q.h;p.x=Q.x-Math.sin(Q.h)*k;p.z=Q.z-Math.cos(Q.h)*k;p.gh=0;p.y=Q.phase==='won'?Math.abs(Math.sin(Q.t*8))*.9:0;p.ammo=0;p.walkAmt=Math.min(1,sp/3);p.walkT+=STEP*Math.min(sp,8)*2.4;setPose(p,1);if(Q.phase==='go')for(const i of[3,4,5,6]){const s=i<5?-1:1,f=i%2?.25:.55;p.pts[i].set(p.x+Math.cos(Q.h)*s*.34+Math.sin(Q.h)*f,i%2?1.05:1.3,p.z-Math.sin(Q.h)*s*.34+Math.cos(Q.h)*f)}}
+  const s=Math.max(0,Math.ceil(Q.left));if(go&&s<=10&&s>0&&s!==Q.beep){Q.beep=s;tone(660,660,.08,.08,'square')}
+  goalSay(`<span>⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span><span style="display:flex;align-items:center;gap:6px"><i style="display:block;width:92px;height:13px;border-radius:7px;background:#d8cbb8;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.round((Q.r-.7)/(Q.goal-.7)*100))}%;background:#3f8f5a"></i></i>🎄</span>`);
+  if(go&&Q.r>=Q.goal&&!Q.told){Q.told=true;say('Big enough! Roll up the giant tree!',ours());tone(523,1046,.3,.14,'triangle')}
+  if(Q.phase==='won'){Q.wt+=STEP;if(Math.random()<.06)confetti(new V(Q.x+rnd(-5,5),Q.r*2,Q.z+rnd(-5,5)),12);if(Q.wt>2.6)rollOver(true)}else if(Q.left<=0)rollOver(false)}
+function rollOver(win){const Q=GM,s=Math.round(RLTIME[diff]-Q.left);soloOver(win,win?'You rolled up the town!':'What a snowball!',win?`${Q.n} things and ${Q.caught||0} gnomes stuck to it, with ${Math.max(0,Math.ceil(Q.left))} seconds to spare. ${lbBest('sbRoll',Q.n)}`:`${Q.n} things and ${Q.caught||0} gnomes stuck to it. Start with the candy canes and presents, then go for the snowmen and cars!`)}
+const RFOC=new V();
+function rollCam(zv){const Q=GM;if(!Q)return null;const k=Q.look?Math.min(1,camDt*7):1;Q.look=1;Q.cr=(Q.cr||Q.r)+(Q.r-(Q.cr||Q.r))*Math.min(1,camDt*3);const f=Q.cr*1.1+1;RFOC.x+=(Q.x+Math.sin(camYaw)*f-RFOC.x)*k;RFOC.z+=(Q.z+Math.cos(camYaw)*f-RFOC.z)*k;const wide=Math.max(1,.8/cam.aspect);zv.dist=clamp((8+Q.cr*5.4)*wide*halfTan(50)/halfTan(cam.fov),12,70);camTarget.set(RFOC.x,Q.cr*.9+.6,RFOC.z);aimSpot.copy(camTarget);return 1.12}
+
+const labTip=(s,n=9)=>GM&&!GM.demo&&GM.t<n&&playTime>1?s:'';
+Object.assign(GAMES,{
+  yeti:{lab:true,map:'yeti',npcs:5,mates:5,about:'The Yeti stole the cocoa! Pelt him until he gives it back. Jump over his stomps!',think:yetiMate,step:yetiStep,hit:yetiHit,setup:yetiSetup,camera:yetiCam,tip:()=>labTip('Throw at the Yeti! His face counts double.',12)},
+  globe:{lab:true,map:'globe',npcs:9,mates:4,about:'5 against 5 inside a snow globe. When the giant kid shakes it, everybody floats!',think:aiThink,step:globeStep,setup:globeSetup,camera:labCam,tag:lbTag,grav:()=>GM.k,tip:()=>GM&&GM.phase==='float'&&GM.sh>1?'You can still steer and throw while you float!':labTip('Every hit is a point. Watch out for the giant!')},
+  table:{lab:true,map:'table',npcs:9,mates:4,about:'5 against 5 with marshmallows on the kitchen table. Watch out for the cat!',think:tableThink,step:tableStep,setup:tableSetup,camera:labCam,tag:lbTag,tip:()=>labTip('Every hit is a point. See a red circle? Run! It\'s the cat.')},
+  sling:{lab:true,map:'sling',solo:true,npcs:9,mates:4,about:'Fling your friends at the wobbly ice castles and knock everybody down!',step:slingStep,setup:slingSetup,camera:slingCam,plane:new T.Plane(new V(0,0,1),0),down(x,z,y){const Q=GM;if(Q.phase!=='aim')return;Q.hold=[x,y];Q.pull=[0,0]},
+    drag(x,z,y){const Q=GM;if(!Q.hold)return;let a=Q.hold[0]-x,b=Q.hold[1]-y;const l=Math.hypot(a,b),k=l>SLPULL?SLPULL/l:1;Q.pull=[Math.max(0,a*k),Math.max(-1.5,b*k)]},up(){const Q=GM;if(!Q.hold)return;Q.hold=null;if(Q.phase==='aim')slingGo()},tip(){const Q=GM;return Q&&!Q.shots&&Q.phase==='aim'&&Q.n===Q.first?'Pull back anywhere, then let go!':''}},
+  roll:{lab:true,map:'roll',solo:true,npcs:11,mates:1,about:'Roll over candy canes, then snowmen, cars, and houses. Get big enough for the giant tree!',step:rollStep,setup:rollSetup,camera:rollCam,tip:()=>labTip(document.body.classList.contains('desk')?'W A S D to roll. Small things stick first!':'Push the ball with the stick. Small things stick first!')},
+  moon:{lab:true,map:'moon',npcs:9,mates:4,about:'5 against 5 on the moon. Giant jumps, long throws, and double points for a hit in the air!',think:moonThink,step:moonStep,setup:moonSetup,camera:labCam,tag:moonTag,grav:()=>MOONG,tip:()=>labTip('Jump! Hit somebody in the air for 2 points.')}});
+
 /* ---------- Rule the Neighborhood: the story campaign director (posts to take and hold) ---------- */
 const CHAPTERS=[
  {name:'Chapter 1: Mitten Beach',title:'Operation Snow-verlord',own:[0],time:240,need:3,atk:[.75,.2],
@@ -3747,7 +4164,7 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
 const stars=(()=>{const n=420,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=rnd(0,6.28),y=rnd(.12,1),r=Math.sqrt(1-y*y);a[i*3]=Math.cos(t)*r*420;a[i*3+1]=y*420;a[i*3+2]=Math.sin(t)*r*420}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({color:'#fff6d8',size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));p.visible=false;p.frustumCulled=false;__add(p);return p})();
 function eveLights(name){if(EVE[name])return EVE[name];const W=WORLDS[name],P=[],add=(x,y,z)=>{if(P.length<9000)P.push(x,y,z)};
-  for(const w of W.walls){if((w.y0||0)>.1||w.h<.9||w.house)continue;const thin=Math.min(w.hx,w.hz)<.35,ax=w.hx>=w.hz;
+  for(const w of W.walls){if(W.room||(w.y0||0)>.1||w.h<.9||w.house)continue;const thin=Math.min(w.hx,w.hz)<.35,ax=w.hx>=w.hz;
     if(thin){const len=(ax?w.hx:w.hz)*2;if(len<1.5)continue;for(let u=-len/2;u<=len/2;u+=.6){const sag=Math.sin(((u+len/2)%2.4)/2.4*Math.PI)*.14;if(ax)add(w.x+u,w.h+.08-sag,w.z);else add(w.x,w.h+.08-sag,w.z+u)}continue}
     if(Math.max(w.hx,w.hz)<1.4||w.h<1.3)continue;const y=w.h+.06,ox=w.hx+.06,oz=w.hz+.06;
     for(let u=-ox;u<=ox;u+=.65){add(w.x+u,y,w.z-oz);add(w.x+u,y,w.z+oz)}for(let u=-oz;u<=oz;u+=.65){add(w.x-ox,y,w.z+u);add(w.x+ox,y,w.z+u)}}
@@ -4089,7 +4506,7 @@ $('crGo').addEventListener('click',()=>{au();$('crew').hidden=true;pickShow()});
 $('crClose').addEventListener('click',()=>{netLeave();crewShow()});
 $('knock').addEventListener('click',e=>{e.stopPropagation();const k=[...NET.peers].find(([,p])=>!p.ok);if(k)netAdmit(k[0])});
 // story, practice, and the party games are for one player
-function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on?{...picked(),mode:DAD.mode}:null;pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.dataset.g===(mode==='siege'?'war':mode))$('modes').querySelector('[data-g=fight]').click()}}
+function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on?{...picked(),mode:DAD.mode}:null;{const g=picked().mode;labShow(NET.role!==1&&!!(GAMES[g]&&GAMES[g].lab))}pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||b.dataset.g==='lab'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.classList.contains('on'))$('modes').querySelector('[data-g=fight]').click()}}
 function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;NET.code=c;crewJoin()}
 addEventListener('hashchange',crewLinkOpen);crewView('crHome');
 
