@@ -35,10 +35,10 @@ async function tips(){
 // in Street, look at the gnome from the camera with real rays: no house (they are under 10 tall) may be in between
 async function street(){const c=await br.newContext({viewport:{width:1180,height:820}}),p=await open(c);await p.E(go('street','alley'));
   const r=JSON.parse(await p.E(`(()=>{const R=new T.Raycaster(),tall=[];G_ALLEY.updateMatrixWorld(true);G_ALLEY.traverse(o=>{if(!o.isMesh||o.material===outM)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y>5&&b.max.x-b.min.x<60)tall.push(o)});if(CC)CC.smoothTime=.0001;
-   const seen=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};let hid=0,left=[];
+   const seen=o=>{for(;o;o=o.parent)if(!o.visible||o.userData.thru)return false;return true};let hid=0,left=[];
    for(const zoom of[0,1])for(const x of[-8.6,-7.5,0,7.5,8.6])for(const z of[-52,-40,-20,-10,0,10,20,40,52])for(let a=0;a<12;a++){OPT.zoom=zoom*100;zoomNow=zoom;player.x=x;player.z=z;player.y=0;player.state='up';camYaw=a/6*Math.PI;setPose(player,1);for(let i=0;i<3;i++){camDt=1;placeCamera()}cam.updateMatrixWorld(true);
      const blocked=()=>{const L=tall.filter(seen);let n=0;for(const y of[.4,.9,1.5]){const d=new V(x,y,z).sub(cam.position),l=d.length();R.set(cam.position,d.normalize());R.far=l-.4;if(R.intersectObjects(L,false).some(q=>q.point.y<10&&(q.point.y>3||Math.abs(q.point.x)>9)))n++}return n>1};
-     for(const h of AHOUSES)h.m.visible=true;if(!blocked())continue;hid++;houseFade();if(blocked())left.push([zoom,x,z,a])}
+     for(const h of AHOUSES)h.m.userData.thru=false;if(!blocked())continue;hid++;houseFade();if(blocked())left.push([zoom,x,z,a])}
    return JSON.stringify({hid,left})})()`));
   ok(`Street: a house never hides your gnome (${r.hid} spots where one stood in the way)`,r.hid>50&&!r.left.length,r);await c.close()}
 
