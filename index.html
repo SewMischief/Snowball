@@ -3478,7 +3478,7 @@ function stageOff(){if(!stage)return;const w=stage.was;demoStop();stageClear();
   setMap(w.map);({state,mode,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD}=w);shake=0;PR.help=w.help;Object.assign(tipDone,w.tips);aimSpot.copy(w.spot);
   GM=w.gm;if(GM&&GM.g){GM.g.visible=true;if(GM.on)GM.on()}partyUI();if(mode==='koth'){updModes.kt=0;hillStep(playTime)}else hillReset(); // paint the hill the way it was
   Object.assign(updModes,w.modes);[2,3].forEach((i,k)=>{$('t'+i).style.display=w.pills[k]});
-  stage=null;document.body.classList.remove('stage','tally');$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
+  stage=null;document.body.classList.remove('stage','tally');document.body.classList.toggle('dad',dadOn());$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
 function goHome(c){const[x,z,a]=c.home;if(c.flag)flagHome(c.flag);Object.assign(c,{x,z,y:groundAt(x,z,99),vx:0,vz:0,vy:0,mx:0,mz:0,state:'up',downT:0,inv:0,wind:0,scoopT:0,duckT:0,slideT:0,crouch:0,streak:0,idle:0,angel:0,cocoa:0,gold:false,flag:null,leaving:false,gr:true,faceTo:null});c.gh=c.y;if(a!==undefined)c.a=a;setPose(c,1)}
 // every run of a demo starts from the same spot
 function demoHome(){const P=stage.P,[x,z,a]=P.me;if(Math.hypot(player.x-x,player.z-z)>1)poof(new V(x,1,z),1.2);
