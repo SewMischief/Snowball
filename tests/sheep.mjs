@@ -38,6 +38,7 @@ for(const[name,width,height]of[['iPad',1180,820],['iPhone',844,390],['iPhone tal
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 for(const[name,width,height]of[['iPhone',844,390],['iPad',1180,820],['iPhone tall',390,844]]){
   const c=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await c.newPage(),s=await c.newCDPSession(p),is=(n,v,x)=>ok(name+', touch: '+n,v,x);p.setDefaultTimeout(9000);p.on('pageerror',e=>is('no page error',false,e.message));
+  await p.addInitScript(()=>{for(const n of['pointerup','pointercancel','lostpointercapture','touchend','touchcancel','click'])addEventListener(n,e=>{if(window.deaf)e.stopImmediatePropagation()},true)}); // deaf: nobody hears that a finger lifted
   await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});
   const E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),T0+x);await p.tap('#play');await p.tap('#pickGo');
   // touchEnd takes the fingers to lift; the rest stay down
@@ -59,6 +60,11 @@ for(const[name,width,height]of[['iPhone',844,390],['iPad',1180,820],['iPhone tal
   await E(`ezOff();OPT.face=0;0`);
   // the view: your own finger still turns it
   await go('shPet()');const y0=(await me()).yaw,v={x:width*.6,y:height*.3,id:3};await run(5);await touch('touchStart',v);await touch('touchMove',{...v,x:v.x+50});await run(5);r=await me();is('you can look around while petting',r.pet&&Math.abs(r.yaw-y0)>.2,[y0,r]);await touch('touchEnd',{...v,x:v.x+50});
+
+  // an iPhone may tell the lift to something else, or to nobody (see throw.mjs)
+  {await go();f=await mid('pet',2);const T={...await mid('bThrow',4)},tap=async(q,n=0)=>{await touch('touchStart',q);if(n)await run(n);await touch('touchEnd',q);await wait(210);return me()};await p.evaluate(()=>{window.deaf=true});
+    const a=await tap(f);await run(130);f=await mid('pet',2);const b=await tap(f);await run(130);const t=await tap(T,5);f=await mid('pet',2);const k=await tap({...f,x:f.x||width/2,y:f.y||height/3});await run(3);f=await mid('pet',2);const d=await tap(f);await p.evaluate(()=>{window.deaf=false});
+    is('Pet and Throw work on a phone that never tells about a lift',a.pet&&b.pet&&t.hold&&!k.hold&&k.ammo===b.ammo-1&&d.pet,[a,b,t,k,d])}
 
   // Throw wins, in every button layout
   for(const[how,set]of[['',''],[', quick thumb','OPT.layout=1'],[', left hand','OPT.hand=1'],[', quick thumb and left hand','OPT.layout=OPT.hand=1'],[', big text and big buttons','OPT.text=1;OPT.size=2'],[', a stick that stays in place','OPT.stick=1']]){

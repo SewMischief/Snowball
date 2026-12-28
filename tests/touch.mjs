@@ -68,7 +68,7 @@ async function device(name,width,height){
   await go();await down(T(19,.2,.7));await move(T(19,.26,.7));await lost(T(19,.26,.7),ALL.filter(n=>n!=='lostpointercapture'));is('losing the capture stops the run at once',await held()==='00000'&&await run()===0,await held());
 
   await go();const th={...await mid('#bThrow'),id:21};await down(th);await move({...th,x:th.x-30});is('Throw is held',await held()==='00101',await held());await lost(th);const n=await E('player.ammo');
-  await down({...th,id:22});is('Throw works again after a lost lift',await held()==='00101'&&await E('Math.abs(tj.dx)<.05&&player.ammo')===n,await held());await up({...th,id:22});is('and it throws once',await held()==='00000'&&await E('player.ammo')===n-1,await held());
+  await down({...th,id:22});is('after a lost lift, that ball flies on the next press, and Throw is held again',await held()==='00101'&&await E('Math.abs(tj.dx)<.05&&player.ammo')===n-1,await held());await up({...th,id:22});is('and the new press throws once',await held()==='00000'&&await E('player.ammo')===n-2,await held());
   await go();const sc={...await mid('#bScoop'),id:23};await down(sc);await lost(sc);await down(T(24,.5,.4));is('a lost Scoop lets go',await E('!scoopHeld'));await up(T(24,.5,.4));
 
   // leaving the app
