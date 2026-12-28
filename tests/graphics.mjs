@@ -1,4 +1,4 @@
-// The nicer look (v78): how much every layout draws, plain houses far away, the ground last, gnome parts sent to the screen in order, and evening light.
+// The nicer look (v78): how much every layout draws, plain houses far away, the ground last, materials that stay as they are, gnome parts sent to the screen in order, and evening light.
 // Run: node tests/graphics.mjs [another index.html]   (about 20 seconds)
 import{createRequire}from'node:module';import{execSync}from'node:child_process';import http from'node:http';import fs from'node:fs';
 const{chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
@@ -20,6 +20,9 @@ const T={
     ok('Cocoa Run: near houses have every detail, and far ones a plain shape',r.n>20&&!r.wrong.length&&r.far&&r.near,r);ok('a far house has under a quarter of the triangles',r.big<r.full/4,r)},
   async order(){const p=await open(),r=await p.E(`${go('run')}let g=0,road=null;WORLDS.blocks.group.traverse(m=>{if(!m.isMesh)return;const s=m.geometry.parameters;if(s&&s.width===700)g=m.renderOrder;if(s&&s.width===88&&m.material.map)road=m.renderOrder});return{g,road}`);
     ok('the ground is drawn after what stands on it, and the painted streets just before it',r.g===1&&r.road<1&&r.road>0,r)},
+  // three.js works a material out again whenever it goes from a single shape to many at once and back. That was up to 10 times in every drawing
+  async settled(){const p=await open();for(const[n,m,x]of[['Cocoa Run','run',''],['Backyard','fight',"selMap='yard';"],['Castle siege','siege','']]){const r=await p.E(`${go(m,x)}DRAW=true;for(let i=0;i<6;i++)frame(last+17);let k=0;const own=new Set([T.Material.prototype,CozyMat.prototype]),was=[];scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(Object.hasOwn(m,'customProgramCacheKey'))own.add(m)});
+      for(const m of own){const f=m.customProgramCacheKey;was.push([m,f]);m.customProgramCacheKey=function(){k++;return f.call(this)}}for(let i=0;i<20;i++)frame(last+17);for(const[m,f]of was)m.customProgramCacheKey=f;DRAW=false;$('menu').hidden=false;return{'each drawing':k/20}`);ok(`${n}: materials stay as they are from one drawing to the next`,r['each drawing']<1,r)}},
   async gnomes(){const p=await open(),r=await p.E(`${go('fight',"selMap='yard';")}for(const c of chars.slice(4,9)){c.state='down';c.t=9}for(let i=0;i<20;i++)frame(last+1000/60);const out=[];
       for(const k in KB){const K=KB[k];if(!K.M)continue;const a=K.m.instanceMatrix.array,b=K.M.instanceMatrix.array,seen=[];for(let s=0;s<K.n;s++)if(a[s*16]||a[s*16+1]||a[s*16+2])seen.push(s);let same=k==='star'&&!seen.length||K.M.count===seen.length||k==='star';
         if(K.M.count===seen.length)seen.forEach((s,i)=>{for(let j=0;j<16;j++)if(a[s*16+j]!==b[i*16+j])same=false;const c=K.m.instanceColor,d=K.M.instanceColor;if(c&&d)for(let j=0;j<3;j++)if(c.array[s*3+j]!==d.array[i*3+j])same=false});out.push([k,K.n,seen.length,K.M.count,same])}return{out,n:chars.length}`);

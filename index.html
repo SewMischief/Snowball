@@ -769,7 +769,9 @@ function merge(list){
 }
 // remember which corners of a shape wear a team's color: [first, how many, tc]
 function teamGeo(g,team){if(team.length){g.userData.team=team;TPAINT.push(g)}return g}
-const vmat=lam({vertexColors:true}),vflat=lam({vertexColors:true});
+const vmat=lam({vertexColors:true}),vflat=lam({vertexColors:true}),vmany=lam({vertexColors:true}); // vmany: for shapes drawn many at once.
+// three.js works a material out again each time it goes from a single shape to many at once, or from plain ones to ones that each have a color. So each kind has its own, for the shadows too
+{const d=[0,1].map(()=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));Object.defineProperty(T.InstancedMesh.prototype,'customDepthMaterial',{get(){return d[this.instanceColor?1:0]}})}
 const __add=scene.add.bind(scene),G_FOREST=new T.Group();__add(G_FOREST);scene.add=(...o)=>{G_FOREST.add(...o);return scene};
 { // snowy ground rising into soft hills beyond the woods
   const g=new T.PlaneGeometry(700,700,160,160);g.rotateX(-Math.PI/2);
@@ -837,7 +839,7 @@ function addTree(x,z,s,inner,y){
 // solid trees are drawn together in four batches (trunks and branches, near and far). Only a tree that is fading out of your way is drawn by itself
 const TB={};
 function treeDraw(){
-  if(!TB.sets){TB.sets=[TGT,TGC,TGTlo,TGClo].map(g=>{const m=new T.InstancedMesh(g,vmat,160);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=true;m.frustumCulled=false;__add(m);return m})}
+  if(!TB.sets){TB.sets=[TGT,TGC,TGTlo,TGClo].map(g=>{const m=new T.InstancedMesh(g,vmany,160);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=true;m.frustumCulled=false;__add(m);return m})}
   for(const b of TB.sets)b.count=0;const put=(b,M)=>b.setMatrixAt(b.count++,M);
   for(const t of trees){const solid=t.op===undefined||t.op===1,trunk=!t.tr.material.transparent;t.tr.visible=!trunk;t.m.visible=!solid&&t.op>.02;
     FRS.center.set(t.x,t.y+12*t.s,t.z);FRS.radius=13*t.s+16;const seen=FRU.intersectsSphere(FRS);FRS.radius=2.2;if(!seen)continue; // with room for shadows that reach into view
@@ -1120,13 +1122,13 @@ const BUSHG=(()=>{const L=[];
 { // snow drifts, snowy bushes and snowy rocks all over the forest (instanced so the iPad stays smooth)
   const ok=(x,z)=>!forts.some(f=>{const[lx,lz]=fortLocal(f,x,z);return Math.abs(lx)<8&&lz>-10&&lz<4})&&!walls.some(w=>Math.abs(x-w.x)<w.hx+1&&Math.abs(z-w.z)<w.hz+1)&&!ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.5);
   const place=(mesh,n,fn)=>{const o=new T.Object3D();let k=0;for(let t=0;t<n*4&&k<n;t++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*(ARENA+8),x=Math.cos(a)*r,z=Math.sin(a)*r;if(!ok(x,z))continue;fn(o,x,z);o.updateMatrix();mesh.setMatrixAt(k++,o.matrix)}mesh.count=k;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh)};
-  const drift=new T.InstancedMesh(heap(11),vmat,700);drift.receiveShadow=true;drift.renderOrder=.85;
+  const drift=new T.InstancedMesh(heap(11),vmany,700);drift.receiveShadow=true;drift.renderOrder=.85;
   place(drift,700,(o,x,z)=>{const w=Math.min(rnd(1.2,4.5),...ponds.map(p=>(Math.hypot(x-p.x,z-p.z)-p.r)*.75)); // not onto the ice
     o.position.set(x,0,z);o.scale.set(w*1.25,rnd(.25,.7)*1.2,w*1.25*rnd(.5,1));o.rotation.set(0,rnd(0,6.28),0)});
-  const bush=new T.InstancedMesh(BUSHG,vmat,160);bush.castShadow=true;
+  const bush=new T.InstancedMesh(BUSHG,vmany,160);bush.castShadow=true;
   place(bush,160,(o,x,z)=>{const s=rnd(.5,1.1);o.position.set(x,s*.5,z);o.scale.setScalar(s);o.rotation.set(0,rnd(0,6.28),0)});
   const rockG=merge([clump(8,0,0,0,1,[[.95,-.5,'#7d7a92'],[1.08,.1,'#a5a1b4'],[.82,.68,'#b9b6c6'],[0,.86,'#b9b6c6']]),clump(8,.04,.02,0,1,[[.9,.5,'#bccdf0',.1],[.7,.86,'#ffffff'],[0,1.08,'#ffffff']])]);
-  const rock=new T.InstancedMesh(rockG,vmat,70);
+  const rock=new T.InstancedMesh(rockG,vmany,70);
   place(rock,70,(o,x,z)=>{const s=rnd(.4,1);o.position.set(x,s*.3,z);o.scale.set(s,s*.8,s);o.rotation.set(0,rnd(0,6.28),0)});
 }
 
@@ -1147,7 +1149,7 @@ const G_YARD=new T.Group();__add(G_YARD);scene.add=(...o)=>{G_YARD.add(...o);ret
     for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,hill(x,z));const s=.96+Math.random()*.04;col.push(s,s*.995,s*1.02)}
     g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,vmat);m.receiveShadow=true;scene.add(m);
   }
-  const mesh=(L,x,z,ry,o)=>{const m=new T.Mesh(merge(L),vmat);m.position.set(x,(o&&o.y)||0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;if(!(o&&o.noInk))outline(m);scene.add(m);return m};
+  const mesh=(L,x,z,ry,o)=>{const m=new T.Mesh(merge(L),vmat);m.position.set(x,(o&&o.y)||0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;if(o&&o.ink)m.add(outline(new T.Mesh(merge(o.ink),vmat)).children[0]);else if(!(o&&o.noInk))outline(m);scene.add(m);return m}; // ink: only these parts get the ink line
   // a box you can stand on, with a snow cap on top. Low walls in these snow colors are stacked from bricks, and look: brings its own shape
   const SNOWW=['#e6effb','#f1f6fe','#dce9fb','#e3ebf7','#dfeaf8'];
   function sbox(x,z,w,d,h,col,o){o=o||{};const y0=o.y0||0,wall=(SNOWW.includes(col)||o.ice||o.brick)&&Math.max(w,d)<9,L=o.look||[...(wall?bricks(w,h-y0,d,Math.max(1,Math.round((h-y0)/(h>2?.8:.62))),h>2?1.8:1.5,y0,...(o.brick?tones(col):[o.ice?ICEB:SNOWB])):[[new T.BoxGeometry(w,h-y0,d).translate(0,(h+y0)/2,0),col]]),[new T.BoxGeometry(w+.14,.24,d+.14).translate(0,h+.1,0),'#ffffff']];
@@ -1232,7 +1234,7 @@ const G_YARD=new T.Group();__add(G_YARD);scene.add=(...o)=>{G_YARD.add(...o);ret
   for(let i=0;i<110;i++){const a=Math.random()*Math.PI*2,r=rnd(56,190),x=Math.cos(a)*r,z=Math.sin(a)*r;addTree(x,z,rnd(.9,1.5),false,hill(x,z)-.4)}
   // snow drifts and snowy bushes everywhere that is free
   const free=(x,z)=>!walls.some(w=>Math.abs(x-w.x)<w.hx+.8&&Math.abs(z-w.z)<w.hz+.8)&&!ramps.some(q=>Math.hypot(x-q.x,z-q.z)<Math.abs(q.l0)+1.5)&&!tramps.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+1);
-  const drift=new T.InstancedMesh(heap(10),vmat,320);drift.receiveShadow=true;drift.renderOrder=.85;
+  const drift=new T.InstancedMesh(heap(10),vmany,320);drift.receiveShadow=true;drift.renderOrder=.85;
   const o=new T.Object3D();let k=0;for(let t=0;t<3000&&k<320;t++){const x=rnd(-48,48),z=rnd(-48,48);if(!free(x,z))continue;const w=rnd(.7,2.4);o.position.set(x,0,z);o.scale.set(w*1.25,rnd(.2,.5)*1.3,w*1.25*rnd(.5,1));o.rotation.set(0,rnd(0,6.28),0);o.updateMatrix();drift.setMatrixAt(k++,o.matrix)}
   drift.count=k;scene.add(drift);
   window.__Y={sbox,ramp,tramp,fence,hedge,present,crate,bush,mesh,hill};
@@ -1327,7 +1329,7 @@ function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqr
       L.push([new T.BoxGeometry(7,h,w-.1).translate(side*3.5,h/2,0),col]);const f=town(L,G,at,W,h,7.3,n*3+(side>0?1:0),col,[-w*.3,w*.3],h>6.4&&3.28);porch(L,G,at,W,n*3+(side>0?1:0),f);
       // the side wall of the first and the last house in a row shows in the cross street
       for(const s of[-1,1])if((s<0?z===z0:z+w>=z1-1)&&Math.abs(cz+s*w/2)<60)L.push([town(L,G,(u,y,o)=>[side*3.5+s*u,y,s*(W+o)],3.45,h,0,n*3+(side>0?1:0),col,[-1.6,1.6],h>6.4&&3.28).B.geo(),null]);
-      L.push([f.B.geo(),null]);const m=mesh(L,fx,cz,0);m.userData.dyn=true;m.add(new T.Mesh(G.geo(),paneM));AHOUSES.push({m,x:side*(AW+4),z:cz,hx:3.95,hz:w/2+.5,h:h+.45});strings(m,fx,cz,0,[[[-side*.36,h+.1,-w/2],[-side*.36,h+.1,w/2]],[[-side*.12,3.35,-w/2+.1],[-side*.12,3.35,w/2-.1]]]);
+      L.push([f.B.geo(),null]);const m=mesh(L,fx,cz,0,{ink:L.slice(0,3)});m.userData.dyn=true;m.add(new T.Mesh(G.geo(),paneM));AHOUSES.push({m,x:side*(AW+4),z:cz,hx:3.95,hz:w/2+.5,h:h+.45});strings(m,fx,cz,0,[[[-side*.36,h+.1,-w/2],[-side*.36,h+.1,w/2]],[[-side*.12,3.35,-w/2+.1],[-side*.12,3.35,w/2-.1]]]);
       DOORS.push([fx-side*1.1,cz]);LAMPS.push([fx-side*1.6,cz,3]);z+=w}
     walls.push({x:side*(AW+3.5),z:(z0+z1)/2,hx:3,hz:(z1-z0)/2,h:9,y0:0,stand:false,house:true})}
   const segs=[[-61,-34],[-26,-4],[4,26],[34,61]];
@@ -1336,7 +1338,7 @@ function moundH(o,x,z){const d=Math.hypot(x-o.x,z-o.z);return d<o.r?o.h*Math.sqr
   for(const[sz,t]of[[1,0],[-1,1]]){const col=tc(t),at=(u,y,o)=>[-sz*u,y,-sz*(3+o)],L=[[new T.BoxGeometry(2*AW+14,9,6).translate(0,4.5,0),'#f0dcb4'],
       [new T.BoxGeometry(3.2,3,.2).translate(0,1.5,-sz*3.05),col],[new T.BoxGeometry(3.6,.3,.6).translate(0,3.15,-sz*3.2),'#ffffff'],[new T.BoxGeometry(5,.6,1).translate(0,5,-sz*3.2),col]];
     L.push([town(L,null,at,AW+7,9,6.4,t*2,'#f0dcb4',[-7.4,-4.4,4.4,7.4],4.02).B.geo(),null]);
-    {const m=mesh(L,0,sz*64,0);m.userData.dyn=true;AHOUSES.push({m,x:0,z:sz*64,hx:AW+7.5,hz:3.3,h:9.5});const q=-sz*3.38,d=-sz*3.2;strings(m,0,sz*64,0,[[[-AW-7.5,9.1,q],[AW+7.5,9.1,q]],[[-AW,4.1,-sz*3.12],[AW,4.1,-sz*3.12]],[[-1.85,0,d],[-1.85,3.45,d],[1.85,3.45,d],[1.85,0,d]]])}walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false,house:true});
+    {const m=mesh(L,0,sz*64,0,{ink:L.slice(0,-1)});m.userData.dyn=true;AHOUSES.push({m,x:0,z:sz*64,hx:AW+7.5,hz:3.3,h:9.5});const q=-sz*3.38,d=-sz*3.2;strings(m,0,sz*64,0,[[[-AW-7.5,9.1,q],[AW+7.5,9.1,q]],[[-AW,4.1,-sz*3.12],[AW,4.1,-sz*3.12]],[[-1.85,0,d],[-1.85,3.45,d],[1.85,3.45,d],[1.85,0,d]]])}walls.push({x:0,z:sz*64,hx:AW+7,hz:3,h:9,y0:0,stand:false,house:true});
     mesh([[new T.RingGeometry(2.95,3.4,48).rotateX(-Math.PI/2).translate(0,.03,0),col],[new T.RingGeometry(2.6,2.72,48).rotateX(-Math.PI/2).translate(0,.03,0),col]],0,sz*55,0,{noInk:true});
     for(const dx of[-4,4])mesh([[new T.CylinderGeometry(.07,.07,3,6).translate(0,1.5,0),'#6b4a2e'],[new T.BoxGeometry(1.2,.75,.05).translate(.6,2.6,0),col]],dx,sz*58,0)}
   // cross streets: closed off with barricades a little way out, plows come through the gap
@@ -2491,10 +2493,10 @@ let fpi=0;
 // round snow shapes a little out of true. Each row: how far out, how high, and its color, which blends into the next one
 const lump=(n,m,Q)=>{const g=new T.LatheGeometry(Q.map(([x,y])=>new T.Vector2(x,y)),n),p=g.attributes.position,col=new Float32Array(p.count*3),c=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),w=1+m*Math.sin(a*3+1)+m*.8*Math.sin(a*5+.4);p.setX(i,x*w);p.setZ(i,z*w);c.set(Q[i%Q.length][2]).toArray(col,i*3)}g.setAttribute('color',new T.BufferAttribute(col,3));return g};
 // where a snowball meets the ground: a small hollow, soft blue inside, with a raised rim
-const mkGeo=lump(15,.06,[[.56,0,'#8fb0ea'],[.5,.035,'#c6dcfb'],[.4,.15,'#ffffff'],[.23,.035,'#bcd7fa'],[0,.012,'#a9cbf6']]),mks=[];{const P=ipool(mkGeo,fluffM,60);P.im.receiveShadow=true;for(const m of P.objs)mks.push({m,t:0,sx:1,sz:1})}let mki=0;
+const markM=lam({vertexColors:true},true),mkGeo=lump(15,.06,[[.56,0,'#8fb0ea'],[.5,.035,'#c6dcfb'],[.4,.15,'#ffffff'],[.23,.035,'#bcd7fa'],[0,.012,'#a9cbf6']]),mks=[];{const P=ipool(mkGeo,markM,60);P.im.receiveShadow=true;for(const m of P.objs)mks.push({m,t:0,sx:1,sz:1})}let mki=0;
 function mark(p){const k=mks[mki=(mki+1)%mks.length];k.m.visible=true;k.m.position.set(p.x,.02,p.z);k.sx=rnd(.8,1.4);k.sz=rnd(.8,1.4);k.m.scale.set(.01,.01,.01);k.m.rotation.y=fx(0,6.3);k.t=8}
 // snow that sticks for a few seconds: on the hat, face, and coat of a gnome who was hit, on a tree, and on a wall (c is the gnome, the tree, or the house)
-const dabGeo=lump(14,.07,[[1.14,0,'#6f90d2'],[1.03,.11,'#a9c4f2'],[.86,.38,'#f4f9ff'],[0,.56,'#ffffff']]),dabs=[];{const P=ipool(dabGeo,fluffM,110);P.im.receiveShadow=true;for(const m of P.objs)dabs.push({m,c:null,coat:0,p:new V(),q:new T.Quaternion(),s:1,t:0,T:1})}let dbi=0;
+const dabGeo=lump(14,.07,[[1.14,0,'#6f90d2'],[1.03,.11,'#a9c4f2'],[.86,.38,'#f4f9ff'],[0,.56,'#ffffff']]),dabs=[];{const P=ipool(dabGeo,markM,110);P.im.receiveShadow=true;for(const m of P.objs)dabs.push({m,c:null,coat:0,p:new V(),q:new T.Quaternion(),s:1,t:0,T:1})}let dbi=0;
 function dab(c,coat,x,y,z,nx,ny,nz,s,life){const d=dabs[dbi=(dbi+1)%dabs.length];d.c=c;d.coat=coat;d.p.set(x,y,z);d.q.setFromUnitVectors(UP,tvB.set(nx,ny,nz).normalize());tq.setFromAxisAngle(UP,fx(0,6.3));d.q.multiply(tq);d.s=s;d.t=d.T=life;d.m.visible=true}
 // a gnome who was hit: the snow lands on the side the ball came from
 function snowOn(c,b,big){const q=c.kid.head.quaternion,l=Math.hypot(b.v.x,b.v.y,b.v.z)||1;tq.copy(q).invert();tvB.set(-b.v.x/l,0,-b.v.z/l).applyQuaternion(tq);const a=Math.atan2(tvB.x,tvB.z),put=(coat,a,r,y,up,s)=>{const x=Math.sin(a),z=Math.cos(a);let py=y,pz=z*r,ny=up,nz=z;if(!coat&&y>.2){const h=y-.16;py=.16+h*.96+z*r*.276;pz=-.02-h*.276+z*r*.96;ny=up*.96+z*.276;nz=z*.96-up*.276}dab(c,coat,x*r,py,pz,x,ny,nz,s,fx(2.2,3))}; // the hat leans back a little
@@ -3125,13 +3127,13 @@ const bowlMesh=g=>{const m=new T.Mesh(g,vmat);m.castShadow=m.receiveShadow=true;
 // snowmen, fluff, rocks, and logs of the same kind are drawn together. bowlBit is only a place to stand, and bowlDraw puts the shapes there
 const bowlBit=geo=>{const o=new T.Object3D();o.userData.geo=geo;return o};
 function bowlDraw(){const B=GM,S=B.sets||(B.sets=new Map());for(const q of S.values())q.im.count=0;
-  const put=o=>{const geo=o.userData.geo;if(geo){let q=S.get(geo);if(!q){INKQ.push(geo);const im=new T.InstancedMesh(geo,vmat,14),ink=new T.InstancedMesh(geo,outC,14);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;ink.instanceMatrix=im.instanceMatrix;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;B.g.add(im,ink);S.set(geo,q={im,ink})}
+  const put=o=>{const geo=o.userData.geo;if(geo){let q=S.get(geo);if(!q){INKQ.push(geo);const im=new T.InstancedMesh(geo,vmany,14),ink=new T.InstancedMesh(geo,outC,14);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;ink.instanceMatrix=im.instanceMatrix;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;B.g.add(im,ink);S.set(geo,q={im,ink})}
       if(q.im.count<14)q.im.setMatrixAt(q.im.count++,o.matrixWorld)}for(const c of o.children)put(c)};
   for(const o of[...B.pins,...B.fluff,...B.bumps])if(o.m.visible){o.m.updateMatrixWorld(true);put(o.m)}
   for(const q of S.values()){q.ink.count=q.im.count;q.im.visible=q.ink.visible=q.im.count>0;q.im.instanceMatrix.needsUpdate=true}}
 // demo: a short run from halfway down, for How to play
 function bowlNew(demo){const P=bowlMake(),B=partyNew({phase:'aim',round:0,ball:0,pts:0,done:[],pins:[],fluff:[],bumps:[],x:0,z:0,vx:0,vz:0,r:.75,rt:.75,demo,look:null,cheer:0});
-  B.m=bowlMesh(P.ball);B.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[-.4,0],[-.4,4.4],[-1.15,4.4],[0,6.6],[1.15,4.4],[.4,4.4],[.4,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));
+  B.m=bowlMesh(P.ball);B.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[-.4,0],[-.4,4.4],[-1.15,4.4],[0,6.6],[1.15,4.4],[.4,4.4],[.4,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.85,side:T.DoubleSide,forceSinglePass:true,depthWrite:false}));
   B.track=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#9fc2ee'}),BTRACK);B.track.count=0;B.track.frustumCulled=false;B.g.add(B.m,B.arrow,B.track);
   bowlRound()}
 function bowlRound(){const B=GM,P=bowlMake();for(const o of[...B.pins,...B.fluff,...B.bumps])B.g.remove(o.m);B.ball=0;
@@ -3246,7 +3248,7 @@ const zc=v=>Math.floor(v)+ZH,zAt=(x,z)=>zc(z)*ZN+zc(x),zGrid=v=>Math.round(v/2)*
 function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?-999:24,wave:0,foes:[],queue:[],cd:0,stacks:new Map(),snow:14,cook:{easy:15,normal:12,hard:9}[diff],solid:new Uint8Array(N),way:null,dig:null,dirty:true,demo,splats:0});Q.max=Q.cook;
   // squares nobody can walk through, a little bigger than the things themselves
   for(let j=0;j<ZN;j++)for(let i=0;i<ZN;i++){const x=i-ZH+.5,z=j-ZH+.5;if(Math.abs(x)>35.5||Math.abs(z)>35.5||walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+.45&&Math.abs(z-w.z)<w.hz+.45)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+.6))Q.solid[j*ZN+i]=1}
-  Q.im=new T.InstancedMesh(P.brick,vmat,180);Q.ink=new T.InstancedMesh(P.brick,outM,180);Q.im.castShadow=Q.im.receiveShadow=true;Q.ink.instanceMatrix=Q.im.instanceMatrix;for(const m of[Q.im,Q.ink]){m.count=0;m.frustumCulled=false}
+  Q.im=new T.InstancedMesh(P.brick,vmany,180);Q.ink=new T.InstancedMesh(P.brick,outM,180);Q.im.castShadow=Q.im.receiveShadow=true;Q.ink.instanceMatrix=Q.im.instanceMatrix;for(const m of[Q.im,Q.ink]){m.count=0;m.frustumCulled=false}
   Q.ghost=new T.Mesh(new T.BoxGeometry(2,ZBLOCK,2),new T.MeshBasicMaterial({color:'#2f9bff',transparent:true,opacity:.28,depthWrite:false}));Q.ghost.visible=false;
   Q.plate=[];for(let i=0;i<Q.max;i++){const m=new T.Mesh(P.cookie,vmat);m.position.set(ZSTAND.x-1.75+(i%8)*.5,1.24+(i>>3)*.1,ZSTAND.z-.45+(i>>3)*.3);m.rotation.y=i;Q.plate.push(m);Q.g.add(m)}
   Q.g.add(Q.im,Q.ink,Q.ghost);
@@ -3462,7 +3464,7 @@ const SGNAMES=['Juniper','Biscuit','Pip','Nutmeg','Clover','Waffles','Tinsel','M
 let sgBrick=null;
 function sgNew(demo){const S=partyNew({demo,phase:demo?'fight':'build',t:demo?SGTIME:SGBUILD,parts:[],stairs:[{},{}],slots:[{},{}],heap:new Map(),v:[0,0],left:[0,0],intr:[[],[]],stairK:[0,0],bag:demo?9:SGBAG[0],bagT:0,tick:0,warn:0,pick:null,out:[0,0],main:player});
   if(!sgBrick)sgBrick=merge([[new THREE.BoxGeometry(1,1,1).translate(0,.5,0),'#eaf2fc'],[new THREE.BoxGeometry(1.03,.14,1.05).translate(0,.95,0),'#ffffff']]);
-  S.im=new THREE.InstancedMesh(sgBrick,vmat,420);S.ink=new THREE.InstancedMesh(sgBrick,outM,420);S.im.castShadow=S.im.receiveShadow=true;S.ink.instanceMatrix=S.im.instanceMatrix;for(const m of[S.im,S.ink]){m.count=0;m.frustumCulled=false}
+  S.im=new THREE.InstancedMesh(sgBrick,vmany,420);S.ink=new THREE.InstancedMesh(sgBrick,outM,420);S.im.castShadow=S.im.receiveShadow=true;S.ink.instanceMatrix=S.im.instanceMatrix;for(const m of[S.im,S.ink]){m.count=0;m.frustumCulled=false}
   S.ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshBasicMaterial({color:'#2f9bff',transparent:true,opacity:.3,depthWrite:false}));S.ghost.visible=false;S.g.add(S.im,S.ink,S.ghost);
   // everything built is a real wall: put it away when the game ends or How to play opens, and back when you return
   S.off=()=>{for(const p of S.parts)sgWalls(p,false);wallGrid()};S.on=()=>{for(const p of S.parts)sgWalls(p,true);wallGrid()};
@@ -3667,8 +3669,9 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
       if(!stop&&(b+c+i)%2===0)for(const u of[-1,1])fence(x+f*6.4,z+u*1.6,x+f*6.4,z+u*4.9);
       // the back yard
       if(c===0||c===3||i!==1){const bz=z+(c===1?2.5:c===2?-2.5:0);busy.push([bx,bz,2.7]);BIG[big++%BIG.length](bx,bz,-f)}}}));
-  // the two streets, the side streets, an open square at each end, and a path to every door, painted on one sheet of snow: packed down, soft and wavy at the edges, with tire tracks and a dashed line down the middle
-  {const c=document.createElement('canvas'),k=5,g=c.getContext('2d'),die=fixedDice(5),one=a=>a[die()*a.length|0],R=[...[-RNX,RNX].map(x=>[x-4.5,-122,9,244]),...RNSIDE.map(z=>[-43,z-4,86,8]),...[-113,113].map(z=>[-15.5,z-4,31,8])],bumps=[];c.width=88*k;c.height=250*k;g.scale(k,k);g.translate(44,125);
+  // the two streets, the side streets, an open square at each end, and a path to every door, painted on one sheet of snow: packed down, soft and wavy at the edges, with tire tracks and a dashed line down the middle.
+  // Fewer dots along the street (kz) than across it (kx): you look along it, so it stays sharp with one cheap look at the picture
+  {const c=document.createElement('canvas'),kx=5,kz=2,g=c.getContext('2d'),die=fixedDice(5),one=a=>a[die()*a.length|0],R=[...[-RNX,RNX].map(x=>[x-4.5,-122,9,244]),...RNSIDE.map(z=>[-43,z-4,86,8]),...[-113,113].map(z=>[-15.5,z-4,31,8])],bumps=[];c.width=88*kx;c.height=250*kz;g.scale(kx,kz);g.translate(44,125);
     const snow='#fbfaff';g.fillStyle=snow;g.fillRect(-44,-125,88,250);
     const lay=(R,B)=>{for(const e of[.6,.4,.2,0]){g.globalAlpha=e?.3:1;g.beginPath();for(const[x,z,w,h]of R)g.rect(x-e,z-e,w+e*2,h+e*2);for(const[x,z,r]of B){g.moveTo(x+r+e,z);g.arc(x,z,r+e,0,7)}g.fill()}};
     g.fillStyle=path;lay(paths,paths.flatMap(([x,z,w,h])=>w>h?[0,1,2,3,4,5].map(i=>[x+w*(i+die())/6,z+h*(i%2),.1+die()*.25]):[]));g.fillStyle=road;
@@ -3678,10 +3681,10 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
     g.globalAlpha=.42;for(const x of[-RNX,RNX])for(const o of[-3,-1.4,1.4,3])track(true,x+o,-122,122);for(const z of RNSIDE)for(const o of[-.8,.8])track(false,z+o,-43,43);
     g.fillStyle=snow;for(let i=0;i<700;i++){const[x,z,w,h]=one(R),r=.12+die()*.4;g.globalAlpha=.08+die()*.2;g.beginPath();g.ellipse(x+die()*w,z+die()*h,r,r*(1+die()*2),0,0,7);g.fill()}
     g.fillStyle='#f3f7ff';g.globalAlpha=.9;for(const x of[-RNX,RNX])for(let z=-117;z<120;z+=6)g.fillRect(x-.17,z-1.4,.34,2.8);
-    const t=new T.CanvasTexture(c),m=new T.Mesh(new T.PlaneGeometry(88,250).rotateX(-Math.PI/2).translate(0,.008,0),lam({map:t}));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;m.receiveShadow=true;m.renderOrder=.9;scene.add(m)} // drawn just before the ground, so the ground under it costs nothing
+    const t=new T.CanvasTexture(c),m=new T.Mesh(new T.PlaneGeometry(88,250).rotateX(-Math.PI/2).translate(0,.008,0),lam({map:t}));t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapNearestFilter;m.receiveShadow=true;m.renderOrder=.9;scene.add(m)} // drawn just before the ground, so the ground under it costs nothing
   // low snowbanks along both streets, open at every path, ring, and side street
   for(const x of[-RNX,RNX])for(const e of[-4.95,4.95]){const open=z=>clamp(Math.min(...RNSIDE.map(q=>Math.abs(q-z)-4.4),...RNMID.flatMap(q=>[-11.8,0,11.8].map(o=>Math.abs(q+o-z)-1.1)),...stops.map(q=>Math.abs(q.x-x-e)<3?Math.abs(q.z-z)-2.8:9),117-Math.abs(z)),0,1);
-    mesh([[sheet(240,3,(i,j)=>{const z=i-120,k=open(z),h=k*(.14+.12*speck(i>>1,x+e));return[x+e+[-.75,-.25,.25,.75][j]*(.75+.5*speck(i>>1,e))*Math.sqrt(k),j%3?h*(j===1?1:.92):0,z,j%3?'#ffffff':'#f6f5ff']}),null]],0,0,0,{noInk:true})}
+    mesh([[sheet(120,3,(i,j)=>{const z=i*2-120,k=open(z),h=k*(.14+.12*speck(i,x+e));return[x+e+[-.75,-.25,.25,.75][j]*(.75+.5*speck(i,e))*Math.sqrt(k),j%3?h*(j===1?1:.92):0,z,j%3?'#ffffff':'#f6f5ff']}),null]],0,0,0,{noInk:true})}
   // one more snowman in every front yard and back yard, all sizes, wherever there is still room to walk around them
   const deal=fixedDice(8),any=a=>a[deal()*a.length|0],HAT=['#c8402f','#2f6fd0','#8a5fbf','#f2b929','#2f9e9e','#d96c8a'];
   RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8;
@@ -3717,7 +3720,7 @@ function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],ex
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
   for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.goldM=gold;q.gotM=got;q.busyM=busy;if(ez&&!demo)q.ring.scale.setScalar(1.45);g.add(q.ring,q.fill,q.beam);G.g.add(g)}
-  G.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));G.arrow.material.side=T.DoubleSide;G.arrow.renderOrder=2;G.g.add(G.arrow);
+  G.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));Object.assign(G.arrow.material,{side:T.DoubleSide,forceSinglePass:true});G.arrow.renderOrder=2;G.g.add(G.arrow);
   G.moms=G.stops.map(rnMom);rnMarks();return G}
 // a mom stands on the porch of every open house and holds out a cocoa. She stays there: you walk up to take it. Every house has its own mom
 const RNMOMS=[['#d96c8a','#2a1d16','#f6c9a8'],['#5b9be0','#7a4325','#c98d62'],['#9cc9b4','#d9a441','#fbdcc4'],['#8a5fbf','#2a1d16','#8d5a3b'],['#e8964a','#b5523b','#f6c9a8'],['#2f9e9e','#cfd6e2','#e0ab84']],rnMomG=[];
@@ -3867,7 +3870,7 @@ const PI=Math.PI,lbE=(a,b,c,x,y,z)=>new T.SphereGeometry(1,20,14).scale(a,b,c).t
 const LBG=new Map(),lbGeo=(k,f)=>{if(!LBG.has(k))LBG.set(k,merge(f()));return LBG.get(k)};
 const LBG2=new Map(),lbGeo2=(k,f)=>{if(!LBG2.has(k))LBG2.set(k,f());return LBG2.get(k)}; // the same for anything else
 const lbPut=(k,f,x=0,y=0,z=0,ry=0)=>{const m=bowlMesh(lbGeo(k,f));m.position.set(x,y,z);m.rotation.y=ry;GM.g.add(m);return m};
-const lbFlat=(geo,col,op)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide}));m.position.y=.06;GM.g.add(m);return m};
+const lbFlat=(geo,col,op)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}));m.position.y=.06;GM.g.add(m);return m};
 function lbRoom(col){const m=new T.Mesh(new T.SphereGeometry(420,32,20),new T.MeshBasicMaterial({color:col,side:T.BackSide,fog:false}));m.userData.dyn=true;scene.add(m)}
 // glass you only see well at its edge
 const lbGlass=(col,k,side=T.FrontSide)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side,uniforms:{c:{value:new T.Color(col)},k:{value:k}},
@@ -4200,7 +4203,7 @@ function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,left:RLTIME[diff
         if(K.k==='cane'&&L.length<14){const b=dice()*6.283,r=3.5+dice()*8;x=Math.cos(b)*r;z=-45+Math.sin(b)*r}
         if(K.k==='gift'&&L.length<10){const b=dice()*6.283,r=6+dice()*10;x=Math.cos(b)*r;z=-43+Math.sin(b)*r}
         if(free(x,z,K.s)){const o={x,z,a,s:K.s};took.push(o);L.push(o)}}
-    const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmat,L.length),ink=new T.InstancedMesh(geo,outC,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix=im.instanceMatrix;Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
+    const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmany,L.length),ink=new T.InstancedMesh(geo,outC,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix=im.instanceMatrix;Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
     L.forEach((o,i)=>{const it={...o,K,S,i,on:null,need:K.k==='tree'?Q.goal:K.need};it.M=new T.Matrix4().compose(rlP.set(o.x,0,o.z),rlQ.setFromAxisAngle(UP,o.a),rlUnit);im.setMatrixAt(i,it.M);Q.items.push(it)})}
   npcs.forEach((c,i)=>{c.on=null;c.ride=false;c.role='atk';c.ammo=0;if(c.team){let x,z,t=0;do{x=rnd(-50,50);z=rnd(-50,50)}while(!free(x,z,1)&&t++<60);c.x=x;c.z=z}else{c.x=3;c.z=-49}c.y=0;setPose(c,1);c.prev.forEach((q,k)=>q.copy(c.pts[k]))});player.ride=true}
 function rollGrow(s,k=1){const Q=GM;Q.r=Math.cbrt(Q.r**3+s**3*RLK*k)}
@@ -4727,7 +4730,7 @@ const PKT={gold:(()=>{const g=new T.Group(),m=new T.Mesh(ballGeo,lam({color:'#ff
     [new T.CylinderGeometry(.185,.185,.02,14).translate(0,.355,0),'#7a4325'],[new T.TorusGeometry(.1,.035,6,12).translate(.22,.19,0),'#e0412f'],
     [new T.BoxGeometry(.1,.1,.1).rotateY(.5).translate(.05,.39,.03),'#ffffff'],[new T.BoxGeometry(.09,.09,.09).rotateY(1.1).translate(-.07,.38,-.05),'#ffe3ea']]),vmat);m.scale.setScalar(1.7);m.position.y=-.3;outline(m);m.castShadow=true;g.add(m);return g})()};
 const pkHaloG=new T.RingGeometry(.55,.85,28).rotateX(-Math.PI/2),pkHaloM={gold:new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.75,depthWrite:false}),cocoa:new T.MeshBasicMaterial({color:'#ff9f7a',transparent:true,opacity:.7,depthWrite:false})};
-const pkBeamG=new T.CylinderGeometry(.32,.32,14,12,1,true).translate(0,7,0),pkBeamM={gold:new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),cocoa:new T.MeshBasicMaterial({color:'#ff9f7a',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide})};
+const pkBeamG=new T.CylinderGeometry(.32,.32,14,12,1,true).translate(0,7,0),pkBeamM={gold:new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}),cocoa:new T.MeshBasicMaterial({color:'#ff9f7a',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})};
 function pkClear(){for(const p of PK){p.g.removeFromParent();p.h.removeFromParent()}PK.length=0;pkT=rnd(5,8)}
 function pkPut(kind,x,z,id){if(!PKT[kind])return;const g=PKT[kind].clone(),h=new T.Mesh(pkHaloG,pkHaloM[kind]);h.add(new T.Mesh(pkBeamG,pkBeamM[kind]));g.position.set(x,.6,z);h.position.set(x,.04,z);__add(g);__add(h);
   PK.push({kind,x,z,y:0,g,h,t:rnd(0,3),ct:0,alive:true,id});confetti(new V(x,.8,z),10);
