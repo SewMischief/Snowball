@@ -24,9 +24,12 @@ await Promise.all([['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844],
   is('the stick walks, and the view turns with you',await E(`Math.hypot(player.x-(${z0[0]}),player.z-(${z0[1]}))>3&&Math.abs(angD(${y0},camYaw))>.3`),[z0,await E('[player.x,player.z,camYaw]')]);
   await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(5);
   // auto aim: a real tap on Throw, with a Blue gnome strolling on any side of you
-  await E(`balls=[];rnPlace(player,0,-113);player.inv=1e9;player.mx=player.mz=0;npcs.forEach(c=>rnHide(c));GM.comeT=1e9;0`);
+  await E(`window.MISS=EZ.miss;EZ.miss=[[99,0]];balls=[];rnPlace(player,0,-113);player.inv=1e9;player.mx=player.mz=0;npcs.forEach(c=>rnHide(c));GM.comeT=1e9;0`);
   const aim=[];for(const[x,z]of[[0,-103],[7,-108],[-7,-108],[8,-114],[0,-94],[-5,-99]]){const w=await E(`(()=>{const c=npcs.find(c=>c.team);c.leaving=c.away=false;c.lives=99;rnPlace(c,${x},${z});c.inv=0;camYaw=0;balls=[];player.ammo=5;score[0]=0;return blocked2D(player.x,player.z,c.x,c.z,0,0)})()`);await run(12);await press('#bThrow');await run(130);if(!w)aim.push([x,z,await E('score[0]')]);await E('npcs.forEach(c=>{if(c.team)rnHide(c)});0')}
   is('one tap on Throw hits, wherever they are',aim.length>3&&aim.filter(a=>a[2]).length>=aim.length-1,aim);
+  // close always hits, from the middle about 1 in 5 goes just past them, and from far away 2 in 5
+  const rate=await E(`(()=>{EZ.miss=window.MISS;const o=[],keep=rnGuards,c=npcs.find(c=>c.team);rnGuards=()=>{};for(const d of[3,7,12,21]){let h=0;const N=250;for(let k=0;k<N;k++){rnPlace(player,-20,-10);balls=[];c.leaving=c.away=false;c.lives=99;rnPlace(c,-20,-10+d);c.inv=0;player.ammo=5;assist=c;fire(false,0);for(let i=0;i<130;i++){updBalls();if(c.state!=='up'){h++;break}}}o.push(1-h/N)}rnHide(c);rnGuards=keep;balls=[];return o})()`);
+  is('close throws always hit, middle ones miss 1 in 5, and far ones 2 in 5',!rate[0]&&!rate[1]&&rate[2]>.1&&rate[2]<.31&&rate[3]>.28&&rate[3]<.52,rate);
   await E('player.ammo=0;0');await run(300);is('snow refills by itself',await E('player.ammo')===5);
   // whole games (a throw at somebody who already has a ball coming does not count) by somebody who only follows the arrow and taps Throw, in Mom mode and in the normal easy game
   const play=e=>E(`(()=>{const o=[];localStorage.removeItem('sbRun');for(let g=0;g<3;g++){start(${e});let n=0,th=0,down=0,was='up',life=0,h=0;while(state==='play'&&n<60*600){const q=GM.stops.find(q=>q.i===GM.next&&Math.hypot(q.x-player.x,q.z-player.z)<6),a=angD(camYaw,q?Math.atan2(q.x-player.x,q.z-player.z):GM.arrow.rotation.y),foe=GM.won||q&&Math.hypot(q.x-player.x,q.z-player.z)<1.5;if(${!e})camYaw+=clamp(a,-1,1)*STEP;joy.dx=foe?0:-Math.sin(a);joy.dy=foe?0:-Math.cos(a);

@@ -377,7 +377,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v66</div>
+<div id="ver" aria-hidden="true">v67</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -600,11 +600,13 @@ const DIFF={
 };
 let diff='easy';
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
-   and you walk at your own pace: Blue gnomes and friends are spread out along the way, and wait where they are (rnSpread). The arrow shows the way
+   and you walk at your own pace: Blue gnomes and friends are spread out along the way, and have little snowball fights in their own area (rnSpread, rnFight). The arrow shows the way
    to the next Blue gnome, and then to the porch with the cocoa. Your own game and difficulty come back when you leave (ezOff). */
-let ez=false,ezHigh=false;const EZ={mode:'run',diff:'easy',speed:.85,see:26,refill:.7,still:20,
+let ez=false,ezHigh=false;const EZ={mode:'run',diff:'easy',speed:.85,see:26,refill:.7,still:20,fight:[5,9],bonk:.06,miss:[[8,0],[16,.2],[99,.4]],
   // it starts at level 0, where nobody throws at you. Every cocoa is one step up if you hit somebody since the last one, every hit you take is one step back.
   // n: gnomes standing together, cd: seconds between their throws (0 = they never throw)
+  // fight: seconds between the throws of one gnome in the little fights along the way, bonk: how many of those hit
+  // miss: how many of your own throws go past by a bit: up to this far away, this many (close always hits)
   // still: stand still this long with nobody around, and the closest one strolls over
   lv:[{n:1,cd:0},{n:1,cd:9},{n:1,cd:7},{n:1,cd:6},{n:2,cd:6},{n:2,cd:5}]},ezLv=()=>EZ.lv[GM&&GM.lv||0],ezOn=()=>ez&&!stage; // ezHigh: throw over the snowman or car in between
 function ezOff(){if(!ez)return;ez=false;document.body.classList.remove('ez','free');mode=EZ.mode;diff=EZ.diff;setMap(modeMap())}
@@ -2123,6 +2125,7 @@ function aiThink(c){
   if(p&&b.cd<=0&&c.ammo>0&&los&&!hiding&&dist<range&&p.inv<=0){c.wind=D.wind;b.cd=(b.phase==='peek'?.45:D.cd)*rnd(.7,1.3);b.shots=(b.shots||0)+1}
 }
 function aiThrow(c,p){
+  const show=c.brain.show;c.brain.show=null;if(show){if(p===show)rnShow(c,p);return} // Mom mode: only for show
   const D=aiD(c);
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?lvK(2,1):.8)*(c.flag?2.4:1);
   const to=new V(p.x+p.vx*t*D.lead+rnd(-1,1)*err,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*D.lead+rnd(-1,1)*err);
@@ -2183,7 +2186,7 @@ function onHit(c,ball,where){
     if(ball.plow){if(c===player)floatText(P[0].clone().add(new V(0,1.3,0)),mode==='run'?'Whoosh!':'Whoosh! Back to start!','#2f6fd0');c.state='down';c.wind=0;c.scoopT=0;c.downT=.8;if(c.flag)dropFlag(c);
       const bv=ball.v.clone();for(let i=0;i<11;i++){Q[i].addScaledVector(bv,-STEP*.35);Q[i].y-=.06}splat(ball.p,20,ball.v);return}
     if(mode==='street'&&state==='play'){c.lives--;scoreTeam(c.team,-1);if(c===player)floatText(P[0].clone().add(new V(0,1.8,0)),c.lives>0?(c.lives===1?'1 life left!':c.lives+' lives left!'):'Uh oh, Mom\'s calling!','#2f6fd0')}
-    if(mode==='siege')sgHurt(c);if(mode==='run')rnHurt(c);
+    if(mode==='siege')sgHurt(c);if(mode==='run')rnHurt(c,ball);
     const th=ball.owner;th.streak=(th.streak||0)+1;const mult=th.streak>=2?th.streak+1:1,base=where==='head'?2:1,pts=base*mult*(ball.gold?3:1);c.idle=0;c.angel=0;
     if(state==='play'&&mode==='fight'){teamScore[th.team]+=pts;th.score+=pts;updScore(th.team)}
     if(state==='play'&&!stage&&GAMES[mode]&&GAMES[mode].tag)GAMES[mode].tag(c,ball);
@@ -2208,7 +2211,7 @@ function treeHit(t,ball,canopy){splat(ball.p,12,ball.v);
   const v=vol(ball.p);if(v>.15)sfx.splat(v)}
 function updBalls(){
   for(const b of balls){if(b.big){dadBall(b);continue}
-    if(b.tgt&&b.tgt.state==='up'&&!b.tgt.leaving){const q=b.tgt.pts[2],left=b.tt-b.t;if(left>.06)b.v.copy(ballistic(b.p,q,0,()=>left))} // Mom mode: it follows whoever it was thrown at
+    if(b.tgt&&b.tgt.state==='up'&&!b.tgt.leaving){const q=tvB.copy(b.tgt.pts[2]),left=b.tt-b.t;if(b.off){q.x+=b.off.x;q.z+=b.off.z}if(left>.06)b.v.copy(ballistic(b.p,q,0,()=>left))} // Mom mode: it follows whoever it was thrown at, or goes just past them (off)
     b.v.y-=BG*STEP;b.p.addScaledVector(b.v,STEP);b.t+=STEP;b.m.position.copy(b.p);{if(!b.base){b.base=b.m.scale.x;b.spin=Math.random()*6}const sp=b.v.length(),sq=Math.min(.32,sp/48);b.spin+=STEP*10;tvB.copy(b.p).add(b.v);b.m.lookAt(tvB);b.m.rotateZ(b.spin);const w=b.base*(1+Math.sin(b.t*26)*.06);b.m.scale.set(w*(1-sq*.45),w*(1-sq*.45),w*(1+sq));if(Math.random()<(b.plow?.25:.5))glint(b.p)}
     if(b.fast&&Math.random()<.7){const q=parts[pi=(pi+1)%parts.length];q.m.visible=true;q.m.position.copy(b.p);q.m.scale.setScalar(rnd(.03,.07));q.v.set(rnd(-.4,.4),rnd(-.2,.4),rnd(-.4,.4));q.life=rnd(.2,.4)}
     for(const t of trees){const dx=b.p.x-t.x,dz=b.p.z-t.z,d=Math.hypot(dx,dz),y=b.p.y/t.s;
@@ -2220,7 +2223,7 @@ function updBalls(){
     if(sisOn()&&iceStop(b))continue;
     if(!b.plow)for(const q of plows)if(Math.abs(b.p.x-q.x)<2.6&&Math.abs(b.p.z-q.z)<1.3&&b.p.y<3.4){b.dead=1;b.owner.streak=0;splat(b.p,10,b.v);break}
     if(b.dead)continue;
-    if(!GUEST())for(const c of chars){if(c.team===b.owner.team||c.leaving||(stage&&stage.auto&&c===player)||((c.duckT>0||c.hideT>0)&&b.p.y>c.y+.48))continue;const w=hitTest(c,b.p,b.plow?.3:human(b.owner)&&(mode!=='practice'||PR.help)?.2:.14);if(w){b.dead=1;b.bonk=1;const was=c.state==='up',inv=c.inv>0||c.hideT>0;onHit(c,b,w);netHit(c,b,w,was,inv);break}}
+    if(!GUEST())for(const c of chars){if(c.team===b.owner.team||c.leaving||(stage&&stage.auto&&c===player)||b.show&&c===player||((c.duckT>0||c.hideT>0)&&b.p.y>c.y+.48))continue;const w=hitTest(c,b.p,b.plow?.3:human(b.owner)&&(mode!=='practice'||PR.help)?.2:.14);if(w){b.dead=1;b.bonk=1;const was=c.state==='up',inv=c.inv>0||c.hideT>0;onHit(c,b,w);netHit(c,b,w,was,inv);break}}
     if(b.dead)continue;
     const bg=b.p.y<5?groundAt(b.p.x,b.p.z,b.p.y):0;if(b.p.y<bg+.14){b.dead=1;b.owner.streak=0;splat(b.p,b.plow?18:10,b.v);if(b.plow)plowLand(b.p);else if(bg<.05)mark(b.p);const v=vol(b.p);if(v>.15)sfx.splat(v)}
     if(Math.hypot(b.p.x,b.p.z)>Math.max(ARENA,MATCH)+15||b.t>4){b.dead=1;b.owner.streak=0}
@@ -2369,7 +2372,8 @@ function fire(fast,pw){
   else to=new V(aimSpot.x,groundAt(aimSpot.x,aimSpot.z,99)+.8,aimSpot.z);
   {const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz),sp=(stage&&stage.auto?0:throwWobble(pw))*(mode==='practice'&&!PR.help?1.2:1),a=Math.atan2(dx,dz)+rnd(-sp,sp)+rnd(-sp,sp)*.5,dd=d*(1+rnd(-1,1)*(sp?.05+.05*pw:0));to.x=from.x+Math.sin(a)*dd;to.z=from.z+Math.cos(a)*dd;to.y+=rnd(-.25,.25)*(.5+pw*.5)}
   if(player.flag){const d=Math.hypot(to.x-player.x,to.z-player.z),w=1+d*.14;to.x+=rnd(-w,w);to.z+=rnd(-w,w);to.y+=rnd(-.4,.6)}
-  throwBall(player,ballistic(from,to,pw,myFlightT),pw>=1,pw);if(ezOn()&&assist){const b=balls[balls.length-1];b.tgt=assist;b.tt=myFlightT(Math.hypot(assist.x-player.x,assist.z-player.z),pw)}
+  throwBall(player,ballistic(from,to,pw,myFlightT),pw>=1,pw);if(ezOn()&&assist){const b=balls[balls.length-1];const x=assist.x-player.x,z=assist.z-player.z,d=Math.hypot(x,z)||1;b.tgt=assist;b.tt=myFlightT(d,pw);
+    if(Math.random()<EZ.miss.find(q=>d<q[0])[1]){const m=(Math.random()<.5?-1:1)*rnd(1.2,1.7)/d;b.off={x:-z*m,z:x*m}}}
   tipDone.throw=true;if(fast)tipDone.fast=true;
 }
 /* ---------- aim arc, aim ring, HUD ---------- */
@@ -3350,19 +3354,26 @@ function rnLoveThink(c){const G=GM,dx=player.x-c.x,dz=player.z-c.z,d=Math.hypot(
   if(G.loveT>9){const q=rnDoor();if(q)rnPlace(c,...q);G.loveT=0} // something is in the way: try from another door
   const w=rnRoute(c,player),x=w.x-c.x,z=w.z-c.z,l=Math.hypot(x,z)||1;c.mx=x/l;c.mz=z/l;c.faceTo=null}
 // Mom mode: Blue gnomes and friends stand along both streets, far enough apart to meet them one at a time, at the next stop and the one after it.
-// They stay where they are. Only if you stand still for a long time with nobody around, the closest one strolls over
+// They stay in their own area. Only if you stand still for a long time with nobody around, the closest one strolls over
 const RNPOST=[[-12,-2,1],[-1,-5.6,0],[7,1.6,1]]; // for each block and street: from the middle of the block, across the street, and 1 = Blue, 0 = a friend
 function rnSpread(){const G=GM,far=c=>Math.hypot(c.x-player.x,c.z-player.z),put=G.put=G.put||new Set;
   for(const c of npcs)if(!c.away&&!c.leaving&&c!==G.love&&c.at<G.next&&far(c)>24&&!foeSeen(c))rnHide(c); // behind you now
   for(let i=G.next;i<Math.min(6,G.next+2);i++)for(const s of[-1,1]){const e=(i+(s>0?1:0))%2?1:-1,mz=RNMID[i];
-    const L=i===5?[[s*12,111,1]]:(i?RNPOST:[[-1,2.5,1],[6,-5.6,0]]).map(q=>[s*RNX+e*q[1],mz+q[0],q[2]]); // the first block has only one
+    const L=i===5?[[s*12,111,1],...(s>0?[[2,103,0]]:[])]:(i?RNPOST:[[-1,2.5,1],[6,-5.6,0]]).map(q=>[s*RNX+e*q[1],mz+q[0],q[2]]); // the first block has only one
     L.forEach(([x,z,blue],k)=>{for(let j=0;j<(blue&&i>1?ezLv().n:1);j++){const key=i+'/'+s+'/'+k+'/'+j;if(put.has(key))continue;const w=npcs.filter(c=>c.away&&!!c.team===!!blue);
       if(far({x,z})<22){put.add(key);continue}if(w.length<(blue?1:2))continue;const c=w[0];put.add(key); // nobody pops up next to you, and one friend stays inside for rnLove
-      c.at=i;c.lives=blue?1:1e9;c.leaving=c.away=c.come=c.met=false;c.ammo=3;c.inv=.5;c.slot=0;c.ep++;rnPlace(c,x-e*j*3,z+j*1.5);c.post={x:c.x,z:c.z};c.brain.cd=4}})}
-  const blue=npcs.filter(c=>c.team&&!c.leaving);for(const c of blue)if(!c.met&&far(c)<14){c.met=true;G.outT=playTime}
+      c.at=i;c.lives=blue?1:1e9;c.leaving=c.away=c.come=false;c.ft=rnd(1,5);c.ammo=3;c.inv=.5;c.slot=0;c.ep++;rnPlace(c,x-e*j*3,z+j*1.5);c.post={x:c.x,z:c.z};c.brain.cd=4}})}
+  const blue=npcs.filter(c=>c.team&&!c.leaving);
   if(G.still<EZ.still){for(const c of blue)if(c.come){c.come=false;c.post={x:c.x,z:c.z}}return} // you walk again, so they wait again
   if(G.love||playTime<(G.comeT||0)||blue.some(c=>c.come||far(c)<13))return;
   const c=blue.filter(c=>far(c)<90).sort((a,b)=>far(a)-far(b))[0];if(c)c.come=true}
+// Mom mode: a slow little snowball fight between a Blue gnome and a friend in the same area. Nearly every throw goes past by a bit, now and then
+// one bonks somebody, who gets up again and stays. These balls fly through you, so nobody hits you by accident
+function rnFight(c){const b=c.brain;if(c.wind>0||c.scoopT>0||c.come||c.state!=='up'||(c.ft-=STEP)>0)return;c.ft=rnd(...EZ.fight);if(Math.hypot(c.x-player.x,c.z-player.z)>60)return;
+  let q=null,qd=17;for(const o of npcs){if(o.team===c.team||o.leaving||o.state!=='up'||o.at!==c.at||o===GM.love)continue;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<qd&&!blocked2D(c.x,c.z,o.x,o.z,c.y,o.y)){qd=d;q=o}}
+  if(q&&c.ammo>0){b.alt=b.show=q;c.wind=.7}}
+function rnShow(c,p){const dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz)||1,m=Math.random()<EZ.bonk?0:(Math.random()<.5?-1:1)*rnd(1.1,1.8),t=flightT(l,false),n=balls.length;
+  throwBall(c,ballistic(launchPoint(c),new V(p.x+p.vx*t-dz/l*m,p.y+.9,p.z+p.vz*t+dx/l*m),false),false);if(balls.length>n)balls[n].show=true}
 // Mom mode: where the arrow points. The next Blue gnome on your street, never back the way you came, and then the cocoa
 function rnNextFoe(){const G=GM;let best=null,bd=1e9;for(const c of npcs){if(!c.team||c.leaving||c.at!==G.next||c.z<player.z-6||Math.abs(player.x)>4&&c.x*player.x<0)continue;const d=Math.hypot(c.x-player.x,c.z-player.z)-(c===G.foe?4:0);if(d<bd){bd=d;best=c}}return G.foe=best}
 // where they stop: a short throw in front of you
@@ -3374,15 +3385,15 @@ function rnGuards(){if(ez&&!GM.demo){rnSpread();return}const G=GM,out=npcs.some(
     const most=(G.most=G.most||{})[i]||(G.most[i]=Math.max(2,Math.round(GN[i]*lvK(.5,1)))); // set once, so nobody new pops up while you do well
     while(wait.length&&G.sent[i]<most){const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-(GN===RNGUARDS?[1,5,13,3]:[1,3,5,4])[k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
       c.at=i;c.post={x,z};c.lives=RNLIVES[diff];c.leaving=c.away=false;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,x,z)}}}
-function rnHurt(c){const G=GM;if(!G||G.demo||state!=='play')return;if(c.team){c.lives--;return}
+function rnHurt(c,ball){const G=GM;if(!G||G.demo||state!=='play'||ball&&ball.show)return;if(c.team){c.lives--;return}
   if(c===player){G.hp--;if(ez)G.lv=Math.max(0,G.lv-1);floatText(c.pts[0].clone().add(new V(0,1.8,0)),G.hp>0?G.hp+(G.hp===1?' heart left!':' hearts left!'):'Brrr! Time to warm up!','#2f6fd0')}}
 // out of the game for now: run to the nearest door
 function rnOut(c){c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
   if(c.team&&ez)GM.comeT=playTime+5;
   c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
 function rnGoal(c,b){const G=GM;if(!G||G.demo){b.goal=null;return true}
-  if(ez){b.phase='go';b.cover=null;if(c.ammo===0&&c.gr&&c.gh<.3){c.scoopT=.3;return true} // they wait where they are, and only shuffle around a little
-    if(b.t<=0||!b.wp){b.t=c.come?rnd(.6,1.1):rnd(2,5);b.wp=c.come?rnNear(c):{x:c.post.x+rnd(-1.2,1.2),z:c.post.z+rnd(-1.2,1.2)}}const d=Math.hypot(b.wp.x-c.x,b.wp.z-c.z);b.goal=d>(b.near?3:1)?b.wp:null;b.near=!b.goal;return true}
+  if(ez){b.phase='go';b.cover=null;if(c.ammo===0&&c.gr&&c.gh<.3){c.scoopT=.3;return true} // they run around a little, in their own area
+    if(b.t<=0||!b.wp){b.t=c.come?rnd(.6,1.1):rnd(2,4);b.wp=c.come?rnNear(c):{x:c.post.x+rnd(-3,3),z:c.post.z+rnd(-2.5,2.5)}}const d=Math.hypot(b.wp.x-c.x,b.wp.z-c.z);b.goal=d>(b.near?3:1)?b.wp:null;b.near=!b.goal;return true}
   if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.03){c.scoopT=.3;return true}
   const home=c.team?c.post:{x:player.x+c.off[0],z:player.z+c.off[1]},d=Math.hypot(home.x-c.x,home.z-c.z),p=b.target,near=p&&Math.hypot(p.x-c.x,p.z-c.z)<22;
   if(near&&d<(c.team?15:11)){b.phase=b.sp||null;return false} // somebody to throw at: use cover as usual
@@ -3393,7 +3404,7 @@ function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){
   if(c.leaving){c.mx=c.mz=0;c.faceTo=null;if(c.away||c.state!=='up')return;const w=rnRoute(c,{x:c.door[0],z:c.door[1]}),dx=w.x-c.x,dz=w.z-c.z,l=Math.hypot(dx,dz)||1;c.mx=dx/l;c.mz=dz/l;
     if((c.lvT+=STEP)>3.5||Math.hypot(c.door[0]-c.x,c.door[1]-c.z)<.8){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}return}
   if(G.love===c){rnLoveThink(c);return}if(b.awe>0){b.awe-=STEP;c.mx=c.mz=c.wind=0;c.faceTo=Math.atan2(player.x-c.x,player.z-c.z);return}
-  if(ez&&(Math.hypot(c.x-player.x,c.z-player.z)>15||(c.team?player.boing||GM.love||!ezLv().cd:playTime-(GM.outT||0)<12)))b.cd=Math.max(b.cd,1); // Mom mode: nobody throws before you get there, at level 0, or while you bounce, and friends leave them to you for a while
+  if(ez){if(!c.team||Math.hypot(c.x-player.x,c.z-player.z)>15||player.boing||GM.love||!ezLv().cd)b.cd=Math.max(b.cd,1);if(!GM.demo)rnFight(c)} // Mom mode: nobody throws at you before you get there, at level 0, or while you bounce
   aiThink(c);b.sp=b.phase}
 function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
