@@ -52,8 +52,10 @@ button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 #prac .card{max-width:520px;padding:18px 20px}#prac .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-weight:700}#prac .pr div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#prac button{min-height:42px;padding:6px 12px;font-size:16px}
 #pause{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,250,240,.94)}
 .btn{pointer-events:auto;position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:17px;touch-action:none;box-shadow:0 6px 0 rgba(60,30,10,.25);border:4px solid #fffaf0}
-.btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1);touch-action:manipulation}
+.btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1)}
 .btn.press{transform:scale(.92) translateY(3px);box-shadow:0 2px 0 rgba(60,30,10,.25)}
+/* a pressed button gets smaller, but must not slip away from under a finger near its edge: an iPhone then tells the lift to the snow */
+.btn.press::after{content:'';position:absolute;inset:-18px -15px -4px;border-radius:50%}
 #tKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,250,240,.95);box-shadow:0 3px 0 rgba(60,30,10,.25);opacity:0;transition:opacity 120ms cubic-bezier(.23,1,.32,1);pointer-events:none}
 #bThrow.hold #tKnob{opacity:1}
 #bThrow{--c:0;background:radial-gradient(circle,#c8402f 60%,transparent 61%),conic-gradient(#ffe08a calc(var(--c)*360deg),#a83324 0)}
@@ -2302,19 +2304,19 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
     if(fresh&&last&&ids.has(last.pointerId)&&left.length)claim(last.pointerId,left.reduce((a,b)=>far(last.pointerId,b)<far(last.pointerId,a)?b:a));
     while(left.length&&ids.size){let best=null;for(const id of ids)for(const t of left){const d=far(id,t);if(!best||d<best[0])best=[d,id,t]}claim(best[1],best[2])}
     return[...ids]};
-  const drop=id=>{on.delete(id);letGo(id)};
-  addEventListener('touchstart',e=>{const ids=lost(e,true);if(!ids.length)return;ids.forEach(drop);
+  const drop=(id,away)=>{on.delete(id);letGo(id,away)};
+  addEventListener('touchstart',e=>{const ids=lost(e,true);if(!ids.length)return;ids.forEach(id=>drop(id));
     // the new finger came down while a lost one still held its place, so let it press again
     const q=on.get(last.pointerId);if(!q)return;q.two=on.size>1;const t=last.target;
-    if(t===cv&&joy.id!==last.pointerId){if(look.id===last.pointerId)look.id=null;cvDown(last);planDown(last)}else if(bT.contains(t))throwPress(last)},{capture:true,passive:true});
+    if(t===cv&&joy.id!==last.pointerId){if(look.id===last.pointerId)look.id=null;cvDown(last);planDown(last)}else if(bT.contains(t)&&tj.id!==last.pointerId)throwPress(last)},{capture:true,passive:true});
   // wait a moment first: when two fingers lift together, the second one may still be on its way
   for(const n of['touchmove','touchend','touchcancel'])addEventListener(n,e=>{const ids=lost(e);if(ids.length)setTimeout(()=>{for(const id of ids)if(on.has(id))drop(id)},0)},{capture:true,passive:true});
   addEventListener('lostpointercapture',e=>{if((e.target===cv||e.target===bT||e.target===$('vpan'))&&on.has(e.pointerId))drop(e.pointerId)},true);
-  const all=()=>{for(const id of[...on.keys()])drop(id)};
+  const all=()=>{for(const id of[...on.keys()])drop(id,true);if(tj.id!==null)letGo(tj.id,true)};
   addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})}
-// a finger is gone without a lift: let go of whatever it held, without throwing
-function letGo(id){endPtr({pointerId:id});vDrag.delete(id);
-  if(tj.id===id){holding=false;charge=0;player.wind=0;bT.style.setProperty('--c','0');bT.classList.remove('full');tj.slid=0;tjEnd({pointerId:id})}
+// a finger is gone, but the phone never said that it lifted: let go of whatever it held. Throw throws, unless you left the app (away)
+function letGo(id,away){endPtr({pointerId:id});vDrag.delete(id);
+  if(tj.id!==null&&(id===tj.id||id===tj.two)){if(away){dropCharge();player.wind=0}else tj.lost=id;tjEnd({pointerId:id})}
   if(scoopPid===id){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}
   if(planPid===id)planUp({pointerId:id});
   if(drag&&drag.id===id){drag.el.classList.remove('lift');drag=null}}
@@ -2341,18 +2343,26 @@ function throwUp(){if(!holding)return;holding=false;if(mode==='bowl'&&state==='p
   if(player.ammo<1)return;
   fire(fast,pw)}
 let pendingThrow=false;
-const tj={id:null,sx:0,sy:0,dx:0,dy:0},tKnob=$('tKnob');
-function throwPress(e){e.preventDefault();e.stopPropagation();au();if(tj.id!==null)return;tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;
+// iPhones tell the first news after a press to whatever is under the finger, not to the button that holds it (WebKit bug 220196), and sometimes to nobody. Throw must never stay stuck on that thumb (tests/throw.mjs).
+// t: when it came down, two: another finger that came later, last: the newest of them, lost: a finger whose lift never came. Then a full charge flies by itself, until a lift is heard again
+const tj={id:null,two:null,sx:0,sy:0,dx:0,dy:0,t:0,last:null,lost:null},tKnob=$('tKnob');
+function tjStart(e){tj.id=tj.last=e.pointerId;tj.two=null;tj.t=performance.now();tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0}
+function throwPress(e){e.preventDefault();e.stopPropagation();au();
+  if(tj.id!==null){if(performance.now()-tj.t<200)return; // two touches at once are one thumb
+    if(tj.two===null){tj.two=tj.last=e.pointerId;return} // later, it is a palm, or the first thumb is long gone: whichever lifts first throws
+    letGo(tj.id)}
+  tjStart(e);
   try{bT.setPointerCapture(e.pointerId)}catch(_){}bT.classList.add('press','hold');tKnob.style.transform='';if(OPT.layout&&player.ammo<1&&state==='play'){tj.reload=1;doScoop();return}tj.reload=0;throwDown()}
 bT.addEventListener('pointerdown',throwPress);
 let scoopPid=null;$('bScoop').addEventListener('pointerdown',e=>{scoopPid=e.pointerId},true);
-addEventListener('pointermove',e=>{if(e.pointerId===scoopPid&&tj.id===null&&!adjusting){const r=bT.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){scoopHeld=false;$('bScoop').classList.remove('press');tj.id=e.pointerId;tj.sx=e.clientX;tj.sy=e.clientY;tj.dx=tj.dy=0;tj.slid=1;bT.classList.add('press','hold');tj.reload=0;throwDown()}}else if(tj.slid&&e.pointerId===tj.id)tjMove(e)});
-addEventListener('pointerup',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});addEventListener('pointercancel',e=>{if(e.pointerId===scoopPid)scoopPid=null;if(tj.slid&&e.pointerId===tj.id){tj.slid=0;tjEnd(e)}});
-function tjMove(e){if(e.pointerId!==tj.id)return;if(OPT.aimTilt&&state==='play'){camYaw-=(e.clientX-(tj.px??tj.sx))*.005*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-(tj.py??tj.sy))*.06/aimStretch(),6,42)}tj.px=e.clientX;tj.py=e.clientY;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+addEventListener('pointermove',e=>{if(e.pointerId===scoopPid&&tj.id===null&&!adjusting){const r=bT.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){scoopHeld=false;$('bScoop').classList.remove('press');tjStart(e);tj.slid=1;bT.classList.add('press','hold');tj.reload=0;throwDown()}}else tjMove(e)});
+// a lift counts wherever on the page it is told, not only on the button, the stick, or the snow
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const id=e.pointerId;endPtr(e);planUp(e);if(id===scoopPid){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}if(id===tj.last||id===tj.lost)tj.lost=null;tjEnd(e)});
+function tjMove(e){if(tj.id===null||e.pointerId!==tj.id)return;if(OPT.aimTilt&&state==='play'){camYaw-=(e.clientX-(tj.px??tj.sx))*.005*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-(tj.py??tj.sy))*.06/aimStretch(),6,42)}tj.px=e.clientX;tj.py=e.clientY;const R=bT.offsetWidth*.55;let dx=e.clientX-tj.sx,dy=e.clientY-tj.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
   tj.dx=dx/R;tj.dy=dy/R;tKnob.style.transform=`translate(${dx}px,${dy}px)`}
-bT.addEventListener('pointermove',tjMove);
-function tjEnd(e){if(e.pointerId!==tj.id)return;tj.id=tj.px=tj.py=null;tj.dx=tj.dy=0;bT.classList.remove('press','hold');tKnob.style.transform='';if(tj.reload){tj.reload=0;return}throwUp()}
-bT.addEventListener('pointerup',tjEnd);bT.addEventListener('pointercancel',tjEnd);
+function tjEnd(e){if(tj.id===null||e.pointerId!==tj.id&&e.pointerId!==tj.two)return;tj.id=tj.two=tj.px=tj.py=null;tj.dx=tj.dy=tj.slid=0;bT.classList.remove('press','hold');tKnob.style.transform='';if(tj.reload){tj.reload=0;return}throwUp()}
+// the phone's own gestures can take a finger away in the middle of a press, so keep them off the round buttons
+for(const b of[bT,bS,$('bJump')])b.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 const tipEl=$('tip'),tipDone={scoop:false,throw:false,fast:false};let tipT=0;
 const dirHist=[];
 function swipeJump(){if(state!=='play'||player.state!=='up'||!player.gr||player.scoopT>0)return;const o=dirHist.length>10?dirHist[dirHist.length-11]:null;
@@ -2523,7 +2533,7 @@ function playerInput(){
     if(!OPT.aimTilt){if(Math.abs(tj.dx)>.08)camYaw-=Math.sign(tj.dx)*(Math.abs(tj.dx)-.08)*STEP*5.5*LOOKS_SP[OPT.look];
     if(Math.abs(tj.dy)>.08)aimDist=clamp(aimDist-Math.sign(tj.dy)*(Math.abs(tj.dy)-.08)*STEP*48,6,42)}
     const was=charge;charge=OPT.power?.75:clamp((holdT-.1)/.8,0,1);bT.style.setProperty('--c',charge.toFixed(3));if(charge>=1&&was<1){bT.classList.add('full');tone(880,1320,.12,.1,'triangle')}
-    player.wind=player.ammo>0?1:0;player.faceTo=camYaw}
+    player.wind=player.ammo>0?1:0;player.faceTo=camYaw;if(tj.lost!==null&&tj.id!==null&&holdT>1.4&&!stage)letGo(tj.id)}
 }
 // the game is over: whoever is in the air lands, whoever is down gets up, the winners hop and wave, and the view slowly goes around you
 let cheerFor=-1,cheerT=0;

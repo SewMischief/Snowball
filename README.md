@@ -40,6 +40,8 @@ On a touch screen, flick the stick up to jump and down to duck. The Jump button 
 
 Leaving the app pauses a game you play on your own. When a game ends, the winners cheer for a moment before the score card shows (`tests/polish.mjs`).
 
+Throw works when a press starts near the edge of the button, and even if a phone never says that the thumb lifted (`tests/throw.mjs`).
+
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
 ## Games to play on your own
