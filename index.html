@@ -4006,7 +4006,7 @@ function hpLand(c,y0){if(c.flip>0)c.flip-=STEP;if(c.y<y0&&!c.gr){for(const q of 
   if(c===player&&c.gr&&GM&&GM.pad)hpFell()}
 function hpBoing(c,q){const Q=GM;c.y=q.h;c.gr=false;c.flip=c.glide=0;c.vy=c===player?HP.jump:c.team?9:12.5;q.wob=c===player?1:Math.max(q.wob,.55);const v=vol(new V(c.x,c.y,c.z));
   if(c!==player){if(v>.3)tone(260,520,.12,.03*v,'sine');c.pad=q;if(q===Q.pad||Math.random()<(c.team?.14:.45)){hpHop(c);if(c.pad!==q)hpFlip(c,c.pad)}return}
-  earn('bounce');Q.lock=Q.free=false;Q.to=null;Q.pad=q;Q.top=Math.max(Q.top,q.row);if(player.ammo<MAXAMMO){player.ammo++;updAmmo()}
+  earn('bounce');Q.lock=Q.free=false;Q.to=null;Q.pad=q;if(player.ammo<MAXAMMO){player.ammo++;updAmmo()}
   // every new one you reach without touching the snow plays the next note
   if(q!==Q.last){if(Q.last){Q.run++;Q.best=Math.max(Q.best,Q.run);if(Q.run%5===0)floatText(new V(c.x,c.y+2.6,c.z),Q.run+' in a row!',ours())}Q.last=q;splat(new V(c.x,c.y+.1,c.z),8,null,1.1)}
   const n=2**(HPNOTE[Math.min(Q.run,HPNOTE.length-1)]/12);tone(290*n,580*n,.17,.11,'triangle');tone(145*n,290*n,.14,.08,'sine');
@@ -4015,7 +4015,7 @@ function hpBoing(c,q){const Q=GM;c.y=q.h;c.gr=false;c.flip=c.glide=0;c.vy=c===pl
   const m=Q.mugs.find(m=>m.q===q&&m.g.visible);if(m)hpCup(m);
   if(Q.wish&&!Q.won){const t=hpPick(...Q.wish);Q.wish=null;if(t&&t!==q)hpGo(t)}}
 // a cocoa is yours. The gold one comes out after the other two, and opens the next level
-function hpCup(m){const Q=GM,q=m.q,gold=q.cup>=0,last=q.cup===4;m.got=true;m.g.visible=false;Q.cups++;Q.goal=null;player.ammo=MAXAMMO;updAmmo();earn('cocoa');confetti(new V(q.x,q.h+2,q.z),gold?40:18);(gold?[523,659,784,1046]:[659,988]).forEach((f,i)=>tone(f,f,.2,.13,'triangle',i*.09));
+function hpCup(m){const Q=GM,q=m.q,gold=q.cup>=0,last=q.cup===4;m.got=true;m.g.visible=false;Q.goal=null;player.ammo=MAXAMMO;updAmmo();earn('cocoa');confetti(new V(q.x,q.h+2,q.z),gold?40:18);(gold?[523,659,784,1046]:[659,988]).forEach((f,i)=>tone(f,f,.2,.13,'triangle',i*.09));
   if(!gold){floatText(new V(player.x,player.y+2.8,player.z),'Cocoa!',ours());return}
   lvUp(.05);Q.next=q.cup+1;say(last?'You made it to the top!':'Level '+(Q.next+1)+'!',ours());if(last){Q.won=3.2;Q.time=Math.round(playTime);for(const c of npcs)if(c.team&&!c.away&&!(c.ice>0))hpHome(c)}}
 // the cocoa to go for: the closest one of this level, and the gold one last. Q.way = how many hops it is from each trampoline
@@ -4050,7 +4050,7 @@ function hpUp(c){if(c.team){c.x=c.pts[2].x;c.y=c.pts[2].y;c.z=c.pts[2].z;hpHome(
   poof(c.pts[2].clone(),1.6);hpPut(c,q);c.y=q.h+2.4;if(c===player){c.a=camYaw;c.ammo=Math.max(1,c.ammo);c.inv=2;Q.pad=Q.last=q;Q.to=Q.wish=null;Q.lock=Q.free=false;updAmmo();tone(500,900,.15,.1,'triangle')}poof(new V(q.x,q.h+3,q.z),1.6)}
 // a snowball that comes down on a trampoline stops there
 function hpBall(b){const y=b.p.y-b.v.y*STEP;if(b.v.y>0)return false;for(const q of hpPads())if(y>=q.h&&b.p.y<=q.h&&Math.hypot(b.p.x-q.x,b.p.z-q.z)<q.r){b.dead=1;b.owner.streak=0;q.wob=Math.max(q.wob,.35);splat(b.p,8,b.v);return true}return false}
-function hpSetup(){const Q=partyNew({next:0,cups:0,goal:null,way:null,pad:null,to:null,wish:null,last:null,back:null,lock:false,free:false,push:0,run:0,best:0,falls:0,fellT:-9,top:0,cy:0,won:0,tick:0,lean:0});
+function hpSetup(){const Q=partyNew({next:0,goal:null,way:null,pad:null,to:null,wish:null,last:null,back:null,lock:false,free:false,push:0,run:0,best:0,falls:0,fellT:-9,cy:0,won:0,tick:0,lean:0});
   const mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide,fog:false}),W=WORLDS.boing;
   Q.halo=new T.Mesh(new T.RingGeometry(1.06,1.3,36).rotateX(-Math.PI/2),mat('#ffd23f',.95));Q.beam=new T.Mesh(new T.CylinderGeometry(.7,.7,26,12,1,true).translate(0,13,0),mat('#ffb020',.34));
   Q.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));
@@ -4081,7 +4081,7 @@ function hpTip(){const Q=GM,p=player;if(!Q||p.state!=='up'||Q.won)return'';const
   if(!score[0]&&npcs.some(c=>c.team&&!c.away&&Math.hypot(c.x-p.x,c.z-p.z)<14))return say('hpIce',7,tw('Throw to freeze the {Them} gnomes, or land on them!'));return''}
 // the view climbs with the trampolines, not with every bounce, but it stays with you when you fall
 function hpCam(zv){const Q=GM;if(!Q)return null;const p=player,up=p.state==='up',q=Q.to||Q.pad,want=up&&p.gr?p.y:Q.lock&&Q.to&&p.y>Q.cy?p.y:q?up&&p.y<Q.cy-.4&&p.vy<0?Math.max(0,p.y):q.h:Math.max(0,up?p.y:Q.back?Q.back.h:0);
-  Q.cy+=(want-Q.cy)*Math.min(1,camDt*(p.vy<-9?14:Q.lock?7:3));const at=up?p:Q.back&&!Q.pad?p.pts[2]:Q.pad||p.pts[2],a=Math.min(aimDist*.3,4)*zv.ahead+1.4,ang=1.02+.14*OPT.angle/100;tall=SW<SH,s=Math.sin(camYaw),c=Math.cos(camYaw);
+  Q.cy+=(want-Q.cy)*Math.min(1,camDt*(p.vy<-9?14:Q.lock?7:3));const at=up?p:Q.back&&!Q.pad?p.pts[2]:Q.pad||p.pts[2],a=Math.min(aimDist*.3,4)*zv.ahead+1.4,ang=1.02+.14*OPT.angle/100,tall=SW<SH,s=Math.sin(camYaw),c=Math.cos(camYaw);
   // it leans a little toward the next one, so that you always see where to go. Upright screens are narrow: more of that, and from further away
   const n=!up||p.gr||Q.won?null:Q.to&&Q.to!==Q.pad?Q.to:Q.pad&&Q.goal&&diff!=='hard'?hpWay(Q.pad):null,m=tall?3.5:2.5;Q.lean+=((n?clamp(((n.x-at.x)*c-(n.z-at.z)*s)*(tall?.42:.25),-m,m):0)-Q.lean)*Math.min(1,camDt*2.5);zv.dist=Math.max(zv.dist*(tall?2.3:1.32),15);
   throwView({x:at.x,y:Q.cy,z:at.z},a,zv,ang);zv.dist*=EYE.k;camTarget.set(at.x+s*(a+EYE.a)+c*Q.lean,Q.cy+1.7+(up?clamp(p.y-Q.cy,0,5)*.22:0),at.z+c*(a+EYE.a)-s*Q.lean);hpPaint();return ang}
