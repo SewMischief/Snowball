@@ -14,7 +14,7 @@ const SET=`const go=n=>{for(let i=0;i<n;i++){update();if(state!=='play')break;ai
 const open=async(name,width,height)=>{const c=await br.newContext({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1}),p=await c.newPage();p.on('pageerror',e=>ok(name+': no page error',false,e.message));
   await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(url);await p.waitForFunction(()=>window.E&&!document.getElementById('load'),null,{timeout:120000,polling:100});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),SET+x);
   p.shot=async n=>{if(!shots)return;await p.evaluate(()=>{E('player.inv=0;player.kid.g.visible=true');D();D()});await p.waitForTimeout(400);await p.screenshot({path:`${shots}/${name.replaceAll(' ','-')}-${n}.png`})};return p};
-const play=async(name,w,h)=>{const p=await open(name,w,h),press=async q=>{const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)},is=(n,v,x)=>ok(name+': '+n,v,x);await p.shot('0menu');
+const play=async(name,w,h)=>{const p=await open(name,w,h),press=async q=>{await p.locator(q).waitFor();const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)},is=(n,v,x)=>ok(name+': '+n,v,x);await p.shot('0menu');
   await p.tap('#dadBtn');is('one tap starts it, holding one snowball',await p.E(`return state==='play'&&mode==='run'&&dadOn()&&player.ammo===1&&document.body.classList.contains('dad')`));
   is('the snowball count shows one spot',await p.evaluate(()=>[...document.querySelectorAll('#ammo span')].filter(e=>e.checkVisibility()).length)===1);
   // a crowd, thrown at with a real finger on the Throw button

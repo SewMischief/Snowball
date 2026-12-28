@@ -38,6 +38,8 @@ On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or
 
 On a touch screen, flick the stick up to jump and down to duck. The Jump button is hidden until you turn it on in Cozy Controls, Buttons, Jump and duck. Scooping ducks you too, and no snowball can hit you until your hands are full (`tests/reload.mjs`).
 
+Leaving the app pauses a game you play on your own. When a game ends, the winners cheer for a moment before the score card shows (`tests/polish.mjs`).
+
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
 ## Games to play on your own

@@ -29,7 +29,7 @@ const BOTS=`window.BOT={
       if(GM)for(const c of chars){if(c.away)continue;const p=c.pts[2];if(!isFinite(p.x+p.y+p.z)||p.y<-1)odd++;top=Math.max(top,p.y);far=Math.max(far,Math.abs(p.x),Math.abs(p.z));if(c.y-c.gh>1.6)air++}}joy.dx=joy.dy=0;
     const Q=GM||{};return{over:state==='over',title:$('res').textContent,s:Math.round(n/60),odd,top:+top.toFixed(1),low:+low.toFixed(2),far:Math.round(far),air,my:myPts,pts:Q.pts,hearts:Q.hearts,hp:Q.hp&&Math.round(Q.hp),r:Q.r&&+Q.r.toFixed(2),n:Q.n,stars:Q.stars&&Q.stars.join('')}}};`;
 const start=async(g,w,h)=>{const p=await page(w,h);await p.tap('#play');await p.tap('#modes [data-g=lab]');await p.tap(`#labs [data-g=${g}]`);await p.tap('#pickGo');ok(g+' starts from the menu',await p.E(`return state==='play'&&mode==='${g}'&&curMap===GAMES[mode].map&&!!GM`));return p};
-const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over').isVisible());await p.tap('#toMenu');
+const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');
   const r=await p.E(`mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}return[!GM,!document.body.classList.contains('party'),bT.textContent.includes('Throw'),player.gr,npcs.length===NPCS,G===20&&BG===9,!ballIM||ballIM.geometry===ballGeo,flakes.visible&&clouds[0].g.visible,scene.fog.near<100]`);ok(g+' leaves nothing behind',r.every(Boolean),r)};
 const each=async(p,g,bot,good)=>{for(const d of['easy','normal','hard']){let r;for(let t=0;t<3;t++){r=await p.E(`return BOT.run('${g}','${d}','${bot}')`);if(good(r,d)||r.odd||!r.over||!/^(yeti|roll)$/.test(g))break}ok(`${g} on ${d}, start to finish`,r.over&&!r.odd&&good(r,d),r)}};
 const TESTS={
