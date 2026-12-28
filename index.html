@@ -3397,7 +3397,17 @@ function shMake(){const S=shGeos(),g=new T.Group(),body=bowlMesh(S.wool),head=ne
   head.add(bowlMesh(S.head),open,shut);head.position.set(0,.68,.56);tail.position.set(0,.5,-.62);g.add(body,head,tail);g.position.set(SHEEP.x,0,SHEEP.z);g.rotation.y=SHEEP.a;GM.g.add(g);
   const hearts=[...Array(6)].map(()=>{const m=new T.Mesh(S.heart,S.pink);m.visible=false;m.t=9;GM.g.add(m);return m});return{g,body,head,open,shut,tail,ears,hearts,t:0,hi:0,yaw:0,next:0,near:false,pets:0}}
 const shDist=()=>Math.hypot(player.x-SHEEP.x,player.z-SHEEP.z);
-function shBaa(v){for(let i=0;i<5;i++)tone(i%2?430:500,i%2?455:470,.09,.07*v,'sawtooth',i*.075)}
+// "Baa!": a buzzy voice that trembles, through three filters that make it an open "aa". They start half shut for the "b".
+// Every baa is a little different. A small v is a short, low, sleepy one from an almost closed mouth. That one has no tap behind it,
+// so it's skipped until the sound is running. Or else they would pile up and all play at the first tap
+function shBaa(v){const zz=v<.4;if(!ac||quiet||zz&&ac.state!=='running')return;
+  const G=(to,x)=>{const g=ac.createGain();g.gain.value=x;g.connect(to);return g},go=(p,L)=>L.forEach(([x,at,how],i)=>i?p[how+'RampToValueAtTime'](x,t+at):p.setValueAtTime(x,t+at)),lin='linear',exp='exponential';
+  const k=rnd(.9,1.1),t=ac.currentTime,d=(zz?.5:.86)*rnd(.9,1.1),f=(zz?245:315)*k,p=v*(zz?.2:.17),o=ac.createOscillator(),wob=ac.createOscillator(),out=G(ac.destination,0),mouth=G(out,.65);
+  o.type='sawtooth';go(o.frequency,[[f*.86,0],[f*1.07,d*.18,lin],[f,d*.65,lin],[f*.8,d,lin]]); // up, along, and down at the end
+  wob.frequency.value=(zz?9:12.5)*k;wob.connect(G(o.frequency,f*.085));wob.connect(G(mouth.gain,.26)); // the tremble: higher and louder, then lower and softer
+  for(const[hz,q,x]of zz?[[520,3,1],[1300,5,.3]]:[[800,3,1],[1750,6,.7],[2700,7,.4]]){const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=q;go(b.frequency,[[hz*.45,0],[hz*k,.1,exp],[hz*k,d*.7,lin],[hz*.8,d,lin]]);o.connect(b);b.connect(G(mouth,x))}
+  go(out.gain,[[.0001,0],[p*.45,.03,exp],[p,.11,exp],[p*.85,d*.74,lin],[.001,d,exp]]);
+  for(const n of[o,wob]){n.start(t);n.stop(t+d+.02)}}
 function shCan(){return state==='play'&&!stage&&!!GM&&!!GM.sheep&&!GM.won&&!(player.petT>0)&&player.state==='up'&&player.gr&&!holding&&!scoopHeld&&shDist()<SHEEP.near&&!wallsNear(SHEEP.x,SHEEP.z).some(w=>(w.x!==SHEEP.x||w.z!==SHEEP.z)&&seg2box(player.x,player.z,SHEEP.x,SHEEP.z,w))} // not over the fence
 function shPet(){if(!shCan())return;const c=player,at=Math.atan2(c.x-SHEEP.x,c.z-SHEEP.z),l=camYaw+Math.PI/2,r=camYaw-Math.PI/2,J=[c.stX||0,c.stY||0];
   // petA = the side to stand on, petJ = the push that is already on the stick, petB = a scoop or a duck that is still going on
