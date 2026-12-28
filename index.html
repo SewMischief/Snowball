@@ -747,10 +747,11 @@ function pillow(w,h,d,cx,cy,cz){
 function snowCap(g,c){const q=g.parameters;if(c!=='#ffffff'||g.type!=='BoxGeometry'||q.height>.62||q.height<.1||Math.min(q.width,q.depth)<.5)return g;g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x,h=b.max.y-b.min.y,d=b.max.z-b.min.z;
   if(b.min.y<.25||Math.abs(w-q.width)+Math.abs(h-q.height)+Math.abs(d-q.depth)>.01)return g;return pillow(w,h,d,(b.max.x+b.min.x)/2,(b.max.y+b.min.y)/2,(b.max.z+b.min.z)/2)}
 function merge(list){
-  const pos=[],nor=[],col=[],team=[];
-  for(const[g0,c0]of list){const c=c0&&c0.startsWith('team')?tint(c0):c0;if(c!==c0)team.push([pos.length/3,0,c0]);const g=snowCap(g0,c),n=g.index?g.toNonIndexed():g;if(!roundish(g))n.computeVertexNormals();const p=n.attributes.position.array,q=n.attributes.normal.array,cc=new T.Color(c||'#ffffff'),own=c?null:n.attributes.color.array; // no color given: the shape brings its own
-    for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(q[i])}for(let i=0;i<p.length/3;i++)own?col.push(own[i*3],own[i*3+1],own[i*3+2]):col.push(cc.r,cc.g,cc.b);if(c!==c0)team[team.length-1][1]=p.length/3}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return teamGeo(g,team);
+  const L=[],team=[];let n=0,o=0;
+  for(const[g0,c0]of list){const c=c0&&c0.startsWith('team')?tint(c0):c0,g=snowCap(g0,c),p=g.index?g.toNonIndexed():g,k=p.attributes.position.count;if(!roundish(g))p.computeVertexNormals();if(c!==c0)team.push([n,k,c0]);L.push([p.attributes,c]);n+=k}
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),cc=new T.Color();
+  for(const[a,c]of L){const end=o+a.position.array.length;pos.set(a.position.array,o);nor.set(a.normal.array,o);if(c){cc.set(c);for(let i=o;i<end;i+=3){col[i]=cc.r;col[i+1]=cc.g;col[i+2]=cc.b}}else col.set(a.color.array,o);o=end} // no color given: the shape brings its own
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));return teamGeo(g,team);
 }
 // remember which corners of a shape wear a team's color: [first, how many, tc]
 function teamGeo(g,team){if(team.length){g.userData.team=team;TPAINT.push(g)}return g}
@@ -1510,12 +1511,15 @@ function batchWorld(G){G.updateMatrixWorld(true);const groups=new Map(),kill=[];
   G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.dyn||isInk(o.material))return;let a=o.parent,dyn=false;while(a&&a!==G){if(a.userData.dyn)dyn=true;a=a.parent}if(dyn)return;
     const g=o.geometry;if(!g.attributes.normal||!o.visible)return;const ol=o.children.some(c=>isInk(c.material));
     v0.setFromMatrixPosition(o.matrixWorld);const key=o.material.uuid+'|'+ol+'|'+o.castShadow+'|'+o.receiveShadow+'|'+Math.floor(v0.x/36)+','+Math.floor(v0.z/36);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
-  const nm=new T.Matrix3(),v=new V();
-  for(const list of groups.values()){if(list.length<2)continue;const m0=list[0],useCol=!!m0.material.vertexColors;let pos=[],nor=[],col=[],team=[];
-    for(const o of list){let g=o.geometry;for(const[a,n,q]of g.userData.team||[])team.push([a+pos.length/3,n,q]);if(g.index)g=g.toNonIndexed();const P=g.attributes.position,N=g.attributes.normal,Cc=g.attributes.color;if(useCol&&!Cc)continue;nm.getNormalMatrix(o.matrixWorld);
-      for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);if(useCol)col.push(Cc.getX(i),Cc.getY(i),Cc.getZ(i))}
+  const nm=new T.Matrix3();
+  for(const all of groups.values()){if(all.length<2)continue;const m0=all[0],useCol=!!m0.material.vertexColors,list=all.filter(o=>!useCol||o.geometry.attributes.color),team=[];let n=0,k=0;
+    for(const o of list)n+=(o.geometry.index||o.geometry.attributes.position).count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=useCol&&new Float32Array(n*3);
+    for(const o of list){const g=o.geometry,P=g.attributes.position.array,N=g.attributes.normal.array,C=useCol&&g.attributes.color.array,I=g.index&&g.index.array,num=I?I.length:P.length/3,e=o.matrixWorld.elements,m=nm.getNormalMatrix(o.matrixWorld).elements;
+      for(const[a,c,q]of g.userData.team||[])team.push([a+k/3,c,q]);
+      for(let i=0;i<num;i++,k+=3){const j=(I?I[i]:i)*3,x=P[j],y=P[j+1],z=P[j+2],a=N[j],b=N[j+1],c=N[j+2],w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]),u=m[0]*a+m[3]*b+m[6]*c,v=m[1]*a+m[4]*b+m[7]*c,t=m[2]*a+m[5]*b+m[8]*c,l=1/(Math.sqrt(u*u+v*v+t*t)||1);
+        pos[k]=(e[0]*x+e[4]*y+e[8]*z+e[12])*w;pos[k+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*w;pos[k+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*w;nor[k]=u*l;nor[k+1]=v*l;nor[k+2]=t*l;if(C){col[k]=C[j];col[k+1]=C[j+1];col[k+2]=C[j+2]}}
       kill.push(o)}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.Float32BufferAttribute(col,3));teamGeo(g,team);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));if(useCol)g.setAttribute('color',new T.BufferAttribute(col,3));teamGeo(g,team);
     const m=new T.Mesh(g,m0.material);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;if(m0.children.some(c=>isInk(c.material)))outline(m);G.add(m)}
   for(const o of kill){o.geometry.userData.gone=true;if(o.parent)o.parent.remove(o)}}
 /* ---------- soft snowdrifts piled against trees, walls and fences ---------- */
