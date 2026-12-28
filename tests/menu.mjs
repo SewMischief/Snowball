@@ -22,7 +22,7 @@ for(const[name,width,height]of[['iPad',1180,820],['iPad tall',820,1180],['iPhone
   for(const paused of[false,true])for(const big of[false,true])for(const upd of[false,true]){
     await p.evaluate(([a,b,u])=>{const $=i=>document.getElementById(i);$('play').textContent=a?'Back to the snow!':'Play';$('pickBtn').hidden=!a;document.body.classList.toggle('big',b);
       document.body.classList.toggle('newer',u)},[paused,big,upd]);
-    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}${upd?' update':''}`;ok(n+': big buttons, all in view',r.n===(paused?9:8)&&!r.odd.length&&r.scroll<=1,r);
+    const r=await look(),n=`${name}${paused?' paused':''}${big?' big text':''}${upd?' update':''}`;ok(n+': big buttons, all in view',r.n===(paused?11:10)&&!r.odd.length&&r.scroll<=1,r);
     if(shots)await p.screenshot({path:`${shots}/${n.replace(/ /g,'-')}.png`})}}
 await p.evaluate(()=>{document.body.classList.remove('big');document.body.classList.remove('newer');document.getElementById('pickBtn').hidden=true});
 for(const[b,to]of[['lookBtn','looks'],['howBtn','opts'],['crewBtn','crew'],['optBtn','opts'],['bookBtn','book'],['play','pick']]){await p.tap('#'+b);ok(b+' opens its page',await p.evaluate(t=>!document.getElementById(t).hidden,to));

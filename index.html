@@ -157,17 +157,21 @@ button.go{font-size:20px;padding:9px 30px;box-shadow:0 4px 0 #8a2519}
 .menu{display:flex;flex-wrap:wrap;gap:12px}
 .menu button{flex:1 1 100%;min-height:64px;padding:6px 8px;font-size:22px;border-radius:20px;white-space:nowrap}
 .menu #play{flex-basis:100%;min-height:88px;font-size:34px;border-radius:24px}
-.menu #ezBtn,.menu #dadBtn{flex-basis:calc(50% - 12px);line-height:1.15}body.ez #ezBtn,body.dad #dadBtn,body.dad #ammo span+span{display:none}body.dad #ammo span{width:24px;height:24px}#ezBtn small,#dadBtn small{white-space:normal;display:block;font-size:14px;font-weight:600;opacity:.75}
+.menu .fam{flex-basis:calc(50% - 12px);line-height:1.15;min-width:0;padding:6px 2px;font-size:19px}body.ez #ezBtn,body.dad #dadBtn,body.sis #sisBtn,body.bro #broBtn,body.dad #ammo span+span{display:none}body.dad #ammo span{width:24px;height:24px}.fam small{white-space:normal;display:block;font-size:14px;font-weight:600;opacity:.75}
 .menu #crewNote{flex:1 1 100%;margin:0}
 .home .corner{width:52px;height:52px;font-size:28px}.home .corner.left{font-size:32px}
 .home .logo{font-size:34px;line-height:1;animation:spin 6s linear infinite;display:inline-block;color:#7fb8ff}
 @keyframes spin{to{transform:rotate(360deg)}}
 .home h1{font-size:38px;line-height:1;margin:6px 0 18px;letter-spacing:.3px}
+@media (max-height:900px){.menu button:not(.fam,#play){flex-basis:calc(50% - 12px);font-size:19px}body.big .menu button:not(.fam,#play){font-size:18px}}
+@media (max-height:900px) and (max-width:480px){.menu button:not(.fam,#play){font-size:16px;padding:6px 2px}body.big .menu button:not(.fam,#play){font-size:15px}}
+@media (max-height:600px){.fam small{display:none}}
+@media (max-height:600px) and (max-width:480px){.menu .fam:not(#play),body.big .menu .fam:not(#play){font-size:14px;min-width:0;padding:4px 0}.menu button:not(#play){min-height:52px}.menu button:not(.fam,#play),body.big .menu button:not(.fam,#play){font-size:14px;min-width:0}.menu,body.big .menu{gap:8px}}
 @media (max-height:700px){.menu{gap:10px}.menu button{flex-basis:calc(50% - 10px);min-height:58px;font-size:18px}.menu #play{min-height:72px;font-size:28px}}
-@media (max-width:480px){body.big .menu #play{font-size:27px}.menu #ezBtn,.menu #dadBtn{font-size:18px;padding:6px 2px}#ezBtn small,#dadBtn small{font-size:12.5px}body.big .menu #ezBtn,body.big .menu #dadBtn{font-size:16px}}
+@media (max-width:480px){body.big .menu #play{font-size:27px}.menu .fam{font-size:16.5px;padding:6px 2px}.fam small{font-size:12.5px}body.big .menu .fam{font-size:14.5px}}
 @media (max-width:480px) and (max-height:700px){body.big .home .logo{display:none}body.big .home h1{font-size:30px}body.big .home .corner{width:44px;height:44px}body.big .menu button{font-size:14px;min-height:52px;padding:6px 2px}body.big .menu #play{min-height:60px}}
 @media (max-height:500px){.card.home{max-width:580px;padding:12px 16px 16px}.home .logo,.home h1 br{display:none}.home h1{font-size:28px;margin:8px 52px 16px;word-spacing:.1em}.menu button{min-height:54px;font-size:19px}.menu #play{min-height:66px}.home .corner{top:8px;width:46px;height:46px}body.big .home h1{margin-bottom:12px}body.big .menu{gap:8px}body.big .menu button{min-height:46px}body.big .menu #play{min-height:54px}}
-@media (max-height:500px){.menu button,.menu #ezBtn,.menu #dadBtn{flex-basis:calc(33.3% - 10px);padding:4px;font-size:17px}#ezBtn small,#dadBtn small{font-size:13px}.menu #play{flex-basis:calc(33.3% - 10px);font-size:24px}.menu:has(#pickBtn:not([hidden])) #play{flex-basis:calc(60% - 10px)}.menu:has(#pickBtn:not([hidden])) :is(#play,#pickBtn){order:-1}}
+@media (max-height:500px){.menu button:not(#play),body.big .menu button:not(#play){flex-basis:calc(33.3% - 10px);padding:4px;font-size:17px}.menu .fam:not(#play),body.big .menu .fam:not(#play){flex-basis:calc(25% - 10px);font-size:14.5px;min-width:0}@media (max-width:700px){.menu .fam:not(#play),body.big .menu .fam:not(#play){font-size:13px}}.menu:has(#pickBtn:not([hidden])) #pickBtn{flex-basis:calc(35% - 10px)}.menu #play{flex-basis:100%;font-size:24px}.menu:has(#pickBtn:not([hidden])) #play{flex-basis:calc(60% - 10px)}.menu:has(#pickBtn:not([hidden])) :is(#play,#pickBtn){order:-1}}
 .link{background:none;box-shadow:none;color:#8a6a4a;font-size:14px;min-height:30px;margin-top:8px}
 .corner{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f6e6cc;box-shadow:0 2px 0 #dcc29b}
 .corner.left{right:auto;left:10px;font-size:24px;line-height:1}
@@ -369,7 +373,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v59</div>
+<div id="ver" aria-hidden="true">v60</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -475,8 +479,10 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <h1>Snowball <br>Showdown</h1>
     <div class="menu">
       <button class="go" id="play">Play</button>
-      <button id="ezBtn">💐 Mom mode<small>Easy. It aims for you!</small></button>
-      <button id="dadBtn">🧔 Dad mode<small>Massive snowballs!</small></button>
+      <button id="ezBtn" class="fam">💐 Mom mode<small>Easy. It aims for you!</small></button>
+      <button id="dadBtn" class="fam">🧔 Dad mode<small>Massive snowballs!</small></button>
+      <button id="sisBtn" class="fam">❄️ Sister mode<small>Ice powers!</small></button>
+      <button id="broBtn" class="fam">👥 Brother mode<small>Copycats!</small></button>
       <button id="lookBtn">🧙 My gnome</button>
       <button id="howBtn">❓ How to play</button>
       <button id="crewBtn">👋 Play together</button>
@@ -1725,23 +1731,25 @@ function mkDwarf(col){
 }
 function pose(c){
   if(c.angel>0)return angelPose(c);
-  const w=c.walkAmt,t=c.walkT,s=Math.sin(t)*w,co=Math.cos(t)*w,air=c.y>.03&&!c.ride,cr=c.crouch;
+  const sk=isSis(c)&&c.skate>.4?c.skate:0,w=c.walkAmt*(sk?0:1),t=c.walkT,s=Math.sin(t)*w,co=Math.cos(t)*w,air=c.y>.03&&!c.ride&&!sk,cr=c.crouch;
   const hipY=.55-.25*cr,cy=hipY+.42-.04*cr,lean=.28*cr;
   const L=new Array(11);
   L[2]=[0,hipY,-.04*cr];L[1]=[0,cy,.03+lean];L[0]=[0,cy+.5-.05*cr,.05+lean*1.4];
   let lz=s*.24,rz=-s*.24,ly=Math.max(0,co)*.12,ry=Math.max(0,-co)*.12;
   if(air){lz=.18;rz=-.12;ly=.24;ry=.1}
+  if(sk){const q=Math.sin(t*.22);lz=.2+q*.12;rz=-.24-q*.12;ly=ry=0}
   L[8]=[-.14-.06*cr,ly+.09,lz];L[10]=[.14+.06*cr,ry+.09,rz];
   const kf=.08+.24*cr;
   L[7]=[-.15-.08*cr,(hipY+ly)/2+.04+.06*cr,lz/2+kf];L[9]=[.15+.08*cr,(hipY+ry)/2+.04+.06*cr,rz/2+kf];
   if(cr>.3){L[3]=[-.28,cy-.16,.26+lean];L[4]=[-.14,.12,.45];L[5]=[.28,cy-.16,.26+lean];L[6]=[.14,.12,.45]}
   else{
-    L[3]=[-.36,cy-.08,0];L[4]=[-.42,cy-.32,-s*.22];
+    L[3]=[-.36,cy-.08,0];L[4]=[-.42,cy-.32,-s*.22];if(sk){L[3]=[-.42,cy+.08,-.06];L[4]=[-.7,cy+.2,-.14]}
     if(isDad(c)&&(c.ammo>0||c.throwT>0)){const z=c.throwT>0?.5:c.wind>0?-.2:.08,y=c.throwT>0?.3:.86;for(const s of[-1,1]){L[s<0?3:5]=[s*.42,cy+y*.5,z*.5];L[s<0?4:6]=[s*.4,cy+y,z]}}
     else if(c.wind>0){L[5]=[.36,cy+.1,-.18];L[6]=[.3,cy+.38,-.34]}
     else if(c.throwT>0){L[5]=[.28,cy+.06,.28];L[6]=[.22,cy+.02,.58]}
     else if(c.ammo>0&&!c.ai){L[5]=[.34,cy-.1,.14];L[6]=[.3,cy-.22,.34]}
     else{L[5]=[.36,cy-.08,0];L[6]=[.42,cy-.32,s*.22]}
+    if(c.ice>0){L[3]=[-.42,cy+.14,.04];L[4]=[-.52,cy+.5,.1];L[5]=[.42,cy+.14,.04];L[6]=[.52,cy+.5,.1]}
   }
   const F=[Math.sin(c.a),Math.cos(c.a)],R=[Math.cos(c.a),-Math.sin(c.a)];
   const dk=c.duckT>0?.55:1;
@@ -1787,8 +1795,8 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
 function reset(){
   if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
   kbReset();
-  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),myLook(),false,0);player.mine=true;player.ammo=bagSize(player);
-  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
+  fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),kinLook(),false,0);player.mine=true;player.ammo=bagSize(player);
+  const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,broOn()&&i<BRO.n?player.look:LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach((c,i)=>{c.lives=10;c.id=i});setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=bagSize(player);
   for(const b of balls)scene.remove(b.m);balls=[];score=[0,0];playTime=0;camYaw=player.a;camPolar=.98;updScore();updMine();fts.forEach(o=>o.d.remove());fts.length=0;
@@ -1829,6 +1837,83 @@ function dadBall(b){const R=DAD.r,p=b.p,v=b.v;b.t+=STEP;if(!(b.roll>=0))v.y-=BG*
   for(const q of plows)if(Math.abs(p.x-q.x)<2.6+m&&Math.abs(p.z-q.z)<1.3+m&&p.y<3.4+m)return dadBoom(b)}
 function dadOff(){if(!DAD.on)return;DAD.on=false;document.body.classList.remove('dad');mode=DAD.mode;setMap(modeMap())}
 
+/* ---------- Sister mode and Brother mode: Cocoa Run with ice powers, or with copycats ----------
+   Sister: your snowballs freeze the other team solid. Skate into a frozen gnome and it slides off, freezing whoever it runs into. After a few
+   seconds, or against a wall, the ice breaks and they run home. You skate on ice you make as you go, and Jump builds a slide through the air.
+   Brother: four gnomes who look just like you run beside you and do everything you do, a blink later: throw, jump, duck, scoop, wave, and fall over. */
+const KIN={on:'',mode:'run'},sisOn=()=>KIN.on==='sis'&&mode==='run'&&!stage,broOn=()=>KIN.on==='bro'&&mode==='run'&&!stage,isSis=c=>c===player&&sisOn();
+const kinLook=()=>sisOn()?{...lookOf({...ME,girl:1}),coat:'#3f9fe0'}:broOn()?lookOf({...ME,girl:0}):myLook();
+function kinOff(){if(!KIN.on)return;KIN.on='';mode=KIN.mode;setMap(modeMap());famUI()}
+function famUI(){const b=document.body.classList;b.toggle('dad',dadOn());b.toggle('sis',sisOn());b.toggle('bro',broOn())}
+// a gnome who was knocked down stands up right where they are
+function standUp(c){c.ep++;c.state='up';c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
+
+const ICE={thaw:6,speed:12,grip:5.5,shove:18,ramp:1.6,high:3.6,life:6,wide:.72},ICEWORDS=['Frozen solid!','Freeze!','Ice cold!','Stay cool!','Gnome-sicle!','Ice block!','Brrr-illiant!','Chilled!'];
+let iceG=null;
+function iceGeos(){if(iceG)return iceG;const bar=(w,h,x,y,a)=>[new T.PlaneGeometry(w,h).rotateZ(a).translate(x,y,.79),'#fffffe'],box=new T.BoxGeometry(1.5,2.5,1.5).translate(0,1.25,0);
+  return iceG={box,top:merge([[new T.BoxGeometry(1.62,.22,1.62).translate(0,2.55,0),'#fffffe'],bar(.12,.95,-.38,1.75,-.5),bar(.12,.5,-.08,1.95,-.5)]),edge:new T.EdgesGeometry(box),
+    boxM:lam({color:'#8fd6ff',transparent:true,opacity:.5,emissive:'#3f9fe0',emissiveIntensity:.25,depthWrite:false}),topM:new T.MeshBasicMaterial({vertexColors:true}),edgeM:new T.LineBasicMaterial({color:'#2f7fc4'}),
+    roadM:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),leg:new T.CylinderGeometry(.26,.5,1,10).translate(0,.5,0),legM:lam({color:'#bfe8ff'})}}
+function iceFreeze(c,v){const I=iceGeos();if(c.state!=='up')standUp(c);c.ice=ICE.thaw;c.leaving=true;c.lvT=0;c.wind=c.scoopT=c.crouch=c.duckT=c.mx=c.mz=c.brain.awe=0;c.vx=v.x*.12;c.vz=v.z*.12;c.slid=0;c.faceTo=null;setPose(c,1);
+  const g=c.iceM=new T.Group(),b=new T.Mesh(I.box,I.boxM);b.castShadow=true;g.add(b,new T.Mesh(I.top,I.topM),new T.LineSegments(I.edge,I.edgeM));g.rotation.y=c.a;GM.g.add(g);iceSit(c);
+  tone(1400,2100,.12,.1,'triangle');tone(2100,2800,.1,.07,'sine',.07)}
+function iceSit(c){const k=c.ice<1?Math.sin(c.ice*50)*.05:0;c.iceM.position.set(c.x+k,c.y,c.z)} // it shakes just before it breaks
+function iceBreak(c){c.ice=0;c.iceM.removeFromParent();c.iceM=null;const p=new V(c.x,c.y+1.2,c.z),v=vol(p);splat(p,16,null,1.5,1.6);poof(p,2);if(v>.15){noise(.16,3200,.14*v);tone(1900,700,.16,.08*v,'triangle')}rnOut(c)}
+function iceShove(c,x,z,s){let a=Math.atan2(x,z),best=.5;for(const o of npcs){if(!o.team||o.leaving||o.state!=='up')continue;const dx=o.x-c.x,dz=o.z-c.z,d=angD(Math.atan2(x,z),Math.atan2(dx,dz));if(Math.hypot(dx,dz)<20&&Math.abs(d)<best&&!blocked2D(c.x,c.z,o.x,o.z,c.y,o.y)){best=Math.abs(d);a=Math.atan2(dx,dz)}} // it likes to slide at somebody
+  c.vx=Math.sin(a)*s;c.vz=Math.cos(a)*s;c.ice=Math.max(c.ice,2.5);c.shT=playTime+.3;const v=vol(new V(c.x,c.y,c.z));tone(240,700,.22,.13*v,'triangle');splat(new V(c.x,c.y+.2,c.z),8,null,.8)}
+// a frozen gnome: slides along, freezes whoever is in the way, and passes its push on, like bowling with ice blocks
+function iceBlock(c){c.ice-=STEP;const s=Math.hypot(c.vx,c.vz),x=c.x+c.vx*STEP,z=c.z+c.vz*STEP;c.x=x;c.z=z;pushOut(c,.7);c.vy-=G*STEP;c.y+=c.vy*STEP;const g=groundAt(c.x,c.z,c.y+.3);if(c.y<=g){c.y=g;c.vy=0}c.gh=g;
+  if(s>5&&Math.hypot(c.x-x,c.z-z)>s*STEP*.6)c.ice=0;
+  const k=s>5?.994:.95;c.vx*=k;c.vz*=k;
+  if(s>4){if(Math.random()<.5)splat(new V(c.x,c.y+.1,c.z),2,null,.5);for(const o of npcs){if(o===c||!o.team||o.away||o.state!=='up'||o.leaving&&!(o.ice>0)||Math.abs(o.y-c.y)>1.6)continue;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz)||1;if(d>1.55||(dx*c.vx+dz*c.vz)<=0)continue;
+      if(!(o.ice>0)){c.slid++;o.inv=0;onHit(o,{p:o.pts[1].clone(),v:new V(c.vx,0,c.vz),owner:player,ice:true,n:c.slid+1},'body')}
+      if(o.ice>0){iceShove(o,dx/d*.6+c.vx/s,dz/d*.6+c.vz/s,s*.85);o.slid=c.slid;c.vx*=.45;c.vz*=.45}}}
+  if(player.state==='up'&&Math.abs(player.y-c.y)<1.8){const dx=c.x-player.x,dz=c.z-player.z,d=Math.hypot(dx,dz)||1,v=Math.hypot(player.vx,player.vz);if(d<1.45){if(v>3.5&&dx*player.vx+dz*player.vz>0&&playTime>(c.shT||0))iceShove(c,dx/d*.5+player.vx/v,dz/d*.5+player.vz/v,ICE.shove);else if(d<1.2&&s<4){player.x-=dx/d*(1.2-d);player.z-=dz/d*(1.2-d)}}}
+  if(c.ice<=0){iceBreak(c);return}
+  setPose(c,1);iceSit(c)}
+// a snowball that meets an ice block gives it a push
+function iceStop(b){for(const c of npcs)if(c.ice>0&&b.p.y>c.y&&b.p.y<c.y+2.7&&Math.abs(b.p.x-c.x)<.85&&Math.abs(b.p.z-c.z)<.85){b.dead=1;splat(b.p,10,b.v);if(b.ice)iceShove(c,b.v.x,b.v.z,ICE.shove*.8);return true}return false}
+// skating: a wider glide on the ground, and a slide through the air after a jump
+function iceSkate(c){if(c.glide>0&&Math.hypot(c.mx,c.mz)<.6){c.mx=Math.sin(c.a);c.mz=Math.cos(c.a)}c.skate=(c.skate||0)+((c.glide>0||Math.hypot(c.vx,c.vz)>2.5&&c.gr?1:0)-(c.skate||0))*.14}
+function iceJump(){const c=player;c.glide=ICE.ramp;c.gy0=c.y;c.vy=0;tone(420,1250,.5,.1,'sine');tone(840,1900,.45,.06,'triangle',.05)}
+function iceGlide(c){c.glide-=STEP;const u=1-c.glide/ICE.ramp,y=c.gy0+(c.gh-c.gy0)*u+Math.sin(u*Math.PI)*ICE.high;c.vy=0;c.gr=false;if(u>=1||u>.55&&y<=c.gh+.02){c.glide=0;c.y=Math.max(y,c.gh)}else c.y=Math.max(y,c.gh)}
+// the ice behind you: one ribbon with legs under the high parts. It melts from the back
+const ICEN=130;
+function iceRoad(){const G=GM,R=G.road||(G.road=(()=>{const I=iceGeos(),g=new T.BufferGeometry(),n=ICEN*6,col=new Float32Array(n*3),ix=[],a=new T.Color('#c4efff'),b=new T.Color('#6dbdf2');for(let i=0;i<n;i++)(i%6<2?a:b).toArray(col,i*3);
+    for(let i=0;i<ICEN-1;i++){const p=i*6,q=p+6;for(const[u,v]of[[0,1],[2,3],[4,5]])ix.push(p+u,q+u,p+v,p+v,q+u,q+v)}
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(ix);
+    const m=new T.Mesh(g,I.roadM);m.userData.own=true;m.frustumCulled=false;const legs=new T.InstancedMesh(I.leg,I.legM,16);legs.count=0;legs.frustumCulled=false;legs.castShadow=true;G.g.add(m,legs);return{m,legs,P:[],L:[]}})());
+  const c=player,P=R.P,L=R.L,l=P[P.length-1],up=c.state==='up'&&(c.gr||c.glide>0),y=c.y+(c.glide>0?.04:.1);
+  if(!up)R.cut=true;else{const d=l?Math.hypot(c.x-l.x,c.z-l.z):9;if(d>.34&&Math.hypot(c.vx,c.vz)>1.5){const s=Math.hypot(c.vx,c.vz);P.push({x:c.x+c.vx/s*.7,z:c.z+c.vz/s*.7,y,rx:-c.vz/s,rz:c.vx/s,t:playTime,cut:R.cut||d>3});R.cut=false;if(P.length>ICEN)P.shift();
+      const q=L[L.length-1];if(y-c.gh>1.1&&(!q||Math.hypot(q.x-c.x,q.z-c.z)>3)){L.push({x:c.x,z:c.z,y0:c.gh,h:y-c.gh-.4,t:playTime});if(L.length>16)L.shift()}}}
+  while(P.length&&playTime-P[0].t>ICE.life)P.shift();while(L.length&&playTime-L[0].t>ICE.life)L.shift();
+  const A=R.m.geometry.attributes.position.array;let k=0;for(let i=0;i<ICEN;i++){const p=P[Math.min(i,P.length-1)];if(!p){A.fill(0);break}
+    const w=ICE.wide*Math.min(1,(ICE.life-playTime+p.t)*1.2,.35+(playTime-p.t)*8)*(p.cut||P[i+1]&&P[i+1].cut?0:1),lx=p.x-p.rx*w,lz=p.z-p.rz*w,rx=p.x+p.rx*w,rz=p.z+p.rz*w,b=Math.max(p.y-.26,.03);
+    for(const[x,y,z]of[[lx,p.y,lz],[rx,p.y,rz],[lx,p.y,lz],[lx,b,lz],[rx,p.y,rz],[rx,b,rz]]){A[k++]=x;A[k++]=y;A[k++]=z}}
+  // a break in the ribbon: pull the far end back, so nothing is drawn across the gap
+  for(let i=1;i<P.length;i++)if(P[i].cut)for(let v=0;v<6;v++)for(let a=0;a<3;a++)A[((i-1)*6+v)*3+a]=A[(i*6+v%2)*3+a];
+  R.m.geometry.attributes.position.needsUpdate=true;R.legs.count=L.length;L.forEach((q,i)=>{const s=Math.min(1,(ICE.life-playTime+q.t)*1.2,(playTime-q.t)*6);bM4.makeScale(s,Math.max(.01,q.h*s),s).setPosition(q.x,q.y0,q.z);R.legs.setMatrixAt(i,bM4)});R.legs.instanceMatrix.needsUpdate=true}
+
+const BRO={n:4,side:[-1.9,1.9,-3.8,3.8],back:[.5,.5,1.1,1.1],lag:.07},BROTALK=['Copycat!','Me too!','Ha, same!','What you said!','Again! Again!','Jinx!'];
+function broNew(){KIN.yaw=camYaw;KIN.q=[];KIN.was='up';KIN.air=false;npcs.forEach((c,i)=>{if(c.team)return;if(i<BRO.n){c.copy=i+1;c.off=[-BRO.side[i],-BRO.back[i]];rnPlace(c,player.x+c.off[0],player.z+c.off[1])}else rnHide(c)})}
+const broDo=o=>{if(broOn())for(const c of npcs)if(c.copy)KIN.q.push({t:playTime+BRO.lag*(1+(c.copy-1>>1))+rnd(0,.03),c,...o})};
+// once a step: what you just did, for the four to do a blink later
+function broStep(){const p=player;KIN.yaw+=angD(KIN.yaw,camYaw)*Math.min(1,STEP*5);
+  if(p.state==='down'&&KIN.was==='up')broDo({k:'fall'});KIN.was=p.state==='down'?'down':'up';
+  const air=!p.gr&&p.vy>6;if(air&&!KIN.air)broDo({k:'jump',v:p.vy});KIN.air=air;
+  const Q=KIN.q;KIN.q=[];for(const o of Q){if(o.t>playTime){KIN.q.push(o);continue}const c=o.c;if(c.state!=='up')continue;
+    if(o.k==='fall'){lbFling(c,rnd(-3,3),4,rnd(-3,3));c.downT=1.2}else if(o.k==='jump'){if(c.gr){c.vy=Math.min(o.v+.4,8.5);c.gr=false}}else if(o.k==='emote')emote(c,o.e);
+    else if(o.k==='throw'){c.scoopT=0;c.ammo=1;throwBall(c,o.v,o.fast,o.pw);c.ammo=0}}}
+function broThink(c){const p=player,b=c.brain,i=c.copy-1;c.mx=c.mz=0;if(c.state!=='up')return;
+  // your place in the row; closer in, or behind, when something is in the way
+  if((b.t-=STEP)<=0||!b.wp){b.t=rnd(.12,.2);const s=Math.sin(KIN.yaw),k=Math.cos(KIN.yaw),at=(r,f)=>({r,f,x:p.x-k*r+s*f,z:p.z+s*r+k*f}),free=q=>{if(blocked2D(p.x,p.z,q.x,q.z,p.y,p.y))return false;const o={x:q.x,z:q.z,y:p.y};pushOut(o,.4);return Math.hypot(o.x-q.x,o.z-q.z)<.1};
+    b.wp=[1,.55].map(m=>at(BRO.side[i]*m,-BRO.back[i]-(m<1?.8+(i>>1)*.9:0))).find(free)||at(0,-1.4*(i+1))}
+  const s=Math.sin(KIN.yaw),k=Math.cos(KIN.yaw),x=p.x-k*b.wp.r+s*b.wp.f,z=p.z+s*b.wp.r+k*b.wp.f,dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);
+  b.lost=d>3.5&&c.mv<3||d>9?(b.lost||0)+STEP:0;if(b.lost>.9&&p.state==='up'){b.lost=0;poof(new V(c.x,c.y+.8,c.z),1.4);rnPlace(c,p.x-s*1.6*(1+i*.5),p.z-k*1.6*(1+i*.5));poof(new V(c.x,c.y+.8,c.z),1.4)}
+  const go=Math.hypot(p.mx,p.mz)>.1;if(go||d>.3){const w=go?.3:.5;c.mx=p.mx+dx*w;c.mz=p.mz+dz*w;const l=Math.hypot(c.mx,c.mz);if(l>1.6){c.mx*=1.6/l;c.mz*=1.6/l}}
+  c.faceTo=go&&!p.wind&&!(p.throwT>0)?null:p.a;c.wind=p.wind;c.ammo=p.wind>0?1:0;c.scoopT=p.scoopT;c.slideT=p.slideT;c.duckT=p.duckT;c.angel=p.angel||0;c.angOut=p.angOut||0;c.cocoa=p.cocoa>0?.1:0}
+
+
 /* ---------- movement and ragdoll ---------- */
 function pushOut(o,pad){
   for(const t of trees){const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz),m=TR*t.s+pad;if(d<m&&d>.0001){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m}}
@@ -1840,28 +1925,31 @@ function pushOut(o,pad){
 }
 function updChar(c){
   if(c.away||c.ride&&c.state==='up')return;
+  if(c.ice>0){iceBlock(c);return}
   if(c.inv>0)c.inv-=STEP;
   if(c.state==='up'){
+    if(isSis(c))iceSkate(c);
     const busy=c.scoopT>0;
     if(c.duckT>0)c.duckT-=STEP;if(c.slideT>0){c.slideT-=STEP;if(Math.random()<.5)splat(new V(c.x,c.gh+.05,c.z),2,null,.4)}c.crouch+=((busy||c.duckT>0?1:0)-c.crouch)*Math.min(1,STEP*12);
-    const sp=(c.leaving?9:c.ai?DIFF[diff].speed+.5:10)*(c.flag?.8:1)*(c.cocoa>0?1.35:1)*(c.slideT>0?1.45:c.duckT>0?.35:1)*(busy?.25:c.ai&&c.wind>0&&c.job!=='run'&&c.job!=='hill'&&!c.flag?0:c.wind>0?.7:1);
-    const ice=onIce(c),grip=Math.min(1,STEP*(ice?2.6:16));c.vx+=(c.mx*sp-c.vx)*grip;c.vz+=(c.mz*sp-c.vz)*grip;
+    const sp=(c.leaving?9:isSis(c)?ICE.speed:c.ai&&!c.copy?DIFF[diff].speed+.5:10)*(c.flag?.8:1)*(c.cocoa>0?1.35:1)*(c.slideT>0?1.45:c.duckT>0?.35:1)*(busy?.25:c.ai&&!c.copy&&c.wind>0&&c.job!=='run'&&c.job!=='hill'&&!c.flag?0:c.wind>0?.7:1);
+    const ice=onIce(c),grip=Math.min(1,STEP*(ice?2.6:isSis(c)?ICE.grip:16));c.vx+=(c.mx*sp-c.vx)*grip;c.vz+=(c.mz*sp-c.vz)*grip;
     const ox0=c.x,oz0=c.z;c.x+=c.vx*STEP;c.z+=c.vz*STEP;pushOut(c,.45);c.mv=Math.hypot(c.x-ox0,c.z-oz0)/STEP;
     c.vy-=G*STEP;c.y+=c.vy*STEP;{const g=groundAt(c.x,c.z,c.y+.3);if(c.y<=g||(c.vy<=0&&c.y-g<.25&&c.gr)){c.y=g;c.vy=0;c.gr=true}else c.gr=false;c.gh=g}
+    if(c.glide>0)iceGlide(c);
     if(c.gr)for(const q of tramps)if(Math.abs(c.y-q.h)<.2&&Math.hypot(c.x-q.x,c.z-q.z)<q.r){c.vy=13.5;c.gr=false;q.wob=1;if(c===player)earn('bounce');const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(300,700,.16,.07*v,'sine');break}
-    if(c.ai&&c.gr&&c.scoopT<=0){const want=Math.hypot(c.mx,c.mz),got=c.mv;if(want>.5&&got<2.2)c.stuckT=(c.stuckT||0)+STEP;else{c.stuckT=0;if(got>4)c.stuckN=0}if(c.stuckT>(ice?.8:.18)||(want>.5&&Math.random()<.006)){if(c.stuckT>(ice?.8:.18)&&++c.stuckN>=2){const sg=Math.random()<.5?-1:1;c.brain.det={x:c.x-c.mz*sg*4-c.mx*1.5,z:c.z+c.mx*sg*4-c.mz*1.5};c.brain.detT=.9;c.stuckN=0}c.vy=8.5;c.gr=false;c.stuckT=0}}
+    if(c.ai&&c.gr&&c.scoopT<=0){const want=Math.hypot(c.mx,c.mz),got=c.mv;if(want>.5&&got<2.2)c.stuckT=(c.stuckT||0)+STEP;else{c.stuckT=0;if(got>4)c.stuckN=0}if(c.stuckT>(ice?.8:.18)||(want>.5&&!c.copy&&Math.random()<.006)){if(c.stuckT>(ice?.8:.18)&&++c.stuckN>=2){const sg=Math.random()<.5?-1:1;c.brain.det={x:c.x-c.mz*sg*4-c.mx*1.5,z:c.z+c.mx*sg*4-c.mz*1.5};c.brain.detT=.9;c.stuckN=0}c.vy=8.5;c.gr=false;c.stuckT=0}}
     const spd=Math.hypot(c.vx,c.vz);
     if(c.faceTo!=null)c.a+=angD(c.a,c.faceTo)*Math.min(1,STEP*14);
     else if(spd>.6)c.a+=angD(c.a,Math.atan2(c.vx,c.vz))*Math.min(1,STEP*10);
     c.walkAmt+=((spd>.6&&c.gr?1:0)-c.walkAmt)*.2;c.walkT+=STEP*Math.min(spd,7)*2.9;
     if(c.throwT>0)c.throwT-=STEP;
-    if(busy){c.scoopT-=STEP;if(isDad(c)&&dadOut())c.scoopT=Math.max(c.scoopT,.05);const fa=c.scoopT<=0&&c.gh>.3?fortAt(c.x,c.z):null;if(c.scoopT<=0&&!(fa&&!fortTake(fa,c.x,c.z))){{const had=c.ammo;c.ammo=Math.min(bagSize(c),c.ammo+2);if(had+2>c.ammo&&mode!=='practice'&&!isDad(c))pileAdd(c,had+2-c.ammo)}if(c===player){sfx.scoop();updAmmo()}splat(new V(c.x+Math.sin(c.a)*.5,c.gh+.05,c.z+Math.cos(c.a)*.5),6,null,.5)}}
-    if(spd>1&&c.gr){c.stepT-=STEP;if(c.stepT<=0){c.stepT=.13;if(c.gh<.05&&!ice)footprint(c);if(spd>4&&vol(new V(c.x,0,c.z))>.2)splat(new V(c.x,.1,c.z),2,null,.35)}}
+    if(busy){c.scoopT-=STEP;if(isDad(c)&&dadOut())c.scoopT=Math.max(c.scoopT,.05);const fa=c.scoopT<=0&&c.gh>.3?fortAt(c.x,c.z):null;if(c.scoopT<=0&&!(fa&&!fortTake(fa,c.x,c.z))){{const had=c.ammo;c.ammo=Math.min(bagSize(c),c.ammo+2);if(had+2>c.ammo&&mode!=='practice'&&!isDad(c)&&!c.copy)pileAdd(c,had+2-c.ammo)}if(c===player){sfx.scoop();updAmmo()}splat(new V(c.x+Math.sin(c.a)*.5,c.gh+.05,c.z+Math.cos(c.a)*.5),6,null,.5)}}
+    if(spd>1&&c.gr){c.stepT-=STEP;if(c.stepT<=0){c.stepT=.13;if(c.gh<.05&&!ice&&!isSis(c))footprint(c);if(spd>4&&vol(new V(c.x,0,c.z))>.2)splat(new V(c.x,.1,c.z),2,null,.35)}}
     if(c.cocoa>0){c.cocoa-=STEP;if(Math.random()<.1)poof(new V(c.x+rnd(-.2,.2),c.y+1.7,c.z+rnd(-.2,.2)),.4)}
     stackRefill(c);if(c===player)angelStep(c);
     setPose(c,c.angel>0||c.angOut>0?.16:1);
   }else if(c.state==='down'){
-    ragdoll(c);c.downT-=STEP;
+    c.glide=0;ragdoll(c);c.downT-=STEP;
     if(c.downT<=0&&!GUEST()){if(mode==='street'&&c.lives<=0)callHome(c);else if(mode==='siege'&&c.lives<=0)sgHome(c);else if(mode==='run'&&c.lives<=0)rnOut(c);else respawn(c)}
   }else{
     c.riseT-=STEP;c.crouch=Math.max(0,c.crouch-STEP*3.4);setPose(c,.28);
@@ -1892,8 +1980,8 @@ function switchPlayer(){const old=player;let nw=null,bd=1e9;for(const o of npcs)
   if(!nw)return;npcs.splice(npcs.indexOf(nw),1);npcs.push(old);old.ai=true;nw.ai=false;nw.role='atk';player=nw;assist=null;camYaw=nw.a;holding=false;
   player.ammo=Math.max(player.ammo,3);updAmmo();floatText(nw.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours());tone(520,1040,.2,.1,'triangle')}
 function leaveStep(c){const d=c.door;if(!d){c.gone=true;return}const dx=d[0]-c.x,dz=d[1]-c.z,l=Math.hypot(dx,dz);if(l<.8){c.gone=true;splat(new V(c.x,c.y+.6,c.z),10,null,.6);return}c.mx=dx/l;c.mz=dz/l;c.faceTo=null}
-function separate(){for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away)continue;
-  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.8&&d>.001){const k=(.8-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
+function separate(){for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away||a.ice>0||b.ice>0)continue;
+  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.8&&d>.001){const k=(.8-d)/d*.5,q=a===player&&b.copy?0:1;a.x-=dx*k*q;a.z-=dz*k*q;b.x+=dx*k*(2-q);b.z+=dz*k*(2-q)}}}
 function setPose(c,blend){const P=pose(c);for(let i=0;i<11;i++){c.prev[i].copy(c.pts[i]);if(blend<1)c.pts[i].lerp(P[i],blend);else c.pts[i].copy(P[i])}}
 function ragdoll(c){
   const P=c.pts,Q=c.prev;
@@ -1912,21 +2000,21 @@ const tvB=new V();let glints,poofs;
 function glint(p){const o=glints.objs[glints.i=(glints.i+1)%glints.objs.length];o.visible=true;o.position.set(p.x+rnd(-.12,.12),p.y+rnd(-.12,.12),p.z+rnd(-.12,.12));o.userData.life=rnd(.25,.45);o.userData.s=rnd(.5,1.1);o.userData.col=Math.random()<.7?glints.w:glints.g}
 function poof(p,size){const o=poofs.objs[poofs.i=(poofs.i+1)%poofs.objs.length];o.visible=true;o.position.copy(p);o.userData.t=0;o.userData.size=size;o.rotation.set(rnd(0,6),rnd(0,6),0)}
 const fastMat=new T.MeshBasicMaterial({color:'#dff4ff'});
-const BMAX=220;let ballIM=null,ballInkIM=null;const bM4=new T.Matrix4(),bInkS=new T.Matrix4().makeScale(1.28,1.28,1.28),bInkBig=new T.Matrix4().makeScale(1.05,1.05,1.05),bWhite=new T.Color('#ffffff'),bGold=new T.Color('#ffc21f'),bBlue=new T.Color('#bfe7ff');
+const BMAX=220;let ballIM=null,ballInkIM=null;const bM4=new T.Matrix4(),bInkS=new T.Matrix4().makeScale(1.28,1.28,1.28),bInkBig=new T.Matrix4().makeScale(1.05,1.05,1.05),bWhite=new T.Color('#ffffff'),bGold=new T.Color('#ffc21f'),bBlue=new T.Color('#bfe7ff'),bIce=new T.Color('#6fc6ff');
 const BALLR=.165;
 function ballObj(sc,fast){if(!ballIM){ballIM=new T.InstancedMesh(ballGeo,fluffM,BMAX);ballIM.castShadow=true;ballIM.frustumCulled=false;ballIM.count=0;ballIM.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<BMAX;i++)ballIM.setColorAt(i,bWhite);__add(ballIM);
     ballInkIM=new T.InstancedMesh(ballGeo,ballInk,BMAX);ballInkIM.frustumCulled=false;ballInkIM.count=0;ballInkIM.instanceMatrix.setUsage(T.DynamicDrawUsage);__add(ballInkIM)}
   const o=new T.Object3D();o.scale.setScalar(sc);o.userData.fast=!!fast;return o}
-function ballFlush(){const held=player&&dadCarry();if(!ballIM)return;{const g=GM&&GM.ballG||ballGeo;if(ballIM.geometry!==g)ballIM.geometry=ballInkIM.geometry=g}let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.gold?bGold:o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,o.userData.big?bInkBig:bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
+function ballFlush(){const held=player&&dadCarry();if(!ballIM)return;{const g=GM&&GM.ballG||ballGeo;if(ballIM.geometry!==g)ballIM.geometry=ballInkIM.geometry=g}let k=0;const put=o=>{if(k>=BMAX)return;o.updateMatrix();ballIM.setMatrixAt(k,o.matrix);ballIM.setColorAt(k,o.userData.gold?bGold:o.userData.ice?bIce:o.userData.fast?bBlue:bWhite);bM4.multiplyMatrices(o.matrix,o.userData.big?bInkBig:bInkS);ballInkIM.setMatrixAt(k,bM4);k++};
   for(const b of balls)put(b.m);if(held)put(held);for(const sh of SHELLS)if(sh.on)put(sh.m);
   ballIM.count=ballInkIM.count=k;ballIM.instanceMatrix.needsUpdate=ballInkIM.instanceMatrix.needsUpdate=true;if(ballIM.instanceColor)ballIM.instanceColor.needsUpdate=true}
 function throwBall(c,vel,fast,pw){
   if(c.state!=='up'||c.ammo<1)return;
   c.ammo--;c.throwT=.22;c.wind=0;c.a=Math.atan2(vel.x,vel.z);c.idle=0;
-  const gold=!!c.gold;c.gold=false;const big=isDad(c),m=ballObj(big?DAD.r/BALLR:gold?1.75:fast?1.25:1.08,fast&&!big);m.userData.gold=gold;m.userData.big=big;
+  const gold=!!c.gold;c.gold=false;const big=isDad(c),m=ballObj(big?DAD.r/BALLR:gold?1.75:fast?1.25:1.08,fast&&!big);m.userData.gold=gold;m.userData.big=big;const ice=m.userData.ice=isSis(c);
   const p=launchPoint(c);m.position.copy(p);
-  balls.push({p,v:vel.clone(),m,owner:c,t:0,judged:new Set(),fast:!!fast,gold,pw:big?2:pw,big});if(big){tone(150,80,.22,.22,'sawtooth');noise(.3,260,.2);dadAwe(balls[balls.length-1])}if(gold&&vol(p)>.2)tone(500,1300,.3,.1,'triangle');
-  if(c===player){sfx.throw();if(fast)tone(300,1200,.25,.12,'sawtooth');updAmmo()}else if(vol(p)>.3)sfx.throw();
+  balls.push({p,v:vel.clone(),m,owner:c.copy?player:c,t:0,judged:new Set(),fast:!!fast,gold,pw:big?2:pw,big,ice});if(ice)tone(1200,1900,.14,.06,'triangle');if(c===player)broDo({k:'throw',v:vel.clone(),fast,pw});if(big){tone(150,80,.22,.22,'sawtooth');noise(.3,260,.2);dadAwe(balls[balls.length-1])}if(gold&&vol(p)>.2)tone(500,1300,.3,.1,'triangle');
+  if(c===player){sfx.throw();if(fast)tone(300,1200,.25,.12,'sawtooth');updAmmo()}else if(vol(p)>.3&&!c.copy)sfx.throw();
   netBall(balls[balls.length-1]);
 }
 // fast, fairly flat throws
@@ -2068,7 +2156,7 @@ function floatText(pos,s,col){for(let i=fts.length-1;i>=0;i--)if(fts[i].d.textCo
   const d=document.createElement('div');d.className='ft';d.textContent=s;d.style.color=col;$('hud').appendChild(d);fts.push({d,p:pos.clone(),life:Math.min(1.3,.7+s.length*.02),off:0})}
 let shake=0;
 function onHit(c,ball,where){
-  const P=c.pts,Q=c.prev,v=vol(ball.p);
+  const P=c.pts,Q=c.prev,v=vol(ball.p);if(ball.ice&&c.state!=='up'){standUp(c);c.inv=0}
   if(c.state==='up'){
     if(c.inv>0){splat(ball.p,8,ball.v);if(v>.3)sfx.boing();return}
     if(ball.plow){if(c===player)floatText(P[0].clone().add(new V(0,1.3,0)),mode==='run'?'Whoosh!':'Whoosh! Back to start!','#2f6fd0');c.state='down';c.wind=0;c.scoopT=0;c.downT=.8;if(c.flag)dropFlag(c);
@@ -2080,11 +2168,12 @@ function onHit(c,ball,where){
     if(state==='play'&&!stage&&GAMES[mode]&&GAMES[mode].tag)GAMES[mode].tag(c,ball);
     if(state==='play'&&(mode==='practice'||mode==='war')&&th.team>=0){teamScore[th.team]++;updScore(th.team)}
     if(th===player){score[0]++;if(mode==='fight')myPts+=pts;if(mode==='practice')myPts++;if(mode==='street'||mode==='war'||mode==='siege'||mode==='run')myPts++;
-      const msg=ball.big?(ball.n>1?DADMANY[Math.min(ball.n,8)-2]+' at once!':DADJOKES[Math.random()*DADJOKES.length|0]):GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(Math.random()<.2)npcEmote(c,['😵','😜','❄️']);
+      const msg=ball.big?(ball.n>1?DADMANY[Math.min(ball.n,8)-2]+' at once!':DADJOKES[Math.random()*DADJOKES.length|0]):ball.ice?(ball.n>1?DADMANY[Math.min(ball.n,8)-2]+' at once!':ICEWORDS[Math.random()*ICEWORDS.length|0]):GAMES[mode]?WORDS[Math.random()*WORDS.length|0]:(ball.gold?'GOLDEN! ':'')+(where==='head'?'Headshot! ':'')+'+'+pts+(mult>1?'  x'+mult+' streak!':'');earn('first');if(th.streak>=3)earn('streak');if(ball.gold){earn('golden');confetti(P[0],30)}if(mode==='practice'&&myPts>=10)earn('practice');if(broOn()&&Math.random()<.12){const o=npcs.find(q=>q.copy&&q.state==='up');if(o)floatText(o.pts[0].clone().add(new V(0,1.4,0)),BROTALK[Math.random()*BROTALK.length|0],ours())}else if(Math.random()<.2)npcEmote(c,ball.ice?['🥶','❄️']:['😵','😜','❄️']);
       if(ball.n>1)for(const f of fts)if(f.d.textContent.endsWith(' at once!'))f.life=0; // only the biggest count stays
       floatText(P[0].clone().add(new V(0,1.6,0)),msg,ours());confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
     else if(v>.15)sfx.hit(v)
+    if(ball.ice){iceFreeze(c,ball.v);splat(ball.p,10,ball.v);return}
     if(c.flag)dropFlag(c);c.state='down';c.wind=0;c.scoopT=0;
   }else if(c.state==='rise')c.state='down';
   c.downT=Math.max(c.downT,.8);if(mode==='war'&&c.team===1)c.downT+=CH===2?2:1; // Blue takes a moment longer to dust off in story mode
@@ -2106,6 +2195,7 @@ function updBalls(){
     if(b.dead||GM&&GM.foes&&GAMES[mode].hit(b))continue;
     for(const w of wallsNear(b.p.x,b.p.z))if(Math.abs(b.p.x-w.x)<w.hx+.14&&Math.abs(b.p.z-w.z)<w.hz+.14&&b.p.y<w.h&&b.p.y>(w.y0||0)-.14){b.dead=1;b.owner.streak=0;if(w.part)sgChip(w.part,b);splat(b.p,12,b.v);const v=vol(b.p);if(v>.15)sfx.splat(v);break}
     if(b.dead)continue;
+    if(sisOn()&&iceStop(b))continue;
     if(!b.plow)for(const q of plows)if(Math.abs(b.p.x-q.x)<2.6&&Math.abs(b.p.z-q.z)<1.3&&b.p.y<3.4){b.dead=1;b.owner.streak=0;splat(b.p,10,b.v);break}
     if(b.dead)continue;
     if(!GUEST())for(const c of chars){if(c.team===b.owner.team||c.leaving||(stage&&stage.auto&&c===player)||(c.duckT>0&&b.p.y>c.y+.48))continue;const w=hitTest(c,b.p,b.plow?.3:human(b.owner)&&(mode!=='practice'||PR.help)?.2:.14);if(w){b.dead=1;b.bonk=1;const was=c.state==='up',inv=c.inv>0;onHit(c,b,w);netHit(c,b,w,was,inv);break}}
@@ -2219,7 +2309,7 @@ const dirHist=[];
 function swipeJump(){if(state!=='play'||player.state!=='up'||!player.gr||player.scoopT>0)return;const o=dirHist.length>10?dirHist[dirHist.length-11]:null;
   player.jumpDir=o&&Math.hypot(o[0],o[1])>.3?o:null;doJump()}
 function doDuck(){if(state==='play'&&player.state==='up'&&player.gr&&!(player.duckT>0)&&!player.leaving){player.duckT=.75;if(Math.hypot(player.vx,player.vz)>5){player.slideT=.42;tone(300,160,.2,.05,'sine')}tone(420,220,.12,.06,'sine');splat(new V(player.x,player.gh+.1,player.z),6,null,.6)}}
-function doJump(){if(state==='play'&&player.state==='up'&&player.gr&&player.scoopT<=0){player.vy=8.5;sfx.boing()}}
+function doJump(){if(state==='play'&&player.state==='up'&&player.gr&&player.scoopT<=0){if(sisOn()){iceJump();return}player.vy=8.5;sfx.boing()}}
 function doScoop(){if(state==='play'&&player.state==='up'&&player.gr&&player.scoopT<=0&&(player.ammo<bagSize(player)||mode!=='practice'&&!dadOn())){if(player.gh>.3){const f=fortAt(player.x,player.z);if(f&&f.snow<=0){if(!doScoop.t||playTime-doScoop.t>1.5){doScoop.t=playTime;floatText(player.pts[0].clone().add(new V(0,1.2,0)),'No snow left up here!','#2f6fd0')}return}}player.scoopT=dadOn()?DAD.scoop:.2;tipDone.scoop=true;if(dadOn())noise(.5,220,.14);if(GUEST())NET.room.j({k:'scoop'},NET.host)}}
 // Aiming: you throw where the camera faces. Look higher to throw farther.
 // A gentle assist pulls the aim onto a dwarf only when your aim spot is already close to them.
@@ -2529,12 +2619,14 @@ $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick(picked().mode==='koth'?{selHill:b.dataset.m}:{selMap:b.dataset.m})){setMap(b.dataset.m);reset()}});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({diff:b.dataset.d})});
-function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
-  dadOff();if(!ez){EZ.mode=mode;EZ.diff=diff;mode='run';diff='easy';setMap(modeMap())}start(true)});
+  dadOff();kinOff();if(!ez){EZ.mode=mode;EZ.diff=diff;mode='run';diff='easy';setMap(modeMap())}start(true)});
 $('dadBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Dad mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
-  ezOff();if(!DAD.on){DAD.mode=mode;mode='run';setMap(modeMap())}start('dad')});
+  ezOff();kinOff();if(!DAD.on){DAD.mode=mode;mode='run';setMap(modeMap())}start('dad')});
+for(const[k,n]of[['sis','Sister'],['bro','Brother']])$(k+'Btn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent=n+' mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
+  ezOff();dadOff();if(!KIN.on){KIN.mode=mode;mode='run';setMap(modeMap())}start(k)});
 $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('menu').hidden=true;pickShow()});$('pickBack').addEventListener('click',()=>{PICK=null;$('pick').hidden=true;$('menu').hidden=false});
 // full screen: iPad and computers can do it from the web page, iPhones only from the home screen icon
 {const D=document,R=D.documentElement,go=R.requestFullscreen||R.webkitRequestFullscreen,on=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('fsBtn'),tip=$('fsTip');
@@ -2550,8 +2642,8 @@ function endMatch(){if(mode==='war'){warEnd(W.endT>0||!!CHAPTERS[CH].hold);retur
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').replaceChildren('Hits: ',...NET.board.flatMap(([p,n,name])=>{const s=document.createElement('span');s.textContent=(name=nameOk(name))?whoIs(p,name)+': '+n:p+' '+n;return[s,'   ']}).slice(0,-1));$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{if(NET.role===1&&(mode==='war'||mode==='practice'||GAMES[mode])){$('toMenu').click();$('menu').hidden=true;pickShow();return} // friends are waiting: pick a game for everybody
-  $('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':ez)});
-$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();reset();$('menu').hidden=false});
+  $('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':KIN.on||ez)});
+$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();kinOff();reset();$('menu').hidden=false});
 $('pause').addEventListener('click',()=>{if(adjusting||pracOpen||storyOpen)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
 /* ---------- snowball stockpiles: stay put and keep scooping, and anyone nearby can grab them ---------- */
 const PILES=[],PILEMAX=90,PILEOFF=[];
@@ -2579,7 +2671,7 @@ function pileFlush(){if(!pileIM)return;pileDirty=false;let n=0;const vis=state!=
 let GM=null;
 function partyNew(o){partyClear();if(pileDirty)pileFlush();$('banner').classList.remove('show');GM=Object.assign({g:new T.Group(),t:0},o);WORLDS[curMap].group.add(GM.g);return GM}
 function partyClear(){if(!GM)return;if(GM.off)GM.off();if(GM.g.parent)GM.g.parent.remove(GM.g);GM.g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()});GM=null}
-function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);b.toggle('dad',dadOn());b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';const j=on&&GAMES[mode].jump||['⤒','Jump'];$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1];readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
+function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);famUI();b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';const j=on&&GAMES[mode].jump||(sisOn()?['⤴','Slide']:['⤒','Jump']);$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1];readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
 // the button under the top line, for games that wait until you are ready
 function readyBtn(t){const b=$('ready');if(b.textContent!==t)b.textContent=t;if(b.hidden===!!t)b.hidden=!t}
 $('ready').addEventListener('click',()=>{const P=GAMES[mode];if(state==='play'&&P&&P.ready){sfx.scoop();P.ready()}});
@@ -3209,7 +3301,7 @@ function rnMoms(){const G=GM;for(const M of G.moms){const{q,g}=M,near=Math.hypot
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=q.cup.visible=on;if(on){q.cup.position.y=3.6+Math.sin(playTime*2.5)*.25;q.cup.rotation.y=playTime*1.4}q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
     if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1])}}
-  player.a=camYaw=0;rnGuards()}
+  player.a=camYaw=0;if(broOn())broNew();rnGuards()}
 function rnPlace(c,x,z){const o={x,z,y:0};pushOut(o,.5);Object.assign(c,{x:o.x,z:o.z,y:0,gh:0,vx:0,vz:0,vy:0,mx:0,mz:0,gr:true,state:'up',wind:0,scoopT:0,crouch:0,a:c.team?Math.PI:0});c.y=c.gh=groundAt(o.x,o.z,2);Object.assign(c.brain,{phase:null,cover:null,goal:null,t:0,detT:0});setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
 // a Blue gnome who is inside, waiting for a turn farther up
 function rnHide(c){c.leaving=c.away=true;c.mx=c.mz=c.vx=c.vz=0;c.state='up';c.lvT=0}
@@ -3226,7 +3318,7 @@ function rnCome(){const G=GM,out=npcs.filter(c=>c.team&&!c.leaving),far=c=>Math.
   c.at=G.next;c.lives=1;c.leaving=c.away=false;c.ammo=3;c.inv=.5;c.ep++;rnPlace(c,...best);c.nearD=1e9;c.nearT=playTime;poof(new V(c.x,c.y+.8,c.z),1.6)}
 // where they stop: a short throw in front of you, side by side
 function rnNear(c){for(const a of[camYaw+c.slot,Math.atan2(c.x-player.x,c.z-player.z)]){const x=player.x+Math.sin(a)*9,z=player.z+Math.cos(a)*9;if(Math.abs(x)<42&&Math.abs(z)<120&&!WORLDS.blocks.hide.some(h=>seg2box(player.x,player.z,x,z,h)))return{x,z}}return{x:player.x,z:player.z}}
-function rnGuards(){if(ez&&!GM.demo){rnCome();return}const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
+function rnGuards(){if(ez&&!GM.demo){rnCome();return}const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()||sisOn()||broOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
   // everybody sent home, but no cocoa yet: two more come out at the stop after this one, so the street is never empty
   if(!out&&G.next<5&&G.sent&&G.sent[G.next+1])G.sent[G.next+1]=Math.max(0,G.sent[G.next+1]-2);
   for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);let n=npcs.filter(c=>c.team&&!c.leaving&&c.at===i).length;if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
@@ -3246,7 +3338,7 @@ function rnGoal(c,b){const G=GM;if(!G||G.demo){b.goal=null;return true}
   b.phase='go';b.cover=null;if(c.team){if(b.t<=0||!b.wp){b.t=rnd(1.5,3.5);b.wp={x:home.x+rnd(-3,3),z:home.z+rnd(-3,3)}}b.goal=d>15?home:b.wp}
   else{b.goal=d>2?home:null;if(d>9)c.cocoa=Math.max(c.cocoa||0,.1)} // friends hurry to keep up with you
   return true}
-function rnThink(c){const G=GM;if(!G)return;const b=c.brain;
+function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){broThink(c);return}
   if(c.leaving){c.mx=c.mz=0;c.faceTo=null;if(c.away||c.state!=='up')return;const w=rnRoute(c,{x:c.door[0],z:c.door[1]}),dx=w.x-c.x,dz=w.z-c.z,l=Math.hypot(dx,dz)||1;c.mx=dx/l;c.mz=dz/l;
     if((c.lvT+=STEP)>3.5||Math.hypot(c.door[0]-c.x,c.door[1]-c.z)<.8){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}return}
   if(b.awe>0){b.awe-=STEP;c.mx=c.mz=c.wind=0;c.faceTo=Math.atan2(player.x-c.x,player.z-c.z);return}
@@ -3256,14 +3348,14 @@ function rnThink(c){const G=GM;if(!G)return;const b=c.brain;
 function rnVisit(q,by){const G=GM,at=by||q,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;rnMom(at);player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
   confetti(new V(at.x,1.5,at.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
   if(on){G.next++;G.since=0;G.home=0;G.comeT=playTime+2;G.back={x:at.x,z:at.z};if(!G.demo){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
-      for(const c of npcs)if(!c.team&&Math.hypot(c.x-at.x,c.z-at.z)>28){rnPlace(c,at.x+c.off[0],at.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
+      for(const c of npcs)if(!c.team&&!c.away&&Math.hypot(c.x-at.x,c.z-at.z)>28){rnPlace(c,at.x+c.off[0],at.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
   if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else say(last?'Cocoa time! You made it!':by?'Mom brought you cocoa! +1 life!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
   rnMarks()}
 function rnBring(q){let a=camYaw+.6;for(const t of[.6,-.6,1.4,-1.4,2.4,-2.4,3.1])if(!blocked2D(player.x,player.z,player.x+Math.sin(camYaw+t)*6,player.z+Math.cos(camYaw+t)*6,0,0)){a=camYaw+t;break}
   const at={x:player.x,z:player.z,i:q.i,s:q.s,home:[player.x+Math.sin(a)*6,player.z+Math.cos(a)*6]};poof(new V(at.home[0],1,at.home[1]),2);return at}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   if(ezOn()&&player.ammo<MAXAMMO&&(G.fill=(G.fill||0)+STEP)>EZ.refill){G.fill=0;player.ammo++;updAmmo()}
-  rnMoms();
+  rnMoms();if(sisOn())iceRoad();if(broOn())broStep();
   if(G.won){player.inv=1;plowStep();rnMarks();if((G.won-=STEP)<=0)rnOver();return} // the big house: time for one last cocoa
   if(!G.demo&&G.hp<=0&&player.state!=='down'&&G.extra>0){G.extra--;G.hp=RNHEARTS[diff];player.inv=2;confetti(new V(player.x,1,player.z),14);tone(500,900,.15,.1,'triangle');say('Extra life! Up you go!',ours())}
   else if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=RNHEARTS[diff];rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
@@ -3281,7 +3373,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
   if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
   goalSay(G.demo?'':`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span class="hs">${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span><span class="hn">❤️ ${Math.max(0,G.hp)}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`)}
-function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
+function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':sisOn()?'sbSis':broOn()?'sbBro':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
   soloOver(true,'Cocoa for everybody!',`${ez?`You got ${G.houses} cocoas in ${sgClock(t)}. `:`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. `}${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${ez?'':G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
   setup(){npcs.forEach((c,i)=>{const s=i%2?1:-1,z=9+(i>>1)*4;c.crowd=[s*11.2,z,-s*Math.PI/2]});bowlNew()},
@@ -3293,7 +3385,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Hold the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Stay here and they come to you, or follow the orange arrow!':'Tap Throw. It aims by itself!':ez?G.next===0?'Send {n} home, and Mom brings you cocoa!'.replace('{n}',Math.max(1,EZ.need-G.home)):G.next===1&&G.since<9?'Stay or walk on: they come to you anywhere!':'':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(sisOn()&&playTime<40&&G.next<2){if(!score[0])return playTime>5?'Throw to freeze them solid!':'';if(playTime<20)return'Skate into a frozen gnome to send it sliding!';return'Tap Slide to ride your own ice through the air!'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Hold the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Stay here and they come to you, or follow the orange arrow!':'Tap Throw. It aims by itself!':ez?G.next===0?'Send {n} home, and Mom brings you cocoa!'.replace('{n}',Math.max(1,EZ.need-G.home)):G.next===1&&G.since<9?'Stay or walk on: they come to you anywhere!':'':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -3966,7 +4058,7 @@ function stageOff(){if(!stage)return;const w=stage.was;demoStop();stageClear();
   setMap(w.map);({state,mode,player,npcs,chars,balls,camYaw,camPolar,aimDist,assist,holding,holdT,charge,playTime,teamScore,myPts,score,BALLSPD}=w);shake=0;PR.help=w.help;Object.assign(tipDone,w.tips);aimSpot.copy(w.spot);
   GM=w.gm;if(GM&&GM.g){GM.g.visible=true;if(GM.on)GM.on()}partyUI();if(mode==='koth'){updModes.kt=0;hillStep(playTime)}else hillReset(); // paint the hill the way it was
   Object.assign(updModes,w.modes);[2,3].forEach((i,k)=>{$('t'+i).style.display=w.pills[k]});
-  stage=null;document.body.classList.remove('stage','tally');document.body.classList.toggle('dad',dadOn());$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
+  stage=null;document.body.classList.remove('stage','tally');famUI();$('hud').hidden=w.hud;updAmmo();updScore();updPerk()}
 function goHome(c){const[x,z,a]=c.home;if(c.flag)flagHome(c.flag);Object.assign(c,{x,z,y:groundAt(x,z,99),vx:0,vz:0,vy:0,mx:0,mz:0,state:'up',downT:0,inv:0,wind:0,scoopT:0,duckT:0,slideT:0,crouch:0,streak:0,idle:0,angel:0,cocoa:0,gold:false,flag:null,leaving:false,gr:true,faceTo:null});c.gh=c.y;if(a!==undefined)c.a=a;setPose(c,1)}
 // every run of a demo starts from the same spot
 function demoHome(){const P=stage.P,[x,z,a]=P.me;if(Math.hypot(player.x-x,player.z-z)>1)poof(new V(x,1,z),1.2);
@@ -4147,7 +4239,7 @@ bookCount();
 
 // picture emotes: a bubble over your dwarf's head. The other dwarves sometimes answer.
 const EMOS=['👋','😂','❤️','⛄','😎','🎉'],embs=[];let emoCd=0;
-function emote(c,e){if(!c||c.gone)return;for(let i=embs.length-1;i>=0;i--)if(embs[i].c===c){embs[i].d.remove();embs.splice(i,1)}while(embs.length>=5){const o=embs.shift();o.d.remove()}
+function emote(c,e){if(!c||c.gone)return;if(c===player)broDo({k:'emote',e});for(let i=embs.length-1;i>=0;i--)if(embs[i].c===c){embs[i].d.remove();embs.splice(i,1)}while(embs.length>=5){const o=embs.shift();o.d.remove()}
   const d=document.createElement('div');d.className='emb'+(c===player?' me':'');d.textContent=e;$('hud').appendChild(d);embs.push({c,d,life:1.9});const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(640,1050,.09,.07*v,'sine')}
 function npcEmote(c,list){if(emoCd>0||!c||c===player)return;emoCd=2.2;emote(c,list[Math.floor(Math.random()*list.length)])}
 function embStep(){for(const o of embs){o.life-=1/60;const P=o.c.pts[0];pv.set(P.x,P.y+.7,P.z).project(cam);o.d.style.left=((pv.x+1)/2*innerWidth)+'px';o.d.style.top=((1-pv.y)/2*innerHeight)+'px';o.d.style.display=pv.z>1?'none':'block';o.d.style.opacity=Math.min(1,o.life*3)}
@@ -4289,7 +4381,7 @@ function gnUI(){const btns=k=>{const m=MINE[k];return m.opts?m.opts.map((n,i)=>`
 document.querySelector('.lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
   if(!NET.on)teamSet(teamLine([[0,ME.team]]));
   // redo everybody's parts so your new look is there right away, even in a paused game
-  kbReset();for(const c of chars){if(c.mine)c.look=myLook();dress(c)}chars.forEach(syncKid);netMyLook()});
+  kbReset();for(const c of chars){if(c.mine||c.copy)c.look=kinLook();dress(c)}chars.forEach(syncKid);netMyLook()});
 $('lookBtn').addEventListener('click',()=>{au();gnUI();gnBuild();GN.on=true;$('menu').hidden=true;$('looks').hidden=false});
 $('lookX').addEventListener('click',()=>{GN.on=false;$('looks').hidden=true;$('menu').hidden=false});
 
@@ -4399,7 +4491,7 @@ function netGone(id){
   if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
   if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
-function netEnded(why){cardsAway();ezOff();dadOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;PICK=null;setMap(modeMap());reset();pickUI()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
+function netEnded(why){cardsAway();ezOff();dadOff();kinOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;PICK=null;setMap(modeMap());reset();pickUI()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
@@ -4568,7 +4660,7 @@ $('crGo').addEventListener('click',()=>{au();$('crew').hidden=true;pickShow()});
 $('crClose').addEventListener('click',()=>{netLeave();crewShow()});
 $('knock').addEventListener('click',e=>{e.stopPropagation();const k=[...NET.peers].find(([,p])=>!p.ok);if(k)netAdmit(k[0])});
 // story, practice, and the party games are for one player
-function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on?{...picked(),mode:DAD.mode}:null;{const g=picked().mode;labShow(NET.role!==1&&!!(GAMES[g]&&GAMES[g].lab))}pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||b.dataset.g==='lab'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.classList.contains('on'))$('modes').querySelector('[data-g=fight]').click()}}
+function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on||KIN.on?{...picked(),mode:DAD.on?DAD.mode:KIN.mode}:null;{const g=picked().mode;labShow(NET.role!==1&&!!(GAMES[g]&&GAMES[g].lab))}pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||b.dataset.g==='lab'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.classList.contains('on'))$('modes').querySelector('[data-g=fight]').click()}}
 function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;NET.code=c;crewJoin()}
 addEventListener('hashchange',crewLinkOpen);crewView('crHome');
 
