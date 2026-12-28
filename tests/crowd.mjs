@@ -28,7 +28,7 @@ const run=async()=>{const p=await open();
   ok('another level in the middle: the ones on the loose still go home after one hit',r.a==='1'&&r.b==='1'&&r.g>1,r);
   r=await p.E(`go('run');for(let i=0;i<5;i++)rnVisit(GM.stops.find(q=>q.i===GM.next));sec(1);const q=GM.stops.find(q=>q.i===5);rnPlace(player,q.x,q.z);npcs.forEach(c=>{if(c.team&&!c.loose)rnHide(c)});GM.sent={4:99,5:99};sec(3);return GM.won?baddies().length:'did not win'`);ok('after the last house everybody goes home',r===0,r);
   r=await p.E(`const o={};for(const[k,id]of[['Mom','ez'],['Dad','dad'],['Sister','sis'],['Brother','bro']]){ezOff();dadOff();kinOff();LEV=0;$('menu').hidden=false;$('over').hidden=$('pick').hidden=true;state='menu';$(id+'Btn').click();sec(1);o[k]=[npcs.filter(c=>c.loose).length,baddies().length]}ezOff();dadOff();kinOff();return o`);
-  ok('Mom mode stays calm, and the other family modes are full of bad guys, too',r.Mom[0]===0&&r.Mom[1]<=14&&['Dad','Sister','Brother'].every(k=>r[k][0]>5&&r[k][1]===24),r);
+  ok('Mom mode stays calm, Dad and Brother mode are full of bad guys, too, and Sister mode has its own',r.Mom[0]===0&&r.Mom[1]<=14&&['Dad','Brother'].every(k=>r[k][0]>5&&r[k][1]===24)&&r.Sister[0]===0&&r.Sister[1]===12,r);
   r=await p.E(`go('run');for(const c of npcs)if(c.team){rnHide(c);c.loose=false}GM.demo=true;rnLoose(true);return npcs.filter(c=>c.loose).length`);ok('nobody is on the loose in How to play',r===0,r);
   await p.context().close()};
 // how often they miss

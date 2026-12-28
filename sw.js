@@ -1,4 +1,4 @@
-const C='snowball-v75',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
+const C='snowball-v78',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','three.min.js','camera-controls.module.min.js','link.js','backup.js'];
 // GitHub lets browsers keep files for 10 minutes, so a new version asks for fresh ones.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('snowball-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

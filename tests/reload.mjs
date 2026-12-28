@@ -27,7 +27,7 @@ async function device(name,width,height,desk){
 
   // 1. no Jump button, and a real flick up jumps, in every game
   for(const n of[...Object.keys(GO),...Object.keys(FAM)]){await go(n);await run(20);const a=await see('bJump');is(n+(n==='zom'?': the Stack button stays':': no Jump button'),a===(n==='zom'),a);
-    is(n+': Throw and Scoop are there',await see('bThrow')&&await see('bScoop'));
+    is(n+(n==='sister'?': Throw is there, and no Scoop: every landing gives you a snowball':': Throw and Scoop are there'),await see('bThrow')&&await see('bScoop')===(n!=='sister'));
     let hop=0;for(let k=0;k<5&&hop<.3;k++){await E(`npcs.forEach(c=>{c.brain.cd=99});if(player.state!=='up')standUp(player);player.inv=9;player.scoopT=0;joy.lastSwipe=0;0`);await Promise.all([touch('touchStart',[...at,1]),touch('touchMove',[at[0],at[1]-30,1]),touch('touchMove',[at[0],at[1]-60,1])]);hop=await E(`(()=>{let h=0;for(let i=0;i<25;i++){update();h=Math.max(h,player.y-player.gh)}return h})()`);await touch('touchEnd');await run(40)}is(n+': a flick up jumps',hop>.3,hop)}
   await E(`$('swap').hidden=true;0`);await go('fight');await run(5);await shot('nojump');
 
