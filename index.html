@@ -377,7 +377,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v65</div>
+<div id="ver" aria-hidden="true">v66</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -600,12 +600,13 @@ const DIFF={
 };
 let diff='easy';
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
-   and the Blue gnomes come to you, one at a time with a pause in between, and rarely throw (EZ.lv). Send enough of them home and Mom brings the cocoa to you, so you can
-   also stay where you are. Your own game and difficulty come back when you leave (ezOff). */
-let ez=false,ezHigh=false;const EZ={mode:'run',diff:'easy',speed:.85,see:26,refill:.7,first:5,need:2,
+   and you walk at your own pace: Blue gnomes and friends are spread out along the way, and wait where they are (rnSpread). The arrow shows the way
+   to the next Blue gnome, and then to the porch with the cocoa. Your own game and difficulty come back when you leave (ezOff). */
+let ez=false,ezHigh=false;const EZ={mode:'run',diff:'easy',speed:.85,see:26,refill:.7,still:20,
   // it starts at level 0, where nobody throws at you. Every cocoa is one step up if you hit somebody since the last one, every hit you take is one step back.
-  // n: gnomes at once, gap: the pause after each one, cd: seconds between their throws (0 = they never throw)
-  lv:[{n:1,gap:[4,6],cd:0},{n:1,gap:[4,6],cd:9},{n:1,gap:[3.5,5.5],cd:7},{n:1,gap:[3,5],cd:6},{n:2,gap:[3,5],cd:6},{n:2,gap:[2.5,4],cd:5}]},ezLv=()=>EZ.lv[GM&&GM.lv||0],ezOn=()=>ez&&!stage; // ezHigh: throw over the snowman or car in between
+  // n: gnomes standing together, cd: seconds between their throws (0 = they never throw)
+  // still: stand still this long with nobody around, and the closest one strolls over
+  lv:[{n:1,cd:0},{n:1,cd:9},{n:1,cd:7},{n:1,cd:6},{n:2,cd:6},{n:2,cd:5}]},ezLv=()=>EZ.lv[GM&&GM.lv||0],ezOn=()=>ez&&!stage; // ezHigh: throw over the snowman or car in between
 function ezOff(){if(!ez)return;ez=false;document.body.classList.remove('ez','free');mode=EZ.mode;diff=EZ.diff;setMap(modeMap())}
 
 /* The easy start: on Easy, every game (not Mom mode or Practice) opens very easy and gets harder in small steps as you do well.
@@ -1270,7 +1271,7 @@ function pracSpot(team){return[team===0?0:0,team===0?PR.dist/2:-PR.dist/2]}
 function pracApply(){BALLSPD=mode==='practice'?PR_SPD[PR.speed]:1;$('pdist').textContent=PR.dist+' m';
   for(const [id,val] of[['prate',PR.rate],['paim',PR.aim],['pspd',PR.speed],['phelp',PR.help?1:0],['pdodge',PR.dodge?1:0],['pmove',PR.move?1:0]])[...$(id).children].forEach((b,i)=>b.classList.toggle('on',i===val));
   if(mode==='practice'&&state!=='menu')for(const c of chars){if(c.state!=='up')continue;const[x,z]=pracSpot(c.team);c.x=x+(c===player?0:0);c.z=z;c.y=0;c.vx=c.vz=0;c.a=c.team===0?Math.PI:0;if(c===player)camYaw=Math.PI}}
-/* ---------- Mom: she judges the snowmen, and brings the cocoa in Cocoa Run ---------- */
+/* ---------- Mom: she judges the snowmen, and waits on the porch with cocoa in Cocoa Run ---------- */
 function momMake(col='#9cc9b4',hair='#2a1d16',skin='#f6c9a8'){const L=[[new T.ConeGeometry(.7,1.5,14).translate(0,.75,0),col],[new T.BoxGeometry(.7,.9,.05).translate(0,.75,.48),'#ffffff'],
     [new T.SphereGeometry(.36,12,10).scale(1,1.2,.9).translate(0,1.65,0),col],[new T.SphereGeometry(.3,12,10).translate(0,2.2,0),skin],[new T.SphereGeometry(.32,12,8,0,Math.PI*2,0,Math.PI/1.9).translate(0,2.26,-.03),hair],[new T.SphereGeometry(.16,10,8).translate(0,2.5,-.18),hair],
     [new T.SphereGeometry(.035,6,6).translate(-.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.035,6,6).translate(.1,2.24,.27),'#2a1d16'],[new T.SphereGeometry(.06,6,6).translate(-.18,2.14,.24),'#ff9fb0'],[new T.SphereGeometry(.06,6,6).translate(.18,2.14,.24),'#ff9fb0'],
@@ -2447,8 +2448,9 @@ const FOE={c:null,t:0};
 // can you really see them: on the screen, not too far to make out, and not behind a house
 function foeSeen(c){pv.set(c.x,c.y+1,c.z).project(cam);if(pv.z>1||Math.abs(pv.x)>.94||Math.abs(pv.y)>.94||Math.hypot(c.x-player.x,c.z-player.z)>38)return false;
   const p=cam.position;return!WORLDS.blocks.hide.some(h=>{const k=clamp((h.h-c.y-1)/(p.y-c.y-1||1),0,1);return!h.m.userData.thru&&seg2box(c.x,c.z,c.x+(p.x-c.x)*k,c.z+(p.z-c.z)*k,h)})}
+// Mom mode has no badge: its arrow already points at them
 function foeStep(){const el=$('foe'),G=GM;let show=false;
-  if(state==='play'&&!stage&&mode==='run'&&G&&!G.demo&&!G.won&&player.state==='up'){let near=null,nd=1e9,seen=false;
+  if(state==='play'&&!ez&&!stage&&mode==='run'&&G&&!G.demo&&!G.won&&player.state==='up'){let near=null,nd=1e9,seen=false;
     for(const c of npcs){if(!c.team||c.leaving)continue;const d=Math.hypot(c.x-player.x,c.z-player.z)-(c===FOE.c?4:0);if(d<nd){nd=d;near=c}if(!seen&&foeSeen(c))seen=true}
     FOE.c=near;FOE.t=seen||!near?0:FOE.t+camDt;show=FOE.t>.4; // not for somebody who only ducks out of view
     if(show){const x=near.x-player.x,z=near.z-player.z,s=Math.sin(camYaw),c=Math.cos(camYaw),sx=z*s-x*c,sy=-(x*s+z*c),l=Math.hypot(sx,sy)||1,r=Math.min(innerWidth,innerHeight)*.3;
@@ -3242,7 +3244,7 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
-   A house you reach is a checkpoint: Mom comes out with cocoa, which fills your hearts and gives you an extra life.
+   A house you reach is a checkpoint: Mom waits on the porch with a cocoa, which fills your hearts and gives you an extra life.
    Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
 const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],RNCD={easy:2.3,normal:1.6,hard:1.1},RNHEARTS={easy:5,normal:4,hard:3},RNLIVES={easy:1,normal:2,hard:2},RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
@@ -3272,12 +3274,13 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
   const BIG=[(x,z,f)=>swing(x,z),(x,z,f)=>igloo(x,z,f*Math.PI/2),(x,z)=>fort(x,z),(x,z)=>addTree(x,z,.42+dice()*.12,true),(x,z)=>{man(x,z-1.3,dice()*6);man(x+.4,z+.9,dice()*6);man(x-.7,z+2.6,dice()*6)},(x,z)=>{tramp(x,z,1.5,pick(PC))},(x,z,f)=>{kennel(x,z,pick(PC));sled(x,z+2.6,pick(PC))}];
   const SMALL=[(x,z,f)=>man(x,z,f*Math.PI/2),(x,z)=>bush(x,z,.8),(x,z)=>present(x,z,1.1,pick(PC)),(x,z,f)=>man(x,z,f*Math.PI/2+.4),(x,z)=>crate(x,z,1.3,1.1),(x,z)=>wall(x,z,.8,2.2),(x,z)=>sled(x,z,pick(PC)),(x,z)=>bush(x,z,.7)];
   const COL=[[-32,1],[-8.5,-1],[8.5,1],[32,-1]];let big=0,small=0;
-  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c,home:[x+f*1.9,mz+11.8]})}});stops.push({x:0,z:109.6,i:5,s:2,home:[0,114]}); // home: where Mom waits, just inside the door
+  RNMID.forEach((mz,b)=>{for(const s of[0,1]){const c=s*2+((b+s)%2),[x,f]=COL[c];stops.push({x:x+f*5.1,z:mz+11.8,i:b,s,c,home:[x+f*3.2,mz+11.8]})}});stops.push({x:0,z:109.6,i:5,s:2,home:[0,112.2]}); // home: where Mom waits, on the porch
   RNMID.forEach((mz,b)=>COL.forEach(([x,f],c)=>{for(let i=0;i<3;i++){const z=mz+(i-1)*11.8,stop=stops.some(q=>q.i===b&&q.c===c)&&i===2,open=!stop&&(b*5+c*3+i)%6===1,bx=x-f*(c%3?6.2:6.8);
       if(open){busy.push([x-f*1.5,z-1.5,2.7],[x+f*3,z+2.4,1]);BIG[big++%BIG.length](x-f*1.5,z-1.5,f);man(x+f*3,z+2.4,f*Math.PI/2,dice()<.5?1.15:0)}
       else home(x,z,f*Math.PI/2,stop?'#fff3dc':WALL[(b*7+c*2+i)%6],stop?'#d8232f':ROOF[(b+c*3+i)%4]);
       if(stop){for(const u of[-1.2,1.2]){const L=[];for(let k=0;k<6;k++)L.push([new T.CylinderGeometry(.13,.13,.42,8).translate(0,.21+k*.42,0),k%2?'#ffffff':'#d8232f']);L.push([ball(.24,0,2.7,0),'#ffd23f']);mesh(L,x+f*7.4,z+u*2,0)}}
       else mesh([flat(4.6,1.5,x+f*4.9,z,path,.035)],0,0,0,{noInk:true});
+      if(stop){const L=[[box(1.5,.06,3,x+f*3.3,.03,z),'#b07a4a']];for(const u of[-1.45,1.45])L.push([box(1.4,.1,.12,x+f*3.3,.8,z+u),'#ffffff'],...[2.75,3.3,3.9].map(k=>[box(.12,.8,.12,x+f*k,.4,z+u),'#ffffff']));mesh(L,0,0,0)} // the porch where Mom waits
       // the front yard: one or two things beside the path, and a low fence in front of some
       if(!open){for(const u of dice()<.6?[-3.4,3.6]:[dice()<.5?-3.5:3.5])if(clear(x+f*4.6,z+u,1))busy.push([x+f*4.6,z+u,1.1]),SMALL[small++%SMALL.length](x+f*4.6,z+u,f)}
       if(!stop&&(b+c+i)%2===0)for(const u of[-1,1])fence(x+f*6.4,z+u*1.6,x+f*6.4,z+u*4.9);
@@ -3314,27 +3317,22 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
 
 const rnTime=()=>playTime/(ez?EZ.speed:1); // Mom mode runs a bit slower, but its clock shows real seconds
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
-function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],extra:0,since:0,home:0,lv:0,lvS:0,plowT:lvK(30,9),tick:0,back:{x:0,z:-113},moms:[],stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
+function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:RNHEARTS[diff],extra:0,since:0,lv:0,lvS:0,plowT:lvK(30,9),tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
-  for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.cup=PKT.cocoa.clone();q.cup.scale.setScalar(2);q.goldM=gold;q.gotM=got;q.busyM=busy;if(ez&&!demo)q.ring.scale.setScalar(1.45);g.add(q.ring,q.fill,q.beam,q.cup);G.g.add(g)}
+  for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.goldM=gold;q.gotM=got;q.busyM=busy;if(ez&&!demo)q.ring.scale.setScalar(1.45);g.add(q.ring,q.fill,q.beam);G.g.add(g)}
   G.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));G.arrow.material.side=T.DoubleSide;G.arrow.renderOrder=2;G.g.add(G.arrow);
-  rnMarks();return G}
-// Mom walks out of the house you just reached, hands you a cocoa, waves for a moment, and goes back in. Every house has its own mom
+  G.moms=G.stops.map(rnMom);rnMarks();return G}
+// a mom stands on the porch of every open house and holds out a cocoa. She stays there: you walk up to take it. Every house has its own mom
 const RNMOMS=[['#d96c8a','#2a1d16','#f6c9a8'],['#5b9be0','#7a4325','#c98d62'],['#9cc9b4','#d9a441','#fbdcc4'],['#8a5fbf','#2a1d16','#8d5a3b'],['#e8964a','#b5523b','#f6c9a8'],['#2f9e9e','#cfd6e2','#e0ab84']],rnMomG=[];
-function rnMom(q){const k=(q.i*2+q.s)%RNMOMS.length,g=(rnMomG[k]||(rnMomG[k]=momMake(...RNMOMS[k]))).clone(),cup=PKT.cocoa.clone();cup.scale.setScalar(.8);cup.position.set(0,1.55,.7);g.add(cup);g.position.set(q.home[0],0,q.home[1]);g.rotation.y=Math.atan2(q.x-q.home[0],q.z-q.home[1]);GM.g.add(g);GM.moms.push({q,g,cup,x:q.home[0],z:q.home[1],t:0,step:'out'})}
-function rnMoms(){const G=GM;for(const M of G.moms){const{q,g}=M,near=Math.hypot(player.x-q.x,player.z-q.z)<3&&player.state==='up',at=near?player:q,l=Math.hypot(q.x-q.home[0],q.z-q.home[1]),ux=(q.x-q.home[0])/l,uz=(q.z-q.home[1])/l, // from the door to the ring
-      to=M.step==='in'?{x:q.home[0],z:q.home[1]}:{x:at.x-uz*1.5-ux*.2,z:at.z+ux*1.5-uz*.2},dx=to.x-M.x,dz=to.z-M.z,d=Math.hypot(dx,dz)||1,go=d>.15&&M.step!=='wave',face=go?Math.atan2(dx,dz):Math.atan2(at.x-M.x,at.z-M.z); // beside you, so your hat doesn't hide her
-    M.t+=STEP;
-    if(go){const v=Math.min(2.4*STEP,d);M.x+=dx/d*v;M.z+=dz/d*v}
-    if(M.step==='out'&&(!go||M.t>3)){M.step='wave';M.t=0;M.cup.visible=false;floatText(new V(M.x,3.3,M.z),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());tone(660,880,.12,.1,'sine')}
-    else if(M.step==='wave'&&M.t>2.2){M.step='in';M.t=0}
-    else if(M.step==='in'&&(!go||M.t>5)){g.removeFromParent();M.step='gone'}
-    g.rotation.y+=angD(g.rotation.y,face)*.2;g.rotation.z=M.step==='wave'?Math.sin(M.t*7)*.07:0;g.position.set(M.x,go?Math.abs(Math.sin(M.t*9))*.12:0,M.z)}
-  G.moms=G.moms.filter(M=>M.step!=='gone')}
-function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=q.cup.visible=on;if(on){q.cup.position.y=3.6+Math.sin(playTime*2.5)*.25;q.cup.rotation.y=playTime*1.4}q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
+function rnMom(q){const k=(q.i*2+q.s)%RNMOMS.length,g=(rnMomG[k]||(rnMomG[k]=momMake(...RNMOMS[k]))).clone(),cup=PKT.cocoa.clone();cup.scale.setScalar(1.15);cup.position.set(0,1.25,.85);g.add(cup);g.position.set(q.home[0],.06,q.home[1]);g.rotation.y=Math.atan2(q.x-q.home[0],q.z-q.home[1]);GM.g.add(g);return{q,g,cup,x:q.home[0],z:q.home[1],t:0}}
+function rnMoms(){for(const M of GM.moms){const{q,g,cup}=M,dx=player.x-M.x,dz=player.z-M.z,d=Math.hypot(dx,dz)||1;if(!(g.visible=(q.got||rnOpen(q))&&d<75))continue;
+    if(q.got)M.t+=STEP;cup.visible=!q.got;const near=d<9&&player.state==='up';cup.position.z+=((near?1.05:.85)-cup.position.z)*.1;cup.position.y=1.25+(near?Math.sin(playTime*4)*.05:0);
+    g.rotation.y+=angD(g.rotation.y,near?Math.atan2(dx,dz):Math.atan2(q.x-M.x,q.z-M.z))*.12;g.rotation.z=q.got&&M.t<2.2?Math.sin(M.t*7)*.07:0;
+    if(d<.9&&player.state==='up'&&player.y<1){player.x=M.x+dx/d*.9;player.z=M.z+dz/d*.9}}} // nobody walks through Mom
+function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=on&&Math.hypot(player.x-q.x,player.z-q.z)>12;q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();document.body.classList.remove('free');let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
-    if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1]);if(ez&&!G.demo){if(i===1)c.off=[-6,1];else if(i)rnHide(c)}}} // Mom mode: one friend on the street, and the others stay inside
+    if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1]);if(ez&&!G.demo&&i)rnHide(c)}} // Mom mode: rnSpread puts them along the way
   player.a=camYaw=0;if(broOn())broNew();rnGuards()}
 function rnPlace(c,x,z){const o={x,z,y:0};pushOut(o,.5);Object.assign(c,{x:o.x,z:o.z,y:0,gh:0,vx:0,vz:0,vy:0,mx:0,mz:0,gr:true,state:'up',wind:0,scoopT:0,crouch:0,a:c.team?Math.PI:0});c.y=c.gh=groundAt(o.x,o.z,2);Object.assign(c.brain,{phase:null,cover:null,goal:null,t:0,detT:0});setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
 // a Blue gnome who is inside, waiting for a turn farther up
@@ -3351,17 +3349,25 @@ function rnLoveThink(c){const G=GM,dx=player.x-c.x,dz=player.z-c.z,d=Math.hypot(
   if(d<2.2){if(player.state==='up'){G.free=true;G.loveT=0;document.body.classList.add('free');emote(c,'I love you mom!',2.8)}return}
   if(G.loveT>9){const q=rnDoor();if(q)rnPlace(c,...q);G.loveT=0} // something is in the way: try from another door
   const w=rnRoute(c,player),x=w.x-c.x,z=w.z-c.z,l=Math.hypot(x,z)||1;c.mx=x/l;c.mz=z/l;c.faceTo=null}
-// Mom mode: they come out of a house nearby, and walk up to you, one at a time (two later on). After one goes home there is a pause
-function rnCome(){const G=GM,out=npcs.filter(c=>c.team&&!c.leaving),far=c=>Math.hypot(c.x-player.x,c.z-player.z);
-  for(const c of out){const d=far(c);if(d<13||d<c.nearD-1){c.nearD=d;c.nearT=playTime}
-    if(c.state==='up'&&(d>26&&!foeSeen(c)||playTime-c.nearT>(foeSeen(c)?12:6))){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}} // you walked away from them, or something is in their way: they try again from another door
-  if(player.state!=='up'||G.love||G.stops.some(q=>rnOpen(q)&&far(q)<3.2))return; // in a ring: only the ones already here are left to send home
-  const c=npcs.find(c=>c.team&&c.away);const here=out.filter(c=>!c.leaving);if(!c||here.length>=ezLv().n||playTime<(G.comeT??EZ.first))return;
-  const best=rnDoor();if(!best)return;G.door=best;G.comeT=playTime+rnd(...ezLv().gap);c.slot=here.length?here[0].slot>0?-.3:.3:0;
-  c.at=G.next;c.lives=1;c.leaving=c.away=false;c.ammo=3;c.inv=.5;c.ep++;c.brain.cd=4;G.outT=playTime;rnPlace(c,...best);c.nearD=1e9;c.nearT=playTime;poof(new V(c.x,c.y+.8,c.z),1.6)}
+// Mom mode: Blue gnomes and friends stand along both streets, far enough apart to meet them one at a time, at the next stop and the one after it.
+// They stay where they are. Only if you stand still for a long time with nobody around, the closest one strolls over
+const RNPOST=[[-12,-2,1],[-1,-5.6,0],[7,1.6,1]]; // for each block and street: from the middle of the block, across the street, and 1 = Blue, 0 = a friend
+function rnSpread(){const G=GM,far=c=>Math.hypot(c.x-player.x,c.z-player.z),put=G.put=G.put||new Set;
+  for(const c of npcs)if(!c.away&&!c.leaving&&c!==G.love&&c.at<G.next&&far(c)>24&&!foeSeen(c))rnHide(c); // behind you now
+  for(let i=G.next;i<Math.min(6,G.next+2);i++)for(const s of[-1,1]){const e=(i+(s>0?1:0))%2?1:-1,mz=RNMID[i];
+    const L=i===5?[[s*12,111,1]]:(i?RNPOST:[[-1,2.5,1],[6,-5.6,0]]).map(q=>[s*RNX+e*q[1],mz+q[0],q[2]]); // the first block has only one
+    L.forEach(([x,z,blue],k)=>{for(let j=0;j<(blue&&i>1?ezLv().n:1);j++){const key=i+'/'+s+'/'+k+'/'+j;if(put.has(key))continue;const w=npcs.filter(c=>c.away&&!!c.team===!!blue);
+      if(far({x,z})<22){put.add(key);continue}if(w.length<(blue?1:2))continue;const c=w[0];put.add(key); // nobody pops up next to you, and one friend stays inside for rnLove
+      c.at=i;c.lives=blue?1:1e9;c.leaving=c.away=c.come=c.met=false;c.ammo=3;c.inv=.5;c.slot=0;c.ep++;rnPlace(c,x-e*j*3,z+j*1.5);c.post={x:c.x,z:c.z};c.brain.cd=4}})}
+  const blue=npcs.filter(c=>c.team&&!c.leaving);for(const c of blue)if(!c.met&&far(c)<14){c.met=true;G.outT=playTime}
+  if(G.still<EZ.still){for(const c of blue)if(c.come){c.come=false;c.post={x:c.x,z:c.z}}return} // you walk again, so they wait again
+  if(G.love||playTime<(G.comeT||0)||blue.some(c=>c.come||far(c)<13))return;
+  const c=blue.filter(c=>far(c)<90).sort((a,b)=>far(a)-far(b))[0];if(c)c.come=true}
+// Mom mode: where the arrow points. The next Blue gnome on your street, never back the way you came, and then the cocoa
+function rnNextFoe(){const G=GM;let best=null,bd=1e9;for(const c of npcs){if(!c.team||c.leaving||c.at!==G.next||c.z<player.z-6||Math.abs(player.x)>4&&c.x*player.x<0)continue;const d=Math.hypot(c.x-player.x,c.z-player.z)-(c===G.foe?4:0);if(d<bd){bd=d;best=c}}return G.foe=best}
 // where they stop: a short throw in front of you
 function rnNear(c){for(const a of[camYaw+c.slot,Math.atan2(c.x-player.x,c.z-player.z)]){const x=player.x+Math.sin(a)*9,z=player.z+Math.cos(a)*9;if(Math.abs(x)<42&&Math.abs(z)<120&&!WORLDS.blocks.hide.some(h=>seg2box(player.x,player.z,x,z,h)))return{x,z}}return{x:player.x,z:player.z}}
-function rnGuards(){if(ez&&!GM.demo){rnCome();return}const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()||sisOn()||broOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
+function rnGuards(){if(ez&&!GM.demo){rnSpread();return}const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()||sisOn()||broOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
   // everybody sent home, but no cocoa yet: two more come out at the stop after this one, so the street is never empty
   if(!out&&G.next<5&&G.sent&&G.sent[G.next+1])G.sent[G.next+1]=Math.max(0,G.sent[G.next+1]-2);
   for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);let n=npcs.filter(c=>c.team&&!c.leaving&&c.at===i).length;if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
@@ -3372,10 +3378,11 @@ function rnHurt(c){const G=GM;if(!G||G.demo||state!=='play')return;if(c.team){c.
   if(c===player){G.hp--;if(ez)G.lv=Math.max(0,G.lv-1);floatText(c.pts[0].clone().add(new V(0,1.8,0)),G.hp>0?G.hp+(G.hp===1?' heart left!':' hearts left!'):'Brrr! Time to warm up!','#2f6fd0')}}
 // out of the game for now: run to the nearest door
 function rnOut(c){c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
-  const mine=c.team&&ez&&!GM.demo&&c.lives<=0,more=mine?EZ.need-++GM.home:0;if(mine)GM.comeT=playTime+rnd(...ezLv().gap);
-  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(more>0||vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),more>0?more+' more for cocoa!':MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
+  if(c.team&&ez)GM.comeT=playTime+5;
+  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
 function rnGoal(c,b){const G=GM;if(!G||G.demo){b.goal=null;return true}
-  if(ez&&c.team){b.phase='go';b.cover=null;if(c.ammo===0&&c.gr&&c.gh<.3){c.scoopT=.3;return true}if(b.t<=0||!b.wp){b.t=rnd(.6,1.1);b.wp=rnNear(c)}const d=Math.hypot(b.wp.x-c.x,b.wp.z-c.z);b.goal=d>(b.near?3:1)?b.wp:null;b.near=!b.goal;return true}
+  if(ez){b.phase='go';b.cover=null;if(c.ammo===0&&c.gr&&c.gh<.3){c.scoopT=.3;return true} // they wait where they are, and only shuffle around a little
+    if(b.t<=0||!b.wp){b.t=c.come?rnd(.6,1.1):rnd(2,5);b.wp=c.come?rnNear(c):{x:c.post.x+rnd(-1.2,1.2),z:c.post.z+rnd(-1.2,1.2)}}const d=Math.hypot(b.wp.x-c.x,b.wp.z-c.z);b.goal=d>(b.near?3:1)?b.wp:null;b.near=!b.goal;return true}
   if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.03){c.scoopT=.3;return true}
   const home=c.team?c.post:{x:player.x+c.off[0],z:player.z+c.off[1]},d=Math.hypot(home.x-c.x,home.z-c.z),p=b.target,near=p&&Math.hypot(p.x-c.x,p.z-c.z)<22;
   if(near&&d<(c.team?15:11)){b.phase=b.sp||null;return false} // somebody to throw at: use cover as usual
@@ -3386,19 +3393,18 @@ function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){
   if(c.leaving){c.mx=c.mz=0;c.faceTo=null;if(c.away||c.state!=='up')return;const w=rnRoute(c,{x:c.door[0],z:c.door[1]}),dx=w.x-c.x,dz=w.z-c.z,l=Math.hypot(dx,dz)||1;c.mx=dx/l;c.mz=dz/l;
     if((c.lvT+=STEP)>3.5||Math.hypot(c.door[0]-c.x,c.door[1]-c.z)<.8){poof(new V(c.x,c.y+.8,c.z),1.6);rnHide(c)}return}
   if(G.love===c){rnLoveThink(c);return}if(b.awe>0){b.awe-=STEP;c.mx=c.mz=c.wind=0;c.faceTo=Math.atan2(player.x-c.x,player.z-c.z);return}
-  if(ez&&(c.team?player.boing||GM.love||!ezLv().cd:playTime-(GM.outT||0)<12))b.cd=Math.max(b.cd,1); // Mom mode: nobody throws at level 0 or while you bounce, and friends leave the visitor to you for a while
+  if(ez&&(Math.hypot(c.x-player.x,c.z-player.z)>15||(c.team?player.boing||GM.love||!ezLv().cd:playTime-(GM.outT||0)<12)))b.cd=Math.max(b.cd,1); // Mom mode: nobody throws before you get there, at level 0, or while you bounce, and friends leave them to you for a while
   aiThink(c);b.sp=b.phase}
-// by = Mom mode: the spot where you stand, when she brings the cocoa to you
-function rnVisit(q,by){const G=GM,at=by||q,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;rnMom(at);player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
-  confetti(new V(at.x,1.5,at.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
-  if(on){lvUp(.04);G.next++;G.since=0;if(ez&&!G.demo&&score[0]>G.lvS){G.lvS=score[0];G.lv=Math.min(EZ.lv.length-1,G.lv+1)}G.home=0;G.comeT=Math.max(G.comeT||0,playTime+2);G.back={x:at.x,z:at.z};if(!G.demo){if(!ez)for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
-      for(const c of npcs)if(!c.team&&!c.away&&Math.hypot(c.x-at.x,c.z-at.z)>28){rnPlace(c,at.x+c.off[0],at.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
+function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=RNHEARTS[diff];if(!G.demo)G.extra++;player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
+  confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
+  if(on){lvUp(.04);G.next++;G.since=0;if(ez&&!G.demo&&score[0]>G.lvS){G.lvS=score[0];G.lv=Math.min(EZ.lv.length-1,G.lv+1)}G.back={x:q.x,z:q.z};if(!G.demo&&!ez){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
+      for(const c of npcs)if(!c.team&&!c.away&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
+  if(!G.demo)floatText(new V(q.home[0],3.3,q.home[1]),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());
   if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!ez||last||G.next===1)say(last?'Cocoa time! You made it!':ez?'Cocoa from Mom!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
   rnMarks()}
-function rnBring(q){let a=camYaw+.6;for(const t of[.6,-.6,1.4,-1.4,2.4,-2.4,3.1])if(!blocked2D(player.x,player.z,player.x+Math.sin(camYaw+t)*6,player.z+Math.cos(camYaw+t)*6,0,0)){a=camYaw+t;break}
-  const at={x:player.x,z:player.z,i:q.i,s:q.s,home:[player.x+Math.sin(a)*6,player.z+Math.cos(a)*6]};poof(new V(at.home[0],1,at.home[1]),2);return at}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   if(ezOn()&&!G.demo){if(G.next>=4&&!G.free&&!G.love&&G.since>4.5&&!G.won)rnLove();if(G.free)player.ammo=MAXAMMO}
+  if(ez)G.still=player.state==='up'&&player.gr&&!player.mx&&!player.mz?(G.still||0)+STEP:0;
   if(ezOn()&&player.ammo<MAXAMMO&&(G.fill=(G.fill||0)+STEP)>EZ.refill){G.fill=0;player.ammo++;updAmmo()}
   rnMoms();if(sisOn())iceRoad();if(broOn())broStep();
   if(G.won){player.inv=1;plowStep();rnMarks();if((G.won-=STEP)<=0)rnOver();return} // the big house: time for one last cocoa
@@ -3407,16 +3413,16 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&!ez&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
-  let by=null;if(!at&&ez&&!G.demo&&G.home>=EZ.need&&player.state==='up'&&player.gr){at=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a);by=rnBring(at)}
-  if(at){rnVisit(at,by);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(rnTime());G.arrow.visible=false;return}}
+  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(rnTime());G.arrow.visible=false;return}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
   if(!G.demo&&!ez&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15)*lvK(2,1);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
   plowStep();rnMarks();
   G.mat.light.opacity=.36+Math.sin(playTime*4)*.08;
   // the arrow at your feet shows the way to the closest house of the next stop
-  const to=G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;
-  if(A.visible){const w=rnRoute({x:player.x,z:player.z},to),a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
+  const foe=ez&&!G.demo?rnNextFoe():null,to=foe||G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;A.material.color.set(foe?TEAMS[foe.team].ink:'#ff8a00');
+  if(A.visible){const lane=Math.sign(to.x)*RNX,w=ez&&!foe&&G.next<5&&Math.abs(player.x-lane)<9&&Math.abs(to.z-player.z)>2.5&&Math.abs(to.z-player.z)<14?{x:lane,z:to.z}:rnRoute({x:player.x,z:player.z},to), // Mom mode: up to the porch from the street, not through a snowman in the yard
+    a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
   goalSay(G.demo?'':ez?`<span>☕ ${G.next} of 6</span><span>❤️ ${Math.max(0,G.hp)}</span><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`:`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span class="hs">${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(RNHEARTS[diff]-Math.max(0,G.hp))}</span><span class="hn">❤️ ${Math.max(0,G.hp)}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`)}
 function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':sisOn()?'sbSis':broOn()?'sbBro':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
   soloOver(true,'Cocoa for everybody!',`${ez?`You got ${G.houses} cocoas in ${sgClock(t)}. `:`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. `}${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${ez?'':G.houses===all?'Every single house!':'Can you visit them all?'}`)}
@@ -3430,7 +3436,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(sisOn()&&playTime<40&&G.next<2){if(!score[0])return playTime>5?'Throw to freeze them solid!':'';if(playTime<20)return'Skate into a frozen gnome to send it sliding!';return(jumpSeen()?'Tap Slide':'Flick the stick up')+' to ride your own ice through the air!'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Hold the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}if(ez)return playTime<4.5&&G.next===0?tw('{Them} gnomes come to you!'):!score[0]&&assist?'Tap Throw. It aims by itself!':'';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(sisOn()&&playTime<40&&G.next<2){if(!score[0])return playTime>5?'Throw to freeze them solid!':'';if(playTime<20)return'Skate into a frozen gnome to send it sliding!';return(jumpSeen()?'Tap Slide':'Flick the stick up')+' to ride your own ice through the air!'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Hold the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}if(ez)return G.next?'':playTime<5?'Follow the arrow at your own pace!':!score[0]?assist?'Tap Throw. It aims by itself!':'':G.foe||(G.cupT=(G.cupT||0)+STEP)>5?'':'Now walk to Mom for a cocoa!';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles! You start with 5 friends, more keep joining, and everybody has 2 lives. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
