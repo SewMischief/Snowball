@@ -42,6 +42,8 @@ Leaving the app pauses a game you play on your own. When a game ends, the winner
 
 Throw works when a press starts near the edge of the button, and even if a phone never says that the thumb lifted (`tests/throw.mjs`).
 
+Every bug found by playing whole games with real fingers has its own test in `tests/thumbs.mjs`. `tests/bench.mjs` holds the helpers for new ones: fingers by number, quick starts for every game, and time that only moves when the test says so.
+
 The look is all made in code: no picture or model files. To keep phones fast, the ground is drawn last, houses far away use a plain shape, and gnome parts nobody can see are skipped. `tests/graphics.mjs` checks that, and how much every layout draws.
 
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
@@ -56,7 +58,7 @@ The host's device runs the match. Devices find each other through free public re
 - **Brother mode:** Cocoa Run with copycats, from its own button on the first screen. Four gnomes who look just like you copy everything you do: throw, jump, duck, scoop, wave, and fall over. Every throw is a whole row of snowballs.
 - **Test levels:** six wild ones to try, behind their own tile in Pick a game. The Yeti stole the cocoa, a fight inside a snow globe, a marshmallow fight on the kitchen table, a gnome slingshot, rolling up the town with one snowball, and snowballs on the moon. Solo only. The computer plays them all in `tests/lab.mjs`.
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
-- **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
+- **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through. If you close yourself in, push against a stack for a moment to hop over it.
 - **Snowman:** roll three snowballs until they are big enough, stack them, and dress the snowman up. Mom has a wish, and she picks the winner.
 - **Castle siege (in Story):** a snow castle on each side of a valley, and only 2 lives each. It starts 6 against 6, and more friends join both teams until everybody is there, 20 on each side. Fill the gaps in your wall, cross the valley, build a stairway at their wall, and hold the ring at their flag. When your gnome is hit, you can switch to another one.
 
