@@ -39,6 +39,7 @@ The host's device runs the match. Devices find each other through free public re
 ## Games to play on your own
 
 - **Cocoa Run** (the game opens on this one): two long streets side by side, with side streets and open yards between them. Go house to house, send the Blue gnomes home, and stand in the ring. Mom comes out with cocoa, and each cocoa is an extra life: out of hearts, you get up right where you are. With none left, you start again from your last house.
+- **Easy start:** on Easy, every game opens very easy and gets harder in small steps as you do well (hits, houses, and wins). Each game remembers how far you are, on your device. Normal and Hard are always the same.
 - **Mom mode:** Cocoa Run made easy, from its own button on the first screen. Same joystick and buttons, but it aims by itself, snow refills by itself, the view turns with you, and fewer Blue gnomes throw less often.
 - **Dad mode:** Cocoa Run with massive snowballs, from its own button on the first screen. You carry one at a time over your head. It knocks down everybody in its way, lands, rolls on, and bursts. Bigger crowds wait at the houses.
 - **Sister mode:** Cocoa Run with ice powers, from its own button on the first screen. Your snowballs freeze the Blue gnomes solid. Skate into a frozen gnome and it slides off, freezing whoever it runs into. You skate on ice you make as you go, and Slide (Jump) builds an ice slide through the air.
