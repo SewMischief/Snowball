@@ -380,6 +380,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
+  <button id="pet" hidden><span>🐑 Pet</span><kbd>T</kbd></button>
   <div id="score"><span class="tm" id="t0"><i></i><b class="n" id="s0">0</b></span><span class="tm" id="t1"><i></i><b class="n" id="s1">0</b></span><span id="clock">1:00</span><span class="tm" id="t2"><i></i><b class="n" id="s2">0</b></span><span class="tm" id="t3"><i></i><b class="n" id="s3">0</b></span></div>
   <button id="pause" aria-label="Pause"><i></i><i></i></button>
   <button id="vw" aria-label="View" aria-expanded="false"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1.5 10Q15-6 28.5 10 15 26 1.5 10z" fill="#fff"/><circle cx="15" cy="10" r="5.4" fill="#2a1a10"/><circle cx="17" cy="8" r="1.7" fill="#fff"/></svg>View<kbd>V</kbd></button>
@@ -393,7 +394,6 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
   <div class="btn" id="bBuild"><i>🧱</i>Wall<em></em><kbd>B</kbd></div>
   <div class="btn" id="bThrow"><i>❄</i>Throw<kbd>Click</kbd><b id="tKnob"></b></div>
   <div id="banner"></div>
-  <button id="pet" hidden><span>🐑 Pet</span><kbd>T</kbd></button>
   <button id="knock" hidden><span></span><kbd>Y</kbd></button>
   <div id="obj" hidden><div><span id="objA"></span></div><div><span id="objB"></span><i class="cap"><b id="barB"></b></i></div><canvas id="mini"></canvas></div>
   <div id="me" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M14 4h12v14h9L20 36 5 18h9z"/></svg></div>
@@ -1951,7 +1951,7 @@ function broThink(c){const p=player,b=c.brain,i=c.copy-1;c.mx=c.mz=0;if(c.state!
   const s=Math.sin(KIN.yaw),k=Math.cos(KIN.yaw),x=p.x-k*b.wp.r+s*b.wp.f,z=p.z+s*b.wp.r+k*b.wp.f,dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);
   b.lost=d>3.5&&c.mv<3||d>9?(b.lost||0)+STEP:0;if(b.lost>.9&&p.state==='up'){b.lost=0;poof(new V(c.x,c.y+.8,c.z),1.4);rnPlace(c,p.x-s*1.6*(1+i*.5),p.z-k*1.6*(1+i*.5));poof(new V(c.x,c.y+.8,c.z),1.4)}
   const go=Math.hypot(p.mx,p.mz)>.1;if(go||d>.3){const w=go?.3:.5;c.mx=p.mx+dx*w;c.mz=p.mz+dz*w;const l=Math.hypot(c.mx,c.mz);if(l>1.6){c.mx*=1.6/l;c.mz*=1.6/l}}
-  c.faceTo=go&&!p.wind&&!(p.throwT>0)?null:p.a;c.wind=p.wind;c.ammo=p.wind>0?1:0;c.scoopT=p.scoopT;c.slideT=p.slideT;c.duckT=p.duckT;c.hideT=p.hideT;c.angel=p.angel||0;c.angOut=p.angOut||0;c.cocoa=p.cocoa>0?.1:0}
+  c.faceTo=go&&!p.wind&&!(p.throwT>0)?null:p.a;c.wind=p.wind;c.ammo=p.wind>0?1:0;c.scoopT=p.scoopT;c.slideT=p.slideT;c.duckT=p.duckT;c.hideT=p.hideT;c.petT=p.petT||0;c.angel=p.angel||0;c.angOut=p.angOut||0;c.cocoa=p.cocoa>0?.1:0}
 
 
 /* ---------- movement and ragdoll ---------- */
@@ -2332,7 +2332,7 @@ btn('bJump',jumpBtn);
 btn('bScoop',()=>{scoopHeld=true;doScoop()},()=>{scoopHeld=false});
 let holding=false,holdT=0,charge=0;
 const bT=$('bThrow');
-function throwDown(){if(state!=='play'||GM&&GM.plan||mode==='bowl'&&GM.phase!=='aim')return;if(player.ammo<1){noSnow();return}holding=true;holdT=0;charge=0}
+function throwDown(){if(state!=='play'||GM&&GM.plan||mode==='bowl'&&GM.phase!=='aim')return;player.petT=0;if(player.ammo<1){noSnow();return}holding=true;holdT=0;charge=0}
 function noSnow(){tone(220,160,.12,.08,'square');bS.classList.remove('nudge');void bS.offsetWidth;bS.classList.add('nudge');if(!noSnow.t||playTime-noSnow.t>1.2){noSnow.t=playTime;floatText(player.pts[0],'Out of snow! Scoop!','#7fb8ff')}}
 const bS=$('bScoop');
 // let go without throwing: the game ended, you were hugged, or you became somebody else. The button must not stay lit
@@ -2499,7 +2499,9 @@ let menuT=0;
 function playerInput(){
   let jx=joy.dx,jy=joy.dy;
   if(keys.KeyA||keys.ArrowLeft)jx=-1;if(keys.KeyD||keys.ArrowRight)jx=1;if(keys.KeyW||keys.ArrowUp)jy=-1;if(keys.KeyS||keys.ArrowDown)jy=1;
-  if(ezOn()&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5){const a=angD(camYaw,player.a);if(Math.abs(a)<2.4)camYaw+=clamp(a*1.5,-1.1,1.1)*STEP}else if(OPT.face&&!OPT.aimTilt&&!msLocked()&&!holding&&player.state==='up'&&Math.hypot(player.vx,player.vz)>1.5)camYaw+=angD(camYaw,player.a)*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
+  // the view follows you, but not while you pet the sheep, and not while you still face it (you would chase each other around in circles)
+  const va=angD(camYaw,player.a),turn=!holding&&!(player.petT>0)&&player.state==='up'&&Math.abs(va)<2.4&&Math.hypot(player.vx,player.vz)>1.5;
+  if(turn&&ezOn())camYaw+=clamp(va*1.5,-1.1,1.1)*STEP;else if(turn&&OPT.face&&!OPT.aimTilt&&!msLocked())camYaw+=va*Math.min(1,STEP*5);if(keys.KeyQ)camYaw+=STEP*2;if(keys.KeyR)camYaw-=STEP*2;
   const mag=Math.min(1,Math.hypot(jx,jy));
   if(mag<.15){player.mx=player.mz=0}
   else{const F=[Math.sin(camYaw),Math.cos(camYaw)],R=[-Math.cos(camYaw),Math.sin(camYaw)];
@@ -3396,12 +3398,18 @@ function shMake(){const S=shGeos(),g=new T.Group(),body=bowlMesh(S.wool),head=ne
   const hearts=[...Array(6)].map(()=>{const m=new T.Mesh(S.heart,S.pink);m.visible=false;m.t=9;GM.g.add(m);return m});return{g,body,head,open,shut,tail,ears,hearts,t:0,hi:0,yaw:0,next:0,near:false,pets:0}}
 const shDist=()=>Math.hypot(player.x-SHEEP.x,player.z-SHEEP.z);
 function shBaa(v){for(let i=0;i<5;i++)tone(i%2?430:500,i%2?455:470,.09,.07*v,'sawtooth',i*.075)}
-function shCan(){return state==='play'&&!stage&&!!GM&&!!GM.sheep&&!GM.won&&!(player.petT>0)&&player.state==='up'&&player.gr&&!holding&&shDist()<SHEEP.near&&!wallsNear(SHEEP.x,SHEEP.z).some(w=>(w.x!==SHEEP.x||w.z!==SHEEP.z)&&seg2box(player.x,player.z,SHEEP.x,SHEEP.z,w))} // not over the fence
-function shPet(){if(!shCan())return;player.petT=SHEEP.time;player.pet0=.25;GM.sheep.pets++;GM.sheep.next=0;shBaa(1);floatText(new V(SHEEP.x,1.7,SHEEP.z),'Baa!','#4a2e1c')}
-// while you pet it: step up beside it, so you don't stand in front of it on the screen, and face it. A push on the stick, a throw, or a hop ends it
-function shHold(mag){const c=player;c.petT-=STEP;c.pet0-=STEP;if(mag>=.15&&c.pet0<0||holding||!c.gr||c.scoopT>0||shDist()>SHEEP.near+.5){c.petT=0;return}
-  const dx=SHEEP.x-c.x,dz=SHEEP.z-c.z,d=Math.hypot(dx,dz)||1;c.faceTo=Math.atan2(dx,dz);
-  const at=Math.atan2(-dx,-dz),l=angD(at,camYaw+Math.PI/2),m=angD(at,camYaw-Math.PI/2),q=Math.abs(l)<Math.abs(m)?l:m,to=at+clamp(q,-.5,.5),x=SHEEP.x+Math.sin(to)*1.15-c.x,z=SHEEP.z+Math.cos(to)*1.15-c.z,e=Math.hypot(x,z);if(e>.12){const go=Math.min(.55,e)/e;c.mx=x*go;c.mz=z*go}}
+function shCan(){return state==='play'&&!stage&&!!GM&&!!GM.sheep&&!GM.won&&!(player.petT>0)&&player.state==='up'&&player.gr&&!holding&&!scoopHeld&&shDist()<SHEEP.near&&!wallsNear(SHEEP.x,SHEEP.z).some(w=>(w.x!==SHEEP.x||w.z!==SHEEP.z)&&seg2box(player.x,player.z,SHEEP.x,SHEEP.z,w))} // not over the fence
+function shPet(){if(!shCan())return;const c=player,at=Math.atan2(c.x-SHEEP.x,c.z-SHEEP.z),l=camYaw+Math.PI/2,r=camYaw-Math.PI/2,J=[c.stX||0,c.stY||0];
+  // petA = the side to stand on, petJ = the push that is already on the stick, petB = a scoop or a duck that is still going on
+  c.petT=SHEEP.time;c.petA=Math.abs(angD(at,l))<Math.abs(angD(at,r))?l:r;c.petJ=Math.hypot(...J)<.15?null:J;c.petB=c.scoopT>0||c.duckT>0;
+  GM.sheep.pets++;GM.sheep.next=0;shBaa(1);floatText(new V(SHEEP.x,1.7,SHEEP.z),'Baa!','#4a2e1c')}
+// while you pet it: step up beside it, so you don't stand in front of it on the screen, and face it. A new push on the stick, a throw, a scoop, a hop, or a duck ends it.
+// A thumb that was already pushing when you tapped Pet may stay where it is
+function shHold(mag){const c=player,J=c.petJ,busy=c.scoopT>0||c.duckT>0;c.petT-=STEP;if(mag<.15)c.petJ=null;if(!busy)c.petB=false;
+  const push=J?mag>=.15&&J[0]*c.stX+J[1]*c.stY<.5*Math.hypot(...J)*Math.hypot(c.stX,c.stY):mag>=.3;
+  if(push||holding||scoopHeld||busy&&!c.petB||!c.gr||shDist()>SHEEP.near+.5){c.petT=0;return}
+  const dx=SHEEP.x-c.x,dz=SHEEP.z-c.z,at=Math.atan2(-dx,-dz),to=at+clamp(angD(at,c.petA),-.5,.5),x=SHEEP.x+Math.sin(to)*1.15-c.x,z=SHEEP.z+Math.cos(to)*1.15-c.z,e=Math.hypot(x,z),go=e>.12?Math.min(.55,e)/e:0;
+  c.faceTo=Math.atan2(dx,dz);c.mx=x*go;c.mz=z*go}
 function shStep(){const S=GM.sheep;if(!S)return;if(player.state!=='up')player.petT=0;const d=shDist(),pet=player.petT>0;S.t+=STEP;S.g.visible=d<75;if(!S.g.visible)return;
   const near=d<6.5&&player.state==='up',dx=player.x-SHEEP.x,dz=player.z-SHEEP.z;if(near&&!S.near&&d<6)S.near=true;else if(d>9)S.near=false;
   S.hi+=((pet?.75:S.near?1:0)-S.hi)*.07;S.yaw+=((S.near?clamp(angD(SHEEP.a,Math.atan2(dx,dz)),-1.25,1.25):.35)-S.yaw)*.07;
@@ -3410,10 +3418,15 @@ function shStep(){const S=GM.sheep;if(!S)return;if(player.state!=='up')player.pe
   const tw=S.t%5.3<.45?Math.sin(S.t*40)*.25:0;S.ears.forEach((e,i)=>e.rotation.set(0,i?0:Math.PI,S.hi*.2-.4+(i?tw:0)));S.tail.rotation.y=pet?Math.sin(S.t*22)*.6:S.t%7<.6?Math.sin(S.t*24)*.4:0;
   if(pet&&(S.next-=STEP)<=0){S.next=.3;const m=S.hearts.find(m=>m.t>1.2);if(m){m.t=0;m.position.set(SHEEP.x+rnd(-.5,.5),1.05,SHEEP.z+rnd(-.5,.5));m.vx=rnd(-.25,.25)}}
   for(const m of S.hearts){m.t+=STEP;m.visible=m.t<1.2;if(!m.visible)continue;m.position.y+=STEP*.95;m.position.x+=m.vx*STEP;m.scale.setScalar(Math.min(1,m.t*6)*(m.t>.9?(1.2-m.t)/.3:1)*.75);m.quaternion.copy(cam.quaternion)}}
-// the Pet button floats over the sheep while you are close enough
-function shBtn(){const el=$('pet'),on=shCan()&&!adjusting;if(!on){if(shBtn.w){shBtn.w=0;el.hidden=true}return}if(!shBtn.w){el.hidden=false;shBtn.w=el.offsetWidth;shBtn.h=el.offsetHeight}
-  pv.set(SHEEP.x,1.55,SHEEP.z).project(cam);const x=pv.x,y=Math.max(pv.y,(tv.copy(player.pts[0]).setY(player.pts[0].y+.95).project(cam)).y),w=shBtn.w/2+8,h=shBtn.h;
-  el.style.left=clamp((x+1)/2*SW,w,SW-w)+'px';el.style.top=clamp((1-y)/2*SH,h+60,SH*.6)+'px'}
+// the Pet button floats over the sheep while you are close enough. It moves up until it is clear of the other buttons
+const SHCLEAR=['stick','ammo','bJump','bScoop','bThrow','emo','vw','pause'];
+function shBtn(){const el=$('pet'),B=shBtn;if(!shCan()||adjusting){if(B.w){B.w=0;el.hidden=true}return}
+  // measured only when it shows up, and when the stick or the screen changes
+  if(!B.w||B.j!==joy.id||B.sw!==SW){el.hidden=false;B.w=el.offsetWidth/2+8;B.h=el.offsetHeight+8;B.j=joy.id;B.sw=SW;B.b=SHCLEAR.map(i=>$(i).getBoundingClientRect()).filter(b=>b.width).sort((a,b)=>b.top-a.top)}
+  pv.set(SHEEP.x,1.55,SHEEP.z).project(cam);tv.copy(player.pts[0]);tv.y+=.95;tv.project(cam);
+  const x=clamp((pv.x+1)/2*SW,B.w,SW-B.w),y0=clamp((1-Math.max(pv.y,tv.y))/2*SH,B.h+60,SH*.6);let y=y0;
+  for(const b of B.b)if(x+B.w>b.left&&x-B.w<b.right&&y+8>b.top&&y-B.h<b.bottom)y=b.top-8;
+  el.style.left=x+'px';el.style.top=(y<B.h?y0:y)+'px'}
 $('pet').addEventListener('click',e=>{e.stopPropagation();au();shPet()});
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=on&&Math.hypot(player.x-q.x,player.z-q.z)>12;q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
@@ -4460,7 +4473,7 @@ function angelPose(c){const s=(Math.sin(c.angel*7-1.57)+1)/2,F=[Math.sin(c.a),Ma
 function angelStep(c){
   // turning the view with a finger or by tilting, or turning the whole device, counts as moving. Nobody naps in Mom mode, where standing still is a way to play
   const turned=look.id!==null||c.lookW!==innerWidth||Math.abs(angD(c.lookA??camYaw,camYaw))>.12;if(turned||c.lookA===undefined){c.lookA=camYaw;c.lookW=innerWidth}
-  const still=!turned&&!ezOn()&&state==='play'&&c.gr&&c.gh<.05&&!c.mx&&!c.mz&&!holding&&c.scoopT<=0&&c.throwT<=0&&!c.flag&&!(c.duckT>0)&&Math.hypot(c.vx,c.vz)<.4;
+  const still=!turned&&!ezOn()&&state==='play'&&c.gr&&c.gh<.05&&!c.mx&&!c.mz&&!holding&&c.scoopT<=0&&c.throwT<=0&&!c.flag&&!(c.duckT>0)&&!(c.petT>0)&&Math.hypot(c.vx,c.vz)<.4;
   if(still)c.idle=(c.idle||0)+STEP;else{if(c.angel>0)c.angOut=.4;c.idle=0}
   const was=c.angel||0;c.angel=c.idle>4.5?c.idle-4.5:0;
   if(c.angel>0&&!was){const m=angels[angelI=(angelI+1)%angels.length],F=[Math.sin(c.a),Math.cos(c.a)];m.position.set(c.x-F[0]*.2,.03,c.z-F[1]*.2);m.rotation.y=c.a;m.material.opacity=0;m.visible=true;c.angelM=m;

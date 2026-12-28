@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{const f=q.url.split('?')[0].slice(1);if(!f){
 await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});let bad=0;
 const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x))};
-const T0=`const run=n=>{for(let i=0;i<n;i++){for(const c of npcs)if(c.team)rnHide(c);update();render()}},by=(a,d=2.2)=>{rnPlace(player,SHEEP.x+Math.sin(a)*d,SHEEP.z+Math.cos(a)*d);run(20)};`;
+const T0=`const run=n=>{for(let i=0;i<n;i++){for(const c of npcs)if(!c.copy)rnHide(c);update();render()}},by=(a,d=2.2)=>{rnPlace(player,SHEEP.x+Math.sin(a)*d,SHEEP.z+Math.cos(a)*d);run(20)};`;
 for(const[name,width,height]of[['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844]]){
   const c=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await c.newPage(),is=(n,v,x)=>ok(name+': '+n,v,x);p.setDefaultTimeout(9000);p.on('pageerror',e=>is('no page error',false,e.message));
   await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});
@@ -26,5 +26,63 @@ for(const[name,width,height]of[['iPad',1180,820],['iPhone',844,390],['iPhone tal
   r=await E(`by(1);run(60);let min=9;for(let k=0;k<8;k++){rnPlace(player,SHEEP.x+Math.sin(k*.785)*2.4,SHEEP.z+Math.cos(k*.785)*2.4);for(let i=0;i<40;i++){camYaw=Math.atan2(SHEEP.x-player.x,SHEEP.z-player.z);joy.dy=-1;update();min=Math.min(min,shDist())}}joy.dy=0;return min`);is('nobody walks through it',r>.8,r);
   for(const id of['ezBtn','dadBtn','sisBtn','broBtn']){r=await E(`$('menu').hidden=false;if(!$('${id}'))return null;$('${id}').click();by(1);const can=shCan();$('pet').click();const on=player.petT>0;run(150);return{can,on,mode}`);is(id+' has the sheep too',r&&r.can&&r.on,r)}
   r=await E(`by(1);shPet();run(10);ezOff();dadOff();kinOff();mode='fight';setMap('yard');start();for(let i=0;i<30;i++){update();render()}shPet();return{hid:$('pet').hidden,pet:player.petT>0}`);is('no button left over in other games',r.hid&&!r.pet,r);
+  await c.close()}
+
+// Real touches: petting never takes over Throw, Scoop, or the stick, and it works with a thumb still down
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+for(const[name,width,height]of[['iPhone',844,390],['iPad',1180,820],['iPhone tall',390,844]]){
+  const c=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await c.newPage(),s=await c.newCDPSession(p),is=(n,v,x)=>ok(name+', touch: '+n,v,x);p.setDefaultTimeout(9000);p.on('pageerror',e=>is('no page error',false,e.message));
+  await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});
+  const E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),T0+x);await p.tap('#play');await p.tap('#pickGo');
+  // touchEnd takes the fingers to lift; the rest stay down
+  const touch=async(type,...pts)=>{await s.send('Input.dispatchTouchEvent',{type,touchPoints:pts});await wait(20)},mid=async(q,id)=>({...await E(`const b=$('${q}').getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}`),id});
+  const go=(more='',a=1)=>E(`start(ez);player.inv=99;run(2);by(${a});${more};run(3)`),me=()=>E(`return{pet:player.petT>0,hold:holding,tj:tj.id,lit:bT.className.replace('btn','').trim(),ammo:player.ammo,joy:joy.id!==null,scoop:scoopHeld,hid:$('pet').hidden,d:+shDist().toFixed(2),yaw:+camYaw.toFixed(3)}`),run=n=>E(`run(${n})`);
+  const free=q=>!q.hold&&q.tj===null&&!q.lit;let home={x:width*.2,y:height*.72};const thumb=(dx=0,dy=0)=>({x:home.x+dx,y:home.y+dy,id:1});
+  const walk=()=>go(`rnPlace(player,SHEEP.x+Math.sin(1)*5,SHEEP.z+Math.cos(1)*5);camYaw=Math.atan2(SHEEP.x-player.x,SHEEP.z-player.z);run(20)`); // 5 steps away, looking at it
+
+  // a thumb that rests on the stick
+  await go();await touch('touchStart',thumb());await run(2);let f=await mid('pet',2);await touch('touchStart',thumb(),f);await touch('touchEnd',f);let r=await me();is('a tap on Pet works with a thumb on the stick',r.pet&&r.joy,r);
+  await touch('touchMove',thumb(4,-5));await run(60);r=await me();is('and a thumb that only rests there does not end it',r.pet&&r.joy&&r.d<1.35,r);await touch('touchMove',thumb(0,-40));await run(2);r=await me();is('a push does',!r.pet&&r.joy,r);await touch('touchEnd',thumb(0,-40));
+  // a thumb that runs up to the sheep and keeps pushing, also with a view that follows you (Mom mode, and "Where I face")
+  for(const[how,set]of[['',''],[' with the view that follows you','OPT.face=1'],[' in Mom mode',`$('ezBtn').click()`]]){await E(set);await walk();await touch('touchStart',thumb());await touch('touchMove',thumb(0,-40));
+    const near=await E(`let n=0;while(!shCan()&&n++<300)run(1);run(3);return[n,shDist(),$('pet').hidden]`);f=await mid('pet',2);await touch('touchStart',thumb(0,-40),f);await touch('touchEnd',f);r=await me();const yaw=r.yaw,on=r.pet;
+    const w=await E(`let turn=0,far=0,a=Math.atan2(player.x-SHEEP.x,player.z-SHEEP.z);for(let i=0;i<100;i++){run(1);const q=Math.atan2(player.x-SHEEP.x,player.z-SHEEP.z);turn+=Math.abs(angD(a,q));a=q;if(i>45)far=Math.max(far,shDist(),player.mv)}return{turn,far}`);r=await me();
+    is('run up, tap Pet, and keep pushing: it stays'+how,on&&r.pet&&!near[2]&&r.yaw===yaw&&r.d<1.35&&w.turn<2.2&&w.far<1.4,{near,on,yaw,r,w});
+    const out=await E(`return-40*Math.sign(Math.sin(Math.atan2(player.x-SHEEP.x,player.z-SHEEP.z)-camYaw))`);await touch('touchMove',thumb(out,0));await run(1);const off=await me();await run(25);r=await me();is('then turn the stick to walk away, and the view does not spin'+how,!off.pet&&r.d>1.6&&Math.abs(r.yaw-off.yaw)<2.6,[off,r]);await touch('touchEnd',thumb(out,0));
+    await go();await touch('touchStart',thumb());await touch('touchMove',thumb(0,-40));await run(1);await E('shPet()');await run(5);const a=await me();await touch('touchMove',thumb());await run(2);const m=await me();await touch('touchMove',thumb(0,-40));await run(1);r=await me();is('or let go and push again'+how,a.pet&&m.pet&&!r.pet,[a,m,r]);await touch('touchEnd',thumb(0,-40))}
+  await E(`ezOff();OPT.face=0;0`);
+  // the view: your own finger still turns it
+  await go('shPet()');const y0=(await me()).yaw,v={x:width*.6,y:height*.3,id:3};await run(5);await touch('touchStart',v);await touch('touchMove',{...v,x:v.x+50});await run(5);r=await me();is('you can look around while petting',r.pet&&Math.abs(r.yaw-y0)>.2,[y0,r]);await touch('touchEnd',{...v,x:v.x+50});
+
+  // Throw wins, in every button layout
+  for(const[how,set]of[['',''],[', quick thumb','OPT.layout=1'],[', left hand','OPT.hand=1'],[', quick thumb and left hand','OPT.layout=OPT.hand=1'],[', big text and big buttons','OPT.text=1;OPT.size=2'],[', a stick that stays in place','OPT.stick=1']]){
+    await E(`Object.assign(OPT,OPT0,{flick:1});${set};optUI()`);home=/stays/.test(how)?await mid('stick'):{x:width*(/left/.test(how)?.8:.2),y:height*.72};await go();f=await mid('pet',2);const T={...await mid('bThrow',4)},S={...await mid('bScoop',5)};
+    await touch('touchStart',f);await touch('touchEnd',f);await run(30);const on=await me();await touch('touchStart',T);const at=await me();await run(20);const held=await me();await touch('touchEnd',T);const up=await me();await run(2);
+    is('Throw ends petting at once, and throws when you let go'+how,on.pet&&!at.pet&&at.hold&&held.hold&&held.hid&&up.ammo===on.ammo-1&&free(up),[on,at,held,up]);
+    await go('shPet()');await run(10);await touch('touchStart',T);await touch('touchEnd',T);r=await me();await run(1);is('a quick tap on Throw too'+how,!r.pet&&r.ammo===4&&free(r),r);
+    await go('shPet()');await run(130);r=await me();await touch('touchStart',T);await run(5);await touch('touchEnd',T);const n=await me();is('Throw works right after petting'+how,!r.pet&&!r.hid&&n.ammo===r.ammo-1&&free(n),[r,n]);
+    // Throw is held first
+    await walk();await touch('touchStart',T);await touch('touchStart',T,thumb());await touch('touchMove',T,thumb(0,-40));const seen=await E(`let n=0,s=0;while(shDist()>1.5&&n++<300){run(1);if(!$('pet').hidden)s++}return[n,s]`);await touch('touchEnd',thumb(0,-40));r=await me();
+    await touch('touchStart',T,f);await touch('touchEnd',f);const m=await me();await touch('touchEnd',T);await run(3);const e=await me();is('no Pet button while you hold Throw, and the throw goes on'+how,seen[0]<300&&!seen[1]&&r.hold&&r.hid&&!m.pet&&m.hold&&e.ammo===r.ammo-1&&free(e)&&!e.hid,[seen,r,m,e]);
+    // a finger is on Pet, and another one presses Throw
+    await go();await touch('touchStart',f);await touch('touchStart',f,T);await run(3);const two=await me();await touch('touchEnd',f);const one=await me();await run(3);await touch('touchEnd',T);r=await me();is('Throw wins over a finger that is already on Pet'+how,two.hold&&two.hid&&one.hold&&!one.pet&&r.ammo===two.ammo-1&&free(r),[two,one,r]);
+    // Scoop is held
+    await go('player.ammo=1');await touch('touchStart',S);await run(3);const sc=await me();await touch('touchStart',S,f);await touch('touchEnd',f);const sm=await me();await run(30);await touch('touchEnd',S);await run(20);r=await me();is('Scoop goes on under a tap where Pet was'+how,sc.scoop&&sc.hid&&!sm.pet&&sm.scoop&&r.ammo>2&&!r.scoop&&!r.hid,[sc,sm,r]);
+    // the button goes away under your finger, and the next tap works again
+    await go();await touch('touchStart',f);await E('rnPlace(player,24,-95);run(20)');await touch('touchEnd',f);const gone=await me();await E('by(1);run(3)');f=await mid('pet',2);await touch('touchStart',f);await touch('touchEnd',f);r=await me();is('a finger on a Pet button that goes away does nothing, and the next tap pets'+how,gone.hid&&!gone.pet&&!gone.joy&&r.pet,[gone,r]);
+    // the button never lies on another one, from all around the sheep
+    r=await E(`start();const o=[];for(let k=0;k<12;k++){by(k*.5236);camYaw=k*2.1;run(25);const q=$('pet').getBoundingClientRect();if(!q.width){o.push([k,'hidden']);continue}if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight)o.push([k,'off the screen',q.top]);
+      for(const i of['bThrow','bScoop','bJump','stick','ammo','pause','vw','emo']){const b=$(i).getBoundingClientRect();if(b.width&&q.left<b.right&&q.right>b.left&&q.top<b.bottom&&q.bottom>b.top)o.push([k,i])}}return o`);is('Pet never lies on another button'+how,!r.length,r)}
+  // buttons you moved yourself, right to where Pet shows up
+  await E(`Object.assign(OPT,OPT0);optUI()`);await go();f=await mid('pet',2);
+  for(const i of['bThrow','bScoop','stick']){await E(`const e=$('${i}');LAYOUT={'${i}':{x:(${f.x}-e.offsetWidth/2)/innerWidth,y:(${f.y}-e.offsetHeight/2)/innerHeight}};optUI()`);await go();
+    r=await E(`const q=$('pet').getBoundingClientRect(),b=$('${i}').getBoundingClientRect(),t=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return{pet:[q.top,q.bottom],btn:[b.top,b.bottom],clear:!q.width||q.left>=b.right||q.right<=b.left||q.top>=b.bottom||q.bottom<=b.top,top:'${i}'==='stick'?t===cv:$('${i}').contains(t)}`);is('a moved '+i+' keeps its place, and Pet makes room',r.clear&&r.top,r)}
+  await E('LAYOUT={};optUI()');
+
+  // petting is not standing around: no snow angel. A hop, a duck, and a scoop end it, one that was already going on does not
+  r=await E(`start();by(1);let nap=0;for(let k=0;k<5;k++){shPet();for(let i=0;i<123;i++){run(1);if(player.angel>0)nap++}}return nap`);is('petting again and again is not a nap',r===0,r);
+  r=await E(`start();const go=(f,g)=>{player.petT=0;by(1);run(60);if(g)g();shPet();run(20);const on=player.petT>0;f();run(3);return[on,player.petT>0]};return[go(doJump),go(doDuck),go(doScoop),go(()=>{},doDuck),go(()=>{},doScoop)]`);
+  is('a hop, a duck, or a scoop ends it, an old one does not',r.slice(0,3).every(q=>q[0]&&!q[1])&&r.slice(3).every(q=>q[0]&&q[1]),r);
+  if(name==='iPad'){r=await E(`$('broBtn').click();by(1);run(30);shPet();run(30);const on=npcs.filter(c=>c.copy&&c.petT>0).length;run(120);return[on,npcs.filter(c=>c.copy&&c.petT>0).length]`);is('the copycats copy that too',r[0]===4&&!r[1],r)}
   await c.close()}
 await b.close();srv.close();console.log(bad?bad+' FAILED':'all ok');process.exit(bad?1:0);
