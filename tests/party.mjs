@@ -13,7 +13,7 @@ const open=async g=>{const c=await b.newContext({viewport:{width:844,height:390}
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);
   await p.tap('#play');await p.tap(`#modes [data-g=${g}]`);await p.tap('#pickGo');ok(g+' starts from the menu',await p.E(`return state==='play'&&mode==='${g}'&&!!GM`));return p};
 const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');await p.E(`mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}`);
-  ok(g+' leaves nothing behind',await p.E(`return !GM&&!document.body.classList.contains('party')&&bT.textContent.includes('Throw')&&player.gr&&npcs.length===NPCS`))};
+  ok(g+' leaves nothing behind',await p.E(`return !GM&&!document.body.classList.contains('party')&&bT.textContent.includes('Throw')&&player.gr&&npcs.length===15`))};
 const TESTS={
   async bowl(){const p=await open('bowl');
     const play=(d,steer)=>p.E(`LEV=${d};start();let n=0,odd=0,big=0;while(state==='play'&&n++<20000){if(GM.phase==='aim'&&GM.t>.2){throwDown();for(let i=0;i<65;i++)update();throwUp()}joy.dx=${steer}?bowlAim():0;update();if(n%6===0)render();if(GM){big=Math.max(big,GM.r);if(!isFinite(GM.x+GM.z+GM.r)||Math.abs(GM.x)>BHILL.hw||GM.pins.some(q=>Math.abs(q.x)>BHILL.hw||q.z>BHILL.back))odd++}}joy.dx=0;return{over:state==='over',pts:myPts,s:n/60,odd,big,rounds:GM.done.length}`);

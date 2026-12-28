@@ -61,7 +61,7 @@ const rules=async()=>{const p=await open(844,390);
   // winning, and leaving
   r=await p.E(`calm();sgOpen();plant(player,0,sgZ(1,SGFLAG));let n=0;while(state==='play'&&n++<60*40){player.inv=1;update()}return{state,s:n/60,won:GM.won,why:GM.why,camp:CAMP[3]}`);ok('holding the ring at their flag wins',r.state==='over'&&r.won&&r.why==='flag'&&r.s>10&&r.camp,r);
   r=await p.E(`calm();sgOpen();for(const c of chars)if(c.team===0&&c!==player){c.lives=0;sgHome(c)}player.lives=0;sgHome(player);let n=0;while(state==='play'&&n++<600)update();return{state,won:GM.won,why:GM.why}`);ok('everybody home for cocoa loses',r.state==='over'&&!r.won&&r.why==='out',r);
-  await p.E('stepN(200)');await p.tap('#toMenu');r=await p.E(`const w=WORLDS.siege.walls.length;mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}return{gm:!GM,cls:document.body.classList.contains('siege')||document.body.classList.contains('party'),n:npcs.length===NPCS,bb:getComputedStyle(bBuild).display,sw:$('swap').hidden}`);
+  await p.E('stepN(200)');await p.tap('#toMenu');r=await p.E(`const w=WORLDS.siege.walls.length;mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}return{gm:!GM,cls:document.body.classList.contains('siege')||document.body.classList.contains('party'),n:npcs.length===15,bb:getComputedStyle(bBuild).display,sw:$('swap').hidden}`);
   ok('nothing is left behind in other games',r.gm&&!r.cls&&r.n&&r.bb==='none'&&r.sw,r);
   r=await p.E(`mode='siege';setMap('siege');const w=WORLDS.siege.walls.length;reset();const k=walls.length;return{w,k,parts:GM?GM.parts.length:0}`);ok('a new battle starts with clean walls',r.w===r.k,r);
   // the buttons never cover each other

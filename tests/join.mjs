@@ -23,7 +23,7 @@ const mode=async(m,name,full,gap,each)=>{const p=await open(1180,820);let r=awai
   // How to play in the middle keeps the bench
   r=await p.E(`const a=[n(),w()];$('pause').click();tuneOn(true,true);for(let i=0;i<60*20;i++)update();tuneOn(false);$('menu').hidden=true;state='play';return[...a,n(),w()]`);
   ok(name+': How to play in the middle changes nothing',r[0]===r[2]&&r[1]===r[3],r);
-  r=await p.E(`$('pause').click();$('menu').hidden=true;mode='fight';setMap('yard');start();for(let i=0;i<60;i++)update();return[BENCH.flat().length,npcs.length-NPCS]`);ok(name+': nobody is left waiting in the next game',!r[0]&&!r[1],r);
+  r=await p.E(`$('pause').click();$('menu').hidden=true;mode='fight';setMap('yard');start();for(let i=0;i<60;i++)update();return[BENCH.flat().length,npcs.length-15]`);ok(name+': nobody is left waiting in the next game',!r[0]&&!r[1],r);
   if(shots){await p.E(`go('${m}',0);run(1)`);await p.shot(m+'-start')}
   await p.context().close()};
 const early=async()=>{const p=await open(844,390);
