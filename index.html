@@ -54,8 +54,8 @@ button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 .btn{pointer-events:auto;position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:17px;touch-action:none;box-shadow:0 6px 0 rgba(60,30,10,.25);border:4px solid #fffaf0}
 .btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1)}
 .btn.press{transform:scale(.92) translateY(3px);box-shadow:0 2px 0 rgba(60,30,10,.25)}
-/* a pressed button gets smaller, but must not slip away from under a finger near its edge: an iPhone then tells the lift to the snow */
-.btn.press::after{content:'';position:absolute;inset:-18px -15px -4px;border-radius:50%}
+/* a pressed button gets smaller, but must not slip away from under a finger near its edge: an iPhone then tells the lift to the snow. The same while it grows back, for a quick second tap */
+.btn::after{content:'';position:absolute;inset:-3px;border-radius:50%;transition:inset 160ms cubic-bezier(.23,1,.32,1)}.btn.press::after{inset:-18px -15px -4px;transition:none}
 #tKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,250,240,.95);box-shadow:0 3px 0 rgba(60,30,10,.25);opacity:0;transition:opacity 120ms cubic-bezier(.23,1,.32,1);pointer-events:none}
 #bThrow.hold #tKnob{opacity:1}
 #bThrow{--c:0;background:radial-gradient(circle,#c8402f 60%,transparent 61%),conic-gradient(#ffe08a calc(var(--c)*360deg),#a83324 0)}
@@ -103,6 +103,7 @@ body.lefty #stick{left:auto;right:max(40px,env(safe-area-inset-right))}
 .card.lift{box-shadow:0 18px 0 #e9d5b4,0 34px 70px rgba(60,30,10,.32);cursor:grabbing}
 .card{max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}
 body.adjusting #bThrow,body.adjusting #bScoop,body.adjusting #bJump,body.adjusting #stick,body.adjusting #ammo,body.adjusting #score,body.adjusting #pause{outline:3px dashed #ffd166;outline-offset:6px;cursor:grab;animation:wiggle 1.4s ease-in-out infinite}
+body.adjusting :is(#bThrow,#bScoop,#ammo,#stick){display:flex!important}body.adjusting :is(#stick,#ammo,#score){pointer-events:auto;touch-action:none}
 body.adjusting .lift{animation:none;outline-color:#fff}
 @keyframes wiggle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 #adjBar{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;background:#fffaf0;border:4px solid #f2dfbf;border-radius:24px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 0 #e9d5b4}
@@ -289,7 +290,7 @@ body.free:not(.stage) #bScoop,body.free:not(.stage) #ammo span{display:none}body
 @media (max-height:560px){.nm{margin:0 0 5px}.nm input{height:34px;font-size:16px}}
 .who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}.who button{width:44px;height:44px;min-height:0;padding:0;font-size:25px;border-radius:50%}.who button.on{background:#4a2e1c}
 .code{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.code span{width:62px;height:62px;border-radius:16px;background:#fbeed8;box-shadow:inset 0 0 0 2px #f2dfbf;font-size:38px;line-height:62px}
-.pad{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 8px}.pad[hidden]{display:none}.pad button{padding:0;min-height:44px;font-size:26px}
+.pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 8px}.pad[hidden]{display:none}.pad button{padding:0;min-height:44px;font-size:26px}
 .crow{display:flex;align-items:center;gap:8px;background:#fbeed8;border-radius:14px;padding:4px 10px;margin:0 0 6px;font-weight:700;min-height:40px}.crow span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}.crow button{min-height:32px;font-size:14px;padding:4px 12px}
 #board{font-size:20px;font-weight:700;white-space:pre-wrap;margin:8px 0 0}#board span{display:inline-block;max-width:100%;overflow-wrap:anywhere}#board[hidden]{display:none}
 #modes button:disabled{opacity:.35}
@@ -317,7 +318,7 @@ body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick
 /* ---- big text ---- */
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
 :root:has(body.big){--pw:min(408px,48vw)}body.big #opts .card{width:calc(var(--pw)/1.2)}
-body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
+body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}@media (max-height:500px){#story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;margin:0;padding:6px 0 16px}}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:18px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}body.big #tip{font-size:18px}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}
 @media (max-height:560px){body.big .ft{font-size:21px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:17px}body.big #tip{font-size:16px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #hud.bigmap{--ow:200px;--mh:calc(var(--vvh,100dvh) - 130px);--mw:calc(var(--mh)*.467)}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
@@ -329,6 +330,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 #ready{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);min-height:44px;padding:6px 20px;font-size:17px;border-radius:99px;background:#3f8f5a;color:#fff;white-space:nowrap;pointer-events:auto}body.stage #ready,body:not(.party) #ready{display:none}
 #tray{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;background:rgba(255,250,240,.9);border-radius:22px;padding:8px}#tray[hidden]{display:none}#tray button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:56px;padding:5px 8px;font-size:14px;border-radius:15px;white-space:nowrap}#tray b{font-size:23px;line-height:1.1}#tray .on{background:#4a2e1c;color:#fff}
 body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-height:500px){body.plan #ready{left:auto;right:max(20px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none}body.lefty.plan #ready{right:auto;left:max(20px,env(safe-area-inset-left))}#hud:has(#ready:not([hidden])) #banner{margin-top:0}}@media (max-width:480px){#goal .w{display:none}#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
+@media (max-height:500px){#tray{left:max(10px,env(safe-area-inset-left));transform:none;gap:4px;padding:6px}#tray button{min-width:0;width:min(62px,calc((100vw - 240px)/6))}body.lefty #tray{left:auto;right:max(10px,env(safe-area-inset-right))}}@media (max-width:380px){#tray{gap:3px;padding:4px}#tray button{min-width:0;width:calc((100vw - 31px)/6);padding:5px 0;font-size:12px}}
 body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.sling .btn,body.sling #stick,body.sling #ammo,body.sling #me,body.sling #emo,body.roll .btn,body.roll #ammo,body.bowl #ammo,body.hop #bScoop,body.bowl #bScoop,body.bowl #bJump{display:none}
 /* Jump: a flick of the stick does it, so the button only shows if you ask for it (jb, OPT.flick 0 or 2). It stays on computers, which have no stick, and for Stack in Zombies */
 body:not(.jb):not(.zom):is(.ez,:not(.desk)) #bJump{display:none}
@@ -361,6 +363,9 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  #opts [data-tab=game]:not([hidden]){grid-template-columns:1fr}#opts .set:not(.open) .sh{height:100%;font-size:15px;line-height:1.15;gap:4px}.forSet .sh,#opts [data-tab] .sh{padding:3px 9px}.forHow .sh em{display:none}.sb p{margin:-6px 0 7px}
  body.tune #hud{right:0}body.tune .ft{max-width:calc(100vw - 40px)}body.tune #tryMe{top:calc(var(--ph,0px) + 14px)}body.tally #score{top:calc(var(--ph,0px) + 10px)!important}body.tune.tally #tryMe{top:calc(var(--ph,0px) + 54px)}body.big.tune.tally #tryMe{top:calc(var(--ph,0px) + 66px)}}
 @media (orientation:portrait) and (max-width:900px) and (max-height:700px){#opts .tabs button{padding:3px 0}#opts .tabs b{font-size:17px}#opts [data-tab]:not([hidden]){gap:4px}#opts .sh{min-height:36px}#opts .set:not(.open) .sh{font-size:14px;line-height:1.05}#opts .set.open{padding-bottom:6px}.sb .ch button{min-height:36px}#opts .zm input{height:34px}}
+/* the big Story map on an upright iPad, or big text on a small iPhone: the score goes beside the emote button, not under it */
+@media (min-width:481px) and (max-width:900px) and (orientation:portrait){#hud.map.bigmap #score{left:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 56px);transform:none}body.lefty #hud.map.bigmap #score{left:calc(max(12px,env(safe-area-inset-left)) + 48px)}}
+@media (max-width:700px) and (max-height:560px){body.big:not(.lefty) #hud.map #score{left:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 56px);transform:none}}
 /* upright phones: the score fits between the emote button and Pause. In Story it sits beside the map, with the emote button below it */
 @media (max-width:480px) and (orientation:portrait){#hud{--l:calc(max(12px,env(safe-area-inset-left)) + 44px);--r:calc(max(12px,env(safe-area-inset-right)) + 66px)}
  body:not(.party):not(.stage) #score{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));margin:0 auto;transform:none;box-sizing:border-box;justify-content:center;padding:3px 6px;gap:1px}
@@ -371,6 +376,7 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  #hud.map{--l:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 6px)}body.lefty #hud.map{--l:max(12px,env(safe-area-inset-left));--r:calc(max(12px,env(safe-area-inset-right)) + var(--ow) + 76px)}
  body:not(.stage) #hud.map #score{flex-wrap:wrap;border-radius:18px}#hud.map #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}#hud.map #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 144px)}#hud.map:has(#vpan:not([hidden])) #emo,#hud.map:has(#vpan:not([hidden])) #emoTray{display:none}
  /* the big map leaves no room beside it */
+ #hud.map #emoTray{flex-wrap:wrap;border-radius:22px;max-width:calc(100vw - var(--ow) - 20px)}
  #hud.map.bigmap #score{display:none}#hud.map.bigmap #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 146px)}#hud.map.bigmap #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}}
 /* these have a camera of their own, so the sliders would do nothing */
 body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,body.build #vw,body.bowl #vw,body.sling #vw,body.roll #vw{display:none}@media (orientation:portrait){#hud:has(#vpan:not([hidden])) #tip{display:none}}
@@ -378,7 +384,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v76</div>
+<div id="ver" aria-hidden="true">v77</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -1274,7 +1280,7 @@ if(OPT.v<3){if(OPT.fov===100)OPT.fov=OPT0.fov}
 // phones and iPads start closer, lower, and narrower (v 4): move sliders still in the middle, keep picked ones
 if(OPT.v<4){if(OPT.zoom===50)OPT.zoom=OPT0.zoom;if(OPT.fov===50)OPT.fov=OPT0.fov;if(OPT.angle===50)OPT.angle=OPT0.angle;OPT.v=4}
 const GSPD=[.8,1,1.2],LOOKS_SP=[.6,1,1.5],ADJ=['bThrow','bScoop','bJump','stick','ammo','score','pause'];
-function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}el.style.left=(L.x*($('hud').clientWidth||innerWidth))+'px';el.style.top=(L.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
+function placeEl(id){const el=$(id),L=LAYOUT[id];if(!el)return;if(!L){if(id!=='stick'||joy.id===null){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}return}const c=getComputedStyle(el),n=v=>parseFloat(v)||0;el.style.left=`min(${L.x*($('hud').clientWidth||innerWidth)}px,100% - ${n(c.width)}px)`;el.style.top=`min(${L.y*innerHeight}px,100% - ${n(c.height)}px)`;el.style.right='auto';el.style.bottom='auto';if(id==='score')el.style.transform='none'}
 const PR={dist:20,rate:1,aim:1,speed:1,help:true,dodge:true,move:true};let BALLSPD=1,pracOpen=false;
 const PR_RATE=[1.8,1.1,.55],PR_AIM=[2.8,1.4,.6],PR_SPD=[.7,1,1.4];
 function pracSpot(team){return[team===0?0:0,team===0?PR.dist/2:-PR.dist/2]}
@@ -1978,7 +1984,8 @@ function updChar(c){
     const hop=hopOn()&&!c.gr&&!(c.glide>0),sp=hop?HP.speed:(c.leaving||GM&&GM.love===c?9:isSis(c)?ICE.speed:c.ai&&!c.copy?(DIFF[diff].speed+.5)*(lvFoe(c)&&!lvBig()?lvK(.8,1):1):10)*(c.flag?.8:1)*(c.cocoa>0?1.35:1)*(c.slideT>0?1.45:c.duckT>0?.35:1)*(busy?.25:c.ai&&!c.copy&&c.wind>0&&c.job!=='run'&&c.job!=='hill'&&!c.flag?0:c.wind>0?.7:1);
     const ice=onIce(c),grip=hop?HP.grip:Math.min(1,STEP*(ice?2.6:isSis(c)?ICE.grip:16));c.vx+=(c.mx*sp-c.vx)*grip;c.vz+=(c.mz*sp-c.vz)*grip;
     const ox0=c.x,oy0=c.y,oz0=c.z;c.x+=c.vx*STEP;c.z+=c.vz*STEP;hop?hpEdge(c):pushOut(c,.45);c.mv=Math.hypot(c.x-ox0,c.z-oz0)/STEP;
-    c.vy-=G*STEP;c.y+=c.vy*STEP;{const g=groundAt(c.x,c.z,c.y+.3);if(c.y<=g||(c.vy<=0&&c.y-g<.25&&c.gr)){c.y=g;c.vy=0;c.gr=true}else c.gr=false;c.gh=g}
+    c.vy-=G*STEP;if(c.vy>0&&!hop&&wallsNear(c.x,c.z).some(w=>w.y0>c.y+1.4&&w.y0<c.y+c.vy*STEP+1.42&&Math.abs(c.x-w.x)<w.hx+.45&&Math.abs(c.z-w.z)<w.hz+.45))c.vy=0; // a bridge, a gate, or a rock overhead: your head bumps
+    c.y+=c.vy*STEP;{const g=groundAt(c.x,c.z,c.y+.3);if(c.y<=g||(c.vy<=0&&c.y-g<.25&&c.gr)){c.y=g;c.vy=0;c.gr=true}else c.gr=false;c.gh=g}
     if(c.glide>0)iceGlide(c);if(hopOn())hpLand(c,oy0);
     if(c.gr)for(const q of tramps)if(Math.abs(c.y-q.h)<.2&&Math.hypot(c.x-q.x,c.z-q.z)<q.r){c.vy=13.5;c.gr=false;q.wob=1;if(c===player)earn('bounce');const v=vol(new V(c.x,c.y,c.z));if(v>.2)tone(300,700,.16,.07*v,'sine');break}
     if(c.ai&&c.gr&&c.scoopT<=0){const want=Math.hypot(c.mx,c.mz),got=c.mv;if(want>.5&&got<2.2)c.stuckT=(c.stuckT||0)+STEP;else{c.stuckT=0;if(got>4)c.stuckN=0}if(c.stuckT>(ice?.8:.18)||(want>.5&&!c.copy&&Math.random()<.006)){if(c.stuckT>(ice?.8:.18)&&++c.stuckN>=2){const sg=Math.random()<.5?-1:1;c.brain.det={x:c.x-c.mz*sg*4-c.mx*1.5,z:c.z+c.mx*sg*4-c.mz*1.5};c.brain.detT=.9;c.stuckN=0}c.vy=8.5;c.gr=false;c.stuckT=0}}
@@ -2021,9 +2028,9 @@ function callHome(c){c.ep++;c.state='up';c.leaving=true;c.inv=99;c.x=c.pts[2].x;
   floatText(c.pts[0].clone().add(new V(0,1.6,0)),MOM[Math.floor(Math.random()*MOM.length)],TEAMS[c.team].ink);
   if(c===player){switchPlayer();netHum()}else if(c.peer)netSwitch(c)}
 function switchPlayer(){const old=player;let nw=null,bd=1e9;for(const o of npcs){if(o.team!==old.team||o.leaving||o.gone)continue;const d=Math.hypot(o.x-old.x,o.z-old.z);if(d<bd){bd=d;nw=o}}
-  if(!nw)return;npcs.splice(npcs.indexOf(nw),1);npcs.push(old);old.ai=true;nw.ai=false;nw.role='atk';player=nw;assist=null;camYaw=nw.a;dropCharge();
+  if(!nw){old.ai=true;return}npcs.splice(npcs.indexOf(nw),1);npcs.push(old);old.ai=true;nw.ai=false;nw.role='atk';player=nw;assist=null;camYaw=nw.a;dropCharge();
   player.ammo=Math.max(player.ammo,3);updAmmo();floatText(nw.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours());tone(520,1040,.2,.1,'triangle')}
-function leaveStep(c){const d=c.door;if(!d){c.gone=true;return}const dx=d[0]-c.x,dz=d[1]-c.z,l=Math.hypot(dx,dz);if(l<.8){c.gone=true;splat(new V(c.x,c.y+.6,c.z),10,null,.6);return}c.mx=dx/l;c.mz=dz/l;c.faceTo=null}
+function leaveStep(c){const d=c.door;if(!d||c.gone){c.gone=true;return}const dx=d[0]-c.x,dz=d[1]-c.z,l=Math.hypot(dx,dz);if(l<.8){c.gone=true;splat(new V(c.x,c.y+.6,c.z),10,null,.6);return}c.mx=dx/l;c.mz=dz/l;c.faceTo=null}
 function separate(){if(hopOn())return; // in the air nobody stands in your way
   for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away||a.ice>0||b.ice>0)continue;
   const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.8&&d>.001){const k=(.8-d)/d*.5,q=a===player&&b.copy?0:1;a.x-=dx*k*q;a.z-=dz*k*q;b.x+=dx*k*(2-q);b.z+=dz*k*(2-q)}}}
@@ -2273,14 +2280,15 @@ stickHome();
 function cvDown(e){
   if(e.pointerType==='mouse')return; // see msDown
   e.preventDefault();au();if(state!=='play'||adjusting||GM&&GM.plan&&!stage)return;
-  if((OPT.hand?e.clientX>innerWidth*.55:e.clientX<innerWidth*.45)&&joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.dx=joy.dy=0;joy.h=[{t:performance.now(),y:e.clientY}];
+  const b=stick.getBoundingClientRect(),on=Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)<b.width/2; // a stick you moved to the middle is still the stick
+  if((on||(OPT.hand?e.clientX>innerWidth*.55:e.clientX<innerWidth*.45))&&joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.dx=joy.dy=0;joy.h=[{t:performance.now(),y:e.clientY}];
     if(OPT.stick){const b=stick.getBoundingClientRect();joy.sx=b.left+b.width/2;joy.sy=b.top+b.height/2;stick.style.opacity='1'}else stickAt(e.clientX,e.clientY)}
   else if(look.id===null){look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 }
 cv.addEventListener('pointerdown',cvDown);
 cv.addEventListener('pointermove',e=>{
-  if(e.pointerId===joy.id){const now=performance.now();joy.h=(joy.h||[]).filter(q=>now-q.t<160);joy.h.push({t:now,y:e.clientY});if(OPT.flick&&joy.h[0].y-e.clientY>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];swipeJump()}else if(OPT.flick&&e.clientY-joy.h[0].y>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];doDuck()}
+  if(e.pointerId===joy.id){const now=performance.now();joy.h=(joy.h||[]).filter(q=>now-q.t<160);joy.h.push({t:now,y:e.clientY});if(GAMES[mode]&&GAMES[mode].solo)joy.h=[];else if(OPT.flick&&joy.h[0].y-e.clientY>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];swipeJump()}else if(OPT.flick&&e.clientY-joy.h[0].y>42&&now-(joy.lastSwipe||0)>350){joy.lastSwipe=now;joy.h=[];doDuck()}
     const R=stick.offsetWidth*.42;let dx=e.clientX-joy.sx,dy=e.clientY-joy.sy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}joy.dx=dx/R;joy.dy=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
   if(e.pointerId===look.id){camYaw-=(e.clientX-look.lx)*.008*LOOKS_SP[OPT.look];aimDist=clamp(aimDist-(e.clientY-look.ly)*.06,6,42);look.lx=e.clientX;look.ly=e.clientY}
 });
@@ -2295,9 +2303,9 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
     // Pause works on the press: a lift can slide away, or never come
     if(b===$('pause')&&state==='play'&&!adjusting){Object.assign(on.get(e.pointerId),{b:null,p:true});b.click()}},true);
   addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.lx=e.clientX;q.ly=e.clientY},true);
-  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q)return;if(q.p){done=performance.now();return}if(!q.b||!q.b.isConnected||adjusting)return;
+  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q)return;if(q.p){done=performance.now();return}if(!q.b||!q.b.offsetWidth||adjusting)return;
     // buttons over the snow have nothing to scroll, so a finger may slide a little; in a panel, a slide is a scroll
-    if(q.h){const r=q.b.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return}else if(!q.two||q.moved)return;q.b.click();done=performance.now()},true);
+    if(q.h){const r=q.b.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return}else{const r=q.b.getBoundingClientRect(),on=(x,y)=>q.b.contains(document.elementFromPoint(x,y));if(!q.two||q.moved||!on(e.clientX,e.clientY)&&!on(r.x+r.width/2,r.y+r.height/2))return}q.b.click();done=performance.now()},true);
   addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
   // if a browser does send its own tap as well, one is enough
   addEventListener('touchend',e=>{if(done&&performance.now()-done<100&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
@@ -2316,14 +2324,14 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
   // wait a moment first: when two fingers lift together, the second one may still be on its way
   for(const n of['touchmove','touchend','touchcancel'])addEventListener(n,e=>{const ids=lost(e);if(ids.length)setTimeout(()=>{for(const id of ids)if(on.has(id))drop(id)},0)},{capture:true,passive:true});
   addEventListener('lostpointercapture',e=>{if((e.target===cv||e.target===bT||e.target===$('vpan'))&&on.has(e.pointerId))drop(e.pointerId)},true);
-  const all=()=>{for(const id of[...on.keys()])drop(id,true);if(tj.id!==null)letGo(tj.id,true)};
+  const all=()=>{if(planPid!==null)planUp({pointerId:planPid},true);for(const id of[...on.keys()])drop(id,true);if(tj.id!==null)letGo(tj.id,true)};
   addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})}
 // a finger is gone, but the phone never said that it lifted: let go of whatever it held. Throw throws, unless you left the app (away)
 function letGo(id,away){endPtr({pointerId:id});vDrag.delete(id);
   if(tj.id!==null&&(id===tj.id||id===tj.two)){if(away){dropCharge();player.wind=0}else tj.lost=id;tjEnd({pointerId:id})}
   if(scoopPid===id){scoopPid=null;scoopHeld=false;bS.classList.remove('press')}
   if(planPid===id)planUp({pointerId:id});
-  if(drag&&drag.id===id){drag.el.classList.remove('lift');drag=null}}
+  if(drag&&drag.id===id){drag.el.classList.remove('lift');drag=null;saveLS('sbLayout',LAYOUT)}}
 function fitVV(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vvh',(v?v.height:innerHeight)+'px');r.setProperty('--vvt',(v?v.offsetTop:0)+'px')}fitVV();if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}addEventListener('resize',fitVV);addEventListener('orientationchange',()=>setTimeout(fitVV,300));
 // tap the minimap to grow or shrink it. It never catches the touch, so the move stick still works on top of it.
 {let d=null;const hit=e=>{const m=$('mini'),b=m.getBoundingClientRect();return b.width&&e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom},big=on=>{$('hud').classList.toggle('bigmap',on);drawMini()};
@@ -2337,16 +2345,16 @@ btn('bJump',jumpBtn);
 btn('bScoop',()=>{scoopHeld=true;doScoop()},()=>{scoopHeld=false});
 let holding=false,holdT=0,charge=0;
 const bT=$('bThrow');
-function throwDown(){if(state!=='play'||GM&&GM.plan||mode==='bowl'&&GM.phase!=='aim')return;player.petT=0;if(player.ammo<1){noSnow();return}holding=true;holdT=0;charge=0}
+function throwDown(){if(state!=='play'||player.leaving||GM&&GM.plan||mode==='roll'||mode==='bowl'&&GM.phase!=='aim')return;player.petT=0;if(player.ammo<1){if(player.scoopT>0&&!dadOn()){pendingThrow=playTime+.4;pendingUp=false}else noSnow();return}holding=true;holdT=0;charge=0}
 function noSnow(){tone(220,160,.12,.08,'square');bS.classList.remove('nudge');void bS.offsetWidth;bS.classList.add('nudge');if(!noSnow.t||playTime-noSnow.t>1.2){noSnow.t=playTime;floatText(player.pts[0],'Out of snow! Scoop!','#7fb8ff')}}
 const bS=$('bScoop');
 // let go without throwing: the game ended, you were hugged, or you became somebody else. The button must not stay lit
-function dropCharge(){holding=false;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full')}
-function throwUp(){if(!holding)return;holding=false;if(mode==='bowl'&&state==='play'){bowlPush();return}const pw=OPT.power?.75:charge,fast=pw>=1;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');player.wind=0;
-  if(state!=='play'||player.state!=='up')return;
+function dropCharge(){holding=false;charge=pendingThrow=0;bT.style.setProperty('--c','0');bT.classList.remove('full')}
+function throwUp(){pendingUp=true;if(!holding)return;holding=false;if(mode==='bowl'&&state==='play'){bowlPush();return}const pw=OPT.power?.75:charge,fast=pw>=1;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');player.wind=0;
+  if(state!=='play'||player.state!=='up'||player.leaving)return;
   if(player.ammo<1)return;
   fire(fast,pw)}
-let pendingThrow=false;
+let pendingThrow=0,pendingUp=true; // Scoop, then Throw right away: until when the throw waits for the snow, and if you already let go
 // iPhones tell the first news after a press to whatever is under the finger, not to the button that holds it (WebKit bug 220196), and sometimes to nobody. Throw must never stay stuck on that thumb (tests/throw.mjs).
 // t: when it came down, two: another finger that came later, last: the newest of them, lost: a finger whose lift never came. Then a full charge flies by itself, until a lift is heard again
 const tj={id:null,two:null,sx:0,sy:0,dx:0,dy:0,t:0,last:null,lost:null},tKnob=$('tKnob');
@@ -2529,11 +2537,11 @@ function playerInput(){
     if(q){player.jumpDir=null;if(player.stT>.25)player.hop=[player.mx/mag,player.mz/mag];if(!player.hop){player.mx=(q.x-player.x)*.12;player.mz=(q.z-player.z)*.12}}
     if(player.hop){if(player.gr&&player.airT===0||player.state!=='up')player.hop=null;else if(mag<.5){player.mx=player.hop[0];player.mz=player.hop[1]}}}
   dirHist.push([player.mx,player.mz]);if(dirHist.length>20)dirHist.shift();
-  if(player.jumpDir){if(player.gr&&player.vy<=0&&player.airT>.1){player.jumpDir=null}else{const l=Math.hypot(player.jumpDir[0],player.jumpDir[1]);player.mx=player.jumpDir[0]/l;player.mz=player.jumpDir[1]/l}}
+  if(player.jumpDir){if(player.gr&&player.vy<=0&&!(player.glide>0)||G<20&&player.airT>.6){player.jumpDir=null}else{const l=Math.hypot(player.jumpDir[0],player.jumpDir[1]);player.mx=player.jumpDir[0]/l;player.mz=player.jumpDir[1]/l}}
   player.airT=player.gr?0:(player.airT||0)+STEP;
   player.faceTo=null;if(!holding)player.wind=0;
+  if(pendingThrow&&player.scoopT<=0){const ok=pendingThrow>playTime&&player.ammo>0;pendingThrow=0;if(ok)pendingUp?fire(false):throwDown()}
   if(scoopHeld||keys.KeyE)doScoop();
-  if(pendingThrow&&player.scoopT<=0&&player.ammo>0){pendingThrow=false;fire(false)}
   if(holding){holdT+=STEP;
     const m=Math.hypot(tj.dx,tj.dy);
     if(!OPT.aimTilt){if(Math.abs(tj.dx)>.08)camYaw-=Math.sign(tj.dx)*(Math.abs(tj.dx)-.08)*STEP*5.5*LOOKS_SP[OPT.look];
@@ -2545,7 +2553,9 @@ function playerInput(){
 // the game is over: whoever is in the air lands, whoever is down gets up, the winners hop and wave, and the view slowly goes around you
 let cheerFor=-1,cheerT=0;
 function cheer(team){cheerFor=team;cheerT=0}
-function cheerStep(){if(GAMES[mode]&&GAMES[mode].solo)return;cheerT+=STEP;if(cheerT>20)return;camYaw+=STEP*.16*Math.min(1,cheerT);
+function cheerStep(){if(GAMES[mode]&&GAMES[mode].solo)return;cheerT+=STEP;if(cheerT>20)return;
+  for(const b of balls){b.v.y-=9*STEP;b.p.addScaledVector(b.v,STEP);b.m.position.copy(b.p);if(b.p.y<groundAt(b.p.x,b.p.z,b.p.y)+.14){b.dead=1;scene.remove(b.m);burst(b.p,1)}}balls=balls.filter(b=>!b.dead); // snowballs still in the air come down, and hit nobody
+  camYaw+=STEP*.16*Math.min(1,cheerT);
   for(const c of chars){if(c.away||c.gone||c.ice>0||c.ride)continue;
     if(c.state!=='up'){ragdoll(c);if(cheerT>.7+(c.id||0)%5*.12)standUp(c);continue}
     c.vy-=G*STEP;c.y+=c.vy*STEP;const g=c.gh=floorAt(c.x,c.z,c.y+.3);if(c.y<=g){c.y=g;c.vy=0;if(c.team===cheerFor&&cheerT>.25&&Math.random()<.06)c.vy=rnd(3.4,5)}
@@ -2632,7 +2642,7 @@ function placeCamera(){
   if(ang===null){ang=camPolar;let ah=Math.min(aimDist*.4,9)*zv.ahead;ang=angleView(p,ah,zv.dist);throwView(p,ah,zv,ang);ah+=EYE.a;ang+=EYE.p;zv.dist*=EYE.k;camTarget.set(p.x+Math.sin(camYaw)*ah,p.y+.9,p.z+Math.cos(camYaw)*ah)}
   if(CC){
     if(state==='menu'){CC.maxDistance=60;CC.minPolarAngle=.6;CC.moveTo(0,3,0,true);CC.rotateTo(menuT*.05,.95,true);CC.dollyTo(45,true);CC.colliderMeshes=[]}
-    else{CC.maxDistance=90;CC.minPolarAngle=own?.25:.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,ang,true);CC.dollyTo(zv.dist,false); // already eased in zoomView, in step with the FOV
+    else{CC.maxDistance=mode==='sling'?130:90;CC.minPolarAngle=own?.25:.6;CC.moveTo(camTarget.x,camTarget.y,camTarget.z,true);CC.rotateTo(camYaw+Math.PI,ang,true);CC.dollyTo(zv.dist,false); // already eased in zoomView, in step with the FOV
       CC.colliderMeshes=[]}
     CC.update(camDt);
   }else{
@@ -2687,9 +2697,9 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;drawT+=dt;con
 /* ---------- menu ---------- */
 const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'It starts 6 vs 6, then more friends join. Dash cover to cover and take the posts!'};
 // What the Pick a game card shows. While a match waits behind it, picks stay on the card (PICK) until you start a new game
-let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,diff};
+let PICK=null,eve=false;const picked=()=>PICK||{mode,selMap,selHill,CH,diff,eve};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
-function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null}
+function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null;if(p.eve!==eve)setEvening(p.eve)}
 // the Test levels tile swaps the games for the test levels, and "All games" swaps them back
 function labShow(on){$('labs').hidden=!on;$('modes').hidden=on}
 for(const id of['modes','labs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;if(g==='lab'||g==='back'){labShow(g==='lab');return}if(pick({mode:g})){setMap(modeMap());reset()}});
@@ -2698,7 +2708,7 @@ function pickUI(){const p=picked(),g=p.mode,k=g==='koth';const lab=!!(GAMES[g]&&
   $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]&&tw(MODE_TIP[g])||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
   $('maps').hidden=g==='street'||g==='practice'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
-  for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff)}
+  for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff);for(const x of $('when').children)x.classList.toggle('on',(x.dataset.w==='1')===p.eve)}
 function modeMap(){return GAMES[mode]?GAMES[mode].map:mode==='koth'?selHill:mode==='street'?'alley':mode==='practice'?'field':mode==='war'?'trench':selMap}
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
 $('prGo').addEventListener('click',()=>{$('pready').hidden=true;pracShow(false)});$('prSet').addEventListener('click',()=>{$('pready').hidden=true;pracShow(true)});
@@ -2723,9 +2733,9 @@ $('pickBtn').addEventListener('click',()=>{if(NET.role===2){netEnded('You left t
   b.addEventListener('click',()=>{if(on()){(D.exitFullscreen||D.webkitExitFullscreen).call(D);return}if(!go){tip.hidden=!tip.hidden;return}
     try{const q=go.call(R);if(q&&q.catch)q.catch(()=>{tip.hidden=false})}catch(e){tip.hidden=false}})}
 $('pickGo').addEventListener('click',()=>{au();$('pick').hidden=true;if(PICK){pickUse(PICK);setMap(modeMap())}start()});
-function endMatch(){if(mode==='war'){warEnd(W.endT>0||!!CHAPTERS[CH].hold);return}lvUp(teamScore[player.team]>=Math.max(...teamScore)?.1:-.05);state='over';dropCharge();const order=[0,1,2,3].sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];cheer(tie?-1:w);
+function endMatch(){if(mode==='war'){warEnd(W.endT>0||!!CHAPTERS[CH].hold);return}lvUp(teamScore[player.team]>=Math.max(...teamScore)?.1:-.05);state='over';dropCharge();const order=(mode==='street'?[0,1]:[0,1,2,3]).sort((a,b)=>teamScore[b]-teamScore[a]),w=order[0],tie=teamScore[order[0]]===teamScore[order[1]];cheer(tie?-1:w);
   $('res').textContent=tie?'It\'s a snow-draw!':TEAMS[w].name+' team wins!';$('res').style.color=tie?'#4a2e1c':TEAMS[w].ink;
-  {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+what;$('resSub').textContent=w===player.team&&!tie?'Ice work, your team won! '+did+'.':did+' for the '+TEAMS[player.team].name+' team.'}
+  {const what=mode==='practice'?' hits':mode==='ctf'?(myPts===1?' flag':' flags'):mode==='koth'?' hill points':mode==='street'?' hits':' points',did=mode==='ctf'?'You captured '+myPts+what:'You scored '+myPts+(myPts===1?what.slice(0,-1):what);$('resSub').textContent=w===player.team&&!tie?'Ice work, your team won! '+did+'.':did+' for the '+TEAMS[player.team].name+' team.'}
   $('rank').innerHTML=order.map((t,i)=>`<div class="${t===player.team?'me':''}" style="--tm:${TEAMS[t].col}"><span><i style="background:${TEAMS[t].col}"></i>${i+1}. ${TEAMS[t].name}${t===player.team?' (you)':''}</span><span>${teamScore[t]}</span></div>`).join('');
   $('hud').hidden=true;$('over').hidden=false;for(const f of fts)f.d.remove();fts.length=0;stickersAtEnd(w===player.team&&!tie);netEnd();$('board').hidden=!NET.role;if(NET.role)$('board').replaceChildren('Hits: ',...NET.board.flatMap(([p,n,name])=>{const s=document.createElement('span');s.textContent=(name=nameOk(name))?whoIs(p,name)+': '+n:p+' '+n;return[s,'   ']}).slice(0,-1));$('again').hidden=NET.role===2;$('toMenu').textContent=NET.role===2?'Leave':'☕ Cocoa break';$('waitHost').hidden=NET.role!==2;$('waitHost').textContent='Waiting for '+hostIs()+' to start the next one…';for(const o of embs)o.d.remove();embs.length=0;
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
@@ -2760,7 +2770,7 @@ function pileFlush(){if(!pileIM)return;pileDirty=false;let n=0;const vis=state!=
 let GM=null;
 function partyNew(o){partyClear();if(pileDirty)pileFlush();$('banner').classList.remove('show');GM=Object.assign({g:new T.Group(),t:0},o);WORLDS[curMap].group.add(GM.g);return GM}
 function partyClear(){if(!GM)return;if(GM.off)GM.off();if(GM.g.parent)GM.g.parent.remove(GM.g);GM.g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()});GM=null}
-function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);famUI();b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
+function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);famUI();sgPaint();b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
 // the button under the top line, for games that wait until you are ready
 function readyBtn(t){const b=$('ready');if(b.textContent!==t)b.textContent=t;if(b.hidden===!!t)b.hidden=!t}
 $('ready').addEventListener('click',()=>{const P=GAMES[mode];if(state==='play'&&P&&P.ready){sfx.scoop();P.ready()}});
@@ -2773,7 +2783,7 @@ function planOn(){return state==='play'&&!stage&&!adjusting&&GM&&GM.plan&&GAMES[
 function planDown(e){if(!planOn()||planPid!==null)return;e.preventDefault();const p=planAt(e);if(!p)return;planPid=e.pointerId;try{cv.setPointerCapture(planPid)}catch(_){}GAMES[mode].down(p.x,p.z,p.y)}
 cv.addEventListener('pointerdown',planDown);
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==planPid||!planOn())return;const p=planAt(e);if(p)GAMES[mode].drag(p.x,p.z,p.y)});
-function planUp(e){if(e.pointerId!==planPid)return;planPid=null;if(GM&&GM.plan&&!stage)GAMES[mode].up()}
+function planUp(e,gone){if(e.pointerId!==planPid)return;planPid=null;if(GM&&GM.plan&&!stage)GAMES[mode].up(gone||e.type==='pointercancel'||state!=='play')} // gone: the finger never let go by itself
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,planUp);
 const jumpSeen=()=>{const b=document.body.classList;return b.contains('jb')||b.contains('desk')&&!b.contains('ez')};
 // the Jump button does something else in some games
@@ -2936,7 +2946,7 @@ function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?
 // where a stack would go: the square in front of you
 function zomSpot(){const Q=GM,F=[Math.sin(camYaw),Math.cos(camYaw)],x=zGrid(player.x+F[0]*2.3),z=zGrid(player.z+F[1]*2.3),s=Q.stacks.get(x+','+z);
   const free=!s&&[[-1,-1],[0,-1],[-1,0],[0,0]].some(([a,b])=>!Q.solid[zAt(x+a,z+b)])&&!walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+.8&&Math.abs(z-w.z)<w.hz+.8)&&Math.hypot(x-ZSTAND.x,z-ZSTAND.z)>3.4&&Math.abs(x)<36&&Math.abs(z)<36;
-  return{x,z,s,ok:Q.snow>0&&(s?s.n<ZHIGH:free)&&!Q.foes.some(f=>Math.abs(f.x-x)<1.5&&Math.abs(f.z-z)<1.5)}}
+  return{x,z,s,ok:Q.snow>0&&(s?s.n<ZHIGH:free&&!npcs.some(c=>c.post&&Math.abs(c.post[0]-x)<1.5&&Math.abs(c.post[1]-z)<1.5))&&!Q.foes.some(f=>Math.abs(f.x-x)<1.5&&Math.abs(f.z-z)<1.5)}}
 function zomStack(){const Q=GM;if(!Q||state!=='play'||player.state!=='up')return;const{x,z,s,ok}=zomSpot();
   if(!ok){tone(220,160,.12,.08,'square');if(!Q.no||playTime-Q.no>1.2){Q.no=playTime;floatText(player.pts[0].clone().add(new V(0,1.1,0)),Q.snow<1?'No blocks left! More next wave':s&&s.n>=ZHIGH?'As high as it goes!':'No room there!','#2f6fd0')}return}
   Q.snow--;let k=s;if(k){k.n++;k.w.h=k.n*ZBLOCK}else{k={x,z,n:1,hp:0,w:{x,z,hx:.98,hz:.98,h:ZBLOCK,y0:0,stand:true}};Q.stacks.set(x+','+z,k);walls.push(k.w);wallGrid()}
@@ -2985,6 +2995,9 @@ function zomWalk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,i=zAt(f.x,f.z);f.t+=S
 function zomChew(s,f){const Q=GM;s.shake=1;s.hp+=STEP/({easy:lvK(11,7),normal:5.5,hard:4.2}[diff])*(f.K.dig?2.2:1)*(f.big?4:1);if(Math.random()<.06)splat(new V(s.x+rnd(-1,1),s.w.h,s.z-1),3,null,.6);
   if(s.hp<1)return;s.hp=0;s.n--;s.w.h=s.n*ZBLOCK;Q.dirty=true;const at=new V(s.x,s.w.h+.5,s.z);burst(at,2);splat(at,20,null,1.6,2);const v=vol(at);if(v>.1)sfx.splat(v);
   if(s.n<1){Q.stacks.delete(s.x+','+s.z);const i=walls.indexOf(s.w);if(i>=0)walls.splice(i,1);wallGrid();burst(at,1.8);floatText(new V(s.x,2.2,s.z),'CRASH!',ours());if(v>.3)shake=.2}}
+// closed in by your own stacks: push against one for a moment and you hop over it, however high it is
+function zomShut(){const Q=GM,q=[zAt(player.x,player.z)],seen=new Set(q);while(q.length&&seen.size<400){const i=q.pop();for(const o of[1,-1,ZN,-ZN]){const n=i+o;if(!seen.has(n)&&!Q.solid[n]&&!Q.way.cost[n]){seen.add(n);q.push(n)}}}return seen.size<400}
+function zomHop(){const Q=GM,p=player;if(p.state!=='up'||!p.gr||p.mv>1.5||Math.hypot(p.mx,p.mz)<.5){Q.shut=0;return}if((Q.shut=(Q.shut||0)+STEP)<.4)return;Q.shut=0;if(zomShut()){p.vy=11;p.gr=false;sfx.boing()}}
 // your helpers stay near the stand and throw at whoever is closest to the cookies
 function zomMate(c){const Q=GM,b=c.brain,[hx,hz]=c.post;c.mx=c.mz=0;c.faceTo=null;if(c.state!=='up'||!Q)return;b.cd-=STEP;const dx=hx-c.x,dz=hz-c.z,d=Math.hypot(dx,dz);
   if(c.wind>0){c.wind-=STEP;const f=b.f;if(f&&f.state==='up'){c.faceTo=Math.atan2(f.x-c.x,f.z-c.z);if(c.wind<=0){c.wind=0;const D=aiD(),q=Math.hypot(f.x-c.x,f.z-c.z),t=flightT(q,0),e=.5+q*.035;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(f.x+f.vx*t+rnd(-e,e),f.h*.5,f.z+f.vz*t+rnd(-e,e)),0),0);c.ammo=3;b.cd=rnd(3.2,5)}}else c.wind=0;return}
@@ -2997,7 +3010,7 @@ function zomStep(){const Q=GM;if(!Q)return;
     if(!Q.queue.length&&!Q.foes.length){if(++Q.wave>=ZWAVES.length){zomOver(true);return}
       Q.phase='prep';Q.t=15;Q.snow+=7;say('Wave cleared! +7 blocks. Stack up!','#3f8f5a');[523,659,784].forEach((f,i)=>tone(f,f,.14,.11,'triangle',i*.09));for(const c of chars)if(c.state==='up'&&c!==player){c.vy=6;c.gr=false}}}
   if(Q.dirty){Q.dirty=false;Q.way=zomFlow(false);Q.dig=zomFlow(true)}
-  for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
+  zomHop();for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
   let move=Q.moved;Q.moved=false;for(const s of Q.stacks.values()){if(s.shake>0){s.shake=Math.max(0,s.shake-STEP*3);Q.moved=true}if(s.pop>0){s.pop=Math.max(0,s.pop-STEP*5);Q.moved=true}}if(Q.moved||move||Q.dirty)zomDraw();
   const at=zomSpot();Q.ghost.visible=at.ok&&(Q.phase==='prep'||Q.demo);if(at.ok)Q.ghost.position.set(at.x,(at.s?at.s.w.h:0)+ZBLOCK/2+.02,at.z);
   goalSay(Q.demo?'':`<span>Wave ${Math.min(Q.wave+1,ZWAVES.length)}/${ZWAVES.length}</span><span>⛄ ${Q.phase==='prep'?Math.ceil(Q.t)+' s':Q.foes.length+Q.queue.length}</span><span>🧱 ${Q.snow}</span><b>🍪 ${Q.cook}</b>`);
@@ -3303,7 +3316,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   readyBtn(S.phase==='build'&&!S.demo?'Open the gate!':'');
   const v=S.v[1-T],w=S.v[T];goalSay(S.demo?'':S.phase==='build'?`<span>🧱 Build!</span><b>${sgClock(S.t)}</b>`:`<span>${S.pick&&S.pick.lost?'☕':sgHearts(player)}</span><span class="w">${player.name}</span><span style="color:${TEAMS[0].col}">${TEAMS[0].name} ${S.left[0]}</span><span style="color:${TEAMS[1].col}">${TEAMS[1].name} ${S.left[1]}</span><b>${v>.02?'🚩 '+Math.round(v*100)+'%':w>.02?'⚠️ '+Math.round(w*100)+'%':sgClock(S.t)}</b>`)}
 function sgOver(win,why){const S=GM;if(win){CAMP[3]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}$('swap').hidden=true;S.pick=null;S.won=win;S.why=why;const n=S.left[player.team];
-  soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team {Them} went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and {Them} has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} {Them} gnomes.`)}
+  soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team {Them} went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and {Them} has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} {Them} gnome${myPts===1?'':'s'}.`)}
 function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle siege';$('stH').textContent='Battle of Two Castles';
   $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It starts 6 against 6, and more friends join as you go. Everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
@@ -3574,7 +3587,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&!ez&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
-  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(rnTime());G.arrow.visible=false;return}}
+  if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.floor(rnTime())}}
   if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
   // a plow on the side street you are about to pass
   if(!G.demo&&!ez&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15)*lvK(2,1);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
@@ -3593,7 +3606,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   zom:{map:'zed',npcs:4,mates:4,jump:['🧱','Stack',zomStack],about:'Silly zombie snowmen want your cookies! Stack snow to steer them, then splat them.',think:zomMate,step:zomStep,hit:zomHit,ready(){if(GM.phase==='prep')GM.t=0},
   setup(){npcs.forEach((c,i)=>{c.post=[[-6,16.5],[6,16.5],[-3.4,18],[3.4,18]][i];[c.x,c.z]=c.post;c.role='atk'});zomNew()},
   tip(){const Q=GM;if(!Q||Q.wave)return'';return Q.phase==='prep'?Q.snow>10?'Tap Stack to build. Leave one gap, and they squeeze through!':'They go around your stacks if they can. If not, they burst through!':playTime<60?'Splat them before they reach the cookies!':''}},
-  build:{map:'build',solo:true,npcs:4,about:'Roll big snowballs, stack them, and dress up the silliest snowman in town. Mom picks the winner!',camera:buildCam,step:buildStep,ready:buildJudge,tray:buildPick,down(x){GM.sx=x},drag(x){const Q=GM;Q.spin+=(x-Q.sx)*.5;Q.sx=x},up(){},
+  build:{map:'build',solo:true,npcs:4,about:'Roll big snowballs, stack them, and dress up the silliest snowman in town. Mom picks the winner!',camera:buildCam,step:buildStep,ready:buildJudge,plane:new T.Plane(new V(0,0,1),0),tray:buildPick,down(x){GM.sx=x},drag(x){const Q=GM;Q.spin+=(x-Q.sx)*.5;Q.sx=x},up(){},
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
@@ -3912,7 +3925,7 @@ function slingStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.pt+=STEP;camYaw=PI;cons
 const catM4=new T.Matrix4();
 function slingOver(win){const Q=GM,n=Q.stars.reduce((a,b)=>a+b,0),all=Q.first===0;if(win)slCastle=0;
   soloOver(win,win?'Every castle is slush!':'Snow close!',win?`You got ${n} stars out of ${(CASTLES.length-Q.first)*3}. ${all?lbBest('sbSling',n):''}`:`Castle ${Q.n+1} still stands. Pull back farther for more speed, and lower for a flatter shot. Try again starts right here!`,win?'<div class="frames" style="background:none;padding:0;display:grid">'+Q.stars.map((s,i)=>`<div><small>${Q.first+i+1}</small>${'⭐'.repeat(s)}</div>`).join('')+'</div>':'')}
-function slingCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=cam.aspect,D=clamp(Math.max(18/(hv*a),8.5/hv),16,88);camTarget.set(a<1?-.6:1.2,Math.min(6,2.6+D*hv*.33),0);aimSpot.copy(camTarget);zv.dist=D;return 1.36}
+function slingCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=cam.aspect,D=clamp(Math.max(18.2/(hv*a),8.5/hv),16,130);camTarget.set(-.3,Math.min(6,2.6+D*hv*.33),0);aimSpot.copy(camTarget);zv.dist=D;return 1.36}
 
 /* ---------- Roll up the town: a snowball that everything sticks to ----------
    Whatever is smaller than the ball sticks and makes it grow. Bigger things bump it back. Win by growing big enough for the town's giant tree. */
@@ -3946,7 +3959,7 @@ function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,left:RLTIME[diff
         if(free(x,z,K.s)){const o={x,z,a,s:K.s};took.push(o);L.push(o)}}
     const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmat,L.length),ink=new T.InstancedMesh(geo,outC,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix=im.instanceMatrix;Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
     L.forEach((o,i)=>{const it={...o,K,S,i,on:null,need:K.k==='tree'?Q.goal:K.need};it.M=new T.Matrix4().compose(rlP.set(o.x,0,o.z),rlQ.setFromAxisAngle(UP,o.a),rlUnit);im.setMatrixAt(i,it.M);Q.items.push(it)})}
-  npcs.forEach((c,i)=>{c.on=null;c.ride=false;c.role='atk';c.ammo=0;if(c.team){let x,z,t=0;do{x=rnd(-50,50);z=rnd(-50,50)}while(!free(x,z,1)&&t++<60);c.x=x;c.z=z}else{c.x=3;c.z=-49}c.y=0;setPose(c,1);c.prev.forEach((q,k)=>q.copy(c.pts[k]))});player.ride=true}
+  npcs.forEach((c,i)=>{c.on=null;c.ride=false;c.role='atk';c.ammo=0;if(c.team){let x,z,t=0;do{x=rnd(-50,50);z=rnd(-50,50)}while(!free(x,z,1)&&t++<60);c.x=x;c.z=z}else{c.x=3;c.z=-49}c.y=0;setPose(c,1);c.prev.forEach((q,k)=>q.copy(c.pts[k]))});player.ride=true;player.gr=false}
 function rollGrow(s,k=1){const Q=GM;Q.r=Math.cbrt(Q.r**3+s**3*RLK*k)}
 function rollStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.cd-=STEP;const go=Q.phase==='go';let jx=stickX(),jy=keys.KeyW||keys.ArrowUp?-1:keys.KeyS||keys.ArrowDown?1:Math.abs(joy.dy)>.12?joy.dy:0;if(!go)jx=jy=0;const l=Math.hypot(jx,jy);if(l>1){jx/=l;jy/=l}
   if(go&&(Q.t>1||l>.1))Q.left-=STEP;
@@ -3997,7 +4010,7 @@ Object.assign(GAMES,{
   globe:{lab:true,map:'globe',npcs:9,mates:4,about:'5 against 5 inside a snow globe. When the giant kid shakes it, everybody floats!',think:aiThink,step:globeStep,setup:globeSetup,camera:labCam,tag:lbTag,grav:()=>GM.k,tip:()=>GM&&GM.phase==='float'&&GM.sh>1?'You can still steer and throw while you float!':labTip('Every hit is a point. Watch out for the giant!')},
   table:{lab:true,map:'table',npcs:9,mates:4,about:'5 against 5 with marshmallows on the kitchen table. Watch out for the cat!',think:tableThink,step:tableStep,setup:tableSetup,camera:labCam,tag:lbTag,tip:()=>labTip('Every hit is a point. See a red circle? Run! It\'s the cat.')},
   sling:{lab:true,map:'sling',solo:true,npcs:9,mates:4,about:'Fling your friends at the wobbly ice castles and knock everybody down!',step:slingStep,setup:slingSetup,camera:slingCam,plane:new T.Plane(new V(0,0,1),0),down(x,z,y){const Q=GM;if(Q.phase!=='aim')return;Q.hold=[x,y];Q.pull=[0,0]},
-    drag(x,z,y){const Q=GM;if(!Q.hold)return;let a=Q.hold[0]-x,b=Q.hold[1]-y;const l=Math.hypot(a,b),k=l>SLPULL?SLPULL/l:1;Q.pull=[Math.max(0,a*k),Math.max(-1.5,b*k)]},up(){const Q=GM;if(!Q.hold)return;Q.hold=null;if(Q.phase==='aim')slingGo()},tip(){const Q=GM;return Q&&!Q.shots&&Q.phase==='aim'&&Q.n===Q.first?'Pull back anywhere, then let go!':''}},
+    drag(x,z,y){const Q=GM;if(!Q.hold)this.down(x,z,y);if(!Q.hold)return;let a=Q.hold[0]-x,b=Q.hold[1]-y;const l=Math.hypot(a,b),k=l>SLPULL?SLPULL/l:1;Q.pull=[Math.max(0,a*k),Math.max(-1.5,b*k)]},up(gone){const Q=GM;if(!Q.hold)return;Q.hold=null;if(gone)Q.pull=[0,0];else if(Q.phase==='aim')slingGo()},tip(){const Q=GM;return Q&&!Q.shots&&Q.phase==='aim'&&Q.n===Q.first?'Pull back anywhere, then let go!':''}},
   roll:{lab:true,map:'roll',solo:true,npcs:11,mates:1,about:'Roll over candy canes, then snowmen, cars, and houses. Get big enough for the giant tree!',step:rollStep,setup:rollSetup,camera:rollCam,tip:()=>labTip(document.body.classList.contains('desk')?'W A S D to roll. Small things stick first!':'Push the ball with the stick. Small things stick first!')},
   moon:{lab:true,map:'moon',npcs:9,mates:4,about:'5 against 5 on the moon. Giant jumps, long throws, and double points for a hit in the air!',think:moonThink,step:moonStep,setup:moonSetup,camera:labCam,tag:moonTag,grav:()=>MOONG,tip:()=>labTip((jumpSeen()?'Jump!':'Flick the stick up to jump!')+' Hit somebody in the air for 2 points.')}});
 
@@ -4271,7 +4284,7 @@ function soloOver(win,title,sub,rank=''){lvUp(win?.1:-.05);$('board').hidden=$('
   if(win){confetti(new V(player.x,player.y+2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 function warEnd(win){if(state!=='play')return;W.won=win;const C=CHAPTERS[CH];
   if(win){CAMP[CH]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}
-  soloOver(win,win?(CH===2?'You rule the neighborhood!':'Victory! '+C.title):'Snowed under!',(win?C.win:C.lost)+' You hit '+myPts+' {Them} dwarves.');
+  soloOver(win,win?(CH===2?'You rule the neighborhood!':'Victory! '+C.title):'Snowed under!',(win?C.win:C.lost)+' You hit '+myPts+' {Them} '+(myPts===1?'dwarf.':'dwarves.'));
   $('again').textContent=win&&CH<2?'Next chapter ▶':win?'Play it again':'Try again'}
 // the little map in the corner: posts, who holds them, where everybody is. Up is north, and left on the map is left on the screen when you face north.
 function drawMini(){const cv=$('mini');if(!cv||$('obj').hidden||$('hud').hidden)return;const Wd=cv.clientWidth,Hd=cv.clientHeight,dp=Math.min(3,window.devicePixelRatio||1);if(!Wd)return;
@@ -4368,7 +4381,7 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   if(typeof DM.requestPermission!=='function'){go();return}
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
-function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
+function optUI(){const hw=document.querySelector('[data-k=hHop] .touch');if(hw)hw.textContent=OPT.flick?'Flick the stick up to hop, and down to duck.':'Tap Jump to hop.';for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
   viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);document.body.classList.toggle('jb',OPT.flick!==1);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 // The same three sliders live in ⚙ and in the quick View panel, so both always show the same numbers
@@ -4562,7 +4575,7 @@ Object.assign(DEMO,{
   *hScoop(){player.ammo=0;updAmmo();yield*wait(.5);for(let i=0;i<3;i++){yield*press(bS,doScoop);yield*wait(.35)}yield*wait(1)},
   *hThrow(){yield*wait(.4);yield*walk(0,12);yield*tossAt(chars[1]);yield*wait(1.8)},
   *hFar(){yield*tossAt(chars[1],1.1);yield*wait(2.2)},
-  *hHop(){if(jumpSeen())yield*press($('bJump'),doJump);else{yield*push(0,-1,.12);swipeJump()}yield*wait(.8);yield*push(0,1,.12);doDuck();yield*wait(1.1)},
+  *hHop(){if(jumpSeen())yield*press($('bJump'),doJump);else{yield*push(0,-1,.12);swipeJump()}yield*wait(.8);if(OPT.flick||document.body.classList.contains('desk')){yield*push(0,1,.12);doDuck();yield*wait(1.1)}},
   *hFight(){yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.1);yield*tossAt(chars[2]);yield*wait(1.8)},
   *hFlags(){yield*walk(-17,24.3);yield*wait(.3);yield*walk(-17,33);yield*turn(Math.PI/2,.4);for(const[x,z]of[[-4.3,31],[-1.8,25],[1.8,25],[4.3,31],[17,31]])yield*walk(x,z);yield*wait(1.6)},
   *hHill(){yield*wait(.3);yield*walk(0,0);yield*wait(3.6)},
@@ -4593,10 +4606,10 @@ function adjustOn(on){if(on)tuneOn(false);adjusting=on;document.body.classList.t
 $('adjBtn').addEventListener('click',()=>adjustOn(true));$('adjDone').addEventListener('click',()=>adjustOn(false));
 $('adjReset').addEventListener('click',()=>{LAYOUT={};saveLS('sbLayout',LAYOUT);for(const id of ADJ){const el=$(id);el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=''}stickHome()});
 addEventListener('pointerdown',e=>{if(!adjusting)return;const el=e.target.closest(ADJ.map(i=>'#'+i).join(','));if(!el)return;e.preventDefault();e.stopPropagation();
-  const r=el.getBoundingClientRect();drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top,id:e.pointerId};el.classList.add('lift')},true);
+  const r=el.getBoundingClientRect();drag={el,ox:e.clientX-(el.id==='score'?r.left:el.offsetLeft),oy:e.clientY-el.offsetTop,id:e.pointerId};el.classList.add('lift')},true);
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const el=drag.el,w=el.offsetWidth,h=el.offsetHeight;
   const x=clamp(e.clientX-drag.ox,0,innerWidth-w),y=clamp(e.clientY-drag.oy,0,innerHeight-h);LAYOUT[el.id]={x:x/innerWidth,y:y/innerHeight};placeEl(el.id)},true);
-addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;drag.el.classList.remove('lift');drag=null;saveLS('sbLayout',LAYOUT);sfx.scoop()},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!drag||e.pointerId!==drag.id)return;drag.el.classList.remove('lift');drag=null;saveLS('sbLayout',LAYOUT);sfx.scoop()},true);
 addEventListener('resize',()=>{for(const id of ADJ)placeEl(id)});
 // every card gets a grip to drag it around
 document.querySelectorAll('.ov>.card:not(.home):not(.pick):not(.side)').forEach(card=>{const id=card.parentElement.id,bar=document.createElement('div');bar.className='pbar';
@@ -4704,7 +4717,7 @@ function angelStep(c){
   if(c.angOut>0)c.angOut-=STEP}
 
 // evening rounds: a twilight sky, moonlight and twinkly string lights everywhere
-let eve=false;const EVE={},eveCols=['#ff5d5d','#ffd23f','#5be38f','#5d9dff','#ff9f43','#d68bff'].map(c=>new T.Color(c));
+const EVE={},eveCols=['#ff5d5d','#ffd23f','#5be38f','#5d9dff','#ff9f43','#d68bff'].map(c=>new T.Color(c));
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 const stars=(()=>{const n=420,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=rnd(0,6.28),y=rnd(.12,1),r=Math.sqrt(1-y*y);a[i*3]=Math.cos(t)*r*420;a[i*3+1]=y*420;a[i*3+2]=Math.sin(t)*r*420}
@@ -4750,7 +4763,7 @@ function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(ev
   for(const b of $('when').children)b.classList.toggle('on',+b.dataset.w===+eve)}
 function eveStep(){if(!eve)return;const L=EVE[curMap];if(L)houseTwinkle(L.house);if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
   for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true;}
-$('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
+$('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({eve:b.dataset.w==='1'})});
 // my gnome: boy or girl, team color, hat, coat, beard or hair, and skin, and see it right away
 const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
 function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight(LIT.sc,LIT.si);l.position.set(2.5,4,5);
@@ -4863,7 +4876,7 @@ function netGot(m,id){
   if(!GUEST())return;
   if(m.k==='st')netState(m);
   else if(m.k==='hum')netWho(m);
-  else if(m.k==='ball'){const o=m.o<0?PLOW_OWNER:byId(m.o);if(!o||o===player)return;const p=new V(...m.p);
+  else if(m.k==='ball'){if(state!=='play'||document.hidden)return;const o=m.o<0?PLOW_OWNER:byId(m.o);if(!o||o===player)return;const p=new V(...m.p);
     if(m.o>=0){o.throwT=.22;o.wind=0;o.a=Math.atan2(m.v[0],m.v[2]);if(vol(p)>.3)sfx.throw()}
     netSpawn(o,p,new V(...m.v),{s:m.s,fast:!!m.f,gold:!!m.g,plow:!!m.w,id:m.i})}
   else if(m.k==='hit')netHitGot(m);
@@ -4876,8 +4889,8 @@ function netGot(m,id){
   else if(m.k==='end'){cardsAway();teamScore=m.s;NET.board=m.b;for(const o of['menu','book','crew','pick'])$(o).hidden=true;endMatch();NET.on=false}
 }
 function netWelcome(id,p){p.ok=true;p.tok=p.tok||Math.random().toString(36).slice(2);NET.room.j({k:'yes',tok:p.tok,pic:p.pic,n:NET.name},id);
-  if(NET.on){if(!p.c||!chars.includes(p.c)||p.c.peer!==p)netSeat(p);if(p.c){netSendStart(id,p);netHum()}}} // nobody left to play as (Just us): they wait for the next match
-function netAdmit(id){const p=NET.peers.get(id);if(!p)return;if([...NET.peers.values()].filter(q=>q.ok).length>=NET_MAX-1){NET.room.j({k:'no'},id);NET.peers.delete(id)}else netWelcome(id,p);crewPaint()}
+  if(NET.on){if(!p.c||!chars.includes(p.c)||p.c.peer!==p)netSeat(p);if(p.c){netSendStart(id,p);netHum()}}else if(NET.last)NET.room.j(NET.last,id)} // nobody left to play as (Just us): they wait for the next match
+function netAdmit(id){const p=NET.peers.get(id);if(!p)return;const full=()=>[...NET.peers.values()].filter(q=>q.ok).length>=NET_MAX-1,gone=[...NET.peers].find(([,q])=>q.lost);if(gone&&full())NET.peers.delete(gone[0]);if(full()){NET.room.j({k:'no'},id);NET.peers.delete(id)}else netWelcome(id,p);crewPaint()}
 function netKick(id){const p=NET.peers.get(id);NET.room.j({k:p&&p.ok?'bye':'no'},id);NET.peers.delete(id);netDrop(p);crewPaint()}
 // somebody's connection went away: a computer dwarf takes over, and the seat is kept for when they come back
 function netGone(id){
@@ -4885,7 +4898,7 @@ function netGone(id){
   if(id===NET.host||id===NET.cand&&!NET.host){if(!NET.host){NET.cand=null;return}NET.host=null;NET.lostT=performance.now();if(NET.on)say('Lost '+hostIs()+'! Trying to get back in…',ours());else crewMsg('Lost '+hostIs()+'. Trying to get back in…')}}
 function netDrop(p){if(!p||!p.c)return;const c=p.c;p.c=null;if(c.peer!==p)return;c.peer=null;c.pic=c.nl=null;c.ai=true;c.wind=0;c.angel=0;if(chars.includes(c)&&!npcs.includes(c))npcs.push(c);
   if(state==='play')say(whoIs(p.pic,p.name)+' went in for cocoa. A helper dwarf takes over!',TEAMS[c.team].ink);netHum()}
-function netEnded(why){cardsAway();ezOff();dadOff();kinOff();const was=NET.on;netLeave();if(was||state!=='menu'){state='menu';holding=false;PICK=null;setMap(modeMap());reset();pickUI()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
+function netEnded(why){cardsAway();ezOff();dadOff();kinOff();const was=NET.on;netLeave();if(NET.mine){let e;[mode,selMap,selHill,diff,e]=NET.mine;NET.mine=null;if(eve!==e)setEvening(e)}if(was||state!=='menu'){state='menu';holding=false;PICK=null;setMap(modeMap());reset();pickUI()}for(const o of['over','pick','book','opts','crew'])$(o).hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('crewNote').textContent=why;$('crewNote').hidden=false}
 
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
@@ -4894,7 +4907,7 @@ function netSeat(p){netSlot(p);const t=netTeam(p.slot),L=npcs.filter(c=>c.team==
   npcs.splice(npcs.indexOf(c),1);Object.assign(c,{ai:false,peer:p,pic:p.pic,nl:p.look,role:'atk',job:'fight',ammo:MAXAMMO,wind:0,scoopT:0,faceTo:null,ep:c.ep+1});p.c=c;p.in=null;p.hits=p.hits||0}
 function netHostStart(){player.pic=NET.pic;NET.hits=0;NET.k=0;NET.pz=null;NET.pileT=0;
   for(const p of NET.peers.values())p.slot=0;for(const[,p]of netFriends()){netSlot(p);p.hits=0;netSeat(p);if(p.c)respawn(p.c)}
-  if(!NET.npc){for(const c of npcs){c.gone=true;writeKid(c.kid,true)}npcs=[];chars=chars.filter(c=>!c.gone)}
+  if(!NET.npc&&netFriends().length){for(const c of npcs){c.gone=true;writeKid(c.kid,true)}npcs=[];chars=chars.filter(c=>!c.gone)}
   // the host's pick first, then each friend's, for the team they play on
   if(teamSet(teamLine([[player.team,ME.team],...netFriends().filter(([,p])=>p.c).sort((a,b)=>a[1].slot-b[1].slot).map(([,p])=>[p.c.team,p.look?p.look[LOOK_TEAM]:0])]))){kbReset();for(const c of chars){dress(c);syncKid(c)}}
   for(const[id,p]of netFriends())netSendStart(id,p);netHum();netWake()}
@@ -4939,17 +4952,18 @@ function netBall(b,skip){if(NET.role===1&&NET.on){if(!b.id)b.id=++NET.n;netAll({
   else if(GUEST()&&b.owner===player){const i=++NET.n;b.id='g'+player.id+'_'+i;NET.goldT=playTime;NET.room.j({k:'throw',i,p:netCopy(b.p),v:netCopy(b.v),s:+b.m.scale.x.toFixed(2),f:b.fast?1:0},NET.host)}}
 function netHit(c,b,w,was,inv){if(NET.role!==1||!NET.on)return;const th=b.owner;if(was&&!inv&&!b.plow){if(th===player)NET.hits++;else if(th.peer)th.peer.hits++}
   netAll({k:'hit',i:b.id,c:c.id,o:th===PLOW_OWNER?-1:th.id,w,p:netCopy(b.p),v:netCopy(b.v),u:was?1:0,n:inv?1:0,st:th.streak||0,s:teamScore,l:c.lives,f:b.fast?1:0,g:b.gold?1:0,q:b.plow?1:0})}
-function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits,NET.name],...netFriends().map(([,p])=>[p.pic,p.hits||0,p.name])];netAll({k:'end',s:teamScore,b:NET.board});NET.on=false}
+function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits,NET.name],...netFriends().map(([,p])=>[p.pic,p.hits||0,p.name])];netAll(NET.last={k:'end',s:teamScore,b:NET.board});NET.on=false}
 
 /* a friend's side */
 function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);if(!has(MODE_T,m.mode)||!(m.map==='yard'||m.map==='forest'||has(LAYOUTS,m.map))||!has(HILLS,m.hill))return;
+  ezOff();dadOff();kinOff();NET.mine=NET.mine||[mode,selMap,selHill,diff,eve]; // your own picks, back again after the game
   cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;diff=DIFF[m.diff]?m.diff:'easy';setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
   for(const o of['over','pick','book','opts','crew','story','prac','pready'])$(o).hidden=true;if(adjusting)adjustOn(false);
   Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
   matchT=m.t;player.mine=false;player.look0=LOOKS[0];player.nk='mine';for(const c of chars){c.ep=-1;c.pic=null}for(const q of m.pk)pkPut(...q);if(m.piles.length)netGot({k:'piles',p:m.piles},NET.host);
   if(document.body.classList.contains('desk'))say('Click to grab the mouse, then aim!');netWake()}
 function netWho(m){for(const c of chars){c.pic=c.nl=null;c.nm=''}for(const[id,pic,nl,name]of m.h){const c=byId(id);if(!c)continue;c.nm=nameOk(name);c.nl=lookOk(nl);if(WHO.includes(pic)){c.pic=pic;c.ai=false}}netDress();
-  const n=byId(m.me);if(n&&n!==player){const old=player;if(!npcs.includes(old))npcs.push(old);old.ai=!old.pic;const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);n.ai=false;n.ep=-1;player=n;assist=null;holding=false;camYaw=n.a;NET.face=true;
+  const n=byId(m.me);if(n&&n!==player){const old=player;if(!npcs.includes(old))npcs.push(old);old.ai=!old.pic;const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);n.ai=false;n.ep=-1;player=n;assist=null;dropCharge();camYaw=n.a;NET.face=true;
     if(old.lives<=0&&mode==='street')floatText(n.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours())}
   for(const c of chars)c.mine=c===player;updMine();updAmmo();netTags();
   if(n&&!NET.told){NET.told=true;const t=TEAMS[player.team];if(ME.team&&t.name!==PAL[ME.team].name)say('You are on Team '+t.name+' this time!',t.ink)}}
@@ -4968,7 +4982,7 @@ function netSpawn(owner,p,v,o){const m=ballObj(o.s,o.fast);m.userData.gold=o.gol
 // the host says who got hit; the splat, tumble, words and stickers come from the same onHit as always
 function netHitGot(m){const c=byId(m.c),th=m.o<0?PLOW_OWNER:byId(m.o);if(!c||!th)return;const b=balls.find(q=>q.id===m.i);if(b)b.dead=b.bonk=1;
   if(m.u){if(c.state!=='up'){c.state='up'}c.inv=m.n?1:0}else c.state='down';c.hideT=0;th.streak=Math.max(0,m.st-(m.u&&!m.n&&!m.q?1:0));
-  const lives=m.l;onHit(c,{p:new V(...m.p),v:new V(...m.v),owner:th,fast:!!m.f,gold:!!m.g,plow:!!m.q},['head','body','limb'].includes(m.w)?m.w:'body');c.lives=lives;if(!m.n)c.inv=0;else c.inv=.2;teamScore=m.s;if(th.team>=0)updScore(th.team);if(c===player)holding=false}
+  const lives=m.l;onHit(c,{p:new V(...m.p),v:new V(...m.v),owner:th,fast:!!m.f,gold:!!m.g,plow:!!m.q},['head','body','limb'].includes(m.w)?m.w:'body');c.lives=lives;if(!m.n)c.inv=0;else c.inv=.2;teamScore=m.s;if(th.team>=0)updScore(th.team)}
 function netPose(c){c.gh=groundAt(c.x,c.z,c.y+.3);c.crouch+=((c.scoopT>0||c.duckT>0?1:0)-c.crouch)*Math.min(1,STEP*12);const sp=Math.hypot(c.vx,c.vz);c.walkAmt+=((sp>.6&&c.gr?1:0)-c.walkAmt)*.2;c.walkT+=STEP*Math.min(sp,7)*2.9;if(c.throwT>0)c.throwT-=STEP;
   if(sp>1&&c.gr&&(c.stepT-=STEP)<=0){c.stepT=.13;if(c.gh<.05&&!onIce(c))footprint(c)}if(c.cocoa>0&&Math.random()<.1)poof(new V(c.x+rnd(-.2,.2),c.y+1.7,c.z+rnd(-.2,.2)),.4);setPose(c,c.angel>0?.16:1)}
 function netArrive(c,r){const was=c.state;c.ep=r.ep;c.state='up';c.x=r.x;c.y=r.y;c.z=r.z;c.a=r.a;c.vx=c.vy=c.vz=0;c.gr=true;c.gh=groundAt(c.x,c.z,c.y+.3);c.wind=c.scoopT=c.duckT=c.hideT=0;c.idle=c.angel=c.angOut=0;c.crouch=1;c.inv=c===player?1.1:.4;
@@ -4983,7 +4997,7 @@ function netGuestStep(){
     if(c===player){
       if(n.ep!==c.ep)netArrive(c,n);if(n.down&&c.state==='up'){c.state='down';c.downT=.8}if(playTime-(NET.goldT||0)>1)c.gold=!!(n.f&32);
       if(c.state==='up'&&!c.leaving){tiltStep();playerInput();updChar(c);continue}
-      c.mx=c.mz=0;holding=false;if(c.state==='down'){updChar(c);continue}}
+      c.mx=c.mz=0;if(c.leaving)dropCharge();if(c.state==='down'){updChar(c);continue}}
     const a=A.m.get(c.id),b=B.m.get(c.id);if(!a||!b)continue;
     if(c!==player){if(b.ep!==c.ep)netArrive(c,b);else if(n.down&&n.ep===c.ep&&c.state==='up'){c.state='down';c.downT=.8}c.gold=!!(b.f&32);c.cocoa=b.f&64?1:0;c.ammo=b.ammo;if(c.state==='up'&&c.inv>0)c.inv-=STEP}
     if(c.state==='down'){ragdoll(c);continue}
@@ -5005,7 +5019,7 @@ function netTick(now){
   if(NET.role===2){
     if(NET.lostT&&now-NET.lostT>25000){netEnded('Lost the other game. Ask for the pictures and join again!');return}
     if(GUEST()&&state==='play'){const s=NET.pz?hostIs()+' paused the game':now-NET.at>2500?'Waiting for '+hostIs()+'…':'';if(s){tipEl.textContent=s;tipEl.style.opacity=1;tipT=0}}}
-  if(state==='play'||state==='paused')for(const o of tags){const P=o.c.pts[0];pv.set(P.x,P.y+1.25,P.z).project(cam);o.d.style.transform=`translate(${(pv.x+1)/2*SW}px,${(1-pv.y)/2*SH}px) translate(-50%,-100%)`;o.d.style.visibility=pv.z>1?'hidden':''}}
+  if(state==='play'||state==='paused')for(const o of tags){const P=o.c.pts[0];pv.set(P.x,P.y+1.25,P.z).project(cam);o.d.style.transform=`translate(${(pv.x+1)/2*SW}px,${(1-pv.y)/2*SH}px) translate(-50%,-100%)`;o.d.style.visibility=pv.z>1||!chars.includes(o.c)?'hidden':''}}
 function netPause(){const z=state==='paused'||document.hidden;if(state!=='over'&&z!==NET.pz){NET.pz=z;netAll({k:'pz',z})}}
 document.addEventListener('visibilitychange',()=>{if(NET.role===1&&NET.on)netPause();if(!document.hidden&&NET.on)netWake()});
 addEventListener('pagehide',()=>{if(NET.role)netLeave()});
@@ -5029,7 +5043,7 @@ function crewPaint(){for(const b of $('crWho').children)b.classList.toggle('on',
   if(!NET.peers.size){const d=document.createElement('p');d.className='small';d.textContent='Waiting for friends to tap your pictures…';L.append(d)}
   const n=netFriends().length;$('crewBtn').textContent=n?'👋 Crew of '+(n+1):'👋 Play together'}
 async function crewHost(){NET.role=1;NET.code=[0,1,2,3].map(()=>Math.floor(Math.random()*PICS.length));crewShow();try{await netOpen(NET.code)}catch(e){netLeave();crewShow();crewMsg('');$('crHint').textContent='No internet right now. Playing together needs it.'}}
-async function crewJoin(){NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand&&NET.room){crewMsg('Can\'t get in yet, still trying. Check the pictures, and that both games are open and up to date.');crewWhy(NET.room.why())}},20000);
+async function crewJoin(){NET.mine=null;NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand&&NET.room){crewMsg('Can\'t get in yet, still trying. Check the pictures, and that both games are open and up to date.');crewWhy(NET.room.why())}},20000);
   try{await netOpen(NET.code)}catch(e){netLeave();NET.code=[];crewView('crJoin');crewPaint();crewMsg('No internet right now. Playing together needs it.')}}
 $('crWho').innerHTML=WHO.map(w=>`<button>${w}</button>`).join('');$('crPad').innerHTML=PICS.map((p,i)=>`<button data-i="${i}">${p}</button>`).join('');
 $('crWho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NET.pic=NET.own=b.textContent;try{localStorage.setItem('sbWho',NET.pic)}catch(_){}crewPaint();sfx.scoop()});
@@ -5056,7 +5070,7 @@ $('crClose').addEventListener('click',()=>{netLeave();crewShow()});
 $('knock').addEventListener('click',e=>{e.stopPropagation();const k=[...NET.peers].find(([,p])=>!p.ok);if(k)netAdmit(k[0])});
 // story, practice, and the party games are for one player
 function pickShow(){PICK=ez?{...picked(),mode:EZ.mode,diff:EZ.diff}:DAD.on||KIN.on?{...picked(),mode:DAD.on?DAD.mode:KIN.mode}:null;{const g=picked().mode;labShow(NET.role!==1&&!!(GAMES[g]&&GAMES[g].lab))}pickUI();$('pick').hidden=false;for(const b of $('modes').children)if(b.dataset.g==='war'||b.dataset.g==='practice'||b.dataset.g==='lab'||GAMES[b.dataset.g]){b.disabled=NET.role===1;if(NET.role===1&&b.classList.contains('on'))$('modes').querySelector('[data-g=fight]').click()}}
-function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;NET.code=c;crewJoin()}
+function crewLinkOpen(){const m=/^#join=(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m.slice(1).map(Number);if(NET.role||c.some(i=>i>=PICS.length))return;if(state==='play')$('pause').click();NET.code=c;crewJoin()}
 addEventListener('hashchange',crewLinkOpen);crewView('crHome');
 
 /* ---------- computers: mouse and keyboard ---------- */
@@ -5070,7 +5084,7 @@ const msCard=()=>stage||!$('vpan').hidden||GM&&GM.plan||pracOpen||storyOpen||!$(
 function msGrab(){if(msCard()||MS.free||msLocked()||!document.body.classList.contains('desk'))return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(++MS.no>2)MS.free=true})}catch(e){MS.free=true}}
 function msDown(e){e.preventDefault();au();if(!$('vpan').hidden)viewOpen(false);if(state!=='play'||adjusting||GM&&GM.plan)return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
 cv.addEventListener('mousedown',msDown);
-addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&holding&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
+addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&(holding||pendingThrow)&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
 addEventListener('mousemove',e=>{if(state!=='play'||adjusting||!(msLocked()||(stage?!stage.auto&&e.target===cv:MS.free)))return;const s=LOOKS_SP[OPT.look];camYaw-=clamp(e.movementX,-150,150)*.0025*s;aimDist=clamp(aimDist-clamp(e.movementY,-150,150)*.035*s/aimStretch(),6,42)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(msLocked()&&(state!=='play'||msCard())){document.exitPointerLock();return}if(!msLocked()&&state==='play'&&!msCard()){dropCharge();scoopHeld=false;$('pause').click()}});
