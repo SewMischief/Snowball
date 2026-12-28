@@ -34,4 +34,12 @@ const ride=x=>E(`const o=[];for(const m of['run','fight']){${go('run').replace("
 r=await ride('0');ok('let go: you keep bouncing',r.every(q=>q[0]>=480),r);
 r=await ride('.35*Math.sin(n/9)');ok('a resting thumb: you keep bouncing',r.every(q=>q[0]>=480),r);
 r=await ride('n>200?-1:0');ok('push the stick: you are off within a second',r.every(q=>q[0]-q[1]<60),r);
+// every game that has them: from any side, a short push gets you off, and running straight at one never stops you
+for(const[n,x]of[['Mom mode','setMap(modeMap());start(true)'],['Dad mode',"setMap(modeMap());start('dad')"],['Sister mode',"setMap(modeMap());start('sis')"],['Brother mode',"setMap(modeMap());start('bro')"],['Cocoa Run','setMap(modeMap());start()'],...[['fight','yard'],['ctf','yard'],['fight','park'],['koth','park'],['koth','pond'],['fight','market'],['fight','castle'],['fight','train']].map(([m,l])=>[m+' '+l,`mode='${m}';selMap=selHill='${l}';setMap(modeMap());start()`])]){
+  r=await E(`mode='run';diff='easy';$('over').hidden=true;${x};const keep=rnGuards;rnGuards=()=>{};npcs.length=0;chars=[player];let off=0,thru=0,N=0,M=0;
+  for(const t of tramps.slice(0,8))for(let k=0;k<8;k++){const a=k*Math.PI/4,put=(x,z,y,gr)=>{Object.assign(player,{x,z,y,vx:0,vz:0,vy:0,gr,state:'up',scoopT:0,jumpDir:null,boing:null,hop:null,stT:0,slideT:0});camYaw=a;joy.dx=joy.dy=0;state='play';playTime=20},go=()=>{player.inv=9;player.idle=0;state='play';if(GM)GM.hp=5;update()};
+    put(t.x,t.z,t.h+1,false);for(let i=0;i<100;i++)go();for(let i=0;i<60;i++){joy.dy=i<18?-1:0;go()}N++;if(Math.hypot(player.x-t.x,player.z-t.z)>t.r)off++;
+    const X=t.x-Math.sin(a)*4,Z=t.z-Math.cos(a)*4,s={x:X,z:Z,y:0};if(groundAt(X,Z,3)>.1||(pushOut(s,.5),Math.hypot(s.x-X,s.z-Z)>.05))continue;
+    put(X,Z,0,true);joy.dy=-1;M++;for(let i=0;i<180;i++){go();if((player.x-t.x)*Math.sin(a)+(player.z-t.z)*Math.cos(a)>t.r){thru++;break}}}
+  joy.dy=0;rnGuards=keep;return[curMap,N,off,M,thru]`);ok(n+': no way to get stuck on a trampoline',r[1]>7&&r[2]===r[1]&&r[3]>2&&r[4]===r[3],r)}
 await b.close();srv.close();console.log(bad?bad+' FAILED':'all ok');process.exit(bad?1:0);
