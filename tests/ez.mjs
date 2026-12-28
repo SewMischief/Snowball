@@ -24,8 +24,8 @@ await Promise.all([['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844],
   is('the stick walks, and the view turns with you',await E(`Math.hypot(player.x-(${z0[0]}),player.z-(${z0[1]}))>3&&Math.abs(angD(${y0},camYaw))>.3`),[z0,await E('[player.x,player.z,camYaw]')]);
   await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(5);
   // auto aim: a real tap on Throw, with a Blue gnome strolling on any side of you
-  await E(`balls=[];rnPlace(player,0,-113);player.inv=1e9;player.mx=player.mz=0;npcs.forEach(c=>rnHide(c));0`);
-  const aim=[];for(const[x,z]of[[0,-103],[7,-108],[-7,-108],[8,-114],[0,-94],[-5,-99]]){const w=await E(`(()=>{const c=npcs.find(c=>c.team&&c.post);c.leaving=c.away=false;c.lives=99;rnPlace(c,${x},${z});c.inv=0;camYaw=0;balls=[];player.ammo=5;score[0]=0;return blocked2D(player.x,player.z,c.x,c.z,0,0)})()`);await run(12);await press('#bThrow');await run(130);if(!w)aim.push([x,z,await E('score[0]')]);await E('npcs.forEach(c=>{if(c.team)rnHide(c)});0')}
+  await E(`balls=[];rnPlace(player,0,-113);player.inv=1e9;player.mx=player.mz=0;npcs.forEach(c=>rnHide(c));GM.comeT=1e9;0`);
+  const aim=[];for(const[x,z]of[[0,-103],[7,-108],[-7,-108],[8,-114],[0,-94],[-5,-99]]){const w=await E(`(()=>{const c=npcs.find(c=>c.team);c.leaving=c.away=false;c.lives=99;rnPlace(c,${x},${z});c.inv=0;camYaw=0;balls=[];player.ammo=5;score[0]=0;return blocked2D(player.x,player.z,c.x,c.z,0,0)})()`);await run(12);await press('#bThrow');await run(130);if(!w)aim.push([x,z,await E('score[0]')]);await E('npcs.forEach(c=>{if(c.team)rnHide(c)});0')}
   is('one tap on Throw hits, wherever they are',aim.length>3&&aim.filter(a=>a[2]).length>=aim.length-1,aim);
   await E('player.ammo=0;0');await run(300);is('snow refills by itself',await E('player.ammo')===5);
   // whole games by somebody who only follows the arrow and taps Throw, in Mom mode and in the normal easy game
