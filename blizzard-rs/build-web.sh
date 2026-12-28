@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the game into ../blizzard/ (the folder GitHub Pages serves at /Snowball/blizzard/).
+# Builds the game into ../blizzard/ (the folder GitHub Pages serves at /snowball/blizzard/).
 # Needs: rustup target add wasm32-unknown-unknown; cargo install wasm-bindgen-cli --version 0.2.130
 # Optional (smaller file): binaryen's wasm-opt on your PATH.
 set -e

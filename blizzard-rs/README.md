@@ -1,8 +1,8 @@
 # Snowball Showdown 2: Block Party Blizzard (Rust core)
 
 Step 0 of the sequel: the game written in Rust with [Bevy](https://bevy.org) 0.20,
-compiled to WebAssembly and served by GitHub Pages at `/Snowball/blizzard/`.
-The original game at `/Snowball/` is untouched.
+compiled to WebAssembly and served by GitHub Pages at `/snowball/blizzard/`.
+The original game at `/snowball/` is untouched.
 
 - `src/world.rs` Backyards: four snowy yards, forts, giant pines, snowmen, trampoline,
   houses with wreaths, icicles and string lights, lamp posts.
