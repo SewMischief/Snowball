@@ -253,7 +253,15 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 /* ---- free update: stickers, emotes, perks ---- */
 #book .card{max-width:540px}
 .chiprow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chiprow .chips{margin:0}
-#lvRow{flex:1 1 230px;font-size:16px;font-weight:700}#lvRow[hidden]{display:none}#lvRow span{display:flex;align-items:baseline;gap:6px;line-height:1.1}#lvRow b{font-size:22px;min-width:1.2em;color:#c8402f}#lvRow i{margin-left:auto;font-style:normal;font-size:15px}#lvRow input{display:block;width:100%;height:34px;margin:0;accent-color:#c8402f;touch-action:pan-y}
+/* the level row: ten snowballs to tap, on Pick a game (beside day and evening) and on the pause card */
+.lvls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;margin:14px 0 0}.lvls[hidden]{display:none}#pickLv:not([hidden]){display:contents}
+.lvls p{margin:0;font-size:15px;font-weight:700;line-height:28px;text-align:left;white-space:nowrap}.lvls p b{font-size:22px;color:var(--lc)}
+.lvls div{flex:1 1 280px;max-width:440px;display:grid;grid-template-columns:repeat(10,1fr);touch-action:pan-y}
+.lvls button{display:grid;place-items:center;min-width:0;min-height:44px;padding:0;background:none;box-shadow:none;touch-action:pan-y}
+.lvls i{display:grid;place-items:center;width:calc(64% + var(--i)*3%);aspect-ratio:1;border-radius:50%;font-style:normal;font-size:14px;color:#6f86a8;background:radial-gradient(circle at 34% 28%,#fff 45%,#dfeafa);box-shadow:inset 0 0 0 2px #c3d5ee;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.lvls .lit i{color:#fff;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.4),transparent 45%) var(--lc);box-shadow:none}.lvls .now i{transform:scale(1.16);box-shadow:0 0 0 2px #fffaf0,0 0 0 5px #4a2e1c}
+.chiprow{align-items:center}.chiprow .lvls p{flex:1 0 auto}.chiprow .lvls div{order:1;flex-basis:100%;max-width:none}
+@media (max-height:500px) and (min-width:600px){.lvls{margin-top:8px}.lvls p{min-width:176px}.chiprow .lvls p{flex:none}.chiprow .lvls div{order:0;flex-basis:200px}}
 #when{padding-left:6px;border-left:2px solid #efe0c6}
 .stks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stk{background:#fbeed8;border-radius:16px;padding:8px 4px 7px;font-size:12.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a6a4a}
@@ -493,6 +501,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
       <p class="small" id="crewNote" hidden></p>
       <button id="pickBtn" hidden>New game</button>
     </div>
+    <div class="lvls" id="menuLv" hidden></div>
   </div>
 </div>
 <div class="ov" id="book" hidden><div class="card">
@@ -561,7 +570,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <p class="desc" id="modeTip">Hit = 1 point. Headshot = 2. Keep hitting without a miss for x3, x4, x5!</p>
     <div class="chips" id="chapters" hidden><button class="on">1</button><button>2</button><button>3</button><button>4</button></div>
     <div class="chips" id="maps"><button data-m="park" hidden>👑 Tower</button><button data-m="yard" class="on">🏡 Backyards</button><button data-m="forest">🌲 Forest</button><button data-m="pond">⛸️ Pond</button><button data-m="market">🎄 Market</button><button data-m="castle">🏰 Castle</button><button data-m="train">🚂 Train</button></div>
-    <div class="chiprow"><label id="lvRow"><span>Level <b id="lvN">2</b><i id="lvT"></i></span><input type="range" id="lvl" min="1" max="10" step="1" value="2" aria-label="Level"></label><div class="chips" id="when"><button data-w="0" class="on" aria-label="Daytime">☀️</button><button data-w="1" aria-label="Evening round">🌙 Evening</button></div></div>
+    <div class="chiprow"><div class="lvls" id="pickLv"></div><div class="chips" id="when"><button data-w="0" class="on" aria-label="Daytime">☀️</button><button data-w="1" aria-label="Evening round">🌙 Evening</button></div></div>
     <button class="go" id="pickGo">Let it snow!</button>
   </div>
 </div>
@@ -585,7 +594,7 @@ const rival=()=>TEAMS[player&&player.team===1?0:1],ours=()=>TEAMS[player?player.
 const TWORD={Us:()=>TEAMS[0].name,Them:()=>TEAMS[1].name},tw=s=>String(s).replace(/\{(Us|Them)\}/g,(_,k)=>TWORD[k]());
 const BASES=TEAMS.map((t,i)=>{const a=Math.PI/2+i*Math.PI/2;return[Math.cos(a)*30,Math.sin(a)*30]});
 // playing together (see "play together" below): role 0 = alone, 1 = host, 2 = friend. GUEST() = the host's device decides hits, scores and pick-ups.
-const NET={role:0,on:false,room:null,peers:new Map(),host:null,cand:null,tok:null,code:[],sides:0,npc:true,snaps:[],rt:0,n:0,k:0,sp:1,hits:0,board:null,lostT:0,lev:4},GUEST=()=>NET.on&&NET.role===2;
+const NET={role:0,on:false,room:null,peers:new Map(),host:null,cand:null,tok:null,code:[],sides:0,npc:true,snaps:[],rt:0,n:0,k:0,sp:1,hits:0,board:null,lostT:0},GUEST=()=>NET.on&&NET.role===2;
 const human=c=>c===player||!!c.peer;
 let teamScore=[0,0,0,0],matchT=MATCH_T,myPts=0;
 // a dice that always rolls the same, for the parts of a layout that must match on every linked device
@@ -596,12 +605,12 @@ const angD=(a,b)=>{let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Ma
    Level 1 plays like level 2, but nothing can hurt you (shield, safe). by(a,b,c,d,e) gives a number for levels 2, 4, 6, 8, and 10, and the levels in between are in between.
    The family modes (Mom, Dad, Sister, Brother) and Practice don't use your pick. */
 let LEV=0;try{const n=+localStorage.sbLevel;if(Number.isInteger(n)&&n>0&&n<11)LEV=n}catch(e){}
-const LVNAME=['','🛡️ Invincible','☕ Toasty','🧣 Cozy','🧤 Cool','🍃 Nippy','⛄ Frosty','🧊 Freezing','🌨 Blizzard','🏔 Avalanche','🌋 Ridiculous'];
-const famOn=()=>!!(DAD.on||KIN.on),level=()=>ez||stage||mode==='practice'?4:GUEST()?NET.lev:LEV&&!famOn()?LEV:2+2*lv;
+const LVNAME=['','🛡️ Invincible','☕ Toasty','🧣 Cozy','🧤 Cool','🍃 Nippy','⛄ Frosty','🧊 Freezing','🌨 Blizzard','🏔 Avalanche','🤯 Ridiculous'];
+const famOn=()=>!!(DAD.on||KIN.on),level=()=>ez||stage||mode==='practice'||GUEST()?4:LEV&&!famOn()?LEV:2+2*lv; // on a friend's device the host decides
 const by=(...v)=>{const q=clamp(level()/2-1,0,4),i=Math.min(3,q|0);return v[i]+(v[i+1]-v[i])*(q-i)};
 const safe=()=>level()===1,shield=(c,ball)=>human(c)&&safe()&&!(ball.owner&&human(ball.owner)); // friends on another team can still hit each other
 // how much the dwarves pick on you, and how good their aim is, at levels 4 (and below), 6, 8, and 10
-const AIK={fast:[0,.06,.15,.4],cd:[.85,.65,.45,.2],err:[1.7,1.1,.7,.15],wind:[.3,.24,.18,.1],speed:[6,7,8,10.5],dodge:[.2,.4,.6,.85],lead:[0,.5,1,1],range:[25,24,26,32],focus:[.8,1.6,3,8]};
+const AIK={fast:[0,.06,.15,.4],cd:[.85,.65,.45,.2],err:[1.7,1.1,.7,.15],wind:[.3,.24,.18,.1],speed:[6,7,8,10.5],dodge:[.2,.4,.6,.85],lead:[0,.5,1,1],range:[25,24,26,32],focus:[.8,1.6,3,30],many:[1,1,1,3]};
 const AIL=[...Array(11)].map((_,L)=>{const q=clamp(L/2-2,0,3),i=Math.min(2,q|0),o={};for(const k in AIK)o[k]=AIK[k][i]+(AIK[k][i+1]-AIK[k][i])*(q-i);return o});
 // your own team keeps up until level 8. At 9 and 10 your friends can't, and it is up to you
 const aiBase=c=>{const L=level();return AIL[Math.round(clamp(L>8&&c&&c.team===player.team?24-2*L:L,4,10))]};
@@ -2155,8 +2164,9 @@ function aiThrow(c,p){
   const show=c.brain.show;c.brain.show=null;if(show){if(p===show)rnShow(c,p);return} // Mom mode: only for show
   const D=aiD(c);
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?by(2,1,1,1,1):.8)*(c.flag?2.4:1);
-  const to=new V(p.x+p.vx*t*D.lead+rnd(-1,1)*err,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*D.lead+rnd(-1,1)*err);
-  throwBall(c,ballistic(from,to,fast),fast);
+  // at levels 9 and 10 you get 2 or 3 at once, side by side
+  const n=human(p)&&c.team!==player.team?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1);
+  for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.7,to=new V(p.x+p.vx*t*D.lead+rnd(-1,1)*err+sx*o,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*D.lead+rnd(-1,1)*err+sz*o);if(i)c.ammo++;throwBall(c,ballistic(from,to,fast),fast)}
 }
 
 /* ---------- hits, splats, footprints, floating words ---------- */
@@ -2688,7 +2698,10 @@ function pickUI(){const p=picked(),g=p.mode,k=g==='koth';const lab=!!(GAMES[g]&&
   $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]&&tw(MODE_TIP[g])||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
   $('maps').hidden=g==='street'||g==='practice'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
-  {const L=p.LEV||Math.round(2+2*clamp(+LVS[g]||0,0,1)),t=LVNAME[L];$('lvRow').hidden=g==='practice';$('lvl').value=L;$('lvl').setAttribute('aria-valuetext',L+', '+t.replace(/^\S+ /,''));$('lvN').textContent=L;$('lvT').textContent=t}}
+  $('pickLv').hidden=g==='practice';lvPaint($('pickLv'),p.LEV||Math.round(2+2*clamp(+LVS[g]||0,0,1)));lvPause()}
+// the level row on the pause card changes the game you are in. Mom mode and the others like it, Practice, and a friend's game have no level to pick
+function lvPause(){const r=$('menuLv');r.hidden=state!=='paused'||ez||famOn()||mode==='practice'||GUEST();lvPaint(r,Math.round(level()))}
+function lvPaint(r,L){r.n=L;const[p,row]=r.children;p.children[0].textContent=L;p.lastChild.data=' '+LVNAME[L];p.style.setProperty('--lc',LVCOL[L-1]);[...row.children].forEach((b,i)=>{b.classList.toggle('lit',i<L);b.classList.toggle('now',i===L-1);b.setAttribute('aria-pressed',i===L-1)})}
 function modeMap(){return GAMES[mode]?GAMES[mode].map:mode==='koth'?selHill:mode==='street'?'alley':mode==='practice'?'field':mode==='war'?'trench':selMap}
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
 $('prGo').addEventListener('click',()=>{$('pready').hidden=true;pracShow(false)});$('prSet').addEventListener('click',()=>{$('pready').hidden=true;pracShow(true)});
@@ -2696,7 +2709,23 @@ $('gear').addEventListener('click',e=>{e.stopPropagation();pracShow(true)});$('p
 $('pdm').addEventListener('click',()=>{PR.dist=Math.max(8,PR.dist-4);pracApply()});$('pdp').addEventListener('click',()=>{PR.dist=Math.min(40,PR.dist+4);pracApply()});
 for(const[id,key,bool]of[['prate','rate'],['paim','aim'],['pspd','speed'],['phelp','help',1],['pdodge','dodge',1],['pmove','move',1]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);PR[key]=bool?i===1:i;pracApply()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pick(picked().mode==='koth'?{selHill:b.dataset.m}:{selMap:b.dataset.m})){setMap(b.dataset.m);reset()}});
-$('lvl').addEventListener('input',e=>pick({LEV:+e.target.value}));
+const LVCOL=['#2a7fc0','#3f8f5a','#5c8a2e','#7d8420','#a07612','#b8680f','#c8551a','#c8402f','#a82a3c','#7a1f5c'];
+for(const[id,go]of[['pickLv',n=>pick({LEV:n})],['menuLv',setLev]]){const r=$(id);let x0=0,y0=0,slide=false;
+  r.innerHTML='<p>Level <b></b> </p><div>'+LVNAME.slice(1).map((n,i)=>`<button style="--i:${i};--lc:${LVCOL[i]}" aria-label="Level ${i+1}, ${n.replace(/^\S+ /,'')}"><i>${i+1}</i></button>`).join('')+'</div>';
+  const row=r.children[1],to=b=>{const n=[...row.children].indexOf(b)+1;if(!n||n===r.n)return;go(n);tone(280+n*50,340+n*70,.08,.07,'triangle')};
+  row.addEventListener('click',e=>to(e.target.closest('button')));
+  // a finger can also slide along the row
+  row.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;slide=false});
+  row.addEventListener('pointermove',e=>{if(!e.buttons||!(slide=slide||Math.abs(e.clientX-x0)>8))return;const b=(document.elementFromPoint(e.clientX,y0)||r).closest('button');to(row.contains(b)?b:e.clientX<x0?row.firstChild:row.lastChild)})}
+/* A new level in the middle of a game: the other team changes right away. The numbers a game set at its start change here, and what you already lost stays lost */
+const lvStart=()=>({hearts:rnHearts(),yeti:yetiNums(),cook:zomCookies(),shots:slingShots(),roll:rollNums()});
+function setLev(n){const a=lvStart(),Q=GM,keep=(v,was,now)=>v>0?clamp(v+now-was,1,now):v;LEV=n;try{localStorage.sbLevel=n}catch(e){}const b=lvStart();
+  if(Q&&mode==='run')Q.hp=keep(Q.hp,a.hearts,b.hearts);
+  if(Q&&mode==='yeti'){Q.hp=Math.ceil(Q.hp/Q.max*b.yeti.hp);Q.max=b.yeti.hp;Q.hearts=keep(Q.hearts,Q.full,b.yeti.hearts);Q.full=b.yeti.hearts}
+  if(Q&&mode==='zom'){Q.cook=keep(Q.cook,Q.max,b.cook);Q.max=b.cook;zomPlate()}
+  if(Q&&mode==='sling'){Q.left=Math.max(b.shots,Math.min(Q.left,Q.shots+1));slingLine()}
+  if(Q&&mode==='roll'){Q.left=Math.max(10,Q.left+b.roll.left-a.roll.left);Q.goal=b.roll.goal;for(const o of Q.items)if(o.K.k==='tree')o.need=Q.goal}
+  pickUI()}
 function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
@@ -2721,9 +2750,9 @@ function endMatch(){if(mode==='war'){warEnd(W.endT>0||!!CHAPTERS[CH].hold);retur
   if(w===player.team&&!tie){confetti(new V(player.x,2,player.z),60);[523,659,784,1046].forEach((f,i)=>tone(f,f,.2,.16,'triangle',i*.12))}else[392,330,262].forEach((f,i)=>tone(f,f*.98,.24,.14,'triangle',i*.16))}
 $('again').addEventListener('click',()=>{if(NET.role===1&&(mode==='war'||mode==='practice'||GAMES[mode])){$('toMenu').click();$('menu').hidden=true;pickShow();return} // friends are waiting: pick a game for everybody
   $('over').hidden=true;if(mode==='war'&&W.won&&CH<2){CH++;campUI()}$('again').textContent='Snow more!';start(DAD.on?'dad':KIN.on||ez)});
-$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();kinOff();reset();$('menu').hidden=false});
+$('toMenu').addEventListener('click',()=>{if(NET.role===2){netEnded('You left the game.');return}$('again').textContent='Snow more!';$('over').hidden=true;state='menu';ezOff();dadOff();kinOff();reset();lvPause();$('menu').hidden=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!NET.on&&!stage)$('pause').click()}); // leaving the app pauses, so you don't come back to a lost game
-$('pause').addEventListener('click',()=>{if(adjusting||pracOpen||storyOpen)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false}});
+$('pause').addEventListener('click',()=>{if(adjusting||pracOpen||storyOpen)return;if(state==='play'){state='paused';if(msLocked())document.exitPointerLock();$('menu').hidden=false;$('play').textContent='Back to the snow!';$('pickBtn').textContent=NET.role===2?'Leave game':'New game';$('pickBtn').hidden=false;lvPause()}});
 /* ---------- snowball stockpiles: stay put and keep scooping, and anyone nearby can grab them ---------- */
 const PILES=[],PILEMAX=90,PILEOFF=[];
 {const r=.17;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;PILEOFF.push([Math.cos(a)*r*1.9,.12,Math.sin(a)*r*1.9])}for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;PILEOFF.push([Math.cos(a)*r*1.05,.36,Math.sin(a)*r*1.05])}PILEOFF.push([0,.58,0])}
@@ -2914,13 +2943,14 @@ function zomMake(){if(zomParts)return zomParts;const B=(w,h,d,x,y,z)=>new T.BoxG
   const brick=[];for(let i=0;i<2;i++)brick.push([B(.95,.78,1.92,i-.5,.4,0),i?'#dbe7f7':'#eaf2fc']);brick.push([B(1.96,.12,1.96,0,.8,0),'#ffffff']);
   return zomParts={kinds:K.map(([f,o])=>{L=[];f();return Object.assign({g:merge(L)},o)}),brick:merge(brick),cookie:merge([[new T.CylinderGeometry(.24,.24,.09,12),'#c98a4b'],...[[.08,.05],[-.1,.02],[.02,-.11]].map(([x,z])=>[S(.04,x,.05,z),'#4a2e1c'])])}}
 const zc=v=>Math.floor(v)+ZH,zAt=(x,z)=>zc(z)*ZN+zc(x),zGrid=v=>Math.round(v/2)*2;
-function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?-999:24,wave:0,foes:[],queue:[],cd:0,stacks:new Map(),snow:14,cook:Math.round(by(15,15,12,9,5)),solid:new Uint8Array(N),way:null,dig:null,dirty:true,demo,splats:0});Q.max=Q.cook;
+const zomCookies=()=>Math.round(by(15,15,12,9,5));
+function zomPlate(){const Q=GM,P=zomMake();for(const m of Q.plate||[])Q.g.remove(m);Q.plate=[];for(let i=0;i<Q.max;i++){const m=new T.Mesh(P.cookie,vmat);m.position.set(ZSTAND.x-1.75+(i%8)*.5,1.24+(i>>3)*.1,ZSTAND.z-.45+(i>>3)*.3);m.rotation.y=i;m.visible=i<Q.cook;Q.plate.push(m);Q.g.add(m)}}
+function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?-999:24,wave:0,foes:[],queue:[],cd:0,stacks:new Map(),snow:14,cook:zomCookies(),solid:new Uint8Array(N),way:null,dig:null,dirty:true,demo,splats:0});Q.max=Q.cook;
   // squares nobody can walk through, a little bigger than the things themselves
   for(let j=0;j<ZN;j++)for(let i=0;i<ZN;i++){const x=i-ZH+.5,z=j-ZH+.5;if(Math.abs(x)>35.5||Math.abs(z)>35.5||walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+.45&&Math.abs(z-w.z)<w.hz+.45)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+.6))Q.solid[j*ZN+i]=1}
   Q.im=new T.InstancedMesh(P.brick,vmat,180);Q.ink=new T.InstancedMesh(P.brick,outM,180);Q.im.castShadow=Q.im.receiveShadow=true;Q.ink.instanceMatrix=Q.im.instanceMatrix;for(const m of[Q.im,Q.ink]){m.count=0;m.frustumCulled=false}
   Q.ghost=new T.Mesh(new T.BoxGeometry(2,ZBLOCK,2),new T.MeshBasicMaterial({color:'#2f9bff',transparent:true,opacity:.28,depthWrite:false}));Q.ghost.visible=false;
-  Q.plate=[];for(let i=0;i<Q.max;i++){const m=new T.Mesh(P.cookie,vmat);m.position.set(ZSTAND.x-1.75+(i%8)*.5,1.24+(i>>3)*.1,ZSTAND.z-.45+(i>>3)*.3);m.rotation.y=i;Q.plate.push(m);Q.g.add(m)}
-  Q.g.add(Q.im,Q.ink,Q.ghost);
+  zomPlate();Q.g.add(Q.im,Q.ink,Q.ghost);
   // the stacks are real walls: put them away when the game ends, and back when you return to it
   Q.off=()=>{for(const s of Q.stacks.values()){const i=walls.indexOf(s.w);if(i>=0)walls.splice(i,1)}wallGrid()};Q.on=()=>{for(const s of Q.stacks.values())walls.push(s.w);wallGrid()}}
 // where a stack would go: the square in front of you
@@ -3032,7 +3062,7 @@ function buildNew(demo){const Q=partyNew({phase:'roll',i:0,r:.42,rt:.42,x:-4,z:8
   Q.ball=bowlMesh(bowlMake().ball);Q.stack=new T.Group();Q.track=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#a6c7f1'}),420);Q.track.count=0;Q.track.frustumCulled=false;
   Q.ring=new T.Mesh(new T.RingGeometry(1.5,1.8,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.85,depthWrite:false}));Q.ring.position.y=.07;Q.g.add(Q.ball,Q.stack,Q.track,Q.ring);
   const ks=[...SNOW_KEYS].sort(()=>Math.random()-.5).slice(0,3);for(const k of ks)Q.wish[k]=1+(Math.random()*(SNOW_PARTS[k].length-2)|0);
-  if(!demo)for(let i=0;i<2;i++){const f=()=>rnd(.8,1),on={};for(const k of SNOW_KEYS)on[k]=Math.random()<.85?1+(Math.random()*(SNOW_PARTS[k].length-2)|0):0;const o=snowMan([1.35*f(),.98*f(),.68*f()],on);o.g.position.set(SNOW_RIVAL[i],0,-3.4);o.pts=Math.round(by(36,50,64,76,88)+rnd(-9,9));o.show=[...o.g.children];o.show.forEach(m=>m.visible=false);Q.g.add(o.g);Q.rivals.push(o)}
+  if(!demo)for(let i=0;i<2;i++){const f=()=>rnd(.8,1),on={};for(const k of SNOW_KEYS)on[k]=Math.random()<.85?1+(Math.random()*(SNOW_PARTS[k].length-2)|0):0;const o=snowMan([1.35*f(),.98*f(),.68*f()],on);o.g.position.set(SNOW_RIVAL[i],0,-3.4);o.luck=rnd(-9,9);o.show=[...o.g.children];o.show.forEach(m=>m.visible=false);Q.g.add(o.g);Q.rivals.push(o)}
   npcs.forEach((c,i)=>{const s=i<2?0:1;c.crowd=[SNOW_RIVAL[s]+(i%2?1.9:-1.9),-1.9,i%2?-.7:.7]});
   buildBall();if(!demo)say('Roll a big belly! Fresh snow makes it grow.',ours())}
 function buildBall(){const Q=GM;Object.assign(Q,{r:.42,rt:.42,x:-5,z:6.5,vx:0,vz:0,a:.9,nag:0});Q.ball.visible=true;Q.ball.quaternion.identity()}
@@ -3062,7 +3092,7 @@ function buildTray(){const Q=GM;trayBtns(Q&&Q.phase==='dress'?SNOW_KEYS.map(k=>{
 function buildPick(k){const Q=GM,n=SNOW_PARTS[k].length-2,i=Q.wear[k]=((Q.wear[k]||0)+1)%(n+1);snowWear(Q.me,k,i);if(i){const j=k==='arms'?1:2;burst(new V(0,Q.me.y[j]+(k==='hat'?Q.me.r[2]*1.3:0),k==='arms'||k==='hat'?0:Q.me.r[j]),.9);tone(520+i*110,700+i*140,.1,.1,'triangle');Q.joy=.5;if(Q.wish[k]===i){floatText(new V(0,snowTop(Q.me)+.6,0),'Mom will love that!',ours());confetti(new V(0,snowTop(Q.me),0),14)}}buildTray()}
 // size, balance, the wish, and how dressed up it is: 100 at most
 function buildScore(){const Q=GM,s=Q.sizes,size=Math.round(30*s.reduce((n,r,i)=>n+clamp((r-SNOW_STEP[i].min)/(SNOW_STEP[i].max-SNOW_STEP[i].min),0,1),0)/3),neat=s[0]>s[1]*1.1&&s[1]>s[2]*1.1?10:0,wish=Object.keys(Q.wish).filter(k=>Q.wear[k]===Q.wish[k]).length,parts=SNOW_KEYS.filter(k=>Q.wear[k]).length;return{size,neat,wish,parts,all:size+neat+wish*14+parts*3}}
-function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals)o.show.forEach(m=>m.visible=true);Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
+function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals){o.pts=Math.round(by(36,50,64,76,88)+o.luck);o.show.forEach(m=>m.visible=true)}Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
   Q.mom=mom.clone();Q.g.add(Q.mom);Q.stop=-1;Object.assign(player,{x:-2.6,z:1.2,a:.3});say('Mom is coming to have a look...',ours())}
 const BUILD_WALK=[[-7.7,.4],[7.7,.4],[2.9,1.8]]; // Mom looks at the two others first, then at yours
 function buildMom(){const Q=GM,m=Q.mom,k=Math.min(2,Q.t/2.7|0),u=Math.min(1,(Q.t-k*2.7)/1.3),e=u*u*(3-2*u),[ax,az]=k?BUILD_WALK[k-1]:[-15,4],[bx,bz]=BUILD_WALK[k],x=ax+(bx-ax)*e,z=az+(bz-az)*e;Q.momX=x;m.position.set(x,Math.abs(Math.sin(playTime*9))*(u<1?.14:.03),z);{const to=[...SNOW_RIVAL,0][k];m.rotation.y=u<1?Math.atan2(bx-ax,bz-az):Math.atan2(to-x,-2.5-z)*.8}
@@ -3685,7 +3715,8 @@ const yetiArm=()=>[[new T.SphereGeometry(1.4,14,10),'#86aeea'],[lbRod([0,0,0],[0
 const yetiLeg=()=>[[lbE(1.8,1.5,2.3,0,1.2,.7),'#86aeea'],[lbC(1.5,1.6,2.6,0,2.6,0),'#86aeea'],...[-1,0,1].map(i=>[new T.SphereGeometry(.5,10,8).translate(i*.85,.7,2.8),'#4f74c4'])];
 const cocoaGeo=()=>[...lbMug(1.5,2.6,'#e0412f','#ffffff'),[box(.8,.6,.8,.3,2.6,.2),'#fffffe'],[box(.7,.6,.7,-.5,2.6,-.2),'#fffffe']];
 const SNORT=['Mine!','Slurp!','No sharing!','Grumble!'],YOUCH=['Brrr!','Not the fluff!','Hey, my nose!','That tickles!','Cold! Cold!'];
-function yetiSetup(){const Q=partyNew({phase:'intro',x:0,z:5,a:PI,hp:Math.round(by(29,45,62,80,125)),hearts:Math.round(by(6,6,5,4,2)),ph:2.6,stage:0,rings:[],walk:0,hit:0,arm:[0,0],step:0,yell:4});Q.max=Q.hp;Q.full=Q.hearts;
+const yetiNums=()=>({hp:Math.round(by(29,45,62,80,125)),hearts:Math.round(by(6,6,5,4,2))});
+function yetiSetup(){const Q=partyNew({phase:'intro',x:0,z:5,a:PI,...yetiNums(),ph:2.6,stage:0,rings:[],walk:0,hit:0,arm:[0,0],step:0,yell:4});Q.max=Q.hp;Q.full=Q.hearts;
   const y=Q.y=new T.Group();y.scale.setScalar(YS);Q.g.add(y);const part=(k,f,x,h,z)=>{const m=bowlMesh(lbGeo(k,f));m.position.set(x,h,z);y.add(m);return m};
   Q.body=part('yeti',yetiGeo,0,0,0);Q.hat=part('yHat',yetiHat,.1,14.1,.4);Q.hat.scale.setScalar(.95);Q.hat.rotation.z=-.13;Q.hat.position.y=14.1;
   Q.armR=part('yArm',yetiArm,-3.7,8.9,.4);Q.armL=part('yArm',yetiArm,3.7,8.9,.4);Q.legs=[-1,1].map(s=>part('yLeg',yetiLeg,s*2.2,0,0));
@@ -3792,7 +3823,8 @@ function sbPose(c,b){c.x=b.x;c.y=b.y-.75;c.z=b.z||0;c.a=b.face;c.crouch=0;c.walk
 function slingSetup(){const Q=partyNew({phase:'aim',plan:true,n:slCastle,shots:0,stars:[],pull:[0,0],rest:0});if(state==='menu'||Q.n>=CASTLES.length)Q.n=slCastle=0;player.ride=true;Q.first=Q.n;
   Q.band=[-1.5,1.5].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.12,.12,1,8),lam({color:'#e0412f'}));m.userData.own=true;Q.g.add(m);return m});
   Q.dots=new T.InstancedMesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({color:'#ff7a1a'}),16);Q.dots.userData.own=true;Q.dots.frustumCulled=false;Q.dots.count=0;Q.g.add(Q.dots);slingBuild()}
-function slingBuild(){const Q=GM,C=CASTLES[Q.n];for(const b of Q.D||[])if(b.m)Q.g.remove(b.m);Q.D=[];Q.awake=false;Q.shots=0;Q.left=Math.round(by(7,5,4,3,2));Q.phase='aim';Q.pt=0;Q.f=null;
+const slingShots=()=>Math.round(by(7,5,4,3,2));
+function slingBuild(){const Q=GM,C=CASTLES[Q.n];for(const b of Q.D||[])if(b.m)Q.g.remove(b.m);Q.D=[];Q.awake=false;Q.shots=0;Q.left=slingShots();Q.phase='aim';Q.pt=0;Q.f=null;
   C.b.forEach(([x,y,w,h],i)=>{const m=lbPut('ice'+w+'x'+h+i%2,()=>[[box(w,h,2,0,0,0),i%2?'#cfe2fb':'#e3effd'],[box(w*.5,.1,2.04,w*.12,h*.2,0),'#ffffff'],[box(w*.3,.1,2.04,-w*.2,-h*.18,0),'#b4cdf0']],x,y+h/2,0);Q.D.push(sbNew(x,y,w,h,w*h*.5,{m}))});
   npcs.forEach((c,i)=>{c.ride=true;c.state='up';c.away=c.out=false;c.body=null;c.ammo=0;if(c.team){const g=C.g[i-4];if(!g){c.away=true;return}c.body=sbNew(g[0],g[1],.75,1.5,.7,{c,face:-PI/2+.5});Q.D.push(c.body)}else c.wait=i});slingLine();if(state==='play'&&!Q.demo)say(`Castle ${Q.n+1} of ${CASTLES.length}`,ours())}
 // the friends who are still waiting for their turn. The first one sits in the sling
@@ -3850,7 +3882,8 @@ const RLROAD=[-30,0,30];
 LAYOUTS.roll=({mesh,hedge})=>{for(const s of[1,-1]){hedge(0,s*57.5,116,1.4);hedge(s*57.5,0,1.4,116)}const R=[];for(const q of RLROAD){R.push([new T.PlaneGeometry(8,112).rotateX(-PI/2).translate(q,.03,0),'#c3d0e6'],[new T.PlaneGeometry(112,8).rotateX(-PI/2).translate(0,.034,q),'#c3d0e6'])}R.push([new T.CircleGeometry(10,36).rotateX(-PI/2).translate(0,.045,0),'#dbe5f3']);mesh(R,0,0,0,{noInk:true});
   for(let i=0;i<14;i++)for(const s of[1,-1]){const m=new T.Mesh(cottageGeo(LBWALL[(i+s+1)%6],LBROOF[i%4]),vmat);m.castShadow=true;m.position.set(-65+i*10,0,s*68);m.rotation.y=s>0?PI:0;outline(m);scene.add(m)}return{own:true,side:80,deep:80,spawns:[[0,-46],[0,-46],[0,-46],[0,-46]]}};
 const rlM=new T.Matrix4(),rlM2=new T.Matrix4(),rlQ=new T.Quaternion(),rlS=new V(),rlP=new V(),rlO=new T.Object3D(),rlUnit=new V(1,1,1);
-function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,left:Math.round(by(160,130,118,110,100)),goal:+by(3.6,4.2,4.7,5.2,5.8).toFixed(1),q:new T.Quaternion(),h:0,items:[],sets:[],n:0,phase:'go',cd:0,tick:0,hop:0,wedge:0,wx:0,wz:0,up:.8}),dice=fixedDice(Math.random()*1e6|0);
+const rollNums=()=>({left:Math.round(by(160,130,118,110,100)),goal:+by(3.6,4.2,4.7,5.2,5.8).toFixed(1)});
+function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,...rollNums(),q:new T.Quaternion(),h:0,items:[],sets:[],n:0,phase:'go',cd:0,tick:0,hop:0,wedge:0,wx:0,wz:0,up:.8}),dice=fixedDice(Math.random()*1e6|0);
   Q.m=bowlMesh(lbGeo('yBall',()=>bowlBall()));Q.g.add(Q.m);const took=[];
   const free=(x,z,s)=>Math.abs(x)<53&&Math.abs(z)<53&&Math.hypot(x,z+45)>3+s&&Math.hypot(x,z)>7+s&&took.every(o=>(o.x-x)**2+(o.z-z)**2>(o.s+s+(o.s>1.4&&s>1.4?4.5:.25))**2),road=(x,z)=>RLROAD.some(q=>Math.abs(x-q)<5||Math.abs(z-q)<5);
   // the big things first, and the little ones wherever there is room
@@ -4634,7 +4667,7 @@ function netHostStart(){player.pic=NET.pic;NET.hits=0;NET.k=0;NET.pz=null;NET.pi
   if(teamSet(teamLine([[player.team,ME.team],...netFriends().filter(([,p])=>p.c).sort((a,b)=>a[1].slot-b[1].slot).map(([,p])=>[p.c.team,p.look?p.look[LOOK_TEAM]:0])]))){kbReset();for(const c of chars){dress(c);syncKid(c)}}
   for(const[id,p]of netFriends())netSendStart(id,p);netHum();netWake()}
 function netSendStart(id,p){
-  NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,lev:level(),sp:OPT.speed,t:matchT,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
+  NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,sp:OPT.speed,t:matchT,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
 // who is who, and what everybody's gnome looks like
 function netHum(){if(NET.role!==1||!NET.on)return;player.pic=NET.pic;player.nl=lookPack();for(const c of chars){c.mine=c===player;c.nm=c.mine?NET.name:c.peer&&c.peer.name||''}netDress();const h=chars.filter(c=>c.pic||c.nl).map(c=>[c.id,c.pic||0,c.nl||0,c.nm]);for(const[id,p]of netFriends())if(p.c)NET.room.j({k:'hum',h,me:p.c.id},id);netTags()}
 const LOOK_TEAM=Object.keys(MINE).indexOf('team');
@@ -4678,7 +4711,7 @@ function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits,NET.name],
 
 /* a friend's side */
 function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);if(!has(MODE_T,m.mode)||!(m.map==='yard'||m.map==='forest'||has(LAYOUTS,m.map))||!has(HILLS,m.hill))return;
-  cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;NET.lev=m.lev>=1&&m.lev<=10?+m.lev:4;setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
+  cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
   for(const o of['over','pick','book','opts','crew','story','prac','pready'])$(o).hidden=true;if(adjusting)adjustOn(false);
   Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
   matchT=m.t;player.mine=false;player.look0=LOOKS[0];player.nk='mine';for(const c of chars){c.ep=-1;c.pic=null}for(const q of m.pk)pkPut(...q);if(m.piles.length)netGot({k:'piles',p:m.piles},NET.host);
