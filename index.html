@@ -80,7 +80,7 @@ button:active{transform:scale(.97) translateY(2px)}
 #knob{position:absolute;width:66px;height:66px;border-radius:50%;background:#fffaf0;left:37px;top:37px;box-shadow:0 4px 0 rgba(60,30,10,.2)}
 .ft{position:absolute;font-weight:700;font-size:18px;transform:translate(-50%,-50%);width:max-content;max-width:94vw;text-align:center;line-height:1.15;-webkit-text-stroke:4px #fffaf0;paint-order:stroke fill}
 #tip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(74,46,28,.85);color:#fff;border-radius:99px;padding:8px 18px;transition:opacity .4s;width:max-content;text-align:center;line-height:1.25}
-@media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}#knob{width:54px;height:54px;left:28px;top:28px}}
+@media (max-height:500px){#bThrow{width:96px;height:96px}#bScoop{width:78px;height:78px;right:calc(max(20px,env(safe-area-inset-right)) + 106px)}#bJump{width:68px;height:68px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 108px)}#ammo{right:calc(max(20px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 88px);width:78px;gap:3px}#ammo span{width:12px;height:12px}#stick{width:120px;height:120px;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}#knob{width:54px;height:54px;left:28px;top:28px}}
 /* version number: always on top, lower left, and taps go through it. Raise it together with sw.js (tests/version.mjs) */
 #ver{position:fixed;z-index:400;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);font-size:10px;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;opacity:.85;pointer-events:none}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:30;background:#bfe3ff}
@@ -377,7 +377,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v69</div>
+<div id="ver" aria-hidden="true">v70</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -1818,6 +1818,7 @@ function reset(){
   assist=null; // or auto aim keeps throwing at somebody from the last game
   if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
   lvLoad();kbReset();BENCH[0]=[];BENCH[1]=[];
+  document.body.classList.remove('free');$('banner').classList.remove('show'); // the last game's endless snowballs and words stay behind, whatever comes next
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),kinLook(),false,0);player.mine=true;player.ammo=bagSize(player);
   const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,broOn()&&i<BRO.n?player.look:LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
@@ -1867,7 +1868,9 @@ function dadOff(){if(!DAD.on)return;DAD.on=false;document.body.classList.remove(
 const KIN={on:'',mode:'run'},sisOn=()=>KIN.on==='sis'&&mode==='run'&&!stage,broOn=()=>KIN.on==='bro'&&mode==='run'&&!stage,isSis=c=>c===player&&sisOn();
 const kinLook=()=>sisOn()?{...lookOf({...ME,girl:1}),coat:'#3f9fe0'}:broOn()?lookOf({...ME,girl:0}):myLook();
 function kinOff(){if(!KIN.on)return;KIN.on='';mode=KIN.mode;setMap(modeMap());famUI()}
-function famUI(){const b=document.body.classList;b.toggle('dad',dadOn());b.toggle('sis',sisOn());b.toggle('bro',broOn())}
+// the look of these modes, and what the Jump button says. Closing the settings calls it again, because these modes are off while a preview plays
+function famUI(){const b=document.body.classList;b.toggle('dad',dadOn());b.toggle('sis',sisOn());b.toggle('bro',broOn());
+  const j=GAMES[mode]&&GAMES[mode].jump||(sisOn()?['⤴','Slide']:['⤒','Jump']);$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1]}
 // a gnome who was knocked down stands up right where they are
 function standUp(c){c.ep++;c.state='up';c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
 
@@ -2424,7 +2427,10 @@ function updAmmo(){[...$('ammo').children].forEach((s,i)=>s.classList.toggle('fu
 let TIPS_N=+(localStorage.getItem('sbTips')||0);
 function updTip(){
   if(tipT>0){tipT-=STEP;tipEl.style.opacity=1;return}
-  let s='';if(GAMES[mode])s=GAMES[mode].tip();else if(document.body.classList.contains('desk')&&TIPS_N<4&&playTime<20)s='W A S D to run. Mouse to aim. Hold click to throw. Right-click to scoop. C to duck.';else if(TIPS_N<4&&mode!=='war'&&mode!=='practice')if(!tipDone.throw)s='Snow time like the present! Face a dwarf and tap Throw';else if(!tipDone.fast&&playTime<60)s='Tap for a toss. Hold Throw for a big, far, wobbly brrr-ball!';else if(playTime<75)s='Flick the stick up to hop, down to duck. Snow problem!';
+  const pc=document.body.classList.contains('desk');let s='';if(GAMES[mode])s=GAMES[mode].tip();else if(pc&&TIPS_N<4&&playTime<20)s='W A S D to run. Mouse to aim. Hold click to throw. Right-click to scoop. C to duck.';else if(TIPS_N<4&&mode!=='war'&&mode!=='practice'){
+    if(!tipDone.throw){if(pc)s='Snow time like the present! Face a dwarf and click';else s='Snow time like the present! Face a dwarf and tap Throw'}
+    else if(!tipDone.fast&&playTime<60){if(pc)s='Click for a toss. Hold for a big, far, wobbly brrr-ball!';else s='Tap for a toss. Hold Throw for a big, far, wobbly brrr-ball!'}
+    else if(playTime<75){if(pc)s='Press Space to hop, C to duck. Snow problem!';else if(OPT.flick)s='Flick the stick up to hop, down to duck. Snow problem!';else s='Tap Jump to hop. Snow problem!'}}
   tipEl.style.opacity=s?1:0;if(s)tipEl.textContent=s;
 }
 const pv=new V();
@@ -2701,7 +2707,7 @@ function pileFlush(){if(!pileIM)return;pileDirty=false;let n=0;const vis=state!=
 let GM=null;
 function partyNew(o){partyClear();if(pileDirty)pileFlush();$('banner').classList.remove('show');GM=Object.assign({g:new T.Group(),t:0},o);WORLDS[curMap].group.add(GM.g);return GM}
 function partyClear(){if(!GM)return;if(GM.off)GM.off();if(GM.g.parent)GM.g.parent.remove(GM.g);GM.g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()});GM=null}
-function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);famUI();b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';const j=on&&GAMES[mode].jump||(sisOn()?['⤴','Slide']:['⤒','Jump']);$('bJump').firstChild.textContent=j[0];$('bJump').childNodes[1].data=j[1];readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
+function partyUI(){const b=document.body.classList,on=!!GAMES[mode];b.toggle('party',on);famUI();b.remove('calm');for(const k in GAMES)b.toggle(k,mode===k);bT.childNodes[1].data=on&&GAMES[mode].verb||'Throw';readyBtn('');trayBtns(null);if(GM&&mode==='build')buildTray();if(!on)$('goal').textContent=''}
 // the button under the top line, for games that wait until you are ready
 function readyBtn(t){const b=$('ready');if(b.textContent!==t)b.textContent=t;if(b.hidden===!!t)b.hidden=!t}
 $('ready').addEventListener('click',()=>{const P=GAMES[mode];if(state==='play'&&P&&P.ready){sfx.scoop();P.ready()}});
@@ -3336,7 +3342,7 @@ function rnMoms(){for(const M of GM.moms){const{q,g,cup}=M,dx=player.x-M.x,dz=pl
     g.rotation.y+=angD(g.rotation.y,near?Math.atan2(dx,dz):Math.atan2(q.x-M.x,q.z-M.z))*.12;g.rotation.z=q.got&&M.t<2.2?Math.sin(M.t*7)*.07:0;
     if(d<.9&&player.state==='up'&&player.y<1){player.x=M.x+dx/d*.9;player.z=M.z+dz/d*.9}}} // nobody walks through Mom
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=on&&Math.hypot(player.x-q.x,player.z-q.z)>12;q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
-function rnSetup(){const G=rnNew();document.body.classList.remove('free');let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
+function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
     if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1]);if(ez&&!G.demo&&i)rnHide(c)}} // Mom mode: rnSpread puts them along the way
   player.a=camYaw=0;if(broOn())broNew();rnGuards()}
 function rnPlace(c,x,z){const o={x,z,y:0};pushOut(o,.5);Object.assign(c,{x:o.x,z:o.z,y:0,gh:0,vx:0,vz:0,vy:0,mx:0,mz:0,gr:true,state:'up',wind:0,scoopT:0,crouch:0,a:c.team?Math.PI:0});c.y=c.gh=groundAt(o.x,o.z,2);Object.assign(c.brain,{phase:null,cover:null,goal:null,t:0,detT:0});setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
