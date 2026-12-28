@@ -19,8 +19,8 @@ const HIT=`const hit=(by,c)=>{c.inv=0;c.state='up';c.lives=9;onHit(c,{owner:by,p
 for(const m of['fight','ctf','koth','street','war','siege','run','globe','table','moon']){
   const r=await E(`LVS={};${go(m)}${foe}const a=[lv,aiD(f)],top=(lv=1,aiD(f));lv=0;const mate=npcs.find(c=>c.team===player.team),m0=mate&&aiD(mate).cd,m1=(lv=1,mate&&aiD(mate).cd);lv=0;LEV=6;const n0=JSON.stringify(aiD(f));lv=1;return{a,top,plain:JSON.stringify(aiD0(f))===n0&&JSON.stringify(aiD(f))===n0,same:m0===m1}`);
   ok(m+' opens easier than Easy',r.a[0]===0&&r.a[1].dodge===0&&(['war','siege'].includes(m)?r.a[1].cd===r.top.cd:r.a[1].cd>r.top.cd*1.9),r);ok(m+': Normal and your friends stay the same',r.plain&&r.same,r)}
-let r=await E(`const o=[];for(const v of[0,1]){LVS={run:v};${go('run')}o.push(npcs.filter(c=>c.team&&!c.leaving).length)}return o`);ok('Cocoa Run starts with fewer gnomes',r[0]<r[1]&&r[0]>=4,r);
-r=await E(`const o=[];for(const v of[0,1]){LVS={zom:v,yeti:v,sling:v,bowl:v};${go('zom')}zomWave();const z=GM.queue.length;${go('yeti')}const y=GM.max;${go('sling')}const s=GM.left;${go('bowl')}o.push([z,y,s,GM.bumps.length])}return o`);
+let r=await E(`const o=[];for(const v of[0,1]){LVS={run:v};${go('run')}o.push(npcs.filter(c=>c.team&&!c.leaving&&!c.loose).length)}return o`);ok('Cocoa Run starts with fewer gnomes at the houses',r[0]<r[1]&&r[0]>=4,r);
+r=await E(`const o=[];for(const v of[0,1]){LVS={zom:v,yeti:v,sling:v,bowl:v};${go('zom')}zomWave();const z=GM.queue.length+GM.foes.length;${go('yeti')}const y=GM.max;${go('sling')}const s=GM.left;${go('bowl')}o.push([z,y,s,GM.bumps.length])}return o`);
 ok('fewer snowmen after the cookies, a weaker Yeti, more slingshot turns, fewer rocks',r[0][0]<r[1][0]&&r[0][1]<r[1][1]&&r[0][2]>r[1][2]&&r[0][3]<r[1][3],r);
 
 // it climbs in small steps, drops a little when you get hit, never leaves 0 to 1, and is kept for each game

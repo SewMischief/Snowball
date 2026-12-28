@@ -640,7 +640,7 @@ function lvUp(n){if(!lvOn()||state!=='play'||NET.role===2||GM&&GM.demo)return;lv
 /* Bad guys are all around from the first second. The ones who used to come in later are on the loose (c.loose): they run around and throw, but leave the goal alone until it is their turn.
    With so many of them, everybody misses a lot. missing(c,p) is the share of c's throws at p that go past: as many as there are loose ones among the bad guys close to p, so you are hit about as often as without them.
    Your friends look out for the ones who go for the goal, and mostly miss the others */
-function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,1,1):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
+function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,1,.4):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
 const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&c.team!==player.team;
 function aiD(c){const D=aiD0(c);if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
 
@@ -3009,7 +3009,7 @@ function zomLurk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,path=[];let i=zAt(f.x
     if(Math.abs(px)>34||Math.abs(pz)>34||Q.solid[at]||F.cost[at]||blocked2D(x,z,px,pz)||Math.hypot(px-player.x,pz-player.z)<12)continue;
     const s=Math.min(5,...Q.foes.map(o=>o===f?9:Math.hypot(o.x-px,o.z-pz)));if(s>bs){bs=s;best=[px,pz,home-D[k]]}}
   if(best){f.x=best[0];f.z=best[1];f.wait=(f.wait+best[2]/2/f.sp)*.9}f.at=[f.x,f.z];f.a=rnd(0,6);poof(new V(f.x,.8,f.z),2)}
-function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul=Q.crowd=zomCrowd();Q.phase='wave';Q.t=0;Q.queue=[];Q.cd=0;const c=Math.round(n*mul);
+function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul=Q.crowd=zomCrowd();zomWays();Q.phase='wave';Q.t=0;Q.queue=[];Q.cd=0;const c=Math.round(n*mul);
   for(let i=0;i<c;i++)Q.queue.push([Q.wave<1?[0,2,1][i%3]:(i*5+Q.wave*3+(i>>2))%6,gates===0?0:gates===1?i%3===2?1:0:gates===2?i%3===2?2:i%3===1?1:0:i%3]);if(Q.wave===ZWAVES.length-1)Q.queue.push([3,0,5]);
   for(let t=0;Q.queue.length&&Q.foes.length<ZMOST;){const q=Q.queue.shift(),f=zomAdd(...q);f.wait=t;t+=q[2]?0:zomGap();zomLurk(f);Q.cd=t}
   say(Q.wave===4?'Last wave! Here comes Big Lumpy!':gates===1?'They found the side street!':gates===2?'They are coming from both sides!':`Wave ${Q.wave+1}: coooookies...`,ours());tone(220,150,.5,.1,'sawtooth');tone(165,110,.6,.1,'sawtooth',.25)}
@@ -3047,13 +3047,13 @@ function zomMate(c){const Q=GM,b=c.brain,[hx,hz]=c.post;c.mx=c.mz=0;c.faceTo=nul
   if(d>.7){c.mx=dx/d;c.mz=dz/d;return}
   let best=null,bd=1e9;for(const f of Q.foes){const q=Math.hypot(f.x-c.x,f.z-c.z),e=Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z);if(q<24&&e<bd&&!blocked2D(c.x,c.z,f.x,f.z)){bd=e;best=f}}
   c.faceTo=best?Math.atan2(best.x-c.x,best.z-c.z):Math.PI;if(best&&b.cd<=0){b.f=best;c.wind=.35}}
+const zomWays=()=>{const Q=GM;if(Q.dirty){Q.dirty=false;Q.way=zomFlow(false);Q.dig=zomFlow(true)}};
 function zomStep(){const Q=GM;if(!Q)return;
-  if(Q.dirty){Q.dirty=false;Q.way=zomFlow(false);Q.dig=zomFlow(true)}
   if(Q.phase==='prep'){Q.t-=STEP;if(Q.t<=0&&!Q.demo)zomWave()}
   else if(Q.phase==='wave'){Q.cd-=STEP;if(Q.queue.length&&Q.cd<=0&&Q.foes.length<ZMOST){const q=Q.queue.shift();zomAdd(...q);Q.cd=q[2]?0:zomGap()}
     if(!Q.queue.length&&!Q.foes.length){if(++Q.wave>=ZWAVES.length){zomOver(true);return}
       Q.phase='prep';Q.t=15;Q.snow+=7;say('Wave cleared! +7 blocks. Stack up!','#3f8f5a');[523,659,784].forEach((f,i)=>tone(f,f,.14,.11,'triangle',i*.09));for(const c of chars)if(c.state==='up'&&c!==player){c.vy=6;c.gr=false}}}
-  for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
+  zomWays();for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
   let move=Q.moved;Q.moved=false;for(const s of Q.stacks.values()){if(s.shake>0){s.shake=Math.max(0,s.shake-STEP*3);Q.moved=true}if(s.pop>0){s.pop=Math.max(0,s.pop-STEP*5);Q.moved=true}}if(Q.moved||move||Q.dirty)zomDraw();
   const at=zomSpot();Q.ghost.visible=at.ok&&(Q.phase==='prep'||Q.demo);if(at.ok)Q.ghost.position.set(at.x,(at.s?at.s.w.h:0)+ZBLOCK/2+.02,at.z);
   goalSay(Q.demo?'':`<span>Wave ${Math.min(Q.wave+1,ZWAVES.length)}/${ZWAVES.length}</span><span>⛄ ${Q.phase==='prep'?Math.ceil(Q.t)+' s':Q.foes.length+Q.queue.length}</span><span>🧱 ${Q.snow}</span><b>🍪 ${Q.cook}</b>`);
