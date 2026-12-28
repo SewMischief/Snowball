@@ -14,7 +14,7 @@ const SET=`const thr=()=>{const r=Math.random;Math.random=()=>.5;fire(false,.3);
 const open=async(name,width,height)=>{const c=await br.newContext({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1}),p=await c.newPage();p.on('pageerror',e=>ok(name+': no page error',false,e.message));
   await p.route(/jsdelivr|fonts\.g/,r=>r.abort());await p.goto(url);await p.waitForFunction(()=>window.E&&!document.getElementById('load'),null,{timeout:120000,polling:100});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),SET+x);
   p.shot=async n=>{if(!shots)return;await p.evaluate(()=>{E('player.inv=0;player.kid.g.visible=true;for(let i=0;i<50;i++){placeCamera();render()}');D();D()});await p.waitForTimeout(400);await p.screenshot({path:`${shots}/${name.replaceAll(' ','-')}-${n}.png`})};
-  p.press=async q=>{const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)};return p};
+  p.press=async q=>{await p.locator(q).waitFor();const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)};return p};
 const sister=async(name,w,h)=>{const p=await open(name,w,h),is=(n,v,x)=>ok(name+': '+n,v,x);await p.shot('0menu');await p.tap('#sisBtn');
   is('one tap starts it',await p.E(`return state==='play'&&sisOn()&&!broOn()&&player.look.hairdo>0&&player.ammo===5&&document.body.classList.contains('sis')&&$('bJump').textContent.includes('Slide')`));
   let r=await p.E(`window.F=set('sis',[[0,9],[.4,14],[-1,18],[5,12]]);go(5);assist=F[0];thr();go(40);return{ice:F[0].ice,up:F[0].state,n:score[0],m:!!F[0].iceM,out:F[0].leaving}`);is('a throw freezes solid',r.ice>4&&r.up==='up'&&r.n===1&&r.m&&r.out,r);await p.shot('1frozen');

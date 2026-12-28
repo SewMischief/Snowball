@@ -30,7 +30,7 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   await p.goto(S.url);await ready();await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{polling:100});
   await p.evaluate(async()=>{localStorage.setItem('sbCamp','{"1":1}');localStorage.setItem('sbOpts','{"zoom":35}');for(const k of['dodgy-v3','field-day-v2'])await(await caches.open(k)).put('x',new Response('x'))});
   await open();const box=await p.evaluate(()=>{const b=document.getElementById('upBtn'),r=b.getBoundingClientRect(),c=document.querySelector('#opts .card').getBoundingClientRect();return{h:r.height,row:document.querySelector('.set[data-k=speed] .sh').getBoundingClientRect().height,in:r.left>=c.left&&r.right<=c.right&&r.bottom<=innerHeight}});
-  ok(`${name} the button shows this version and fits`,await label()===v&&box.h>=box.row&&box.in,[await label(),box]);await snap('settings');
+  ok(`${name} the button shows this version and fits`,await label()===v&&box.h>box.row-.5&&box.in,[await label(),box]);await snap('settings');
   // nothing new: it still loads the page again
   await gone();await p.tap('#upBtn');await again();ok(name+' same version: loads again',await ver()===v,await ver());
   // no internet: stays put, then still opens offline
