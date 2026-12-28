@@ -58,9 +58,10 @@ const castle=async()=>{const p=await open();
 const zom=async()=>{const p=await open();
   let r=await p.E(`const o=[];for(const[w,L]of[[0,4],[2,4],[4,6],[4,10]]){go('zom',L,0,w+L);sec(1);GM.wave=w;GM.t=0;update();const F=GM.foes,q=GM.queue.length,want=Math.round(ZWAVES[w][0]*zomCrowd())+(w===4?1:0);const near=Math.min(...F.map(f=>far(f,ZSTAND))),me=Math.min(...F.map(f=>far(f,player)));sec(3);const still=F.filter(f=>f.wait>0).length;o.push({w,L,n:F.length,q,want,near,me,still})}return o`);
   ok('Zombies: a whole wave is there at once, 26 at most, and the rest comes in later',r.every(q=>q.n===Math.min(26,q.want)&&q.n+q.q===q.want),r);ok('Zombies: none of them starts near you or the cookies',r.every(q=>q.near>=21&&q.me>=12),r);
-  // a wall right across the street: they all start behind it
-  r=await p.E(`go('zom',4);sec(1);player.x=0;player.z=8;for(let x=-8;x<=8;x+=2){const s={x,z:-13,n:3,hp:0,w:{x,z:-13,hx:1,hz:1,h:3*ZBLOCK,y0:0}};GM.stacks.set(x+',-13',s);walls.push(s.w)}wallGrid();GM.dirty=true;sec(.1);GM.t=0;update();const L=GM.foes.filter(f=>Math.abs(f.x)<9),first=GM.foes.map(f=>[f.x,f.z]);return{n:GM.foes.length,over:GM.foes.filter(f=>f.z>-13).length,z:Math.max(...GM.foes.map(f=>f.z))}`);
-  ok('Zombies: they start behind your stacks, never past them',r.n===5&&!r.over,r);
+  // a wall with a gap at both ends, or with one in the middle: they all start in front of it, never on your side
+  r=await p.E(`const o=[];for(let g=0;g<40;g++){go('zom',4,0,g);sec(.2);player.x=0;player.z=8;for(let x=-10;x<=10;x+=2){if(g%2?!x:Math.abs(x)>8)continue;const s={x,z:-13,n:3,hp:0,w:{x,z:-13,hx:1,hz:1,h:3*ZBLOCK,y0:0}};GM.stacks.set(x+',-13',s);walls.push(s.w)}
+      wallGrid();GM.dirty=true;sec(.1);GM.t=0;update();const F=GM.foes;if(F.length!==5||F.some(f=>f.z>-14))o.push([g,F.length,...F.map(f=>[f.x|0,f.z|0].join())].join(' '))}return o`);
+  ok('Zombies: they start in front of your wall, also when it has a gap',!r.length,r);
   // one after the other, about as late as from the gate
   r=await p.E(`go('zom',6);sec(1);GM.wave=1;GM.t=0;update();GM.cook=GM.max=99;player.x=-34;player.z=34;for(const c of npcs)c.ai=false,c.brain.cd=1e9,c.post=[c.x,c.z];const at=new Map();let t=0;GM.foes.forEach(f=>f.t0=0);const all=GM.foes.slice();sec(90,i=>{for(const f of all)if(!at.has(f)&&Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z)<4)at.set(f,i/60)});return[...at.values()].sort((a,b)=>a-b)`);
   ok('Zombies: they still reach the cookies one after the other',r.length>=8&&r[0]>12&&r[r.length-1]-r[0]>8,r);

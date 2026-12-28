@@ -3019,14 +3019,14 @@ const ZDIR=[[1,2],[-1,2],[ZN,2],[-ZN,2],[ZN+1,3],[ZN-1,3],[-ZN+1,3],[-ZN-1,3]];
 const ZGATE=[[0,-34,7],[-33,-15.5,1.6],[33,-2.5,1.6]];
 function zomAdd(k,gate,big){const Q=GM,K=zomMake().kinds[k],[gx,gz,w]=ZGATE[gate],m=bowlMesh(K.g),f={k,K,m,x:gx+rnd(-w,w),z:gz+rnd(-1,1),y:0,vx:0,vz:0,a:0,state:'up',team:9,hp:K.hp*(big||1),s:big?2:1,r:big?1.5:.75,h:K.h*(big?2:1),sp:rnd(1.6,2)*K.sp*(big?.7:1)*zomPace(),pace:zomPace(),big,t:rnd(0,6),up:0,hit:0,ate:0,cd:1,pts:[new V()]};
   m.scale.setScalar(f.s);Q.g.add(m);Q.foes.push(f);poof(new V(f.x,.8,f.z),2);return f}
-// a whole wave is there at once, all over the far half of the street: each one starts somewhere along its own way (never behind your stacks),
-// staggers around, and remembers the cookies just as late as if it still came in through its gate
+// a whole wave is there at once, all over the far half of the street: each one starts somewhere along its own way, always in front of your stacks
+// (a wall with a gap has to stay worth building), staggers around, and remembers the cookies just as late as if it still came in through its gate
 const ZMOST=26,zomGap=()=>rnd(.9,1.7)-GM.wave*.1;
-function zomLurk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,path=[];let i=zAt(f.x,f.z),best=null,bs=-1;const home=D[i];
+function zomLurk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,S=[...Q.stacks.values()],X=k=>k%ZN-ZH+.5,Z=k=>(k/ZN|0)-ZH+.5,path=[];let i=zAt(f.x,f.z),best=null,bs=-1;const home=D[i];
   for(;;){path.push(i);let b=-1,bd=D[i];for(const[o,c]of ZDIR){const n=i+o;if(D[n]<bd&&!(c===3&&zCorner(i,n,o,F.cost))){bd=D[n];b=n}}
-    if(b<0||F.cost[b]||Math.hypot(b%ZN-ZH+.5-ZSTAND.x,(b/ZN|0)-ZH+.5-ZSTAND.z)<27)break;i=b}
-  for(let n=0;n<30;n++){const k=path[Math.random()*path.length|0],x=k%ZN-ZH+.5,z=(k/ZN|0)-ZH+.5,px=x+rnd(-6,6),pz=z+rnd(-3,3),at=zAt(px,pz);
-    if(Math.abs(px)>34||Math.abs(pz)>34||Q.solid[at]||F.cost[at]||blocked2D(x,z,px,pz)||Math.hypot(px-player.x,pz-player.z)<12)continue;
+    if(b<0||Math.hypot(X(b)-ZSTAND.x,Z(b)-ZSTAND.z)<27||S.some(s=>Math.hypot(s.x-X(b),s.z-Z(b))<4))break;i=b}
+  for(let n=0;n<30;n++){const k=path[Math.random()*path.length|0],x=X(k),z=Z(k),px=x+rnd(-6,6),pz=z+rnd(-3,3),at=zAt(px,pz);
+    if(D[at]<D[i]||Math.abs(px)>34||Math.abs(pz)>34||Q.solid[at]||F.cost[at]||blocked2D(x,z,px,pz)||Math.hypot(px-player.x,pz-player.z)<12)continue;
     const s=Math.min(5,...Q.foes.map(o=>o===f?9:Math.hypot(o.x-px,o.z-pz)));if(s>bs){bs=s;best=[px,pz,home-D[k]]}}
   if(best){f.x=best[0];f.z=best[1];f.wait=(f.wait+best[2]/2/f.sp)*.9}f.at=[f.x,f.z];f.a=rnd(0,6);poof(new V(f.x,.8,f.z),2)}
 function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul=Q.crowd=zomCrowd();zomWays();Q.phase='wave';Q.t=0;Q.queue=[];Q.cd=0;const c=Math.round(n*mul);
