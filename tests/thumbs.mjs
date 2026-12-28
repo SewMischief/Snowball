@@ -34,6 +34,14 @@ Object.assign(T,{
   async zone(index){const p=await open({index,w:390,h:844});await p.go('fight');for(const st of[0,1]){await p.E(`OPT.stick=${st};LAYOUT={stick:{x:.4,y:.5}};optUI();return 0`);await wait(30);const s=await box(p,'stick');await p.down(1,s.x+20,s.y);await p.move(1,s.x+50,s.y,3);const r=await p.E('return[joy.id!==null,look.id!==null,joy.dx]');await p.up(1);
       ok((st?'fixed':'floating')+' stick moved to the middle still runs',r[0]&&!r[1]&&r[2]>.3,r)}
     await p.down(1,330,300);await p.move(1,350,300);const r=await p.E('return[joy.id!==null,look.id!==null]');await p.up(1);ok('and beside it the view still turns',!r[0]&&r[1],r);await p.close2()},
+  // a button gets smaller while you press it and grows back after: a quick second tap near its edge went to the snow beside it
+  async edge(index){const p=await open({index,gap:0});for(const[n,w,h]of[['upright',390,844],['sideways',844,390]]){await p.turn(w,h);await p.go('run');await p.E(`npcs.forEach(n=>{n.brain.cd=1e9});player.inv=1e9;player.ammo=5;document.body.classList.add('jb');return 0`);
+      const miss=await p.evaluate(()=>{const o=[];for(const id of['bThrow','bScoop','bJump']){const e=document.getElementById(id),b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,R=b.width/2*.97,see=k=>{for(let a=0;a<360;a+=15){const c=a*Math.PI/180,t=document.elementFromPoint(x+Math.cos(c)*R,y+Math.sin(c)*R);if(!e.contains(t))o.push([id,k,a].join(' '))}},
+            at=(k,...T)=>{e.offsetWidth;const A=e.getAnimations({subtree:true});for(const t of T){for(const q of A){q.pause();q.currentTime=t}see(k+t)}for(const q of A)q.finish()};
+          see('before');e.classList.add('press');at('press',0,20,60,120);e.classList.remove('press');at('lift',0,10,30,60,100,150);see('after')}return o});
+      ok(n+': Throw, Scoop, and Jump can be touched up to their edge, also while they grow back',!miss.length,[miss.length,...miss.slice(0,6)]);
+      const m=await box(p,'bThrow');for(const[dx,dy]of[[-1,0],[0,-1]]){await p.E('player.ammo=5;return 0');const x=m.x+dx*m.w*.485,y=m.y+dy*m.w*.485;await p.down(1,x,y);await wait(220);await p.up(1);await p.down(2,x,y);await wait(30);await p.up(2);const left=await p.E('return player.ammo');
+        ok(`${n}: two quick taps on the ${dx?'left':'top'} edge of Throw are two throws`,left===3,left);await wait(250)}}await p.close2()},
   async slide(index){const p=await open({index});for(const lay of[1,0]){await p.go('fight');await p.E(`OPT.layout=${lay};optUI();npcs.forEach(n=>n.brain.cd=99);player.inv=99;return 0`);await p.steps(40);
       const a=await p.mid('#bScoop'),b=await p.mid('#bThrow'),mine=()=>p.E('return[player.ammo,holding,charge]');
       await p.E('player.ammo=0;updAmmo();return 0');await p.down(3,a.x,a.y);for(let i=1;i<=3;i++){await p.move(3,a.x+(b.x-a.x)*i/3,a.y+(b.y-a.y)*i/3);await p.steps(2)}await p.steps(45);const h=await mine();await p.up(3);const e=await mine();

@@ -54,8 +54,8 @@ button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 .btn{pointer-events:auto;position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:17px;touch-action:none;box-shadow:0 6px 0 rgba(60,30,10,.25);border:4px solid #fffaf0}
 .btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1)}
 .btn.press{transform:scale(.92) translateY(3px);box-shadow:0 2px 0 rgba(60,30,10,.25)}
-/* a pressed button gets smaller, but must not slip away from under a finger near its edge: an iPhone then tells the lift to the snow */
-.btn.press::after{content:'';position:absolute;inset:-18px -15px -4px;border-radius:50%}
+/* a pressed button gets smaller, but must not slip away from under a finger near its edge: an iPhone then tells the lift to the snow. The same while it grows back, for a quick second tap */
+.btn::after{content:'';position:absolute;inset:-3px;border-radius:50%;transition:inset 160ms cubic-bezier(.23,1,.32,1)}.btn.press::after{inset:-18px -15px -4px;transition:none}
 #tKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,250,240,.95);box-shadow:0 3px 0 rgba(60,30,10,.25);opacity:0;transition:opacity 120ms cubic-bezier(.23,1,.32,1);pointer-events:none}
 #bThrow.hold #tKnob{opacity:1}
 #bThrow{--c:0;background:radial-gradient(circle,#c8402f 60%,transparent 61%),conic-gradient(#ffe08a calc(var(--c)*360deg),#a83324 0)}
