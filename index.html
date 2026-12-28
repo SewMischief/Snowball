@@ -373,7 +373,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v60</div>
+<div id="ver" aria-hidden="true">v61</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -1794,7 +1794,7 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
   if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+2))continue;if(walls.some(w=>Math.abs(x-w.x)<w.hx+1.5&&Math.abs(z-w.z)<w.hz+1.5))continue;if(ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;if(Math.hypot(x-near[0],z-near[1])>spread||Math.hypot(x,z)>MATCH-2)continue;return[x,z]}return[0,0]}
 function reset(){
   if(!NET.on||NET.role!==2)teamSet(teamLine([[0,ME.team]]));
-  kbReset();
+  kbReset();BENCH[0]=[];BENCH[1]=[];
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),kinLook(),false,0);player.mine=true;player.ammo=bagSize(player);
   const ST=mode==='street',PRx=mode==='practice';npcs=[];const WR=mode==='war';for(let i=0;i<(ST?11:PRx?1:WR?47:GAMES[mode]?GAMES[mode].npcs:NPCS);i++){const tm=ST?(i<5?0:1):PRx?1:WR?(i<23?0:1):GAMES[mode]&&GAMES[mode].mates?(i<GAMES[mode].mates?0:1):(i+1)%4,b=BASES[tm];const c=mkChar(b[0],b[1],0,broOn()&&i<BRO.n?player.look:LOOKS[1+i%(LOOKS.length-1)],true,tm);const k=npcs.filter(o=>o.team===tm).length;c.role=(k===0&&forts.length&&mode!=='koth')?'def':'atk';c.job=mode==='koth'?(k<3?'hill':'fight'):mode==='ctf'?(k===1||k===3?'run':'fight'):'fight';c.ammo=3;npcs.push(c)}
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
@@ -2597,7 +2597,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;camDt=dt||1/6
   requestAnimationFrame(frame)}
 
 /* ---------- menu ---------- */
-const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'24 vs 24. Dash cover to cover and take the posts!'};
+const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'It starts 6 vs 6, then more friends join. Dash cover to cover and take the posts!'};
 // What the Pick a game card shows. While a match waits behind it, picks stay on the card (PICK) until you start a new game
 let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,diff};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
@@ -3010,7 +3010,7 @@ function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=c
   else if(Q.phase==='judge'){D=Math.max(4/hv,5/(hv*a))*1.15;tx=Q.told?Q.wx:clamp(Q.momX||-10,-10,10);ty=2.1;tz=-1;ang=1.28}
   else{D=clamp(zv.dist,14,34)+Q.r*3;tx=Q.x*.8;ty=1;tz=Q.z*.85-.8;ang=.85+.15*OPT.angle/100}
   if(!Q.look){BFO.set(tx,ty,tz);Q.D=D;Q.an=ang}Q.look=Q.phase;BFO.x+=(tx-BFO.x)*k;BFO.y+=(ty-BFO.y)*k;BFO.z+=(tz-BFO.z)*k;Q.D+=(D-Q.D)*k;Q.an+=(ang-Q.an)*k;zv.dist=Q.D;camTarget.copy(BFO);aimSpot.copy(BFO);return Q.an}
-/* ---------- Castle siege: another kind of story. 20 against 20, a snow castle at each end of a valley, and two lives each ----------
+/* ---------- Castle siege: another kind of story. 6 against 6 that grows to 20 against 20, a snow castle at each end of a valley, and two lives each ----------
    First everybody builds, then the gates open. A gate only lets its own team through, so the way into the other castle is a stairway.
    Win by holding the ring at their flag, or by sending all of them home for cocoa.
    T is a team number here, so three.js goes by its full name. "l" is how far something stands in front of a castle's wall: below 0 is inside, above 0 is out in the valley. */
@@ -3111,11 +3111,20 @@ function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>
 
 /* the other gnomes: some guard the wall, some stay with the flag, some build, and the rest fight in the valley and climb the stairs */
 const SGJOBS=['def','bld','def','raid','bld','grd','atk','def','raid','bld','atk','def','raid','atk','grd','def','raid','atk','raid','atk'],SGPOST=[-6,6,-15,15,-3];
+/* Story and Castle siege start small, 6 against 6. Everybody else waits on the bench, out of chars and npcs, and both teams get the same number of friends every few seconds */
+const BENCH=[[],[]],JOIN={war:{first:6,each:3,gap:14},siege:{first:6,each:2,gap:12}};let joinT=0;
+function benchFill(){const J=JOIN[mode];joinT=J.gap;for(const T of[0,1]){BENCH[T]=chars.filter(c=>c.team===T).slice(J.first);J.wait=BENCH[player.team].length;for(const c of BENCH[T])writeKid(c.kid,true)}
+  const on=c=>!BENCH[c.team].includes(c);chars=chars.filter(on);npcs=npcs.filter(on)}
+function benchStep(enter){if(stage||!BENCH[0].length&&!BENCH[1].length)return;const J=JOIN[mode],all=(joinT-=STEP)<=0,T0=player.team,had=BENCH[T0].length;if(all)joinT=J.gap;
+  for(const T of[0,1]){if(!BENCH[T].length||!all&&chars.filter(c=>c.team===T&&!c.leaving).length>3)continue; // a team that is almost all home for cocoa gets its next friends right away
+    const L=BENCH[T].splice(0,J.each);chars.push(...L);npcs.push(...L);enter(L,T)}
+  const n=BENCH[T0].length;if(n<had&&(had===J.wait||!n))say(n?'More friends are here!':'Everybody is here now!',ours())}
 function sgSetup(){const n=[0,0],posts=[0,0];sgNew();
   for(const c of chars){const T=c.team,i=n[T]++;c.lives=2;c.role='atk';c.name=c===player?'My gnome':SGNAMES[T*20+i];c.sj=c===player?'you':SGJOBS[i%20];if(c.sj==='def')c.post=SGPOST[posts[T]++%5];c.lane=rnd(-18,18);c.muster={x:(i%2?1:-1)*(1.6+(i>>1)%4*1.5),z:sgZ(T,-7-((i>>3)*2))};
     c.x=c===player?5.4:(i%5-2)*3.1+(i%2?.6:0);c.z=sgZ(T,c===player?-13.2:-20.5+(i>>2)*.7);c.y=c.gh=0;c.a=T?Math.PI:0;c.brain.bt=rnd(.5,2);setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k])}
-  camYaw=0;sgCount()}
-function sgCount(){const S=GM;S.quiet=0;S.left=[0,0];for(const c of chars)if(!c.leaving&&!c.gone)S.left[c.team]+=Math.max(0,c.lives)}
+  camYaw=0;benchFill();sgCount()}
+function sgJoin(L,T){L.forEach((c,i)=>{c.x=(i?2:-2)+rnd(-1,1);c.z=sgZ(T,-20.5);c.y=c.gh=0;c.a=T?Math.PI:0;c.ammo=3;c.inv=1;setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k]);poof(new V(c.x,.8,c.z),1.6)});sgCount()}
+function sgCount(){const S=GM;S.quiet=0;S.left=[0,0];for(const c of chars)if(!c.leaving&&!c.gone)S.left[c.team]+=Math.max(0,c.lives);for(const T of[0,1])S.left[T]+=BENCH[T].length*2} // friends who are still on their way count too
 // a good spot for the next stairway: not too close to the corners, and where the fewest gaps are filled
 function sgPick(T){const S=GM,C=1-T;let best=2,bs=1e9;for(const k of[1,2,3,4,8,9,10,11]){const p=S.stairs[C][k],g=S.slots[C][k],s=(p&&sgFull(p)?50:0)-(p?p.n*2:0)+(g?g.n*4:0)+Math.random()*3;if(s<bs){bs=s;best=k}}return best}
 function sgJob(c,b){const S=GM,T=c.team,E=1-T;
@@ -3186,6 +3195,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   if(!S.demo){S.t-=STEP;if(S.phase==='build'&&S.t<=0)sgOpen()}
   if(S.phase==='fight'&&S.bag<SGBAG[1]&&(S.bagT+=STEP)>2){S.bagT=0;S.bag++}
   for(const c of chars)if(c.leaving&&(c.lvT=(c.lvT||0)+STEP)>3.5&&!c.gone){c.gone=true;poof(new V(c.x,c.y+.8,c.z),2)}
+  if(S.phase==='fight'&&!S.demo)benchStep(sgJoin);
   if(S.pick){const P=S.pick;P.t-=STEP;if(P.L.some(c=>c.leaving||c.gone||c.lives<1)||P.lost&&!P.L.length){P.L=sgList();sgPaint()}if(P.t<=0){if(P.lost)sgTake(0);else{S.pick=null;sgPaint()}}}
   // holding the ring at a flag brings it down. More gnomes are faster, and one defender in the ring is enough to stop it
   if(S.phase==='fight'&&!S.demo)for(const C of[0,1]){let on=0,off=0;for(const c of chars){if(c.state!=='up'||c.leaving||c.y>1.5||Math.hypot(c.x,sgL(C,c.z)-SGFLAG)>SGR)continue;if(c.team===C)off++;else on+=c===player?2:1}
@@ -3194,7 +3204,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   S.warn-=STEP;S.quiet+=STEP;
   if((S.tick-=STEP)<=0){S.tick=.4;for(const C of[0,1]){S.intr[C]=chars.filter(c=>c.team!==C&&c.state==='up'&&!c.leaving&&sgAt(c.x,c.z,c.gh)[0]===C);
       // keep enough builders going
-      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj==='bld'&&!c.leaving).length<3){const o=npcs.find(c=>c.team===C&&(c.sj==='atk'||c.sj==='raid')&&!c.leaving&&c.state==='up');if(o)o.sj='bld'}
+      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj==='bld'&&!c.leaving).length<(BENCH[C].length>8?2:3)){const o=npcs.find(c=>c.team===C&&(c.sj==='atk'||c.sj==='raid')&&!c.leaving&&c.state==='up');if(o)o.sj='bld'}
       // and never sit still: when the raiders are gone, a guard steps up, but one always stays with the flag
       if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj!=='def'&&c.sj!=='grd'&&!c.leaving).length<4){const L=npcs.filter(c=>c.team===C&&(c.sj==='def'||c.sj==='grd')&&!c.leaving&&c.state==='up');if(L.length>1||L.length&&S.t<90)L[0].sj='raid'}}}
   if(!S.demo){if(!S.left[1-T]){sgOver(true,'out');return}if(!S.left[T]){sgOver(false,'out');return}if(S.phase==='fight'&&S.t<=0){sgOver(S.left[T]>S.left[1-T],'time');return}}
@@ -3204,7 +3214,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
 function sgOver(win,why){const S=GM;if(win){CAMP[3]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}$('swap').hidden=true;S.pick=null;S.won=win;S.why=why;const n=S.left[player.team];
   soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team {Them} went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and {Them} has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} {Them} gnomes.`)}
 function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle siege';$('stH').textContent='Battle of Two Castles';
-  $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It is 20 against 20, and everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
+  $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It starts 6 against 6, and more friends join as you go. Everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
@@ -3386,7 +3396,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
   tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(sisOn()&&playTime<40&&G.next<2){if(!score[0])return playTime>5?'Throw to freeze them solid!':'';if(playTime<20)return'Skate into a frozen gnome to send it sliding!';return'Tap Slide to ride your own ice through the air!'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Hold the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}return ez&&G.next===0&&!tipDone.ez?score[0]>1?(tipDone.ez=true,''):playTime<7?'Stay here and they come to you, or follow the orange arrow!':'Tap Throw. It aims by itself!':ez?G.next===0?'Send {n} home, and Mom brings you cocoa!'.replace('{n}',Math.max(1,EZ.need-G.home)):G.next===1&&G.since<9?'Stay or walk on: they come to you anywhere!':'':G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
-  siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles: 20 against 20, and only 2 lives each. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
+  siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles! You start with 5 friends, more keep joining, and everybody has 2 lives. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
 
@@ -3813,10 +3823,11 @@ function postStash(p,n){for(let k=0;k<n;k++){const a=rnd(0,6.28),r=rnd(1.4,3.2);
 function warSetup(){const C=CHAPTERS[CH];Object.assign(W,{endT:0,won:false,shT:0,planT:0,sayT:0,miniT:0});pilesReset();
   POSTS.forEach((p,i)=>{p.own=C.own.includes(i)?0:1;p.v=p.own===0?1:-1;p.r=p.b=0;p.foe=[0,0];postCol(p);p.flag.position.y=3;postStash(p,2)});
   for(const s of SPOTS)s.by=null;
-  W.byTeam=[chars.filter(c=>c.team===0),chars.filter(c=>c.team===1)];
+  const all=[0,1].map(T=>chars.filter(c=>c.team===T));benchFill();W.byTeam=[0,1].map(T=>chars.filter(c=>c.team===T));
   // little squads of three, each with its own job, so nobody moves as one big blob
-  for(const T of[0,1]){W.ord[T]=[];let k=0;for(const c of W.byTeam[T]){if(!c.ai)continue;c.ft=(k++/3)|0;c.job='fight';c.brain.pt=rnd(0,2);c.brain.spot=null;c.brain.mode=null;c.brain.ht=rnd(0,1.5)}}
+  for(const T of[0,1]){W.ord[T]=[];let k=0;for(const c of all[T]){if(!c.ai)continue;c.ft=(k++/3)|0;c.job='fight';c.brain.pt=rnd(0,2);c.brain.spot=null;c.brain.mode=null;c.brain.ht=rnd(0,1.5)}}
   warPlan(true);shellInit();updObj()}
+function warJoin(L,T){W.byTeam[T].push(...L);warPlan(false);for(const c of L)respawn(c)} // each friend shows up at the post closest to where their squad is going
 // hand out jobs: some squads go take posts, the rest guard the posts we hold. Spread them over different posts.
 function warPlan(init){const C=CHAPTERS[CH];
   for(const T of[0,1]){const sq=new Set();for(const c of W.byTeam[T])if(c.ai)sq.add(c.ft);const N=sq.size,O=W.ord[T];
@@ -3848,7 +3859,7 @@ function updObj(){const C=CHAPTERS[CH],r=owned(0);
 const CAPT=8;
 function warStep(){
   shellStep();if(state!=='play')return;const C=CHAPTERS[CH];if(W.endT>0){W.endT-=STEP;if(W.endT<=0){warEnd(true);return}}
-  W.sayT-=STEP;
+  W.sayT-=STEP;benchStep(warJoin);
   // count who is standing in each post ring and move the flags
   POSTS.forEach((p,i)=>{let r=0,b=0;p.foe=[0,0];for(const c of chars){if(c.team>1||c.state!=='up')continue;if(Math.hypot(c.x-p.x,c.z-p.z)<PRAD+2)p.foe[1-c.team]++;if(!inPost(c,p))continue;const w=c===player?2:1;if(c.team===0)r+=w;else b+=w}p.r=r;p.b=b;
     let d=clamp(r-b,-3,3);if(d>0&&!canTake(0,i)&&p.own!==0||d<0&&!canTake(1,i)&&p.own!==1)d=0; // more dwarves in the ring wins it, a little at a time
@@ -4381,7 +4392,7 @@ function gnUI(){const btns=k=>{const m=MINE[k];return m.opts?m.opts.map((n,i)=>`
 document.querySelector('.lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;ME[g.dataset.k]=[...g.children].indexOf(b);saveLS('sbLook',ME);gnUI();gnBuild();sfx.scoop();
   if(!NET.on)teamSet(teamLine([[0,ME.team]]));
   // redo everybody's parts so your new look is there right away, even in a paused game
-  kbReset();for(const c of chars){if(c.mine||c.copy)c.look=kinLook();dress(c)}chars.forEach(syncKid);netMyLook()});
+  kbReset();for(const c of chars){if(c.mine||c.copy)c.look=kinLook();dress(c)}chars.forEach(syncKid);for(const c of BENCH.flat()){dress(c);writeKid(c.kid,true)}netMyLook()});
 $('lookBtn').addEventListener('click',()=>{au();gnUI();gnBuild();GN.on=true;$('menu').hidden=true;$('looks').hidden=false});
 $('lookX').addEventListener('click',()=>{GN.on=false;$('looks').hidden=true;$('menu').hidden=false});
 
