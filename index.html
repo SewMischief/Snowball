@@ -637,6 +637,10 @@ const lvOn=()=>!ez&&!stage&&mode!=='practice'&&(!LEV||famOn()),lvKey=()=>DAD.on?
 function lvLoad(){lv=clamp(+LVS[lvKey()]||0,0,1)}
 function lvUp(n){if(!lvOn()||state!=='play'||NET.role===2||GM&&GM.demo)return;lv=clamp(lv+n,0,1);LVS[lvKey()]=+lv.toFixed(3);try{localStorage.sbLv=JSON.stringify(LVS)}catch(e){}}
 // below level 4 the other team throws less often, takes longer to wind up, and hardly dodges. The big battles keep their pace, so nobody wins them for you
+/* Bad guys are all around from the first second. The ones who used to come in later are on the loose (c.loose): they run around and throw, but leave the goal alone until it is their turn.
+   With so many of them, everybody misses a lot. missing(c,p) is the share of c's throws at p that go past: as many as there are loose ones among the bad guys close to p, so you are hit about as often as without them.
+   Your friends look out for the ones who go for the goal, and mostly miss the others */
+function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,1,1):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
 const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&c.team!==player.team;
 function aiD(c){const D=aiD0(c);if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
 
@@ -682,6 +686,8 @@ const sfx={throw(){noise(.12,1500,.1)},splat(v){noise(.16,700,.16*(v||1))},scoop
   hit(v){tone(320,110,.25,.25*(v||1),'triangle');noise(.18,500,.2*(v||1))},boing(){tone(240,560,.18,.1,'sine')},
   giggle(){[660,780,700,840].forEach((f,i)=>tone(f,f*1.05,.07,.06,'triangle',i*.07))}};
 function vol(p){return clamp(1-cam.position.distanceTo(p)/45,.08,1)}
+// in a crowd only the closest sounds of the others play, about 8 a second
+let din=0,dinT=0;function hear(v){const t=performance.now()/1000;din=Math.max(0,din-(t-dinT)*8);dinT=t;if(din>v*5)return false;din++;return true}
 
 /* ---------- world helpers ---------- */
 // how much sun a surface gets, from facing away (left) to facing the sun (right): a soft cartoon step, then a gentle rise
@@ -2072,7 +2078,7 @@ function throwBall(c,vel,fast,pw){
   const gold=!!c.gold;c.gold=false;const big=isDad(c),m=ballObj(big?DAD.r/BALLR:gold?1.75:fast?1.25:1.08,fast&&!big);m.userData.gold=gold;m.userData.big=big;const ice=m.userData.ice=isSis(c);
   const p=launchPoint(c);m.position.copy(p);
   balls.push({p,v:vel.clone(),m,owner:c.copy?player:c,t:0,judged:new Set(),fast:!!fast,gold,pw:big?2:pw,big,ice});if(ice)tone(1200,1900,.14,.06,'triangle');if(c===player)broDo({k:'throw',v:vel.clone(),fast,pw});if(big){tone(150,80,.22,.22,'sawtooth');noise(.3,260,.2);dadAwe(balls[balls.length-1])}if(gold&&vol(p)>.2)tone(500,1300,.3,.1,'triangle');
-  if(c===player){sfx.throw();if(fast)tone(300,1200,.25,.12,'sawtooth');updAmmo()}else if(vol(p)>.3&&!c.copy)sfx.throw();
+  if(c===player){sfx.throw();if(fast)tone(300,1200,.25,.12,'sawtooth');updAmmo()}else if(vol(p)>.3&&!c.copy&&hear(vol(p)))sfx.throw();
   netBall(balls[balls.length-1]);
 }
 // fast, fairly flat throws
@@ -2096,7 +2102,7 @@ function coverSpot(c,p){let best=null,bs=1e9;
 function hideSpot(c,from){const s=coverSpot(c,from);return s&&{x:s.x,z:s.z}}
 function pickTarget(c){
   const D=aiBase(c);let tot=0;const opts=[],R=mode==='practice'?80:c.role==='def'?30:40;
-  for(const o of chars){if(o===c||o.team===c.team||o.state!=='up'||o.leaving)continue;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d>R)continue;const w=(human(o)?D.focus*by(.5,1,1,1,1):1)/(1+d*(c.role==='def'?.2:.08));opts.push([o,w]);tot+=w}
+  for(const o of chars){if(o===c||o.team===c.team||o.state!=='up'||o.leaving)continue;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d>R)continue;const w=(human(o)?D.focus*by(.5,1,1,1,1):o.loose?.3:1)/(1+d*(c.role==='def'?.2:.08));opts.push([o,w]);tot+=w}
   let r=Math.random()*tot;for(const[o,w]of opts){r-=w;if(r<=0)return o}return null;
 }
 function defNav(c,f,lxGoal){ // find the way up our own fort: around the wall, up the ramp, along the walkway
@@ -2169,7 +2175,9 @@ function aiThrow(c,p){
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?by(2,1,1,1,1):.8)*(c.flag?2.4:1);
   // at levels 9 and 10 you get 2 or 3 at once: one right at you, the others beside it
   const n=human(p)&&c.team!==player.team?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1),side=Math.random()<.5?1.7:-1.7;
-  for(let i=0;i<n;i++){const o=(i-(n>>1))*side,to=new V(p.x+p.vx*t*D.lead+rnd(-1,1)*err+sx*o,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*D.lead+rnd(-1,1)*err+sz*o);if(i)c.ammo++;throwBall(c,ballistic(from,to,fast),fast)}
+  // a throw that goes past: all of it on one side, close enough to hear it
+  const past=Math.random()<missing(c,p)?1.25+Math.random()*1.6:0,lead=past?1:D.lead,e=past?.3:err;
+  for(let i=0;i<n;i++){const o=past?Math.sign(side)*past+i*side:(i-(n>>1))*side,to=new V(p.x+p.vx*t*lead+rnd(-1,1)*e+sx*o,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*lead+rnd(-1,1)*e+sz*o);if(i)c.ammo++;throwBall(c,ballistic(from,to,fast),fast)}
 }
 
 /* ---------- hits, splats, footprints, floating words ---------- */
@@ -2240,7 +2248,7 @@ function onHit(c,ball,where){
       if(ball.n>1)for(const f of fts)if(f.d.textContent.endsWith(' at once!'))f.life=0; // only the biggest count stays
       floatText(P[0].clone().add(new V(0,1.6,0)),msg,ours());confetti(P[0],mult>1?26:14);sfx.hit(1);if(!quiet)setTimeout(sfx.giggle,200);if(mult>1)tone(520+mult*80,900+mult*80,.18,.12,'triangle')}
     else if(c===player){if(th.ai&&Math.random()<.3)npcEmote(th,['😂','😜','🎉']);score[1]++;floatText(P[0].clone().add(new V(0,1.2,0)),OUCH[Math.floor(Math.random()*OUCH.length)],'#2f6fd0');sfx.hit(1);shake=.2}
-    else if(v>.15)sfx.hit(v)
+    else if(v>.15&&hear(v))sfx.hit(v)
     if(ball.ice){iceFreeze(c,ball.v);splat(ball.p,10,ball.v);return}
     if(c.flag)dropFlag(c);c.state='down';c.wind=0;c.scoopT=0;
   }else if(c.state==='rise')c.state='down';
@@ -2251,7 +2259,7 @@ function onHit(c,ball,where){
 function treeHit(t,ball,canopy){splat(ball.p,12,ball.v);
   const top=canopy?ball.p.clone():new V(t.x,CAN0*t.s+.5,t.z);
   for(let i=0;i<14;i++){const q=parts[pi=(pi+1)%parts.length];q.m.visible=true;q.m.position.copy(top).add(new V(rnd(-2,2),rnd(-.3,.3),rnd(-2,2)));q.m.scale.setScalar(rnd(.05,.11));q.v.set(rnd(-.3,.3),rnd(-.4,0),rnd(-.3,.3));q.life=rnd(1.2,2)}
-  const v=vol(ball.p);if(v>.15)sfx.splat(v)}
+  const v=vol(ball.p);if(v>.15&&(ball.owner===player||hear(v)))sfx.splat(v)}
 function updBalls(){
   for(const b of balls){if(b.big){dadBall(b);continue}
     if(b.tgt&&b.tgt.state==='up'&&!b.tgt.leaving){const q=tvB.copy(b.tgt.pts[2]),left=b.sure?Math.max(.07,b.tt-b.t):b.tt-b.t;if(b.off){q.x+=b.off.x;q.z+=b.off.z}if(left>.06)b.v.copy(ballistic(b.p,q,0,()=>left))} // Mom mode: it follows whoever it was thrown at, or goes just past them (off)
@@ -2261,14 +2269,14 @@ function updBalls(){
       if(y<CAN0+.5&&d<TR*t.s+.14){b.dead=1;b.owner.streak=0;treeHit(t,b,false);break}
       if(y>=CAN0&&y<CAN1&&d<CANR*t.s*(CAN1-y)/(CAN1-CAN0)){b.dead=1;b.owner.streak=0;treeHit(t,b,true);break}}
     if(b.dead||GM&&GM.foes&&GAMES[mode].hit(b))continue;
-    if(!b.sure)for(const w of wallsNear(b.p.x,b.p.z))if(Math.abs(b.p.x-w.x)<w.hx+.14&&Math.abs(b.p.z-w.z)<w.hz+.14&&b.p.y<w.h&&b.p.y>(w.y0||0)-.14){b.dead=1;b.owner.streak=0;if(w.part)sgChip(w.part,b);splat(b.p,12,b.v);const v=vol(b.p);if(v>.15)sfx.splat(v);break}
+    if(!b.sure)for(const w of wallsNear(b.p.x,b.p.z))if(Math.abs(b.p.x-w.x)<w.hx+.14&&Math.abs(b.p.z-w.z)<w.hz+.14&&b.p.y<w.h&&b.p.y>(w.y0||0)-.14){b.dead=1;b.owner.streak=0;if(w.part)sgChip(w.part,b);splat(b.p,12,b.v);const v=vol(b.p);if(v>.15&&(b.owner===player||hear(v)))sfx.splat(v);break}
     if(b.dead)continue;
     if(sisOn()&&iceStop(b))continue;
     if(!b.plow)for(const q of plows)if(Math.abs(b.p.x-q.x)<2.6&&Math.abs(b.p.z-q.z)<1.3&&b.p.y<3.4){b.dead=1;b.owner.streak=0;splat(b.p,10,b.v);break}
     if(b.dead)continue;
     if(!GUEST())for(const c of chars){if(c.team===b.owner.team||c.leaving||(stage&&stage.auto&&c===player)||b.show&&c===player||((c.duckT>0||c.hideT>0)&&b.p.y>c.y+.48))continue;const w=hitTest(c,b.p,b.plow?.3:human(b.owner)&&(mode!=='practice'||PR.help)?.2:.14);if(w){b.dead=1;b.bonk=1;const was=c.state==='up',inv=c.inv>0||c.hideT>0||shield(c,b);onHit(c,b,w);netHit(c,b,w,was,inv);break}}
     if(b.dead)continue;
-    const bg=b.p.y<5&&!b.sure?groundAt(b.p.x,b.p.z,b.p.y):0;if(b.p.y<bg+.14){b.dead=1;b.owner.streak=0;splat(b.p,b.plow?18:10,b.v);if(b.plow)plowLand(b.p);else if(bg<.05)mark(b.p);const v=vol(b.p);if(v>.15)sfx.splat(v)}
+    const bg=b.p.y<5&&!b.sure?groundAt(b.p.x,b.p.z,b.p.y):0;if(b.p.y<bg+.14){b.dead=1;b.owner.streak=0;splat(b.p,b.plow?18:10,b.v);if(b.plow)plowLand(b.p);else if(bg<.05)mark(b.p);const v=vol(b.p);if(v>.15&&(b.owner===player||hear(v)))sfx.splat(v)}
     if(Math.hypot(b.p.x,b.p.z)>Math.max(ARENA,MATCH)+15||b.t>4){b.dead=1;b.owner.streak=0}
   }
   if(balls.length>MAXBALLS)for(let i=0;i<balls.length-MAXBALLS;i++)balls[i].dead=1;
@@ -2696,7 +2704,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;drawT+=dt;con
   requestAnimationFrame(frame)}
 
 /* ---------- menu ---------- */
-const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'It starts 6 vs 6, then more friends join. Dash cover to cover and take the posts!'};
+const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'You start with 5 friends, and more join you. Dash cover to cover and take the posts!'};
 // What the Pick a game card shows. While a match waits behind it, picks stay on the card (PICK) until you start a new game
 let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,LEV};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
@@ -2735,11 +2743,11 @@ function lvFit(){const Q=GM;if(LEV===lvNow)return;lvNow=LEV;if(!Q)return;
   // at least one always stays. What could not be taken away is owed, so going up and down again gives nothing back
   const move=(k,d,top,low=1)=>{if(Q[k]<=0)return;const v=Q[k]+d-(Q.owe||0),to=clamp(v,Math.min(low,Q[k]),top);Q.owe=Math.max(0,to-v);Q[k]=to};
   if(mode==='run'){const h=rnHearts(),n=rnLives();move('hp',h-Q.full,h);Q.full=h;
-    for(const c of npcs)if(c.team&&!c.leaving){c.lives=clamp(c.lives+n-c.full,1,n);c.full=n}
+    for(const c of npcs)if(c.team&&!c.leaving&&!c.loose){c.lives=clamp(c.lives+n-c.full,1,n);c.full=n}
     // too many for this level: the ones farthest from you go home
     for(const q of[Q.next,Q.next+1])if(q<6)npcs.filter(c=>c.team&&!c.leaving&&c.at===q).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(rnMost(RNGUARDS,q)).forEach(rnOut)}
   if(mode==='yeti'){const y=yetiNums();Q.hp*=y.hp/Q.max;Q.max=y.hp;move('hearts',y.hearts-Q.full,y.hearts);Q.full=y.hearts}
-  if(mode==='zom'){const c=zomCookies(),k=zomCrowd()/(Q.crowd||zomCrowd()),p=zomPace();move('cook',c-Q.max,c);Q.max=c;zomPlate();for(const f of Q.foes){f.sp*=p/f.pace;f.pace=p}if(k<1){Q.queue=Q.queue.filter(q=>q[2]||Math.random()<k);Q.crowd=zomCrowd()}}
+  if(mode==='zom'){const c=zomCookies(),k=zomCrowd()/(Q.crowd||zomCrowd()),p=zomPace();move('cook',c-Q.max,c);Q.max=c;zomPlate();for(const f of Q.foes){f.sp*=p/f.pace;f.pace=p}if(k<1){Q.queue=Q.queue.filter(q=>q[2]||Math.random()<k);for(const f of Q.foes)if(f.wait>0&&!f.big&&Math.random()>k){f.state='gone';Q.g.remove(f.m);poof(new V(f.x,.8,f.z),2)}Q.crowd=zomCrowd()}}
   if(mode==='sling'){Q.left=Math.max(slingShots(),Math.min(Q.left,Q.shots+1));slingLine()}
   if(mode==='roll'){const r=rollNums();move('left',r.time-Q.time,999,10);Q.time=r.time;Q.goal=r.goal;for(const o of Q.items)if(o.K.k==='tree')o.need=r.goal}}
 function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
@@ -2991,8 +2999,19 @@ const ZDIR=[[1,2],[-1,2],[ZN,2],[-ZN,2],[ZN+1,3],[ZN-1,3],[-ZN+1,3],[-ZN-1,3]];
 const ZGATE=[[0,-34,7],[-33,-15.5,1.6],[33,-2.5,1.6]];
 function zomAdd(k,gate,big){const Q=GM,K=zomMake().kinds[k],[gx,gz,w]=ZGATE[gate],m=bowlMesh(K.g),f={k,K,m,x:gx+rnd(-w,w),z:gz+rnd(-1,1),y:0,vx:0,vz:0,a:0,state:'up',team:9,hp:K.hp*(big||1),s:big?2:1,r:big?1.5:.75,h:K.h*(big?2:1),sp:rnd(1.6,2)*K.sp*(big?.7:1)*zomPace(),pace:zomPace(),big,t:rnd(0,6),up:0,hit:0,ate:0,cd:1,pts:[new V()]};
   m.scale.setScalar(f.s);Q.g.add(m);Q.foes.push(f);poof(new V(f.x,.8,f.z),2);return f}
+// a whole wave is there at once, all over the far half of the street: each one starts somewhere along its own way (never behind your stacks),
+// staggers around, and remembers the cookies just as late as if it still came in through its gate
+const ZMOST=26,zomGap=()=>rnd(.9,1.7)-GM.wave*.1;
+function zomLurk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,path=[];let i=zAt(f.x,f.z),best=null,bs=-1;const home=D[i];
+  for(;;){path.push(i);let b=-1,bd=D[i];for(const[o,c]of ZDIR){const n=i+o;if(D[n]<bd&&!(c===3&&zCorner(i,n,o,F.cost))){bd=D[n];b=n}}
+    if(b<0||F.cost[b]||Math.hypot(b%ZN-ZH+.5-ZSTAND.x,(b/ZN|0)-ZH+.5-ZSTAND.z)<27)break;i=b}
+  for(let n=0;n<30;n++){const k=path[Math.random()*path.length|0],x=k%ZN-ZH+.5,z=(k/ZN|0)-ZH+.5,px=x+rnd(-6,6),pz=z+rnd(-3,3),at=zAt(px,pz);
+    if(Math.abs(px)>34||Math.abs(pz)>34||Q.solid[at]||F.cost[at]||blocked2D(x,z,px,pz)||Math.hypot(px-player.x,pz-player.z)<12)continue;
+    const s=Math.min(5,...Q.foes.map(o=>o===f?9:Math.hypot(o.x-px,o.z-pz)));if(s>bs){bs=s;best=[px,pz,home-D[k]]}}
+  if(best){f.x=best[0];f.z=best[1];f.wait=(f.wait+best[2]/2/f.sp)*.9}f.at=[f.x,f.z];f.a=rnd(0,6);poof(new V(f.x,.8,f.z),2)}
 function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul=Q.crowd=zomCrowd();Q.phase='wave';Q.t=0;Q.queue=[];Q.cd=0;const c=Math.round(n*mul);
   for(let i=0;i<c;i++)Q.queue.push([Q.wave<1?[0,2,1][i%3]:(i*5+Q.wave*3+(i>>2))%6,gates===0?0:gates===1?i%3===2?1:0:gates===2?i%3===2?2:i%3===1?1:0:i%3]);if(Q.wave===ZWAVES.length-1)Q.queue.push([3,0,5]);
+  for(let t=0;Q.queue.length&&Q.foes.length<ZMOST;){const q=Q.queue.shift(),f=zomAdd(...q);f.wait=t;t+=q[2]?0:zomGap();zomLurk(f);Q.cd=t}
   say(Q.wave===4?'Last wave! Here comes Big Lumpy!':gates===1?'They found the side street!':gates===2?'They are coming from both sides!':`Wave ${Q.wave+1}: coooookies...`,ours());tone(220,150,.5,.1,'sawtooth');tone(165,110,.6,.1,'sawtooth',.25)}
 function zomHit(b){const Q=GM;for(const f of Q.foes){const q=f.r+.18,dx=b.p.x-f.x,dz=b.p.z-f.z;if(b.p.y>f.h+.2||dx*dx+dz*dz>q*q)continue;
     b.dead=b.bonk=1;const me=b.owner===player,n=b.gold?3:b.pw>=1?2:1;f.hp-=n;f.hit=1;f.x+=b.v.x*.012/f.s;f.z+=b.v.z*.012/f.s;splat(b.p,14,b.v);sfx.hit(me?1:vol(b.p));if(me){earn('first');b.owner.streak++}
@@ -3005,7 +3024,8 @@ function zomSplat(f,me){const Q=GM;Q.g.remove(f.m);f.state='gone';const at=new V
 function zomHug(f,c){f.cd=3;c.state='down';c.downT=.7;c.wind=0;c.scoopT=0;const a=Math.atan2(c.x-f.x,c.z-f.z);for(let i=0;i<11;i++){c.prev[i].x-=Math.sin(a)*.09;c.prev[i].z-=Math.cos(a)*.09;c.prev[i].y-=.05}
   splat(c.pts[1],14);if(c===player){floatText(c.pts[0].clone().add(new V(0,1.2,0)),'Frosty hug!','#2f6fd0');sfx.boing();dropCharge()}}
 function zomWalk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,i=zAt(f.x,f.z);f.t+=STEP;f.cd-=STEP;f.up=Math.min(1,f.up+STEP*1.6);f.hit=Math.max(0,f.hit-STEP*4);let vx=0,vz=0,chew=false;
-  if(D[i]<=1||Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z)<2.6+f.r*.3){ // at the stand: munch
+  if(f.wait>0){f.wait-=STEP;if((f.wt=(f.wt||0)-STEP)<=0){f.wt=rnd(1,3);f.wa=rnd(0,6.283)}const dx=f.at[0]-f.x,dz=f.at[1]-f.z,a=Math.hypot(dx,dz)>2.2?f.wa=Math.atan2(dx,dz):f.wa;vx=Math.sin(a)*f.sp*.45;vz=Math.cos(a)*f.sp*.45;f.a+=angD(f.a,a)*.05}
+  else if(D[i]<=1||Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z)<2.6+f.r*.3){ // at the stand: munch
     f.a+=angD(f.a,Math.atan2(ZSTAND.x-f.x,ZSTAND.z-f.z))*.1;chew=true;if(f.eat===undefined)f.eat=1.4;if((f.eat-=STEP)<=0&&!Q.demo){f.eat=1.8;f.ate++;if(!safe()){Q.cook--;const m=Q.plate[Q.cook];if(m)m.visible=false}floatText(new V(f.x,f.h+.8,f.z),['Nom nom!','Crunch!','Coooookie!'][f.ate%3],'#8a5a2a');tone(300,180,.12,.12,'square');shake=.1;
       if(f.ate>=(f.big?4:2)){floatText(new V(f.x,f.h+1.3,f.z),'So full! Bye!','#3f8f5a');poof(new V(f.x,1,f.z),3);Q.g.remove(f.m);f.state='gone';return}}}
   else{let b=-1,bd=D[i];for(const[o,c]of ZDIR){const n=i+o;if(D[n]>=bd||c===3&&zCorner(i,n,o,F.cost))continue;bd=D[n];b=n}
@@ -3028,11 +3048,11 @@ function zomMate(c){const Q=GM,b=c.brain,[hx,hz]=c.post;c.mx=c.mz=0;c.faceTo=nul
   let best=null,bd=1e9;for(const f of Q.foes){const q=Math.hypot(f.x-c.x,f.z-c.z),e=Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z);if(q<24&&e<bd&&!blocked2D(c.x,c.z,f.x,f.z)){bd=e;best=f}}
   c.faceTo=best?Math.atan2(best.x-c.x,best.z-c.z):Math.PI;if(best&&b.cd<=0){b.f=best;c.wind=.35}}
 function zomStep(){const Q=GM;if(!Q)return;
+  if(Q.dirty){Q.dirty=false;Q.way=zomFlow(false);Q.dig=zomFlow(true)}
   if(Q.phase==='prep'){Q.t-=STEP;if(Q.t<=0&&!Q.demo)zomWave()}
-  else if(Q.phase==='wave'){Q.cd-=STEP;if(Q.queue.length&&Q.cd<=0&&Q.foes.length<26){const[k,g,big]=Q.queue.shift();zomAdd(k,g,big);Q.cd=big?0:rnd(.9,1.7)-Q.wave*.1}
+  else if(Q.phase==='wave'){Q.cd-=STEP;if(Q.queue.length&&Q.cd<=0&&Q.foes.length<ZMOST){const q=Q.queue.shift();zomAdd(...q);Q.cd=q[2]?0:zomGap()}
     if(!Q.queue.length&&!Q.foes.length){if(++Q.wave>=ZWAVES.length){zomOver(true);return}
       Q.phase='prep';Q.t=15;Q.snow+=7;say('Wave cleared! +7 blocks. Stack up!','#3f8f5a');[523,659,784].forEach((f,i)=>tone(f,f,.14,.11,'triangle',i*.09));for(const c of chars)if(c.state==='up'&&c!==player){c.vy=6;c.gr=false}}}
-  if(Q.dirty){Q.dirty=false;Q.way=zomFlow(false);Q.dig=zomFlow(true)}
   for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
   let move=Q.moved;Q.moved=false;for(const s of Q.stacks.values()){if(s.shake>0){s.shake=Math.max(0,s.shake-STEP*3);Q.moved=true}if(s.pop>0){s.pop=Math.max(0,s.pop-STEP*5);Q.moved=true}}if(Q.moved||move||Q.dirty)zomDraw();
   const at=zomSpot();Q.ghost.visible=at.ok&&(Q.phase==='prep'||Q.demo);if(at.ok)Q.ghost.position.set(at.x,(at.s?at.s.w.h:0)+ZBLOCK/2+.02,at.z);
@@ -3136,7 +3156,7 @@ function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=c
   else if(Q.phase==='judge'){D=Math.max(4/hv,5/(hv*a))*1.15;tx=Q.told?Q.wx:clamp(Q.momX||-10,-10,10);ty=2.1;tz=-1;ang=1.28}
   else{D=clamp(zv.dist,14,34)+Q.r*3;tx=Q.x*.8;ty=1;tz=Q.z*.85-.8;ang=.85+.15*OPT.angle/100}
   if(!Q.look){BFO.set(tx,ty,tz);Q.D=D;Q.an=ang}Q.look=Q.phase;BFO.x+=(tx-BFO.x)*k;BFO.y+=(ty-BFO.y)*k;BFO.z+=(tz-BFO.z)*k;Q.D+=(D-Q.D)*k;Q.an+=(ang-Q.an)*k;zv.dist=Q.D;camTarget.copy(BFO);aimSpot.copy(BFO);return Q.an}
-/* ---------- Castle siege: another kind of story. 6 against 6 that grows to 20 against 20, a snow castle at each end of a valley, and two lives each ----------
+/* ---------- Castle siege: another kind of story. 20 bad guys, and 5 friends that grow to 19, a snow castle at each end of a valley, and two lives each ----------
    First everybody builds, then the gates open. A gate only lets its own team through, so the way into the other castle is a stairway.
    Win by holding the ring at their flag, or by sending all of them home for cocoa.
    T is a team number here, so three.js goes by its full name. "l" is how far something stands in front of a castle's wall: below 0 is inside, above 0 is out in the valley. */
@@ -3238,19 +3258,24 @@ function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>
 
 /* the other gnomes: some guard the wall, some stay with the flag, some build, and the rest fight in the valley and climb the stairs */
 const SGJOBS=['def','bld','def','raid','bld','grd','atk','def','raid','bld','atk','def','raid','atk','grd','def','raid','atk','raid','atk'],SGPOST=[-6,6,-15,15,-3];
-/* Story and Castle siege start small, 6 against 6. Everybody else waits on the bench, out of chars and npcs, and both teams get the same number of friends every few seconds */
+/* Story and Castle siege: you start with 5 friends, and the rest wait on the bench, out of chars and npcs. The other team is all there from the start, but only 6 of them go for the goal, the rest are on the loose.
+   Every few seconds the same number gets its turn on both sides */
 const BENCH=[[],[]],JOIN={war:{first:6,each:3,gap:14},siege:{first:6,each:2,gap:12}};let joinT=0;
-function benchFill(){const J=JOIN[mode];joinT=J.gap;for(const T of[0,1]){BENCH[T]=chars.filter(c=>c.team===T).slice(J.first);J.wait=BENCH[player.team].length;for(const c of BENCH[T])writeKid(c.kid,true)}
-  const on=c=>!BENCH[c.team].includes(c);chars=chars.filter(on);npcs=npcs.filter(on)}
-function benchStep(enter){if(stage||!BENCH[0].length&&!BENCH[1].length)return;const J=JOIN[mode],all=(joinT-=STEP)<=0,T0=player.team,had=BENCH[T0].length;if(all)joinT=J.gap;
-  for(const T of[0,1]){if(!BENCH[T].length||!all&&chars.filter(c=>c.team===T&&!c.leaving).length>3)continue; // a team that is almost all home for cocoa gets its next friends right away
-    const L=BENCH[T].splice(0,J.each);chars.push(...L);npcs.push(...L);enter(L,T)}
+const waiting=T=>T===player.team?BENCH[T]:npcs.filter(c=>c.loose&&c.team===T);
+function benchFill(){const J=JOIN[mode],T0=player.team;joinT=J.gap;for(const c of chars)c.loose=false;for(const c of chars.filter(c=>c.team!==T0).slice(J.first))c.loose=true;
+  const B=BENCH[T0]=chars.filter(c=>c.team===T0).slice(J.first),on=c=>!B.includes(c);J.wait=B.length;J.done=false;for(const c of B)writeKid(c.kid,true);chars=chars.filter(on);npcs=npcs.filter(on)}
+function benchStep(enter){const J=JOIN[mode];if(stage||J.done)return;const all=(joinT-=STEP)<=0,T0=player.team,had=BENCH[T0].length;if(all){joinT=J.gap;J.done=!waiting(0).length&&!waiting(1).length}
+  for(const T of[0,1]){if(!all&&chars.filter(c=>c.team===T&&!c.leaving&&!c.loose).length>3)continue; // a team that is almost all home for cocoa gets its next ones right away
+    const L=waiting(T),N=L.splice(0,J.each);if(!N.length)continue;if(T===T0){chars.push(...N);npcs.push(...N)}else for(const c of N)c.loose=false;enter(N,T)}
   const n=BENCH[T0].length;if(n<had&&(had===J.wait||!n))say(n?'More friends are here!':'Everybody is here now!',ours())}
 function sgSetup(){const n=[0,0],posts=[0,0];sgNew();
   for(const c of chars){const T=c.team,i=n[T]++;c.lives=2;c.role='atk';c.name=c===player?'My gnome':SGNAMES[T*20+i];c.sj=c===player?'you':SGJOBS[i%20];if(c.sj==='def')c.post=SGPOST[posts[T]++%5];c.lane=rnd(-18,18);c.muster={x:(i%2?1:-1)*(1.6+(i>>1)%4*1.5),z:sgZ(T,-7-((i>>3)*2))};
     c.x=c===player?5.4:(i%5-2)*3.1+(i%2?.6:0);c.z=sgZ(T,c===player?-13.2:-20.5+(i>>2)*.7);c.y=c.gh=0;c.a=T?Math.PI:0;c.brain.bt=rnd(.5,2);setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k])}
-  camYaw=0;benchFill();sgCount()}
-function sgJoin(L,T){L.forEach((c,i)=>{c.x=(i?2:-2)+rnd(-1,1);c.z=sgZ(T,-20.5);c.y=c.gh=0;c.a=T?Math.PI:0;c.ammo=3;c.inv=1;setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k]);poof(new V(c.x,.8,c.z),1.6)});sgCount()}
+  camYaw=0;benchFill();for(const c of chars)if(c.loose){const p=sgWild(c);Object.assign(c,{x:p.x,z:p.z,a:rnd(0,6)});setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k])}sgCount()}
+// somewhere in the valley, well away from both walls
+function sgWild(c){const o={x:rnd(-19,19),z:sgZ(c.team,rnd(12,56)),y:0};pushOut(o,.6);return c.brain.wild=o}
+function sgJoin(L,T){if(T!==player.team){for(const c of L)c.brain.goal=c.brain.phase=null;return} // they are here already
+  L.forEach((c,i)=>{c.x=(i?2:-2)+rnd(-1,1);c.z=sgZ(T,-20.5);c.y=c.gh=0;c.a=T?Math.PI:0;c.ammo=3;c.inv=1;setPose(c,1);for(let k=0;k<11;k++)c.prev[k].copy(c.pts[k]);poof(new V(c.x,.8,c.z),1.6)});sgCount()}
 function sgCount(){const S=GM;S.quiet=0;S.left=[0,0];for(const c of chars)if(!c.leaving&&!c.gone)S.left[c.team]+=Math.max(0,c.lives);for(const T of[0,1])S.left[T]+=BENCH[T].length*2} // friends who are still on their way count too
 // a good spot for the next stairway: not too close to the corners, and where the fewest gaps are filled
 function sgPick(T){const S=GM,C=1-T;let best=2,bs=1e9;for(const k of[1,2,3,4,8,9,10,11]){const p=S.stairs[C][k],g=S.slots[C][k],s=(p&&sgFull(p)?50:0)-(p?p.n*2:0)+(g?g.n*4:0)+Math.random()*3;if(s<bs){bs=s;best=k}}return best}
@@ -3269,6 +3294,9 @@ const sgNear=(c,p,was)=>Math.hypot(c.x-p.x,c.z-p.z)<(was?1.5:.9);
 function sgGoal(c,b){const S=GM,T=c.team,E=1-T,was=b.rest;b.phase='go';b.cover=null;b.rest=false;if(!S||S.demo){b.goal=null;return true}
   if(c.ammo===0&&c.gr){if(Math.random()<.04)c.scoopT=.3;if(c.scoopT>0)return true}
   const build=S.phase==='build',mine=S.intr[T];
+  // on the loose: all over the valley, but never in a castle
+  if(c.loose){const p=b.target;if(!build&&p&&Math.hypot(p.x-c.x,p.z-c.z)<22&&sgAt(p.x,p.z,p.gh)[0]<0&&sgAt(c.x,c.z,c.gh)[0]<0){b.phase=b.sp||null;return false}
+    if(b.t<=0||!b.wild){b.t=rnd(3,8);sgWild(c)}b.goal=b.wild;b.rest=sgNear(c,b.wild,was);return true}
   if((c.sj==='def'||c.sj==='grd')&&mine.length)b.target=mine[c.id%mine.length];
   // two or more in our castle: whoever is on our side of the valley runs home
   if(!build&&mine.length>1&&c.sj!=='def'&&c.sj!=='grd'&&sgL(T,c.z)<32){if(!b.hp)b.hp={x:rnd(-3,3),z:sgZ(T,SGFLAG)+rnd(-3,3)};b.target=mine[c.id%mine.length];b.goal=b.hp;b.rest=sgNear(c,b.hp,was);return true}
@@ -3284,7 +3312,7 @@ function sgGoal(c,b){const S=GM,T=c.team,E=1-T,was=b.rest;b.phase='go';b.cover=n
 function sgThink(c){const S=GM,b=c.brain;if(!S)return;if(c.leaving){c.mx=c.mz=0;c.faceTo=null;leaveStep(c);return}if(c.state!=='up'){c.mx=c.mz=0;return}
   if(S.phase==='build')b.cd=Math.max(b.cd,.6);
   // now and then, throw at what the other team built: their stairs on our wall, or a gap they closed all the way
-  if(!S.demo&&S.phase==='fight'&&c.ammo>0&&b.cd<=0&&!(c.wind>0)&&c.scoopT<=0&&(c.sj==='def'||c.sj==='raid')&&Math.random()<.02){const q=c.sj==='def'?Object.values(S.stairs[c.team]).find(p=>p.n&&Math.abs(p.x-c.x)<9):Object.values(S.slots[1-c.team]).find(p=>p.n>1&&S.stairs[1-c.team][p.k]&&Math.hypot(p.x-c.x,p.z-c.z)<18);
+  if(!S.demo&&!c.loose&&S.phase==='fight'&&c.ammo>0&&b.cd<=0&&!(c.wind>0)&&c.scoopT<=0&&(c.sj==='def'||c.sj==='raid')&&Math.random()<.02){const q=c.sj==='def'?Object.values(S.stairs[c.team]).find(p=>p.n&&Math.abs(p.x-c.x)<9):Object.values(S.slots[1-c.team]).find(p=>p.n>1&&S.stairs[1-c.team][p.k]&&Math.hypot(p.x-c.x,p.z-c.z)<18);
     if(q){const w=q.ws[q.ord[q.n-1]],e=.35;throwBall(c,ballistic(launchPoint(c),new V(w.x+rnd(-e,e),w.h-.3,w.z+rnd(-e,e)),0),0);b.cd=aiD(c).cd*rnd(.8,1.3);return}}
   aiThink(c);b.sp=b.phase;if(b.rest&&!(b.dodgeT>0))c.mx=c.mz=0;
   // walking for 4 seconds without getting anywhere: step aside, and pick a new spot
@@ -3331,9 +3359,9 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
   S.warn-=STEP;S.quiet+=STEP;
   if((S.tick-=STEP)<=0){S.tick=.4;for(const C of[0,1]){S.intr[C]=chars.filter(c=>c.team!==C&&c.state==='up'&&!c.leaving&&sgAt(c.x,c.z,c.gh)[0]===C);
       // keep enough builders going
-      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj==='bld'&&!c.leaving).length<(BENCH[C].length>8?2:3)){const o=npcs.find(c=>c.team===C&&(c.sj==='atk'||c.sj==='raid')&&!c.leaving&&c.state==='up');if(o)o.sj='bld'}
+      const L=npcs.filter(c=>c.team===C&&!c.leaving&&!c.loose);if(S.phase==='fight'&&L.filter(c=>c.sj==='bld').length<(waiting(C).length>8?2:3)){const o=L.find(c=>(c.sj==='atk'||c.sj==='raid')&&c.state==='up');if(o)o.sj='bld'}
       // and never sit still: when the raiders are gone, a guard steps up, but one always stays with the flag
-      if(S.phase==='fight'&&npcs.filter(c=>c.team===C&&c.sj!=='def'&&c.sj!=='grd'&&!c.leaving).length<4){const L=npcs.filter(c=>c.team===C&&(c.sj==='def'||c.sj==='grd')&&!c.leaving&&c.state==='up');if(L.length>1||L.length&&S.t<90)L[0].sj='raid'}}}
+      if(S.phase==='fight'&&L.filter(c=>c.sj!=='def'&&c.sj!=='grd').length<4){const G=L.filter(c=>(c.sj==='def'||c.sj==='grd')&&c.state==='up');if(G.length>1||G.length&&S.t<90)G[0].sj='raid'}}}
   if(!S.demo){if(!S.left[1-T]){sgOver(true,'out');return}if(!S.left[T]){sgOver(false,'out');return}if(S.phase==='fight'&&S.t<=0){sgOver(S.left[T]>S.left[1-T],'time');return}}
   sgKeep();sgDraw();const q=sgSpot();sgLabel(q);const G=S.ghost;G.visible=player.state==='up'&&!player.leaving&&(q.ok&&S.bag>0)&&(q.kind!=='heap'||S.phase==='build');if(G.visible){G.position.set(q.x,q.y+.02,q.z);G.scale.set(q.sx,SGB,q.sz)}
   readyBtn(S.phase==='build'&&!S.demo?'Open the gate!':'');
@@ -3341,7 +3369,7 @@ function sgStep(){const S=GM;if(!S)return;const T=player.team;
 function sgOver(win,why){const S=GM;if(win){CAMP[3]=1;try{localStorage.setItem('sbCamp',JSON.stringify(CAMP))}catch(e){}campUI()}$('swap').hidden=true;S.pick=null;S.won=win;S.why=why;const n=S.left[player.team];
   soloOver(win,win?'The valley is ours!':'Snowed under!',(win?why==='flag'?'You took their castle flag!':why==='out'?'All of Team {Them} went home for cocoa!':'Time is up, and we have more lives left!':why==='flag'?'They took our castle flag.':why==='out'?'Everybody went home for cocoa.':'Time is up, and {Them} has as many lives left, or more.')+` We have ${n} ${n===1?'life':'lives'} left. You hit ${myPts} {Them} gnomes.`)}
 function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle siege';$('stH').textContent='Battle of Two Castles';
-  $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. It starts 6 against 6, and more friends join as you go. Everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
+  $('stP').textContent=tw('Team {Them} built a castle across the valley! First, fill the gaps in our wall. Then cross over, build a stairway at their wall, and hold the ring at their flag. You start with 5 friends, and more join as you go. Everybody has only 2 lives, so take care of each other!');$('stGo').textContent='Start building! 🧱';$('stN').hidden=true;$('story').hidden=false}
 /* ---------- Cocoa Run: two long streets side by side, with side streets and open yards between them ----------
    There are six stops, each guarded by Blue gnomes. Send the ones at a house home, then stand in its ring.
    The first five have two houses each, one on every street, and either one will do. The last is the big house at the end.
@@ -3434,7 +3462,7 @@ function rnMoms(){for(const M of GM.moms){const{q,g,cup}=M,dx=player.x-M.x,dz=pl
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=on&&Math.hypot(player.x-q.x,player.z-q.z)>12;q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
     if(c.team){c.at=-1;rnHide(c)}else{const i=k++;c.lives=1e9;c.off=RNOFF[i];rnPlace(c,c.off[0],-113+c.off[1]);if(ez&&!G.demo&&i)rnHide(c)}} // Mom mode: rnSpread puts them along the way
-  player.a=camYaw=0;if(broOn())broNew();rnGuards()}
+  player.a=camYaw=0;if(broOn())broNew();rnGuards();rnLoose(true)}
 function rnPlace(c,x,z){const o={x,z,y:0};pushOut(o,.5);Object.assign(c,{x:o.x,z:o.z,y:0,gh:0,vx:0,vz:0,vy:0,mx:0,mz:0,gr:true,state:'up',wind:0,scoopT:0,crouch:0,a:c.team?Math.PI:0});c.y=c.gh=groundAt(o.x,o.z,2);Object.assign(c.brain,{phase:null,cover:null,goal:null,t:0,detT:0});setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
 // a Blue gnome who is inside, waiting for a turn farther up
 function rnHide(c){c.leaving=c.away=true;c.mx=c.mz=c.vx=c.vz=0;c.state='up';c.lvT=0}
@@ -3489,26 +3517,37 @@ function rnShow(c,p){const dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz)||1,m=Math.r
 function rnNextFoe(){const G=GM;let best=null,bd=1e9;for(const c of npcs){if(!c.team||c.leaving||c.at!==G.next||c.z<player.z-6||Math.abs(player.x)>4&&c.x*player.x<0)continue;const d=Math.hypot(c.x-player.x,c.z-player.z)-(c===G.foe?4:0);if(d<bd){bd=d;best=c}}return G.foe=best}
 // where they stop: a short throw in front of you
 function rnNear(c){for(const a of[camYaw+c.slot,Math.atan2(c.x-player.x,c.z-player.z)]){const x=player.x+Math.sin(a)*9,z=player.z+Math.cos(a)*9;if(Math.abs(x)<42&&Math.abs(z)<120&&!WORLDS.blocks.hide.some(h=>seg2box(player.x,player.z,x,z,h)))return{x,z}}return{x:player.x,z:player.z}}
-function rnGuards(){if(ez&&!GM.demo){rnSpread();return}const G=GM,out=npcs.some(c=>c.team&&!c.leaving),GN=dadOn()||sisOn()||broOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);
+function rnGuards(){if(ez&&!GM.demo){rnSpread();return}const G=GM,GN=dadOn()||sisOn()||broOn()?DAD.guards:RNGUARDS,wait=npcs.filter(c=>c.team&&c.away);let out=npcs.filter(c=>c.team&&!c.leaving&&!c.loose).length;
   // everybody sent home, but no cocoa yet: two more come out at the stop after this one, so the street is never empty
   if(!out&&G.next<5&&G.sent&&G.sent[G.next+1])G.sent[G.next+1]=Math.max(0,G.sent[G.next+1]-2);
-  for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);let n=npcs.filter(c=>c.team&&!c.leaving&&c.at===i).length;if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
+  for(let i=G.next;i<Math.min(6,G.next+2);i++){const L=G.stops.filter(q=>q.i===i);if(G.sent===undefined)G.sent={};G.sent[i]=G.sent[i]||0;
     const most=(G.most=G.most||{})[i]||(G.most[i]=rnMost(GN,i)); // set once, so nobody new pops up while you do well
-    while(wait.length&&G.sent[i]<most){const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-(GN===RNGUARDS?[1,5,13,3]:[1,3,5,4])[k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
-      c.at=i;c.post={x,z};c.lives=c.full=rnLives();c.leaving=c.away=false;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,x,z)}}}
+    while(wait.length&&out<14&&G.sent[i]<most){out++;const c=wait.pop(),q=L[G.sent[i]%L.length],k=(G.sent[i]/L.length|0),z=q.z-(GN===RNGUARDS?[1,5,13,3]:[1,3,5,4])[k%4],x=L.length>1?(q.s?1:-1)*RNX+[1,-3,3,-1][k%4]:[4,-4,10,-10][G.sent[i]%4];G.sent[i]++;
+      c.at=i;c.post={x,z};c.lives=c.full=rnLives();c.leaving=c.away=c.loose=false;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,x,z)}}}
+/* RNALL of them are out at any time. Whoever does not guard a house is on the loose, on both streets and in the yards, wherever you are.
+   One hit sends them home, and a moment later another one comes out of a door farther up. You can visit a house without sending them home first */
+const RNALL=24;
+function rnLoose(first){const G=GM;if(!G||G.demo||ez)return;const d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  for(const c of npcs)if(c.loose&&!c.leaving&&c.state==='up'&&d(c,player)>80&&!foeSeen(c))rnHide(c); // too far away to matter
+  const out=npcs.filter(c=>c.team&&!c.leaving),wait=npcs.filter(c=>c.team&&c.away);
+  for(let n=Math.min(RNALL-out.length,wait.length,first?99:2);n>0;n--){let best=null,bs=-1;
+    for(let i=0;i<(first?60:12);i++){const D=WORLDS.blocks.doors,w=D[Math.random()*D.length|0],p={x:Math.random()<.25?rnd(-4.5,4.5):Math.sign(w[0]||1)*RNX+rnd(-4,4),z:w[1]+rnd(-6,6),y:0},q=first?p:{x:w[0],z:w[1]},r=d(q,player);
+      if(r<(first?17:20)||r>70||p.z<player.z-(first?0:30)||G.stops.some(q=>d(q,p)<9))continue;pushOut(p,.6);
+      const s=Math.min(16,...out.map(o=>d(o.post||o,p)))-(p.z<player.z?6:0);if(s>bs){bs=s;best=[p,q]}} // where the most room is
+    if(!best)return;const c=wait.pop(),[p,q]=best;out.push(c);c.at=9;c.post=p;c.lives=c.full=1;c.leaving=c.away=false;c.loose=true;c.ammo=3;c.inv=1;c.ep++;rnPlace(c,q.x,q.z)}}
 function rnHurt(c,ball){const G=GM;if(!G||G.demo||state!=='play'||ball&&ball.show)return;if(c.team){c.lives--;return}
   if(c===player){G.hp--;if(ez)G.lv=Math.max(0,G.lv-1);floatText(c.pts[0].clone().add(new V(0,1.8,0)),G.hp>0?G.hp+(G.hp===1?' heart left!':' hearts left!'):'Brrr! Time to warm up!','#2f6fd0')}}
 // out of the game for now: run to the nearest door
 function rnOut(c){c.ep++;c.state='up';c.leaving=true;c.lvT=0;c.wind=c.scoopT=c.crouch=0;c.x=c.pts[2].x;c.z=c.pts[2].z;c.y=groundAt(c.x,c.z,c.pts[2].y+.3);c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i]);
   if(c.team&&ez)GM.comeT=playTime+5;
-  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
+  c.door=WORLDS.blocks.doors.reduce((a,b)=>Math.hypot(b[0]-c.x,b[1]-c.z)<Math.hypot(a[0]-c.x,a[1]-c.z)?b:a);if(!c.loose&&vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.5,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink)}
 function rnGoal(c,b){const G=GM;if(!G||G.demo){b.goal=null;return true}
   if(ez){b.phase='go';b.cover=null;if(!c.come)return rnCover(c,b);if(c.ammo===0&&c.gr&&c.gh<.3){c.scoopT=.3;return true}
     if(b.t<=0||!b.wp){b.t=rnd(.6,1.1);b.wp=rnNear(c)}const d=Math.hypot(b.wp.x-c.x,b.wp.z-c.z);b.goal=d>(b.near?3:1)?b.wp:null;b.near=!b.goal;return true}
   if(c.ammo===0&&c.gr&&c.gh<.3&&Math.random()<.03){c.scoopT=.3;return true}
   const home=c.team?c.post:{x:player.x+c.off[0],z:player.z+c.off[1]},d=Math.hypot(home.x-c.x,home.z-c.z),p=b.target,near=p&&Math.hypot(p.x-c.x,p.z-c.z)<22;
   if(near&&d<(c.team?15:11)){b.phase=b.sp||null;return false} // somebody to throw at: use cover as usual
-  b.phase='go';b.cover=null;if(c.team){if(b.t<=0||!b.wp){b.t=rnd(1.5,3.5);b.wp={x:home.x+rnd(-3,3),z:home.z+rnd(-3,3)}}b.goal=d>15?home:b.wp}
+  b.phase='go';b.cover=null;if(c.team){if(b.t<=0||!b.wp){b.t=rnd(1.5,3.5);const r=c.loose?6:3;b.wp={x:home.x+rnd(-r,r),z:home.z+rnd(-r,r)}}b.goal=d>15?home:b.wp}
   else{b.goal=d>2?home:null;if(d>9)c.cocoa=Math.max(c.cocoa||0,.1)} // friends hurry to keep up with you
   return true}
 function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){broThink(c);return}
@@ -3519,7 +3558,7 @@ function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){
   aiThink(c);b.sp=b.phase}
 function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=rnHearts();G.owe=0;if(!G.demo)G.extra++;player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
-  if(on){lvUp(.04);G.next++;G.since=0;if(ez&&!G.demo&&score[0]>G.lvS){G.lvS=score[0];G.lv=Math.min(EZ.lv.length-1,G.lv+1)}G.back={x:q.x,z:q.z};if(!G.demo&&!ez){for(const c of npcs)if(c.team&&!c.leaving&&c.at<=q.i)rnOut(c);
+  if(on){lvUp(.04);G.next++;G.since=0;if(ez&&!G.demo&&score[0]>G.lvS){G.lvS=score[0];G.lv=Math.min(EZ.lv.length-1,G.lv+1)}G.back={x:q.x,z:q.z};if(!G.demo&&!ez){for(const c of npcs)if(c.team&&!c.leaving&&(c.at<=q.i||last))rnOut(c);
       for(const c of npcs)if(!c.team&&!c.away&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
   if(!G.demo)floatText(new V(q.home[0],3.3,q.home[1]),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());
   if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!ez||last||G.next===1)say(last?'Cocoa time! You made it!':ez?'Cocoa from Mom!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
@@ -3533,10 +3572,10 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   if(!G.demo&&G.hp<=0&&player.state!=='down'&&G.extra>0){G.extra--;G.hp=rnHearts();G.owe=0;player.inv=2;confetti(new V(player.x,1,player.z),14);tone(500,900,.15,.1,'triangle');if(!ez)say('Extra life! Up you go!',ours())}
   else if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=rnHearts();G.owe=0;rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
   // stand in a ring for a moment, with no Blue gnomes close to it
-  let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&!ez&&npcs.some(c=>c.team&&!c.leaving&&Math.hypot(c.x-q.x,c.z-q.z)<8);
+  let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&!ez&&npcs.some(c=>c.team&&!c.leaving&&!c.loose&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
   if(at){rnVisit(at);if(at.i===5&&!G.demo){G.won=3;G.time=Math.round(rnTime());G.arrow.visible=false;return}}
-  if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards()}
+  if(!G.demo&&(G.tick-=STEP)<=0){G.tick=1;rnGuards();rnLoose()}
   // a plow on the side street you are about to pass
   if(!G.demo&&!ez&&(G.plowT-=STEP)<=0){G.plowT=rnd(9,15)*by(2,1,1,1,.5);const z=RNSIDE.find(z=>z>player.z-6&&z<player.z+34);if(z!==undefined&&!plows.length){mkPlow(z,Math.random()<.5?1:-1);floatText(new V(player.x,player.y+2.6,player.z),'Snow plow coming!','#f08a4b')}}
   plowStep();rnMarks();
@@ -3557,7 +3596,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   build:{map:'build',solo:true,npcs:4,about:'Roll big snowballs, stack them, and dress up the silliest snowman in town. Mom picks the winner!',camera:buildCam,step:buildStep,ready:buildJudge,tray:buildPick,down(x){GM.sx=x},drag(x){const Q=GM;Q.spin+=(x-Q.sx)*.5;Q.sx=x},up(){},
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
-  run:{map:'blocks',npcs:19,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
+  run:{map:'blocks',npcs:35,mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
   tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(sisOn()&&playTime<40&&G.next<2){if(!score[0])return playTime>5?'Throw to freeze them solid!':'';if(playTime<20)return'Skate into a frozen gnome to send it sliding!';return(jumpSeen()?'Tap Slide':'Flick the stick up')+' to ride your own ice through the air!'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Push the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}if(ez)return G.next?'':playTime<5?'Follow the arrow at your own pace!':!score[0]?assist?'Tap Throw. It aims by itself!':'':G.foe||(G.cupT=(G.cupT||0)+STEP)>5?'':'Now walk to Mom for a cocoa!';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',npcs:39,mates:19,about:'The Battle of Two Castles! You start with 5 friends, more keep joining, and everybody has 2 lives. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
@@ -3991,15 +4030,23 @@ function warSetup(){const C=CHAPTERS[CH];Object.assign(W,{endT:0,won:false,shT:0
   for(const s of SPOTS)s.by=null;
   const all=[0,1].map(T=>chars.filter(c=>c.team===T));benchFill();W.byTeam=[0,1].map(T=>chars.filter(c=>c.team===T));
   // little squads of three, each with its own job, so nobody moves as one big blob
-  for(const T of[0,1]){W.ord[T]=[];let k=0;for(const c of all[T]){if(!c.ai)continue;c.ft=(k++/3)|0;c.job='fight';c.brain.pt=rnd(0,2);c.brain.spot=null;c.brain.mode=null;c.brain.ht=rnd(0,1.5)}}
-  warPlan(true);shellInit();updObj()}
-function warJoin(L,T){W.byTeam[T].push(...L);warPlan(false);for(const c of L)respawn(c)} // each friend shows up at the post closest to where their squad is going
+  for(const T of[0,1]){W.ord[T]=[];let k=0;for(const c of all[T]){if(!c.ai)continue;c.ft=(k++/3)|0;c.job='fight';c.ord=null;c.brain.pt=rnd(0,2);c.brain.spot=null;c.brain.mode=null;c.brain.ht=rnd(0,1.5)}}
+  warPlan(true);for(const c of chars)c.put=c.loose;shellInit();updObj()} // put: the ones on the loose start all around you, not at home
+function warJoin(L,T){const us=T===player.team;if(us)W.byTeam[T].push(...L);warPlan(false);if(us)for(const c of L)respawn(c)} // each friend shows up at the post closest to where their squad is going
+// the ones on the loose keep to the snow between the posts, all around you. They come along when you go somewhere else
+const wild=(x,z,m=0)=>Math.abs(x)<33&&z>-70&&z<72&&POSTS.every(p=>Math.hypot(p.x-x,p.z-z)>PRAD+2.2+m);
+function warLoose(){const me=player,L=npcs.filter(c=>c.loose),d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  for(const c of L){if(c.ord&&d(c.ord,me)<52)continue;let best=null,bs=-1;
+    for(let i=0;i<14;i++){const a=rnd(0,6.283),r=rnd(18,48),q={x:me.x+Math.sin(a)*r,z:me.z+Math.cos(a)*r};if(!wild(q.x,q.z,1))continue;let s=Math.min(14,...L.map(o=>o!==c&&o.ord?d(o.ord,q):99));if(s>bs){bs=s;best=q}} // where the most room is
+    if(!best)continue;const own=POSTS.map((p,i)=>i).filter(i=>POSTS[i].own===c.team);
+    c.ord={k:'loose',x:best.x,z:best.z,p:own.length?own.reduce((a,b)=>d(POSTS[b],best)<d(POSTS[a],best)?b:a):6};c.brain.mode=null}}
 // hand out jobs: some squads go take posts, the rest guard the posts we hold. Spread them over different posts.
 function warPlan(init){const C=CHAPTERS[CH];
-  for(const T of[0,1]){const sq=new Set();for(const c of W.byTeam[T])if(c.ai)sq.add(c.ft);const N=sq.size,O=W.ord[T];
+  warLoose();
+  for(const T of[0,1]){const sq=new Set();for(const c of W.byTeam[T])if(c.ai&&!c.loose)sq.add(c.ft);const N=sq.size,O=W.ord[T];
     const tgt=POSTS.map((p,i)=>i).filter(i=>canTake(T,i)),mine=POSTS.map((p,i)=>i).filter(i=>POSTS[i].own===T);
     const front=mine.filter(i=>POSTS[i].nb.some(j=>POSTS[j].own!==T)||(T===0?i===0&&POSTS[i].v<1:i===6&&POSTS[i].v>-1)),guard=mine,gw=i=>front.includes(i)?2:1;
-    const wantA=tgt.length?Math.max(1,Math.round(N*C.atk[T])):0;
+    const wantA=!tgt.length||T!==player.team&&(init||playTime<JOIN.war.gap)?0:Math.max(1,Math.round(N*C.atk[T])); // with so many of them around, their first attack waits a little
     // keep orders that still make sense
     for(let f=0;f<N;f++){const o=O[f];if(!o)continue;if(o.k==='atk'&&!tgt.includes(o.p)){O[f]=POSTS[o.p].own===T?{k:'def',p:o.p}:null}else if(o.k==='def'&&POSTS[o.p].own!==T)O[f]=tgt.includes(o.p)?{k:'atk',p:o.p}:null}
     const cnt=k=>O.filter(o=>o&&o.k===k).length,load=(k,i)=>O.filter(o=>o&&o.k===k&&o.p===i).length;
@@ -4010,13 +4057,13 @@ function warPlan(init){const C=CHAPTERS[CH];
     // rebalance a little: too few attackers, send a guard squad; too many, call one back
     if(!init){if(tgt.length&&cnt('atk')<wantA){const f=O.findIndex(o=>o&&o.k==='def');if(f>=0){O[f]={k:'atk',p:pick('atk',tgt)};if(T===0)squadCall(f,O[f].p)}}
       else if(cnt('atk')>wantA+1&&guard.length&&!full()){const f=O.findIndex(o=>o&&o.k==='atk');if(f>=0)O[f]={k:'def',p:pick('def',guard)}}}
-    for(const c of W.byTeam[T]){if(!c.ai)continue;const o=O[c.ft];if(!c.ord||c.ord.k!==o.k||c.ord.p!==o.p){c.ord=o;if(c.brain.spot&&c.brain.spot.by===c)c.brain.spot.by=null;c.brain.spot=null;c.brain.mode=null}}}}
+    for(const c of W.byTeam[T]){if(!c.ai||c.loose)continue;const o=O[c.ft];if(!c.ord||c.ord.k!==o.k||c.ord.p!==o.p){c.ord=o;if(c.brain.spot&&c.brain.spot.by===c)c.brain.spot.by=null;c.brain.spot=null;c.brain.mode=null}}}}
 function squadCall(f,p){if(W.sayT>0)return;W.sayT=6;whistle();say('Sgt. Sprinkles: Squad '+(f+1)+', go take '+POSTS[p].n+'! Cover them, everyone!',ours())}
 function nearPost(x,z){let best=-1,bd=1e9;POSTS.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=i}});return[best,bd]}
 // come back at the nearest post your team holds (or your home base)
 function warSpawn(c){const T=c.team,ref=c.ai&&c.ord?POSTS[c.ord.p]:{x:c.pts[2].x,z:c.pts[2].z};let best=null,bd=1e9;
   for(const p of POSTS){if(p.own!==T||p.foe[T])continue;const d=Math.hypot(p.x-ref.x,p.z-ref.z);if(d<bd){bd=d;best=p}}
-  c.spawnAt=best?best.n:null;const back=T===0?-1:1;
+  c.spawnAt=best?best.n:null;const back=T===0?-1:1;if(c.put){c.put=false;c.ord=null;warLoose();if(c.ord){const o={x:c.ord.x,z:c.ord.z,y:0};pushOut(o,.6);return[o.x,o.z]}}
   if(!best)return[rnd(-20,20),HOMEZ[T]+rnd(-3,3)];
   const o={x:best.x+rnd(-4,4),z:best.z+back*(PRAD+rnd(1.5,4)),y:0};pushOut(o,.5);return[o.x,o.z]}
 function inPost(c,p){return c.state==='up'&&!c.leaving&&Math.hypot(c.x-p.x,c.z-p.z)<PRAD&&c.y<p.y+2.5}
@@ -4027,7 +4074,7 @@ function warStep(){
   shellStep();if(state!=='play')return;const C=CHAPTERS[CH];if(W.endT>0){W.endT-=STEP;if(W.endT<=0){warEnd(true);return}}
   W.sayT-=STEP;benchStep(warJoin);
   // count who is standing in each post ring and move the flags
-  POSTS.forEach((p,i)=>{let r=0,b=0;p.foe=[0,0];for(const c of chars){if(c.team>1||c.state!=='up')continue;if(Math.hypot(c.x-p.x,c.z-p.z)<PRAD+2)p.foe[1-c.team]++;if(!inPost(c,p))continue;const w=c===player?2:1;if(c.team===0)r+=w;else b+=w}p.r=r;p.b=b;
+  POSTS.forEach((p,i)=>{let r=0,b=0;p.foe=[0,0];for(const c of chars){if(c.team>1||c.state!=='up'||c.loose)continue;if(Math.hypot(c.x-p.x,c.z-p.z)<PRAD+2)p.foe[1-c.team]++;if(!inPost(c,p))continue;const w=c===player?2:1;if(c.team===0)r+=w;else b+=w}p.r=r;p.b=b;
     let d=clamp(r-b,-3,3);if(d>0&&!canTake(0,i)&&p.own!==0||d<0&&!canTake(1,i)&&p.own!==1)d=0; // more dwarves in the ring wins it, a little at a time
     if(d)p.v=clamp(p.v+d*STEP/(d>0?CAPT:CAPT*1.25),-1,1);else if(!r&&!b){if(p.own===0)p.v=Math.min(1,p.v+STEP*.12);else if(p.own===1)p.v=Math.max(-1,p.v-STEP*.12)}
     if(p.own===1&&p.v>0||p.own===0&&p.v<0){p.own=-1;postCol(p);updObj();if(vol(new V(p.x,0,p.z))>.2)tone(500,400,.12,.06,'triangle')}
@@ -4081,11 +4128,12 @@ function spotScore(c,s,G,ex,ez,atPost){if(s.by&&s.by!==c&&s.by.state==='up'&&s.b
   if(s.nx||s.nz){const k=-(s.nx*ex+s.nz*ez);sc-=k>.5?(atPost?3:4):k<-.3?-2:0}else if(!atPost)sc+=2;
   for(const o of W.byTeam[c.team])if(o!==c&&o.state==='up'&&Math.abs(o.x-s.x)<2.4&&Math.abs(o.z-s.z)<2.4){sc+=3;break}
   return sc+Math.random()*2.5}
-function pickSpot(c,b){const o=c.ord,G=POSTS[o.p],T=c.team,dG=Math.hypot(G.x-c.x,G.z-c.z),atPost=dG<PRAD+5;
+const ordAt=c=>c.loose?c.ord:POSTS[c.ord.p];
+function pickSpot(c,b){const o=c.ord,G=ordAt(c),T=c.team,dG=Math.hypot(G.x-c.x,G.z-c.z),atPost=dG<PRAD+5;
   // which way is the danger? toward the post for attackers on the move, toward the enemy side for anyone at a post
-  let ex,ez;if(!atPost){ex=(G.x-c.x)/dG;ez=(G.z-c.z)/dG}else{let ax=0,az=0,n=0;for(const j of G.nb){if(POSTS[j].own===T)continue;ax+=POSTS[j].x;az+=POSTS[j].z;n++}if(!n){ax=0;az=HOMEZ[1-T];n=1}ax=ax/n-G.x;az=az/n-G.z;const l=Math.hypot(ax,az)||1;ex=ax/l;ez=az/l}
+  let ex,ez;if(c.loose){const x=player.x-c.x,z=player.z-c.z,l=Math.hypot(x,z)||1;ex=x/l;ez=z/l}else if(!atPost){ex=(G.x-c.x)/dG;ez=(G.z-c.z)/dG}else{let ax=0,az=0,n=0;for(const j of G.nb){if(POSTS[j].own===T)continue;ax+=POSTS[j].x;az+=POSTS[j].z;n++}if(!n){ax=0;az=HOMEZ[1-T];n=1}ax=ax/n-G.x;az=az/n-G.z;const l=Math.hypot(ax,az)||1;ex=ax/l;ez=az/l}
   let best=null,bs=1e9;
-  for(const s of SPOTS){if(atPost){if(o.k==='def'?(s===b.spot||Math.hypot(s.x-G.x,s.z-G.z)>PRAD+5):s.post!==o.p)continue}else{const dc=Math.hypot(s.x-c.x,s.z-c.z);if(dc<3||dc>14)continue;const dg=Math.hypot(s.x-G.x,s.z-G.z);if(dg>dG-2.5)continue}
+  for(const s of SPOTS){if(c.loose&&!wild(s.x,s.z))continue;if(atPost){if(o.k!=='atk'?(s===b.spot||Math.hypot(s.x-G.x,s.z-G.z)>PRAD+5):s.post!==o.p)continue}else{const dc=Math.hypot(s.x-c.x,s.z-c.z);if(dc<3||dc>14)continue;const dg=Math.hypot(s.x-G.x,s.z-G.z);if(dg>dG-2.5)continue}
     const sc=spotScore(c,s,G,ex,ez,atPost);if(sc<bs){bs=sc;best=s}}
   if(b.spot&&b.spot.by===c)b.spot.by=null;
   if(best){best.by=c;b.spot=best;b.gx=best.x;b.gz=best.z}
@@ -4095,7 +4143,7 @@ function warThink(c,D,b){
   if(c.state!=='up'||state!=='play'||!c.ord)return;b.cd=(b.cd||0)-STEP;b.tt=(b.tt||0)-STEP;b.pt=(b.pt||0)-STEP;
   if(c.scoopT>0)return;const T=c.team;
   if(c.wind>0){c.wind-=STEP;const q=b.target;if(q)c.faceTo=Math.atan2(q.x-c.x,q.z-c.z);if(c.wind<=0){c.wind=0;if(q&&q.state==='up')aiThrow(c,q)}if(b.mode!=='move')return}
-  if(!b.target||b.tt<=0||b.target.state!=='up'){b.tt=rnd(.6,1.4);const L=W.byTeam[1-T];let best=null,bd=28;for(let k=0;k<7;k++){const o=L[Math.floor(Math.random()*L.length)];if(!o||o.state!=='up')continue;const dd=Math.hypot(o.x-c.x,o.z-c.z);if(dd<bd){bd=dd;best=o}}b.target=best}
+  if(!b.target||b.tt<=0||b.target.state!=='up'){b.tt=rnd(.6,1.4);const L=W.byTeam[1-T];let best=null,bd=28;for(let k=0;k<7;k++){const o=L[Math.floor(Math.random()*L.length)];if(!o||o.state!=='up')continue;const dd=Math.hypot(o.x-c.x,o.z-c.z)+(o.loose?10:0);if(dd<bd){bd=dd;best=o}}b.target=best}
   if(!b.mode)pickSpot(c,b);
   if(b.mode==='hold'){b.ht-=STEP;
     if(c.ammo===0){c.scoopT=.3;return}
@@ -4104,7 +4152,7 @@ function warThink(c,D,b){
       if(mv>=2&&!b.atPost)b.ht=.4;else pickSpot(c,b)}}
   let gd=Math.hypot(b.gx-c.x,b.gz-c.z);
   if(b.mode==='move'){b.mvT+=STEP;
-    if(gd<.75||b.mvT>6){b.mode='hold';c.job='fight';const ap=Math.hypot(POSTS[c.ord.p].x-c.x,POSTS[c.ord.p].z-c.z)<PRAD+5;b.atPost=ap;
+    if(gd<.75||b.mvT>6){b.mode='hold';c.job='fight';const G=ordAt(c),ap=Math.hypot(G.x-c.x,G.z-c.z)<PRAD+5;b.atPost=ap;
       b.ht=ap?(c.ord.k==='def'?rnd(3,7):rnd(2.5,5)):rnd(.7,2);b.peek=false;b.pt=rnd(.4,1);if(b.spot&&(b.spot.nx||b.spot.nz))c.duckT=.45}
     else{b.detT=(b.detT||0)-STEP;if(b.detT>0&&b.det){const x=b.det.x-c.x,z=b.det.z-c.z,l=Math.hypot(x,z)||1;c.mx=x/l;c.mz=z/l}else{c.mx=(b.gx-c.x)/gd;c.mz=(b.gz-c.z)/gd}
       if(c.gh<.3){let sx=0,sz=0;for(const o of W.byTeam[T]){if(o===c)continue;const ox=c.x-o.x,oz=c.z-o.z;if(Math.abs(ox)>1.4||Math.abs(oz)>1.4)continue;const dd=Math.hypot(ox,oz);if(dd>.01){const w=(1.4-dd)/1.4;sx+=ox/dd*w;sz+=oz/dd*w}}if(sx||sz){c.mx+=sx;c.mz+=sz;const l=Math.hypot(c.mx,c.mz);if(l>1){c.mx/=l;c.mz/=l}}}}}
