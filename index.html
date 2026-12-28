@@ -1957,7 +1957,7 @@ function broThink(c){const p=player,b=c.brain,i=c.copy-1;c.mx=c.mz=0;if(c.state!
 /* ---------- movement and ragdoll ---------- */
 function pushOut(o,pad){
   for(const t of trees){const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz),m=TR*t.s+pad;if(d<m&&d>.0001){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m}}
-  const oy=o.y||0;for(const w of wallsNear(o.x,o.z)){if(w.stand&&oy>=w.h-.45||w.pass!==undefined&&w.pass===o.team&&GM&&GM.phase==='fight')continue;if(oy+1.4<(w.y0||0))continue;const dx=o.x-w.x,dz=o.z-w.z;if(w.round){const d=Math.hypot(dx,dz)||.01,k=Math.min(w.round+pad-d,o.gr===false?.08:9);if(oy<w.h&&k>0){o.x+=(dx||.01)/d*k;o.z+=dz/d*k}continue}const ox=w.hx+pad-Math.abs(dx),oz=w.hz+pad-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)o.x+=Math.sign(dx)*ox;else o.z+=Math.sign(dz)*oz}}
+  const oy=o.y||0;for(const w of wallsNear(o.x,o.z)){if(w.stand&&oy>=w.h-.45||w.pass!==undefined&&w.pass===o.team&&GM&&GM.phase==='fight')continue;if(oy+1.4<(w.y0||0))continue;const dx=o.x-w.x,dz=o.z-w.z;if(w.round){const d=Math.hypot(dx,dz)||.01,k=Math.min(w.round+pad-d,o.gr===false?.12:9);if(oy<w.h&&k>0){o.x+=(dx||.01)/d*k;o.z+=dz/d*k}continue}const ox=w.hx+pad-Math.abs(dx),oz=w.hz+pad-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)o.x+=Math.sign(dx)*ox;else o.z+=Math.sign(dz)*oz}}
   for(const q of ramps){const dx=o.x-q.x,dz=o.z-q.z,lx=dx*q.r[0]+dz*q.r[1],lz=dx*q.f[0]+dz*q.f[1];if(Math.abs(lx)<q.hw+pad&&lz>q.l0&&lz<q.l1){const h=q.h0+(q.h1-q.h0)*(lz-q.l0)/(q.l1-q.l0);if(oy<h-1.1&&oy<Math.max(q.h0,q.h1)-.45){const sg=Math.sign(lx)||1,m=(q.hw+pad)*sg-lx;o.x+=q.r[0]*m;o.z+=q.r[1]*m}}}
   for(const q of plows){const dx=o.x-q.x,dz=o.z-q.z;if(Math.abs(dx)<2.9+pad&&Math.abs(dz)<1.7+pad&&oy<3.4){const s2=Math.sign(dz)||1;o.z=q.z+s2*(1.7+pad);if(o.vz!==undefined)o.vz+=s2*.6}}
   const e=EDGE[curMap];if(e){o.x=clamp(o.x,-e[0]-1,e[0]+1);o.z=clamp(o.z,-e[1]-1,e[1]+1);return}
@@ -2414,7 +2414,7 @@ const pip=new T.Mesh(new T.ConeGeometry(.22,.4,4).rotateX(Math.PI),new T.MeshBas
 function updArc(){
   const show=state==='play'&&player.state==='up'&&!(GM&&GM.plan)&&!(GAMES[mode]&&GAMES[mode].solo);
   if(show)aimSolve();
-  arc.visible=ring.visible=show&&player.ammo>0;pip.visible=show&&!!assist;
+  const pet=player.petT>0;arc.visible=ring.visible=show&&player.ammo>0&&!pet;pip.visible=show&&!!assist&&!pet; // no aiming while you pet the sheep
   if(ringMat.depthTest===dadOn())for(const o of[ringMat,arcMat,pip.material])o.depthTest=!dadOn(); // the aim shows through the snowball over your head
   if(!show)return;
   const on=!!assist,fast=charge>=1;
