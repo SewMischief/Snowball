@@ -47,7 +47,7 @@ The host's device runs the match. Devices find each other through free public re
 - **Bowling:** roll a snowball down Sled Hill, steer it through the blue fluff so it grows, and bowl over the snowmen.
 - **Zombies:** silly zombie snowmen want your cookies. Stack snow to steer them between the houses and cars, and splat them. With no way around, they burst through.
 - **Snowman:** roll three snowballs until they are big enough, stack them, and dress the snowman up. Mom has a wish, and she picks the winner.
-- **Castle siege (in Story):** 20 against 20, with a snow castle on each side of a valley and only 2 lives each. Fill the gaps in your wall, cross the valley, build a stairway at their wall, and hold the ring at their flag. When your gnome is hit, you can switch to another one.
+- **Castle siege (in Story):** a snow castle on each side of a valley, and only 2 lives each. It starts 6 against 6, and more friends join both teams until everybody is there, 20 on each side. Fill the gaps in your wall, cross the valley, build a stairway at their wall, and hold the ring at their flag. When your gnome is hit, you can switch to another one.
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 

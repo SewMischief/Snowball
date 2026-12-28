@@ -11,13 +11,13 @@ const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-
 const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x))};
 const open=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>ok('no page error',false,e.message));await p.route(/jsdelivr|fonts\.g/,r=>r.abort());
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);
-  await p.E(`window.stepN=n=>{for(let i=0;i<n;i++)update()};window.plant=(c,x,z,y=0)=>{c.x=x;c.z=z;c.y=c.gh=y;c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])};
+  await p.E(`window.everybody=()=>{for(const T of[0,1]){const L=BENCH[T].splice(0);chars.push(...L);npcs.push(...L);if(L.length)sgJoin(L,T)}};window.stepN=n=>{for(let i=0;i<n;i++)update()};window.plant=(c,x,z,y=0)=>{c.x=x;c.z=z;c.y=c.gh=y;c.vx=c.vz=c.vy=0;setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])};
     // everybody else stands still in a corner, so only what is tested happens
-    window.calm=()=>{start();storyOpen=false;$('story').hidden=true;update();GM.t=1e9;for(const c of npcs){c.ai=false;c.sj='still';c.mx=c.mz=0;plant(c,(c.team?-1:1)*(12+c.id%6),sgZ(c.team,-22+c.id%4))}}`);
+    window.calm=()=>{start();everybody();storyOpen=false;$('story').hidden=true;update();GM.t=1e9;for(const c of npcs){c.ai=false;c.sj='still';c.mx=c.mz=0;plant(c,(c.team?-1:1)*(12+c.id%6),sgZ(c.team,-22+c.id%4))}}`);
   await p.tap('#play');await p.tap('#modes [data-g=war]');await p.tap('#chapters button:nth-child(4)');await p.tap('#pickGo');return p};
 const rules=async()=>{const p=await open(844,390);
-  let r=await p.E(`return{m:mode,map:curMap,n:[0,1].map(t=>chars.filter(c=>c.team===t).length),l:chars.every(c=>c.lives===2),story:storyOpen,ph:GM.phase}`);
-  ok('starts from the Story tile, 20 against 20 with 2 lives each',r.m==='siege'&&r.map==='siege'&&r.n[0]===20&&r.n[1]===20&&r.l&&r.story&&r.ph==='build',r);
+  let r=await p.E(`return{m:mode,map:curMap,n:[0,1].map(t=>chars.filter(c=>c.team===t).length),b:BENCH.map(L=>L.length).join(),left:GM.left.join(),l:chars.every(c=>c.lives===2),story:storyOpen,ph:GM.phase}`);
+  ok('starts from the Story tile, 6 against 6 with 2 lives each, and 14 more on their way',r.m==='siege'&&r.map==='siege'&&r.n[0]===6&&r.n[1]===6&&r.b==='14,14'&&r.left==='40,40'&&r.l&&r.story&&r.ph==='build',r);
   await p.tap('#stGo');await p.E('stepN(5);render()');ok('the letter closes, and you can build',await p.locator('#bBuild').isVisible()&&await p.locator('#ready').isVisible());
   // gnomes used to get stuck: called back into their own gate by a hiding spot there, holding each other back at a stairway, and pushing for the last step at a flag
   r=await p.E(`return COVERS.filter(c=>Math.abs(c.z)>SGZ-3).length`);ok('every hiding spot is out in the valley',r===0,r);
