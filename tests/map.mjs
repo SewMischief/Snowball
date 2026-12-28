@@ -32,7 +32,7 @@ await Promise.all(DEV.map(async([name,width,height,insets])=>{
       const A=document.getElementById('objA'),was=A.textContent;A.textContent='🏰 Claim Fort Frostbite! (we hold 3 posts)';const end=document.getElementById('obj').getBoundingClientRect().bottom;A.textContent=was;return{a,b,end,h:innerHeight}},[text,hand]);
     ok(`${name}${text?' big text':''}, moving thumb ${hand?'right':'left'}: a tap makes the map bigger, and it fits`,r.b>r.a*1.15&&r.end<=r.h,r)}
   // a button you moved onto the map yourself stays on top of it
-  ok(name+': a moved button stays on top of the map',await p.evaluate(()=>{G.set({hand:0,size:1,layout:0,text:0},true);const m=document.getElementById('mini').getBoundingClientRect();G.move('bJump',(m.left+10)/innerWidth,(m.top+10)/innerHeight);const b=document.getElementById('bJump').getBoundingClientRect(),h=document.elementsFromPoint(b.left+b.width/2,b.top+b.height/2);
+  ok(name+': a moved button stays on top of the map',await p.evaluate(()=>{G.set({hand:0,size:1,layout:0,text:0,flick:2},true);const m=document.getElementById('mini').getBoundingClientRect();G.move('bJump',(m.left+10)/innerWidth,(m.top+10)/innerHeight);const b=document.getElementById('bJump').getBoundingClientRect(),h=document.elementsFromPoint(b.left+b.width/2,b.top+b.height/2);
     const pe=document.getElementById('obj');pe.style.pointerEvents='auto';const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);pe.style.pointerEvents='';G.move('bJump');return!!top.closest('#bJump')}));
   await c.close()}));
 await br.close();srv.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0);
