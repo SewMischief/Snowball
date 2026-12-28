@@ -3309,7 +3309,7 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
    Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
 const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],RNCD={easy:2.3,normal:1.6,hard:1.1},RNHEARTS={easy:5,normal:4,hard:3},RNLIVES={easy:1,normal:2,hard:2},RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
-const SHEEP={x:13,z:-94.2,a:2.2,near:3,time:2}; // where the sheep lies, how close you must be to pet it, and for how long
+const SHEEP={x:1.9,z:-105.7,a:2.8,near:3,time:2}; // where the sheep lies (by the doghouse, in sight of the start), how close you must be to pet it, and for how long
 LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=MOUND0.length,hide=[],doors=[],stops=[],dice=fixedDice(21),geos=new Map(),pick=a=>a[dice()*a.length|0];
   const WALL=['#f6e7c8','#e9a7a0','#9cc9b4','#a9c4e8','#f2c48d','#b7a6d6'],ROOF=['#b5523b','#3f6f8f','#4d7a5a','#7a4b6a'],PC=['#c8402f','#2f6fd0','#2fa35a','#f2b929'];
   const glow=new T.MeshBasicMaterial({color:'#ffd27a'}),panes=merge([...[-1.9,1.9].map(x=>[box(1,1,.1,x,1.9,2.6),'#ffffff']),...[-1.2,1.2].map(z=>[box(.1,1,.8,3.1,1.9,z),'#ffffff'])]);
@@ -3362,7 +3362,7 @@ LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=
   hedge(0,RNZ+.5,87,1);hedge(0,-RNZ-.5,87,1);for(const s of[-1,1]){let z=-RNZ;for(const g of[...RNSIDE,RNZ+4.2]){const e=g-4.2;hedge(s*43,(z+e)/2,1,e-z);z=g+4.2}}
   // start: sleds and a flag for each street. End: the big house, with presents and lights
   for(const s of[-1,1]){sled(s*6,-116,PC[s>0?1:0]);man(s*12,-117,0,1.2);addTree(s*34,-115,.5,true);addTree(s*30,115,.5,true);present(s*9,116.4,1.6,PC[s>0?2:0]);man(s*13,115,Math.PI,1.25);lantern(s*6.5,108)}
-  walls.push({x:SHEEP.x,z:SHEEP.z,hx:.44,hz:.44,h:.95,y0:0,stand:false,round:.5}); // the sheep in the yard of the first house: round, and low enough to hop over. Whoever lands on it slides off
+  walls.push({x:SHEEP.x,z:SHEEP.z,hx:.44,hz:.44,h:.95,y0:0,stand:false,round:.5}); // the sheep: round, and low enough to hop over. Whoever lands on it slides off
   home(0,117,Math.PI,'#fff3dc','#d8232f',1.55);mesh([flat(3,6.5,0,109.6,path,.035)],0,0,0,{noInk:true});
   return{own:true,line:true,side:60,deep:135,far:92,hide,doors,stops,plowX:56,plowW:25,route:rnRoute,spawns:[[0,-113],[0,100],[0,-113],[0,100]]}};
 LAYOUTS.blocks.hill=(x,z)=>{const d=Math.max(Math.abs(x)-62,Math.abs(z)-130);return d>0?Math.min(28,d*.5)+Math.sin(x*.12)*Math.cos(z*.1)*Math.min(1.2,d*.1):0};
@@ -3393,7 +3393,7 @@ function rnMoms(){for(const M of GM.moms){const{q,g,cup}=M,dx=player.x-M.x,dz=pl
     if(q.got)M.t+=STEP;cup.visible=!q.got;const near=d<9&&player.state==='up';cup.position.z+=((near?1.05:.85)-cup.position.z)*.1;cup.position.y=1.25+(near?Math.sin(playTime*4)*.05:0);
     g.rotation.y+=angD(g.rotation.y,near?Math.atan2(dx,dz):Math.atan2(q.x-M.x,q.z-M.z))*.12;g.rotation.z=q.got&&M.t<2.2?Math.sin(M.t*7)*.07:0;
     if(d<.9&&player.state==='up'&&player.y<1){player.x=M.x+dx/d*.9;player.z=M.z+dz/d*.9}}} // nobody walks through Mom
-// a fluffy sheep in the yard of the first house, on a bed of straw. It dozes, looks up when you come close, and loves to be petted
+// a fluffy sheep on a bed of straw by the first doghouse. It dozes, looks up when you come close, and loves to be petted
 let shG=null;
 function shGeos(){if(shG)return shG;const W=['#fdebcb','#f6dcb2'],F='#5a463f',M='#93776b',wool=[],bits=[],die=fixedDice(5),Z=new V(0,0,1),n=new V(),sp=(r,x,y,z,sx=1,sy=1,sz=1,w=8,h=6)=>new T.SphereGeometry(r,w,h).scale(sx,sy,sz).translate(x,y,z),
     turn=(g,from)=>g.applyQuaternion(new T.Quaternion().setFromUnitVectors(from,n));
@@ -3414,7 +3414,7 @@ function shGeos(){if(shG)return shG;const W=['#fdebcb','#f6dcb2'],F='#5a463f',M=
   return shG={wool:merge(wool),bits:merge(bits),head:merge(head),ear:merge([[sp(.1,.12,0,0,1.35,.5,.8),F],[sp(.07,.135,.012,.035,1.3,.45,.7),'#d9938c']]),open:face(eye),shut:face(lid(false)),glad:face(lid(true)),tail:merge([[sp(.13,0,0,-.05),W[0]],[sp(.1,0,-.06,-.15),W[1]]]),heart:new T.ShapeGeometry(h,8),pink:new T.MeshBasicMaterial({color:'#ff5d8f',side:T.DoubleSide})}}
 function shMake(){const S=shGeos(),g=new T.Group(),body=bowlMesh(S.wool),bits=new T.Mesh(S.bits,vmat),head=new T.Group(),top=bowlMesh(S.head),small=q=>{const m=bowlMesh(q);m.castShadow=false;return m},tail=small(S.tail),face=q=>{const m=new T.Mesh(q,vmat);m.position.set(0,.098,.104);head.add(m);return m},open=face(S.open),shut=face(S.shut),glad=face(S.glad),ears=[-1,1].map(s=>{const e=small(S.ear);e.position.set(s*.13,.1,.05);e.scale.x=s;head.add(e);return e});
   bits.receiveShadow=true;body.add(bits);head.add(top);head.scale.setScalar(1.2);head.rotation.set(.34,.3,0,'YXZ');head.position.set(0,.56,.55);tail.position.set(0,.5,-.75);g.add(body,head,tail);g.position.set(SHEEP.x,0,SHEEP.z);g.rotation.y=SHEEP.a;GM.g.add(g);
-  const hearts=[...Array(6)].map(()=>{const m=new T.Mesh(S.heart,S.pink);m.visible=false;m.t=9;GM.g.add(m);return m});return{g,body,head,open,shut,glad,tail,ears,hearts,t:0,hi:0,yaw:.3,pk:0,joy:0,fun:0,lean:0,back:0,next:0,near:false,pets:0,fx:1e9,fz:0,free:false,said:false}}
+  const hearts=[...Array(6)].map(()=>{const m=new T.Mesh(S.heart,S.pink);m.visible=false;m.t=9;GM.g.add(m);return m});return{g,body,head,open,shut,glad,tail,ears,hearts,t:0,hi:0,yaw:.3,pk:0,joy:0,fun:0,lean:0,back:0,next:0,near:false}}
 const shDist=()=>Math.hypot(player.x-SHEEP.x,player.z-SHEEP.z);
 // "Baa!": a buzzy voice that trembles, through three filters that make it an open "aa". They start half shut for the "b".
 // Every baa is a little different. A small v is a short, low, sleepy one from an almost closed mouth. That one has no tap behind it,
@@ -3427,13 +3427,11 @@ function shBaa(v){const zz=v<.4;if(!ac||quiet||zz&&ac.state!=='running')return;
   for(const[hz,q,x]of zz?[[520,3,1],[1300,5,.3]]:[[800,3,1],[1750,6,.7],[2700,7,.4]]){const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=q;go(b.frequency,[[hz*.45,0],[hz*k,.1,exp],[hz*k,d*.7,lin],[hz*.8,d,lin]]);o.connect(b);b.connect(G(mouth,x))}
   go(out.gain,[[.0001,0],[p*.45,.03,exp],[p,.11,exp],[p*.85,d*.74,lin],[.001,d,exp]]);
   for(const n of[o,wob]){n.start(t);n.stop(t+d+.02)}}
-function shCan(){return state==='play'&&!stage&&!!GM&&!!GM.sheep&&!GM.won&&!(player.petT>0)&&player.state==='up'&&player.gr&&!holding&&!scoopHeld&&!keys.KeyE&&shDist()<SHEEP.near&&shFree()}
-// not over the fence. Looked up again only after a few steps
-function shFree(){const S=GM.sheep;if(Math.abs(player.x-S.fx)+Math.abs(player.z-S.fz)>.2){S.fx=player.x;S.fz=player.z;S.free=!wallsNear(SHEEP.x,SHEEP.z).some(w=>!w.round&&seg2box(player.x,player.z,SHEEP.x,SHEEP.z,w))}return S.free}
+function shCan(){return state==='play'&&!stage&&!!GM&&!!GM.sheep&&!GM.won&&!(player.petT>0)&&player.state==='up'&&player.gr&&!holding&&!scoopHeld&&!keys.KeyE&&shDist()<SHEEP.near}
 function shPet(){if(!shCan())return;const c=player,at=Math.atan2(c.x-SHEEP.x,c.z-SHEEP.z),l=camYaw+Math.PI/2,r=camYaw-Math.PI/2,J=[c.stX||0,c.stY||0];
   // petA = the side to stand on, petJ = the push that is already on the stick, petB = a scoop or a duck that is still going on
   c.petT=SHEEP.time;c.petY=-.17;c.petR=.6;c.petA=Math.abs(angD(at,l))<Math.abs(angD(at,r))?l:r;c.petJ=Math.hypot(...J)<.15?null:J;c.petB=c.scoopT>0||c.duckT>0;
-  GM.sheep.pets++;GM.sheep.next=0;shBaa(1);floatText(new V(SHEEP.x,1.7,SHEEP.z),'Baa!','#4a2e1c')}
+  GM.sheep.next=0;shBaa(1);floatText(new V(SHEEP.x,1.7,SHEEP.z),'Baa!','#4a2e1c')}
 // while you pet it: step up beside it, so you don't stand in front of it on the screen, and face it. A new push on the stick, a throw, a scoop, a hop, or a duck ends it.
 // A thumb that was already pushing when you tapped Pet may stay where it is
 function shHold(mag){const c=player,J=c.petJ,busy=c.scoopT>0||c.duckT>0;c.petT-=STEP;if(mag<.15)c.petJ=null;if(!busy)c.petB=false;
@@ -3444,9 +3442,9 @@ function shHold(mag){const c=player,J=c.petJ,busy=c.scoopT>0||c.duckT>0;c.petT-=
   c.faceTo=Math.atan2(dx,dz);c.mx=x*go;c.mz=z*go}
 const shBump=(t,every,from,long)=>{const u=(t%every-from)/long;return u>0&&u<1?Math.sin(u*Math.PI):0}; // now and then, a gentle rise and fall from 0 to 1
 function shStep(){const S=GM.sheep;if(!S)return;if(player.state!=='up')player.petT=0;const d=shDist(),pet=player.petT>0;S.t+=STEP;S.g.visible=d<75;if(!S.g.visible)return;
-  if(d>25)S.said=false;else if(d<14&&!S.said){S.said=true;shBaa(.3)} // one sleepy baa when you come by
   const t=S.t,near=d<6.5&&player.state==='up';let to=angD(SHEEP.a,Math.atan2(player.x-SHEEP.x,player.z-SHEEP.z));if(Math.abs(to)>2.5&&to*S.yaw<0)to=-to; // right behind it: it keeps looking over the same shoulder
-  if(near&&d<6)S.near=true;else if(d>9)S.near=false;if(pet)S.joy=1.5;else if(S.joy>0)S.joy-=STEP;
+  if(near&&d<6){if(!S.near)shBaa(.3);S.near=true}else if(d>9)S.near=false; // a sleepy baa when you come close
+  if(pet)S.joy=1.5;else if(S.joy>0)S.joy-=STEP;
   const glad=pet||S.joy>.3,peek=S.near||pet?0:shBump(t,17,9,5),up=pet?.8:S.near?1:peek*.75; // nobody around: once in a while it lifts its head and looks about
   S.pk+=((pet?1:0)-S.pk)*.1;S.fun+=((S.joy>0?1:0)-S.fun)*.1;S.hi+=(up-S.hi)*.07;S.yaw+=clamp(((pet?clamp(to,-.95,.95):S.near?clamp(to,-1.25,1.25):peek?Math.sin((t%17-9)*1.7)*.7:.3)-S.yaw)*.07,-.05,.05);S.lean+=((pet?clamp(Math.sin(to)*1.6,-1,1):0)-S.lean)*.08;S.back+=((pet?Math.max(0,Math.cos(to))*.12:0)-S.back)*.08; // no nose in your coat
   const b=Math.sin(t*1.7),k=Math.sin(t*10)*S.pk,chew=S.near&&!glad?shBump(t,9,2.5,4.5):0,H=S.head;
@@ -3457,15 +3455,16 @@ function shStep(){const S=GM.sheep;if(!S)return;if(player.state!=='up')player.pe
   S.tail.rotation.y=Math.sin(t*20)*.55*S.fun+Math.sin(t*18)*.35*shBump(t,7,3,.7);
   if(pet&&(S.next-=STEP)<=0){S.next=.3;for(const m of S.hearts)if(m.t>1.2){m.t=0;m.k=rnd(.55,.85);m.position.set(SHEEP.x+rnd(-.45,.45),1.1,SHEEP.z+rnd(-.45,.45));m.vx=rnd(-.25,.25);break}}
   for(const m of S.hearts){m.t+=STEP;m.visible=m.t<1.2;if(!m.visible)continue;m.position.y+=STEP*.95;m.position.x+=m.vx*STEP;m.scale.setScalar(Math.min(1,m.t*6)*(m.t>.9?(1.2-m.t)/.3:1)*m.k);m.quaternion.copy(cam.quaternion)}}
-// the Pet button floats over the sheep while you are close enough. It moves up until it is clear of the other buttons
-const SHCLEAR=['stick','ammo','bJump','bScoop','bThrow','emo','vw','pause'];
+// the Pet button floats over the sheep while you are close enough, and over the arrow on your head. If something else is there, it goes to the closest free spot
+const SHCLEAR=['stick','ammo','bJump','bScoop','bThrow','emo','vw','pause','score','tip'];
+function shTaken(x,y){const B=shBtn;for(const b of B.b)if(x+B.w>b.left&&x-B.w<b.right&&y+8>b.top&&y-B.h<b.bottom)return true;return x<B.w||x>SW-B.w||y<B.h||y>SH-8}
 function shBtn(){const el=$('pet'),B=shBtn;if(!shCan()||adjusting){if(B.w){B.w=0;el.hidden=true}return}
   // measured only when it shows up, and when the stick or the screen changes
-  if(!B.w||B.j!==joy.id||B.sw!==SW){el.hidden=false;B.w=el.offsetWidth/2+8;B.h=el.offsetHeight+8;B.j=joy.id;B.sw=SW;B.b=SHCLEAR.map(i=>$(i).getBoundingClientRect()).filter(b=>b.width).sort((a,b)=>b.top-a.top)}
-  pv.set(SHEEP.x,1.55,SHEEP.z).project(cam);tv.copy(player.pts[0]);tv.y+=.95;tv.project(cam);
-  const x=clamp((pv.x+1)/2*SW,B.w,SW-B.w),y0=clamp((1-Math.max(pv.y,tv.y))/2*SH,B.h+60,SH*.6);let y=y0;
-  for(const b of B.b)if(x+B.w>b.left&&x-B.w<b.right&&y+8>b.top&&y-B.h<b.bottom)y=b.top-8;
-  el.style.left=x+'px';el.style.top=(y<B.h?y0:y)+'px'}
+  if(!B.w||B.j!==joy.id||B.sw!==SW){el.hidden=false;B.w=el.offsetWidth/2+8;B.h=el.offsetHeight+8;B.j=joy.id;B.sw=SW;B.b=SHCLEAR.map(i=>$(i).getBoundingClientRect()).filter(b=>b.width)}
+  pv.set(SHEEP.x,1.55,SHEEP.z).project(cam);
+  const x=clamp((pv.x+1)/2*SW,B.w,SW-B.w),y0=clamp(Math.min((1-pv.y)/2*SH,meBox?meBox[1]:SH),B.h+60,SH*.6);let l=x,t=y0,n=1e9;
+  if(shTaken(x,y0))for(const b of B.b)for(let k=0;k<4;k++){const u=k===1?b.left-B.w:k===2?b.right+B.w:x,v=k===0?b.top-8:k===3?b.bottom+B.h:y0,d=Math.abs(u-x)+Math.abs(v-y0);if(d<n&&!shTaken(u,v)){n=d;l=u;t=v}}
+  el.style.left=l+'px';el.style.top=t+'px'}
 btn('pet',shPet);$('pet').addEventListener('click',shPet); // it pets as soon as you touch it, like the other game buttons, so it doesn't matter where the phone says that the finger lifted. The click is for a screen reader
 function rnMarks(){for(const q of GM.stops){const on=rnOpen(q);q.ring.visible=on||q.got;q.beam.visible=on&&Math.hypot(player.x-q.x,player.z-q.z)>12;q.ring.material=q.got?q.gotM:q.foe?q.busyM:q.goldM;q.fill.visible=on&&q.v>.01;if(q.fill.visible)q.fill.scale.setScalar(Math.max(.05,q.v))}}
 function rnSetup(){const G=rnNew();let k=0;for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.lane=rnd(-2.5,2.5);
