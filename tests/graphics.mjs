@@ -1,4 +1,4 @@
-// The nicer look (v79): how much every layout draws, plain houses far away, the ground last, materials that stay as they are, gnome parts sent to the screen in order, and evening light.
+// The nicer look (v78): how much every layout draws, plain houses far away, the ground last, materials that stay as they are, gnome parts sent to the screen in order, and evening light.
 // Run: node tests/graphics.mjs [another index.html]   (about 20 seconds)
 import{createRequire}from'node:module';import{execSync}from'node:child_process';import http from'node:http';import fs from'node:fs';
 const{chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
