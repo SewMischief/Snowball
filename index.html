@@ -317,7 +317,7 @@ body.desk #stick{display:none}body.desk .btn{zoom:.72}body.desk.adjusting #stick
 /* ---- big text ---- */
 body.big .card{zoom:1.2;max-height:calc((var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))/1.2)}
 :root:has(body.big){--pw:min(408px,48vw)}body.big #opts .card{width:calc(var(--pw)/1.2)}
-body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
+body.big #pickGo{position:sticky;bottom:-4px;z-index:2;box-shadow:0 5px 0 #8a2519,0 0 0 12px #fffaf0}body.big #story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;padding:8px 0 12px}@media (max-height:500px){#story .row{position:sticky;bottom:-16px;z-index:2;background:#fffaf0;margin:0;padding:6px 0 16px}}body.tune .ft{max-width:calc(100vw - var(--pw) - 40px)}body.big .ft{font-size:26px}body.big #score{font-size:21px}body.big #score .n,body.big #clock{font-size:28px}body.big #clock{min-width:72px}body.big #perk{font-size:19px;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
 body.big #banner{font-size:18px;top:calc(max(12px,env(safe-area-inset-top)) + 96px)}body.big #tip{font-size:18px}body.big #tryMe{font-size:20px}body.big.tally #tryMe{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
 body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:max(220px,calc(var(--mw) + 18px))}body.big #obj{font-size:17px}body.big #me{width:50px;height:50px;margin:-50px 0 0 -25px}
 @media (max-height:560px){body.big .ft{font-size:21px}body.big #score{font-size:17px}body.big #score .n,body.big #clock{font-size:25px}body.big #banner{font-size:17px}body.big #tip{font-size:16px}body.big .btn{font-size:16px}body.big #hud{--ow:200px;--mh:168px;--mw:79px}body.big #hud.bigmap{--ow:200px;--mh:calc(var(--vvh,100dvh) - 130px);--mw:calc(var(--mh)*.467)}body.big #obj{font-size:15px}body.big #me{width:38px;height:38px;margin:-38px 0 0 -19px}}
@@ -2297,9 +2297,9 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest(
     // Pause works on the press: a lift can slide away, or never come
     if(b===$('pause')&&state==='play'&&!adjusting){Object.assign(on.get(e.pointerId),{b:null,p:true});b.click()}},true);
   addEventListener('pointermove',e=>{const q=on.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)q.moved=true;if(q.two&&q.moved&&q.c)q.c.scrollTop-=e.clientY-q.ly;q.lx=e.clientX;q.ly=e.clientY},true);
-  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q)return;if(q.p){done=performance.now();return}if(!q.b||!q.b.isConnected||adjusting)return;
+  addEventListener('pointerup',e=>{const q=on.get(e.pointerId);on.delete(e.pointerId);if(!q)return;if(q.p){done=performance.now();return}if(!q.b||!q.b.offsetWidth||adjusting)return;
     // buttons over the snow have nothing to scroll, so a finger may slide a little; in a panel, a slide is a scroll
-    if(q.h){const r=q.b.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return}else if(!q.two||q.moved)return;q.b.click();done=performance.now()},true);
+    if(q.h){const r=q.b.getBoundingClientRect(),m=24;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return}else{const r=q.b.getBoundingClientRect(),on=(x,y)=>q.b.contains(document.elementFromPoint(x,y));if(!q.two||q.moved||!on(e.clientX,e.clientY)&&!on(r.x+r.width/2,r.y+r.height/2))return}q.b.click();done=performance.now()},true);
   addEventListener('pointercancel',e=>on.delete(e.pointerId),true);
   // if a browser does send its own tap as well, one is enough
   addEventListener('touchend',e=>{if(done&&performance.now()-done<100&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
@@ -2339,16 +2339,16 @@ btn('bJump',jumpBtn);
 btn('bScoop',()=>{scoopHeld=true;doScoop()},()=>{scoopHeld=false});
 let holding=false,holdT=0,charge=0;
 const bT=$('bThrow');
-function throwDown(){if(state!=='play'||player.leaving||GM&&GM.plan||mode==='roll'||mode==='bowl'&&GM.phase!=='aim')return;if(player.ammo<1){if(player.scoopT>0&&!dadOn())pendingThrow=playTime+.4;else noSnow();return}holding=true;holdT=0;charge=0}
+function throwDown(){if(state!=='play'||player.leaving||GM&&GM.plan||mode==='roll'||mode==='bowl'&&GM.phase!=='aim')return;if(player.ammo<1){if(player.scoopT>0&&!dadOn()){pendingThrow=playTime+.4;pendingUp=false}else noSnow();return}holding=true;holdT=0;charge=0}
 function noSnow(){tone(220,160,.12,.08,'square');bS.classList.remove('nudge');void bS.offsetWidth;bS.classList.add('nudge');if(!noSnow.t||playTime-noSnow.t>1.2){noSnow.t=playTime;floatText(player.pts[0],'Out of snow! Scoop!','#7fb8ff')}}
 const bS=$('bScoop');
 // let go without throwing: the game ended, you were hugged, or you became somebody else. The button must not stay lit
 function dropCharge(){holding=false;charge=pendingThrow=0;bT.style.setProperty('--c','0');bT.classList.remove('full')}
-function throwUp(){if(!holding)return;holding=false;if(mode==='bowl'&&state==='play'){bowlPush();return}const pw=OPT.power?.75:charge,fast=pw>=1;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');player.wind=0;
+function throwUp(){pendingUp=true;if(!holding)return;holding=false;if(mode==='bowl'&&state==='play'){bowlPush();return}const pw=OPT.power?.75:charge,fast=pw>=1;charge=0;bT.style.setProperty('--c','0');bT.classList.remove('full');player.wind=0;
   if(state!=='play'||player.state!=='up'||player.leaving)return;
   if(player.ammo<1)return;
   fire(fast,pw)}
-let pendingThrow=0; // Scoop, then Throw right away: until when the throw waits for the snow
+let pendingThrow=0,pendingUp=true; // Scoop, then Throw right away: until when the throw waits for the snow, and if you already let go
 // iPhones tell the first news after a press to whatever is under the finger, not to the button that holds it (WebKit bug 220196), and sometimes to nobody. Throw must never stay stuck on that thumb (tests/throw.mjs).
 // t: when it came down, two: another finger that came later, last: the newest of them, lost: a finger whose lift never came. Then a full charge flies by itself, until a lift is heard again
 const tj={id:null,two:null,sx:0,sy:0,dx:0,dy:0,t:0,last:null,lost:null},tKnob=$('tKnob');
@@ -2531,8 +2531,8 @@ function playerInput(){
   if(player.jumpDir){if(player.gr&&player.vy<=0&&!(player.glide>0)||G<20&&player.airT>.6){player.jumpDir=null}else{const l=Math.hypot(player.jumpDir[0],player.jumpDir[1]);player.mx=player.jumpDir[0]/l;player.mz=player.jumpDir[1]/l}}
   player.airT=player.gr?0:(player.airT||0)+STEP;
   player.faceTo=null;if(!holding)player.wind=0;
+  if(pendingThrow&&player.scoopT<=0){const ok=pendingThrow>playTime&&player.ammo>0;pendingThrow=0;if(ok)pendingUp?fire(false):throwDown()}
   if(scoopHeld||keys.KeyE)doScoop();
-  if(pendingThrow&&player.scoopT<=0){const ok=pendingThrow>playTime&&player.ammo>0;pendingThrow=0;if(ok)tj.id===null?fire(false):throwDown()}
   if(holding){holdT+=STEP;
     const m=Math.hypot(tj.dx,tj.dy);
     if(!OPT.aimTilt){if(Math.abs(tj.dx)>.08)camYaw-=Math.sign(tj.dx)*(Math.abs(tj.dx)-.08)*STEP*5.5*LOOKS_SP[OPT.look];
@@ -2544,7 +2544,7 @@ function playerInput(){
 let cheerFor=-1,cheerT=0;
 function cheer(team){cheerFor=team;cheerT=0}
 function cheerStep(){if(GAMES[mode]&&GAMES[mode].solo)return;cheerT+=STEP;if(cheerT>20)return;
-  for(const b of balls){b.v.y-=BG*STEP;b.p.addScaledVector(b.v,STEP);b.m.position.copy(b.p);if(b.p.y<groundAt(b.p.x,b.p.z,b.p.y)+.14){b.dead=1;scene.remove(b.m);burst(b.p,1)}}balls=balls.filter(b=>!b.dead); // snowballs still in the air come down, and hit nobody
+  for(const b of balls){b.v.y-=9*STEP;b.p.addScaledVector(b.v,STEP);b.m.position.copy(b.p);if(b.p.y<groundAt(b.p.x,b.p.z,b.p.y)+.14){b.dead=1;scene.remove(b.m);burst(b.p,1)}}balls=balls.filter(b=>!b.dead); // snowballs still in the air come down, and hit nobody
   camYaw+=STEP*.16*Math.min(1,cheerT);
   for(const c of chars){if(c.away||c.gone||c.ice>0||c.ride)continue;
     if(c.state!=='up'){ragdoll(c);if(cheerT>.7+(c.id||0)%5*.12)standUp(c);continue}
@@ -2687,9 +2687,9 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;drawT+=dt;con
 /* ---------- menu ---------- */
 const MODE_TIP={fight:'Four teams, one minute. Most hits wins!',ctf:'Bring other flags home to your fort. Get hit and you drop it!',street:'{Us} vs {Them} down a snowy alley. Watch for snow plows!',practice:'Just you, one dwarf and six snowmen. No timer.',war:'It starts 6 vs 6, then more friends join. Dash cover to cover and take the posts!'};
 // What the Pick a game card shows. While a match waits behind it, picks stay on the card (PICK) until you start a new game
-let PICK=null;const picked=()=>PICK||{mode,selMap,selHill,CH,diff};
+let PICK=null,eve=false;const picked=()=>PICK||{mode,selMap,selHill,CH,diff,eve};
 function pick(o){const p=Object.assign(picked(),o);if(state==='paused')PICK=p;else pickUse(p);pickUI();return state!=='paused'}
-function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null}
+function pickUse(p){({mode,selMap,selHill,CH,diff}=p);PICK=null;if(p.eve!==eve)setEvening(p.eve)}
 // the Test levels tile swaps the games for the test levels, and "All games" swaps them back
 function labShow(on){$('labs').hidden=!on;$('modes').hidden=on}
 for(const id of['modes','labs'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;if(g==='lab'||g==='back'){labShow(g==='lab');return}if(pick({mode:g})){setMap(modeMap());reset()}});
@@ -2698,7 +2698,7 @@ function pickUI(){const p=picked(),g=p.mode,k=g==='koth';const lab=!!(GAMES[g]&&
   $('modeTip').textContent=g==='war'?CHAPTERS[p.CH].title+': '+MODE_TIP.war:MODE_TIP[g]&&tw(MODE_TIP[g])||GAMES[g]&&GAMES[g].about||HILLS[p.selHill].tip;
   $('maps').hidden=g==='street'||g==='practice'||g==='war'||!!GAMES[g];$('chapters').hidden=g!=='war'&&g!=='siege';campUI();
   for(const x of $('maps').children){const m=x.dataset.m;x.hidden=k?!HILLS[m]:m==='park';x.classList.toggle('on',m===(k?p.selHill:p.selMap))}
-  for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff)}
+  for(const x of $('diffs').children)x.classList.toggle('on',x.dataset.d===p.diff);for(const x of $('when').children)x.classList.toggle('on',(x.dataset.w==='1')===p.eve)}
 function modeMap(){return GAMES[mode]?GAMES[mode].map:mode==='koth'?selHill:mode==='street'?'alley':mode==='practice'?'field':mode==='war'?'trench':selMap}
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
 $('prGo').addEventListener('click',()=>{$('pready').hidden=true;pracShow(false)});$('prSet').addEventListener('click',()=>{$('pready').hidden=true;pracShow(true)});
@@ -4116,7 +4116,7 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   if(typeof DM.requestPermission!=='function'){go();return}
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
-function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
+function optUI(){const hw=document.querySelector('[data-k=hHop] .touch');if(hw)hw.textContent=OPT.flick?'Flick the stick up to hop, and down to duck.':'Tap Jump to hop.';for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
   viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);document.body.classList.toggle('jb',OPT.flick!==1);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 // The same three sliders live in ⚙ and in the quick View panel, so both always show the same numbers
@@ -4310,7 +4310,7 @@ Object.assign(DEMO,{
   *hScoop(){player.ammo=0;updAmmo();yield*wait(.5);for(let i=0;i<3;i++){yield*press(bS,doScoop);yield*wait(.35)}yield*wait(1)},
   *hThrow(){yield*wait(.4);yield*walk(0,12);yield*tossAt(chars[1]);yield*wait(1.8)},
   *hFar(){yield*tossAt(chars[1],1.1);yield*wait(2.2)},
-  *hHop(){if(jumpSeen())yield*press($('bJump'),doJump);else{yield*push(0,-1,.12);swipeJump()}yield*wait(.8);yield*push(0,1,.12);doDuck();yield*wait(1.1)},
+  *hHop(){if(jumpSeen())yield*press($('bJump'),doJump);else{yield*push(0,-1,.12);swipeJump()}yield*wait(.8);if(OPT.flick||document.body.classList.contains('desk')){yield*push(0,1,.12);doDuck();yield*wait(1.1)}},
   *hFight(){yield*wait(.4);yield*tossAt(chars[1]);yield*wait(1.1);yield*tossAt(chars[2]);yield*wait(1.8)},
   *hFlags(){yield*walk(-17,24.3);yield*wait(.3);yield*walk(-17,33);yield*turn(Math.PI/2,.4);for(const[x,z]of[[-4.3,31],[-1.8,25],[1.8,25],[4.3,31],[17,31]])yield*walk(x,z);yield*wait(1.6)},
   *hHill(){yield*wait(.3);yield*walk(0,0);yield*wait(3.6)},
@@ -4452,7 +4452,7 @@ function angelStep(c){
   if(c.angOut>0)c.angOut-=STEP}
 
 // evening rounds: a twilight sky, moonlight and twinkly string lights everywhere
-let eve=false;const EVE={},eveCols=['#ff5d5d','#ffd23f','#5be38f','#5d9dff','#ff9f43','#d68bff'].map(c=>new T.Color(c));
+const EVE={},eveCols=['#ff5d5d','#ffd23f','#5be38f','#5d9dff','#ff9f43','#d68bff'].map(c=>new T.Color(c));
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 const stars=(()=>{const n=420,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=rnd(0,6.28),y=rnd(.12,1),r=Math.sqrt(1-y*y);a[i*3]=Math.cos(t)*r*420;a[i*3+1]=y*420;a[i*3+2]=Math.sin(t)*r*420}
@@ -4498,7 +4498,7 @@ function setEvening(on){eve=!!on;const sc=SKY.g.attributes.color;sc.array.set(ev
   for(const b of $('when').children)b.classList.toggle('on',+b.dataset.w===+eve)}
 function eveStep(){if(!eve)return;const L=EVE[curMap];if(L)houseTwinkle(L.house);if(!L||(eveStep.t=(eveStep.t||0)+STEP)<.12)return;eveStep.t=0;
   for(let k=0;k<Math.ceil(L.n/14);k++){const i=Math.floor(Math.random()*L.n),c=L.base[i],f=Math.random()<.5?.25:1;L.col[i*3]=c.r*f;L.col[i*3+1]=c.g*f;L.col[i*3+2]=c.b*f}L.pts.geometry.attributes.color.needsUpdate=true;}
-$('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setEvening(+b.dataset.w)});
+$('when').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick({eve:b.dataset.w==='1'})});
 // my gnome: boy or girl, team color, hat, coat, beard or hair, and skin, and see it right away
 const GN={scene:null,g:new T.Group(),cam:new T.PerspectiveCamera(26,340/472,.5,20),mats:[],ctx:$('lkView').getContext('2d'),on:false};
 function gnInit(){if(GN.scene)return;const s=GN.scene=new T.Scene();s.background=new T.Color('#cfe6fa');const l=new T.DirectionalLight(LIT.sc,LIT.si);l.position.set(2.5,4,5);
@@ -4691,7 +4691,7 @@ function netEnd(){if(NET.role!==1)return;NET.board=[[NET.pic,NET.hits,NET.name],
 
 /* a friend's side */
 function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);if(!has(MODE_T,m.mode)||!(m.map==='yard'||m.map==='forest'||has(LAYOUTS,m.map))||!has(HILLS,m.hill))return;
-  NET.mine=NET.mine||[mode,selMap,selHill,diff,eve]; // your own picks, back again after the game
+  ezOff();dadOff();kinOff();NET.mine=NET.mine||[mode,selMap,selHill,diff,eve]; // your own picks, back again after the game
   cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;diff=DIFF[m.diff]?m.diff:'easy';setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
   for(const o of['over','pick','book','opts','crew','story','prac','pready'])$(o).hidden=true;if(adjusting)adjustOn(false);
   Object.assign(NET,{on:true,pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
@@ -4778,7 +4778,7 @@ function crewPaint(){for(const b of $('crWho').children)b.classList.toggle('on',
   if(!NET.peers.size){const d=document.createElement('p');d.className='small';d.textContent='Waiting for friends to tap your pictures…';L.append(d)}
   const n=netFriends().length;$('crewBtn').textContent=n?'👋 Crew of '+(n+1):'👋 Play together'}
 async function crewHost(){NET.role=1;NET.code=[0,1,2,3].map(()=>Math.floor(Math.random()*PICS.length));crewShow();try{await netOpen(NET.code)}catch(e){netLeave();crewShow();crewMsg('');$('crHint').textContent='No internet right now. Playing together needs it.'}}
-async function crewJoin(){NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand&&NET.room){crewMsg('Can\'t get in yet, still trying. Check the pictures, and that both games are open and up to date.');crewWhy(NET.room.why())}},20000);
+async function crewJoin(){NET.mine=null;NET.role=2;NET.host=NET.cand=null;crewShow();crewMsg('Looking for the game…');NET.wait=setTimeout(()=>{if(NET.role===2&&!NET.cand&&NET.room){crewMsg('Can\'t get in yet, still trying. Check the pictures, and that both games are open and up to date.');crewWhy(NET.room.why())}},20000);
   try{await netOpen(NET.code)}catch(e){netLeave();NET.code=[];crewView('crJoin');crewPaint();crewMsg('No internet right now. Playing together needs it.')}}
 $('crWho').innerHTML=WHO.map(w=>`<button>${w}</button>`).join('');$('crPad').innerHTML=PICS.map((p,i)=>`<button data-i="${i}">${p}</button>`).join('');
 $('crWho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NET.pic=NET.own=b.textContent;try{localStorage.setItem('sbWho',NET.pic)}catch(_){}crewPaint();sfx.scoop()});
@@ -4819,7 +4819,7 @@ const msCard=()=>stage||!$('vpan').hidden||GM&&GM.plan||pracOpen||storyOpen||!$(
 function msGrab(){if(msCard()||MS.free||msLocked()||!document.body.classList.contains('desk'))return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(++MS.no>2)MS.free=true})}catch(e){MS.free=true}}
 function msDown(e){e.preventDefault();au();if(!$('vpan').hidden)viewOpen(false);if(state!=='play'||adjusting||GM&&GM.plan)return;if(!msLocked()&&!MS.free&&!stage){msGrab();return}if(e.button===2){scoopHeld=true;doScoop()}else if(e.button===0)throwDown()}
 cv.addEventListener('mousedown',msDown);
-addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&holding&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
+addEventListener('mouseup',e=>{if(e.button===2)scoopHeld=false;else if(e.button===0&&(holding||pendingThrow)&&tj.id===null&&!keys.KeyF&&!keys.Enter)throwUp()});
 addEventListener('mousemove',e=>{if(state!=='play'||adjusting||!(msLocked()||(stage?!stage.auto&&e.target===cv:MS.free)))return;const s=LOOKS_SP[OPT.look];camYaw-=clamp(e.movementX,-150,150)*.0025*s;aimDist=clamp(aimDist-clamp(e.movementY,-150,150)*.035*s/aimStretch(),6,42)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(msLocked()&&(state!=='play'||msCard())){document.exitPointerLock();return}if(!msLocked()&&state==='play'&&!msCard()){dropCharge();scoopHeld=false;$('pause').click()}});

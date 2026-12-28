@@ -207,6 +207,40 @@ Object.assign(T,{
   async picturesFit(index){const p=await open({w:390,h:844,index,gap:4});await p.E(`$('crewBtn').click();$('crFind').click();return 0`);for(const[w,h,big]of[[390,844,1],[375,667,1],[360,740,1],[320,693,0]]){await p.turn(w,h);await p.E(`OPT.text=${big};optUI();return 0`);await wait(60);
       const r=await p.evaluate(()=>{const c=document.querySelector('#crew .card').getBoundingClientRect(),L=[...document.querySelectorAll('#crPad button')];return[L.length,L.filter(b=>{const q=b.getBoundingClientRect();return q.right>c.right||q.right>innerWidth}).length]});ok(`Join a game, ${w} wide${big?', big text':''}: no picture sticks out of the card`,r[0]>8&&!r[1],r)}await p.close2()}});}
 
+// ---- the second round
+Object.assign(T,{
+  // two fingers on two buttons of the first screen: only the first one that lifts counts. Both used to: the game ran behind the sticker book
+  async twoButtons(index){const p=await open({w:390,h:844,index});for(const[a,b]of[['#bookBtn','#dadBtn'],['#dadBtn','#bookBtn'],['#play','#ezBtn']]){const m=await p.mid(a),n=await p.mid(b);await p.down(1,m.x,m.y);await p.down(2,n.x,n.y);await p.up(2);await p.up(1);await wait(60);
+      const r=await p.E(`const ov=[...document.querySelectorAll('.ov')].filter(o=>o.checkVisibility()).map(o=>o.id);return[state,ov.join()]`);ok(`two fingers on ${a} and ${b}: one thing opens`,r[0]==='play'&&!r[1]||r[0]==='menu'&&r[1]&&!r[1].includes(','),r);
+      await p.E(`for(const o of['book','pick'])$(o).hidden=true;if(state==='play')$('pause').click();$('toMenu').click();return 0`);await wait(30)}
+    {const m=await p.mid('#lookBtn'),n=await p.mid('#howBtn');await p.down(1,m.x,m.y);await p.down(2,n.x,n.y);await p.up(2);await wait(60);await p.up(1);await wait(60);const r=await p.E(`return[!$('opts').hidden,$('looks').hidden]`);ok('two fingers on My gnome and How to play: only How to play opens',r[0]&&r[1],r);await p.E(`$('looks').hidden=true;tuneOn(false);return 0`)}
+    // the thumb on the stick, and a button with another finger: still works
+    await p.go('fight');await p.steps(20);await p.down(3,90,560);const e=await p.mid('#emo');await p.tapAt(e.x,e.y,4);const r=await p.E(`return!$('emoTray').hidden&&joy.id!==null`);ok('and a button still works with the thumb on the stick',r,r);await p.close2()},
+  async evening(index){const p=await open({index,w:844,h:390});
+    await p.go('koth');await p.frames(5);const st=()=>p.E("return [eve,state,PICK&&PICK.eve,[...$('when').children].findIndex(b=>b.classList.contains('on'))]");
+    await p.E("$('pause').click();$('pickBtn').click();return 0");const s0=await st();
+    await p.E("$('when').children[1].click();return 0");const a=await st();ok('evening: a pick behind a pause waits',s0[1]==='paused'&&a[0]===false&&a[3]===1,JSON.stringify([s0,a]));
+    await p.E("$('pickBack').click();$('play').click();return 0");await p.frames(5);const c=await st();ok('evening: Back leaves the paused match in daylight',c[1]==='play'&&c[0]===false,JSON.stringify(c));
+    await p.E("$('pause').click();$('pickBtn').click();$('when').children[1].click();$('pickGo').click();return 0");await p.frames(5);const b=await st();ok('evening: New game uses it',b[0]===true&&b[1]!=='paused',JSON.stringify(b));
+    ok('evening: no errors',!p.errs.length,p.errs.join('|').slice(0,200));await p.close2()},
+  async hopWords(index){const p=await open({index,w:844,h:390});
+    const w=f=>p.E(`OPT.flick=${f};optUI();return document.querySelector('[data-k=hHop] .touch').textContent`);
+    const r=[await w(0),await w(1),await w(2)];ok('hopWords: no flick is taught with Button',!/flick/i.test(r[0])&&/Jump/.test(r[0])&&/Flick/.test(r[1])&&/Flick/.test(r[2]),JSON.stringify(r));
+    ok('hopWords: no errors',!p.errs.length,p.errs.join('|').slice(0,200));await p.close2()},
+  // Scoop, then Throw at once, with a mouse, a key, or both thumbs: still held means it winds up
+  async heldAfterScoop(index){const p=await open({index});await p.go('fight');const set=`npcs.forEach(n=>n.brain.cd=1e9);player.ammo=0;player.inv=99;balls.length=0;updAmmo();`,end=`const r=[holding,charge>.3,balls.length];keys.KeyF=scoopHeld=false;return r`;
+    let r=await p.E(set+`doScoop();for(let i=0;i<4;i++)update();MS.free=true;msDown({button:0,preventDefault(){}});for(let i=0;i<50;i++)update();`+end);ok('a held mouse winds up after a scoop',r.join()==='true,true,0',r);
+    r=await p.E(`dispatchEvent(new MouseEvent('mouseup',{button:0}));return[holding,balls.length]`);ok('and throws when it is let go',r.join()==='false,1',r);
+    r=await p.E(set+`doScoop();for(let i=0;i<4;i++)update();msDown({button:0,preventDefault(){}});update();dispatchEvent(new MouseEvent('mouseup',{button:0}));let n=0;for(let i=0;i<40;i++){update();n=Math.max(n,balls.length)}return[holding,n]`);ok('a quick click after a scoop tosses',r.join()==='false,1',r);
+    await p.E(set+'return 0');const a=await p.mid('#bScoop'),b=await p.mid('#bThrow');await p.down(1,a.x,a.y);await p.down(2,b.x,b.y);await p.steps(60);r=await p.E('return[holding,charge>.3]');ok('Scoop held with one thumb, Throw winds up with the other',r.join()==='true,true',r);await p.up(2);await p.up(1);r=await p.E('return[holding,balls.length,scoopHeld]');ok('and throws',r.join()==='false,1,false',r);await p.close2()},
+  // joining a friend out of a family mode: your own picks come back, not Cocoa Run
+  async familyPicks(index){const p=await open({index});for(const k of['ez','dad','bro']){const r=await p.E(`ezOff();dadOff();kinOff();mode='koth';selHill='pond';diff='hard';setMap(modeMap());$('${k}Btn').click();for(let i=0;i<5;i++)update();$('pause').click();window.OUT=[];NET.room={j(){},s(){},i(){},leave(){}};NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');
+      netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,diff:'easy',sp:1,t:60,pk:[],piles:[]},'h');for(let i=0;i<5;i++)update();const g=mode;netGot({k:'bye'},'h');return[g,mode,diff,selHill,state]`);ok(`friend: your own picks are back after ${k} and a friend's game`,r.join()==='fight,koth,hard,pond,menu',r)}await p.close2()},
+  // the Story card on a sideways phone: its only button was out of sight, below the words
+  async storyCard(index){const p=await open({w:874,h:402,index});for(const[m,x]of[['war','CH=0;'],['war','CH=2;'],['siege','']])for(const[w,h]of[[874,402],[667,375]]){await p.turn(w,h);await p.E(`$('menu').hidden=$('over').hidden=true;mode='${m}';${x}setMap(modeMap());start();return 0`);await wait(350);const b=await p.mid('#stGo'),r=await p.evaluate(()=>{const q=document.getElementById('stGo').getBoundingClientRect(),c=document.querySelector('#story .card');c.scrollTop=1e4;const n=document.getElementById('stN').getBoundingClientRect(),q2=document.getElementById('stGo').getBoundingClientRect();return[q.top>=0&&q.bottom<=innerHeight,n.bottom<=q2.top+2]});
+      ok(`${m} ${x} ${w} wide: Charge is in sight, and all words can be read`,b.seen&&r[0]&&r[1],[b,r])}await p.close2()},
+});
+
 const[,,index,only]=process.argv,L=Object.keys(T).filter(k=>!only||only.split(',').includes(k)),ix=index&&index!=='-'?index:undefined;
 // three at a time
 await Promise.all([0,1,2].map(async()=>{while(L.length){const k=L.shift();try{await T[k](ix)}catch(e){ok(k+' ran to the end',false,e.message.slice(0,300))}}}));
