@@ -80,7 +80,7 @@ await Promise.all([['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844],
   await E(`start(true);${T0}render();0`);is('no Jump button in Mom mode',!await see('bJump')&&await see('bThrow')&&await see('bScoop'));
   const st=await p.locator('#stick').boundingBox(),at=[st.x+st.width/2,st.y+st.height/2];let hop=0; // a flick is quick: on a busy computer it can take more than one try
   for(let k=0;k<4&&hop<=.2;k++){await touch('touchStart',[...at,1]);await touch('touchMove',[at[0],at[1]-60,1]);await run(3);hop=await E('player.y');await touch('touchEnd');await run(60)}is('a flick of the stick jumps',hop>.2,hop);
-  await E(`OPT.flick=0;optUI();0`);is('with flicks turned off, the button is there',await see('bJump'));await E(`OPT.flick=1;optUI();start();0`);is('and in a normal game',await see('bJump'));
+  await E(`OPT.flick=0;optUI();0`);is('with flicks turned off, the button is there',await see('bJump'));await E(`OPT.flick=1;optUI();start();0`);is('a normal game has none either',!await see('bJump'));
 
   // 4. a trampoline keeps you bouncing, by itself or with a flick each time, and lets go when you hold the stick
   if(name==='iPad'){const bounce=f=>E(`(()=>{const o=[],keep=rnGuards;for(const t of tramps){start(true);${ALONE}rnPlace(player,t.x,t.z);player.y=1.2;player.gr=false;camYaw=0;let b=0;for(let i=0;i<60*8;i++){const k=i%85;${f}const v=player.vy;update();if(player.vy>13&&v<=0)b++}o.push([b,+Math.hypot(player.x-t.x,player.z-t.z).toFixed(1)])}rnGuards=keep;joy.dx=joy.dy=0;return o})()`);
