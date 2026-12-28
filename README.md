@@ -34,6 +34,8 @@ Type a nickname at the top of the Play together card if you like (up to 12 lette
 
 On a computer: W A S D to run, mouse to aim, hold click to throw, right-click or E to scoop, Space to jump, C to duck, B to build in Castle siege, 1 to 6 for emotes, and P or Esc to pause.
 
+On a touch screen, flick the stick up to jump and down to duck. The Jump button is off until you turn it on in Cozy Controls, Buttons. Scooping ducks you too, and no snowball can hit you until your hands are full (`tests/reload.mjs`).
+
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
 ## Games to play on your own
