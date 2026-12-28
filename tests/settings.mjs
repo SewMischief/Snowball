@@ -44,7 +44,7 @@ await Promise.all([['iPad',{width:1180,height:820}],['iPhone',{width:844,height:
   const k=[];for(const v of[0,1,2])k.push((await demo('aim','aimTiltK',v,1.5)).yaw);ok(name+' tilt strength: half, same, and double',Math.abs(k[1]/k[0]-2)<.1&&Math.abs(k[2]/k[1]-2)<.1,k);await snap('tilt-strength');
   const fits=await p.evaluate(()=>{const c=document.querySelector('#opts .card');return{fit:c.scrollHeight-c.clientHeight,wide:[...c.querySelectorAll('button')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)}});ok(name+' tilt rows fit',fits.fit<=1&&!fits.wide.length,fits);
   await demo('aim','aimTilt',0,.1);
-  const f0=await demo('buttons','flick',0,3),f1=await demo('buttons','flick',1,3);ok(name+' flick: hops and ducks only when on',f0.top<.1&&f1.top>.5&&f0.low>.9&&f1.low<.5,[f0,f1]);
+  const f0=await demo('buttons','flick',0,3),f1=await demo('buttons','flick',1,3);ok(name+' flick: Button hops from the button and never ducks, Flick does both',f0.top>.5&&f1.top>.5&&f0.low>.9&&f1.low<.5,[f0,f1]);
   for(const[k,v,s]of[['stick',0,.6],['layout',1,1],['hand',1,.6],['size',2,1.6]]){await demo('buttons',k,v,s);await snap(k)}
   const under=await p.evaluate(()=>{const l=document.querySelector('#opts .card').getBoundingClientRect().left;return['bThrow','bScoop','bJump','stick'].filter(i=>{const b=document.getElementById(i).getBoundingClientRect();return b.right>l+1||b.left<0})});ok(name+' biggest buttons, other thumb: still clear',!under.length,under);
   await tab('game');await run(1);await snap('game');

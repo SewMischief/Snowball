@@ -29,13 +29,13 @@ async function device(name,width,height,desk){
   for(const n of[...Object.keys(GO),...Object.keys(FAM)]){await go(n);await run(20);const a=await see('bJump');is(n+(n==='zom'?': the Stack button stays':': no Jump button'),a===(n==='zom'),a);
     is(n+': Throw and Scoop are there',await see('bThrow')&&await see('bScoop'));
     let hop=0;for(let k=0;k<5&&hop<.3;k++){await E(`npcs.forEach(c=>{c.brain.cd=99});if(player.state!=='up')standUp(player);player.inv=9;player.scoopT=0;joy.lastSwipe=0;0`);await Promise.all([touch('touchStart',[...at,1]),touch('touchMove',[at[0],at[1]-30,1]),touch('touchMove',[at[0],at[1]-60,1])]);hop=await E(`(()=>{let h=0;for(let i=0;i<25;i++){update();h=Math.max(h,player.y-player.gh)}return h})()`);await touch('touchEnd');await run(40)}is(n+': a flick up jumps',hop>.3,hop)}
-  await go('fight');await run(5);await shot('nojump');
+  await E(`$('swap').hidden=true;0`);await go('fight');await run(5);await shot('nojump');
 
   // 2. the setting
-  await E(`$('pause').click();$('optBtn').click();showSet('buttons','jump');0`);is('the setting says Off',await p.evaluate(()=>document.querySelector('#opts [data-k=jump] em').textContent)==='Off');await shot('setting');
-  await p.evaluate(()=>document.querySelector('#opts [data-o=jump]').children[1].click());is('On puts the button back',await see('bJump')&&await E(`loadLS('sbOpts',{}).jump===1`));
-  await E(`$('odone').click();0`);for(const n of['fight','mom','sister']){await go(n);is('On: the button is there in '+n,await see('bJump'))}
-  await E('OPT.jump=0;OPT.flick=0;optUI();0');await go('fight');is('with flicks off, the button is there, or nobody could jump',await see('bJump'));await E('OPT.flick=1;optUI();0');is('and gone again with flicks on',!await see('bJump'));
+  await E(`$('pause').click();$('optBtn').click();showSet('buttons','flick');0`);is('the setting says Flick',await p.evaluate(()=>document.querySelector('#opts [data-k=flick] em').textContent)==='Flick');await shot('setting');
+  await p.evaluate(()=>document.querySelector('#opts [data-o=flick]').children[2].click());is('Both puts the button back',await see('bJump')&&await E(`loadLS('sbOpts',{}).flick===2`));
+  await E(`$('odone').click();0`);for(const n of['fight','mom','sister']){await go(n);is('Both: the button is there in '+n,await see('bJump'))}
+  await E('OPT.flick=0;optUI();0');await go('fight');is('with flicks off, the button is there, or nobody could jump',await see('bJump'));await E('OPT.flick=1;optUI();0');is('and gone again with flicks on',!await see('bJump'));
 
   // 3. reloading ducks you
   for(const n of[...Object.keys(GO),...Object.keys(FAM)]){await go(n);const r=await E(`(()=>{${PELT};for(let i=0;i<20;i++){player.inv=9;update()}${SOLO}if(player.state!=='up')standUp(player);player.duckT=player.scoopT=0;player.gr=true;player.vy=0;if(player.gh>.3)player.y=player.gh;
@@ -48,7 +48,7 @@ async function device(name,width,height,desk){
   r=await E(`(()=>{start();${PELT};${SOLO}for(let i=0;i<30;i++)update();const e=npcs.find(c=>c.team!==player.team);Object.assign(e,{x:player.x+4,z:player.z,y:0,ammo:0,scoopT:.3,state:'up',inv:0});update();setPose(e,1);const b={p:new V(e.x,e.y+.8,e.z+1.2),v:new V(0,0,-14),t:0,m:ballObj(1),owner:player};balls.length=0;balls.push(b);for(let i=0;i<14&&!b.dead;i++){b.v.y=BG*STEP;updBalls()}return e.state})()`);is('the other gnomes can still be hit while they reload',r!=='up',r);
   // a linked friend's reload counts on the device that runs the match
   r=await E(`(()=>{start();const c=npcs[0],q={ok:true,c};c.ai=false;c.peer=q;c.ammo=1;c.state='up';c.scoopT=0;c.hideT=0;NET.role=1;NET.on=true;NET.peers.set('x',q);netGot({k:'scoop'},'x');const a=c.hideT;c.hideT=c.scoopT=0;c.ammo=5;netGot({k:'scoop'},'x');const b=c.hideT;NET.peers.clear();NET.on=false;NET.role=0;c.peer=null;c.ai=true;return[a,b]})()`);is('Play together: a friend is safe while filling up, not when full',r[0]>.2&&!(r[1]>0),r);
-  if(shots){await go('fight');await E(`${SOLO}for(let i=0;i<30;i++)update();player.ammo=0;updAmmo();doScoop();for(let i=0;i<9;i++)update();0`);await shot('reload')}
+  if(shots){await go('run');await E(`$('swap').hidden=true;${SOLO}for(let i=0;i<30;i++)update();player.ammo=0;updAmmo();doScoop();for(let i=0;i<9;i++)update();0`);await shot('reload')}
   await c.close()}
 
 await Promise.all([device('iPad',1180,820),device('iPhone',844,390),device('iPhone tall',390,844),device('computer',1280,800,true)]);

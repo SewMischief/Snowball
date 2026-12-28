@@ -327,7 +327,7 @@ body.big .btn{font-size:18px}body.big #hud{--ow:220px}body.big #hud.bigmap{--ow:
 #tray{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;background:rgba(255,250,240,.9);border-radius:22px;padding:8px}#tray[hidden]{display:none}#tray button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:56px;padding:5px 8px;font-size:14px;border-radius:15px;white-space:nowrap}#tray b{font-size:23px;line-height:1.1}#tray .on{background:#4a2e1c;color:#fff}
 body.plan .btn,body.plan #stick,body.plan #ammo,body.plan #me,body.plan #emo,body.stage #tray{display:none}@media (min-aspect-ratio:1/1){body.plan #tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}}#hud:has(#ready:not([hidden])) #banner{margin-top:52px}@media (max-height:500px){body.plan #ready{left:auto;right:max(20px,env(safe-area-inset-right));top:auto;bottom:max(22px,env(safe-area-inset-bottom));transform:none}body.lefty.plan #ready{right:auto;left:max(20px,env(safe-area-inset-left))}#hud:has(#ready:not([hidden])) #banner{margin-top:0}}@media (max-width:480px){#goal .w{display:none}#tray{gap:5px;padding:6px}#tray button{min-width:58px;padding:5px 4px;font-size:13px}}
 body.calm #stick,body.calm #me,body.calm #emo,body.build .btn,body.build #ammo,body.sling .btn,body.sling #stick,body.sling #ammo,body.sling #me,body.sling #emo,body.roll .btn,body.roll #ammo,body.bowl #ammo,body.bowl #bScoop,body.bowl #bJump{display:none}
-/* Jump: a flick of the stick does it, so the button only shows if you ask for it (jb). It stays on computers, which have no stick, and for Stack in Zombies */
+/* Jump: a flick of the stick does it, so the button only shows if you ask for it (jb, OPT.flick 0 or 2). It stays on computers, which have no stick, and for Stack in Zombies */
 body:not(.jb):not(.zom):is(.ez,:not(.desk)) #bJump{display:none}
 /* castle siege: a Build button beside Scoop, and a row of gnomes to switch to */
 #bBuild{width:84px;height:84px;right:calc(max(26px,env(safe-area-inset-right)) + 242px);bottom:max(22px,env(safe-area-inset-bottom));background:#4a78b8;transform-origin:100% 100%;white-space:nowrap}body:not(.siege) #bBuild{display:none}#bBuild i{font-size:24px;margin-bottom:2px}#bBuild em{position:absolute;top:-5px;right:-5px;min-width:26px;height:26px;border-radius:13px;background:#fffaf0;color:#4a2e1c;font-style:normal;font-size:14px;line-height:26px;text-align:center}
@@ -437,8 +437,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
     <div class="set" data-k="size"><button class="sh"><span>Button size</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="size"><button data-h="Shrink or grow the stick and buttons.">Small</button><button data-h="Shrink or grow the stick and buttons.">Medium</button><button data-h="Shrink or grow the stick and buttons.">Big</button></div></div></div>
     <div class="set" data-k="layout"><button class="sh"><span>Button layout</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="layout"><button data-h="Tap Scoop, then tap Throw.">Classic</button><button data-h="Slide from Scoop onto Throw. Tap an empty Throw to reload.">Quick thumb</button></div></div></div>
     <div class="set" data-k="stick"><button class="sh"><span>Move stick</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="stick"><button data-h="The stick pops up where your thumb lands.">Floating</button><button data-h="The stick stays in one spot.">Fixed</button></div></div></div>
-    <div class="set" data-k="flick"><button class="sh"><span>Flick to hop and duck</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="flick"><button data-h="Flicks do nothing. Jump has its own button.">Off</button><button data-h="Flick the stick up to hop, down to duck.">On</button></div></div></div>
-    <div class="set" id="jumpRow" data-k="jump"><button class="sh"><span>Jump button</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="jump"><button data-h="Flick the stick up to hop.">Off</button><button data-h="Tap Jump, or flick the stick up.">On</button></div></div></div>
+    <div class="set" data-k="flick"><button class="sh"><span>Jump and duck</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="flick"><button data-h="Tap Jump. Flicks do nothing.">Button</button><button data-h="Flick the stick up to hop, down to duck.">Flick</button><button data-h="Flick the stick, or tap Jump.">Both</button></div></div></div>
     <div class="set" data-k="hand"><button class="sh"><span>Moving thumb</span><em></em></button><div class="sb"><p></p><div class="ch" data-o="hand"><button data-h="Stick on the left, buttons on the right.">Left</button><button data-h="Stick on the right, buttons on the left.">Right</button></div></div></div>
     <div class="set"><button class="sh act" id="adjBtn"><span>Move my buttons</span><em></em></button></div>
   </div>
@@ -1247,7 +1246,7 @@ scene.add=__add;
 /* ---------- Practice: 1v1 with easy settings ---------- */
 // phones and iPads (LOWDEV) start close up and low, computers start in the middle
 // FOV 35 on the slider is what the panel shows as 42 degrees at Zoom 85
-const OPT0={v:4,zoom:LOWDEV?85:50,fov:LOWDEV?35:50,angle:LOWDEV?65:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,jump:0,size:1,hand:0};
+const OPT0={v:4,zoom:LOWDEV?85:50,fov:LOWDEV?35:50,angle:LOWDEV?65:50,text:0,face:0,aimTilt:0,aimTiltK:1,layout:0,aim:1,power:0,speed:1,look:1,stick:0,flick:1,size:1,hand:0};
 function loadLS(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let OPT=loadLS('sbOpts',{...OPT0,v:0}),LAYOUT=loadLS('sbLayout',{}),PANELS=loadLS('sbPanels',{}),adjusting=false,stage=null;if(OPT.gyro)OPT.aimTilt=1;delete OPT.gyro;
 // settings saved before the closer view (v 0): move the old far view to the new one, and start the reworked FOV slider in the middle
@@ -4006,7 +4005,7 @@ function tiltAsk(){const msg=t=>{$('tiltMsg').textContent=t;if(t&&state==='play'
   Promise.all([DM.requestPermission(),DO.requestPermission()]).then(r=>{if(r.every(x=>x==='granted'))go();else msg('Tilt aim needs motion access. Close the game, open it again, and tap Allow.')}).catch(()=>msg('Tilt aim needs motion access. Pick it again in ⚙ to be asked.'))}
 /* ---------- options, button layout, movable panels ---------- */
 function optUI(){for(const el of document.querySelectorAll('#opts [data-o]')){const on=el.children[OPT[el.dataset.o]],box=el.closest('.set');for(const b of el.children)b.classList.toggle('on',b===on);box.querySelector('p').textContent=on.dataset.h;box.querySelector('em').textContent=on.textContent}
-  viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);document.body.classList.toggle('jb',!!OPT.jump||!OPT.flick);$('jumpRow').hidden=!OPT.flick;$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
+  viewUI();document.body.classList.toggle('lefty',!!OPT.hand);document.body.classList.toggle('big',!!OPT.text);document.body.classList.toggle('quick',!!OPT.layout);document.body.classList.toggle('jb',OPT.flick!==1);$('tiltRow').hidden=!OPT.aimTilt;$('faceRow').hidden=!!OPT.aimTilt;document.documentElement.style.setProperty('--bs',[.82,1,1.2][OPT.size]);stickHome();for(const id of ADJ)placeEl(id)}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');const g=b&&b.parentElement.dataset.o;if(!g)return;OPT[g]=[...b.parentElement.children].indexOf(b);if(g==='hand'){LAYOUT={};saveLS('sbLayout',LAYOUT)}if(g==='aimTilt'&&OPT.aimTilt)tiltAsk();saveLS('sbOpts',OPT);optUI();sfx.scoop();demoPlay(g)});
 // The same three sliders live in ⚙ and in the quick View panel, so both always show the same numbers
 const VIEWS={zoom:()=>OPT.zoom?OPT.zoom+'%':'Off',fov:()=>Math.round(fovAt(OPT.zoom/100,1-OPT.fov/100))+'°',angle:()=>OPT.angle?OPT.angle+'%':'High'};
@@ -4139,8 +4138,7 @@ const DEMO={
     if(!OPT.layout){finger.style.opacity=0;yield*wait(.5)}yield*toss(.4);yield*wait(1.2)},
   *stick(){const w=$('hud').clientWidth,x=OPT.hand?w-190:190;yield*push(1,0,.8,[x,innerHeight*.55]);yield*wait(.4);yield*push(-1,0,.8,[x-70,innerHeight*.72]);yield*wait(.6)},
   aimTiltK(){return DEMO.aimTilt()},
-  jump(){return DEMO.hHop()},
-  *flick(){for(const d of[-1,1]){yield*push(0,d,.12);if(OPT.flick){if(d<0)swipeJump();else doDuck()}yield*wait(1.1)}}
+  *flick(){if(OPT.flick!==1){yield*press($('bJump'),doJump);yield*wait(.8)}if(OPT.flick)for(const d of[-1,1]){yield*push(0,d,.12);if(d<0)swipeJump();else doDuck();yield*wait(1.1)}}
 };
 /* ---------- How to play: every move, game, and extra acts itself out in the real game ---------- */
 // a | splits the words for touch from the words for mouse and keyboard
