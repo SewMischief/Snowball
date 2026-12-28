@@ -8,13 +8,13 @@ const types={'.html':'text/html','.js':'text/javascript','.png':'image/png'};
 const HOOK=`const draw=renderer.render.bind(renderer);renderer.render=()=>{};window.G={go(){mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}$('pause').click()},draw(){for(let i=0;i<30;i++)render();draw(scene,cam)},host(on){NET.role=on?1:0}};window.requestAnimationFrame=()=>0;`;
 // each device gets its own site: live = the version it serves, broken = one file is missing
 const site=async()=>{const S={live:v,broken:false};
-  S.srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],n=u==='/Snowball/'?'index.html':u.replace('/Snowball/','');let b;
-    try{if(!u.startsWith('/Snowball/')||S.broken&&n==='link.js')throw 0;b=fs.readFileSync(path.join(root,n))}catch{r.writeHead(404).end();return}
+  S.srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],n=u==='/snowball/'?'index.html':u.replace('/snowball/','');let b;
+    try{if(!u.startsWith('/snowball/')||S.broken&&n==='link.js')throw 0;b=fs.readFileSync(path.join(root,n))}catch{r.writeHead(404).end();return}
     if(n==='index.html')b=b.toString().replace('/*HOOK*/',HOOK).replace(`<div id="ver" aria-hidden="true">${v}`,`<div id="ver" aria-hidden="true">${S.live}`).replace("location.protocol==='https:'",'true');
     if(n==='link.js')b=b+`\n//${S.live}`;
     if(n==='sw.js')b=b.toString().replace('snowball-'+v,'snowball-'+S.live);
     r.writeHead(200,{'content-type':types[path.extname(n)]||'application/octet-stream','cache-control':'max-age=600'}).end(q.method==='HEAD'?undefined:b)});
-  await new Promise(r=>S.srv.listen(0,r));S.port=S.srv.address().port;S.url=`http://localhost:${S.port}/Snowball/`;
+  await new Promise(r=>S.srv.listen(0,r));S.port=S.srv.address().port;S.url=`http://localhost:${S.port}/snowball/`;
   S.down=()=>new Promise(r=>{S.srv.close(r);S.srv.closeAllConnections()});S.up=()=>new Promise(r=>S.srv.listen(S.port,r));return S};
 const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});let bad=0;
 const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x))};
