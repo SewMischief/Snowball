@@ -3989,7 +3989,7 @@ function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push
   if(Q.push>.08){const dx=p.mx/mag,dz=p.mz/mag;Q.free=false;
     // on your way: only another one that you can still reach changes where you go
     if(Q.to&&Q.to!==Q.pad){const x=Q.to.x-p.x,z=Q.to.z-p.z,d=Math.hypot(x,z);if(d>Q.to.r&&(x*dx+z*dz)/d<Math.cos(HP.cone[diff]+.45)){const n=hpPick(dx,dz);if(n&&n!==Q.pad)hpGo(n)}}
-    else{hpGo(hpPick(dx,dz));if(Q.to)Q.wish=[dx,dz]} // too late for this bounce: it counts for the next one, also if you let go
+    else{hpGo(hpPick(dx,dz));if(Q.to===Q.pad)Q.wish=[dx,dz]} // too late for this bounce: it counts for the next one, also if you let go
     if(!Q.to){Q.free=true;return}} // nothing there: off you go
   else if(!Q.to)Q.to=Q.free?hpNear(p):Q.pad;
   if(Q.to)hpAim(p,Q.to)}
