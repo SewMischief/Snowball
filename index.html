@@ -2021,7 +2021,8 @@ function switchPlayer(){const old=player;let nw=null,bd=1e9;for(const o of npcs)
   if(!nw)return;npcs.splice(npcs.indexOf(nw),1);npcs.push(old);old.ai=true;nw.ai=false;nw.role='atk';player=nw;assist=null;camYaw=nw.a;dropCharge();
   player.ammo=Math.max(player.ammo,3);updAmmo();floatText(nw.pts[0].clone().add(new V(0,1.8,0)),'Your turn! Go go go!',ours());tone(520,1040,.2,.1,'triangle')}
 function leaveStep(c){const d=c.door;if(!d){c.gone=true;return}const dx=d[0]-c.x,dz=d[1]-c.z,l=Math.hypot(dx,dz);if(l<.8){c.gone=true;splat(new V(c.x,c.y+.6,c.z),10,null,.6);return}c.mx=dx/l;c.mz=dz/l;c.faceTo=null}
-function separate(){for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away||a.ice>0||b.ice>0)continue;
+function separate(){if(hopOn())return; // in the air nobody stands in your way
+  for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.length;j++){const a=chars[i],b=chars[j];if(a.state!=='up'||b.state!=='up'||a.away||b.away||a.ice>0||b.ice>0)continue;
   const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.8&&d>.001){const k=(.8-d)/d*.5,q=a===player&&b.copy?0:1;a.x-=dx*k*q;a.z-=dz*k*q;b.x+=dx*k*(2-q);b.z+=dz*k*(2-q)}}}
 function setPose(c,blend){const P=pose(c);for(let i=0;i<11;i++){c.prev[i].copy(c.pts[i]);if(blend<1)c.pts[i].lerp(P[i],blend);else c.pts[i].copy(P[i])}}
 const NEAR=[]; // the trees a falling gnome could touch
@@ -3980,7 +3981,7 @@ function hpPick(dx,dz){const p=player,Q=GM,cone=HP.cone[diff];let best=null,bs=1
   return best||(late&&diff!=='hard'?Q.pad:null)}
 function hpGo(q){const Q=GM;Q.to=q;Q.wish=null;if(q&&q!==Q.pad)hpFlip(player,q)}
 function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push=push?Q.push+STEP:0;
-  if(p.gr){Q.to=Q.wish=null;for(const q of WORLDS.boing.rockets)if(Math.hypot(q.x-p.x,q.z-p.z)<q.r){hpRocket(q);return}
+  if(p.gr){Q.to=Q.wish=null;Q.lock=Q.free=false;for(const q of WORLDS.boing.rockets)if(Math.hypot(q.x-p.x,q.z-p.z)<q.r){hpRocket(q);return}
     if(!push||p.scoopT>0||Q.won)return;const l=Math.hypot(p.mx,p.mz)||1; // on the snow: hop onto a low one
     for(const q of hpPads()){if(q.row>2)break;const x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z);if(d<q.r+.9&&(p.mx*x+p.mz*z)/(d*l)>.35){p.vy=Math.sqrt(2*G*(q.h+1));p.gr=false;p.glide=0;Q.to=q;Q.lock=true;sfx.boing();return}}return}
   if(p.glide>0)return;p.jumpDir=null;
@@ -4004,7 +4005,7 @@ function hpLand(c,y0){if(c.flip>0)c.flip-=STEP;if(c.y<y0&&!c.gr){for(const q of 
   if(c===player&&!c.gr||c.ai){const q=hpUnder(c.x,c.z,c.y+.05);if(q)c.gh=Math.max(c.gh,q.h)}
   if(c===player&&c.gr&&GM&&GM.pad)hpFell()}
 function hpBoing(c,q){const Q=GM;c.y=q.h;c.gr=false;c.flip=c.glide=0;c.vy=c===player?HP.jump:c.team?9:12.5;q.wob=c===player?1:Math.max(q.wob,.55);const v=vol(new V(c.x,c.y,c.z));
-  if(c!==player){if(v>.3)tone(260,520,.12,.03*v,'sine');c.pad=q;if(Math.random()<(c.team?.14:.45)){hpHop(c);if(c.pad!==q)hpFlip(c,c.pad)}return}
+  if(c!==player){if(v>.3)tone(260,520,.12,.03*v,'sine');c.pad=q;if(q===Q.pad||Math.random()<(c.team?.14:.45)){hpHop(c);if(c.pad!==q)hpFlip(c,c.pad)}return}
   earn('bounce');Q.lock=Q.free=false;Q.to=null;Q.pad=q;Q.top=Math.max(Q.top,q.row);if(player.ammo<MAXAMMO){player.ammo++;updAmmo()}
   // every new one you reach without touching the snow plays the next note
   if(q!==Q.last){if(Q.last){Q.run++;Q.best=Math.max(Q.best,Q.run);if(Q.run%5===0)floatText(new V(c.x,c.y+2.6,c.z),Q.run+' in a row!',ours())}Q.last=q;splat(new V(c.x,c.y+.1,c.z),8,null,1.1)}
@@ -4030,8 +4031,8 @@ const hpBusy=q=>npcs.some(o=>o.pad===q&&!o.away),hpFree=q=>!hpBusy(q)&&q!==GM.pa
 function hpHop(c){const Q=GM,L=c.pad.near.filter(q=>hpFree(q)&&(c.team||Math.abs(q.row-(Q.last||{row:1}).row)<6));if(L.length)c.pad=L[Math.random()*L.length|0]}
 function hpHome(c){poof(new V(c.x,c.y+.8,c.z),2);if(vol(c.pts[0])>.4)floatText(c.pts[0].clone().add(new V(0,1.2,0)),MOM[Math.random()*MOM.length|0],TEAMS[c.team].ink);c.ice=0;c.state='up';c.pad=null;c.ep++;c.brain.back=playTime+rnd(4,8);rnHide(c)}
 // Blue gnomes are all around you, from the start: the ones you left behind, and the ones who went home, come back further up, but never right in front of you
-function hpGuards(from,to){const p=player;for(const c of npcs){if(!c.team||c.ice>0||c.state!=='up'||(c.away?playTime<(c.brain.back||0):c.z>p.z-24))continue;
-    const S=hpPads().filter(q=>q.z>p.z+from&&q.z<p.z+to&&Math.abs(q.x)<15&&hpFree(q)&&!q.near.some(o=>npcs.some(n=>n.team&&!n.away&&n.pad===o)&&Math.random()<.5));if(S.length){hpPut(c,S[Math.random()*S.length|0]);poof(new V(c.x,c.y+.8,c.z),1.4)}else if(!c.away)rnHide(c)}}
+function hpGuards(){const p=player,ok=(q,d)=>q.z>p.z-9&&q.z<p.z+85&&Math.abs(q.x)<15&&Math.hypot(q.x-p.x,q.z-p.z)>d&&hpFree(q);for(const c of npcs){if(!c.team||c.ice>0||c.state!=='up'||(c.away?playTime<(c.brain.back||0):c.z>p.z-24))continue;
+    let S=hpPads().filter(q=>ok(q,25));if(S.length<6)S=hpPads().filter(q=>ok(q,13));if(!S.length){if(!c.away)rnHide(c);continue}hpPut(c,S[Math.random()*S.length|0]);poof(new V(c.x,c.y+.8,c.z),1.4)}}
 function hpThink(c){const Q=GM,p=player,b=c.brain;c.mx=c.mz=0;c.faceTo=null;if(!Q||c.away||c.ice>0||c.state!=='up')return;if(!c.pad){rnHide(c);return}
   if(c.gr){poof(new V(c.x,c.y+.8,c.z),1.4);hpPut(c,c.pad);return}hpAim(c,c.pad);
   // a friend who falls behind catches up
@@ -4057,14 +4058,14 @@ function hpSetup(){const Q=partyNew({next:0,cups:0,goal:null,way:null,pad:null,t
   Q.mugs=hpPads().filter(q=>q.cup>=0||q.mug).map(q=>{const g=PKT.cocoa.clone();g.scale.setScalar(2.1);g.position.set(q.x,q.h+2.6,q.z);g.visible=false;Q.g.add(g);return{q,g,got:false}});
   for(const m of[Q.halo,Q.beam,Q.arrow,Q.lift]){m.userData.own=true;Q.g.add(m)}Q.arrow.renderOrder=2;for(const q of W.all)q.wob=q.see=0;for(const q of W.drift)q.x=hpX(q);
   for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.pad=null;c.flip=0;if(c.team)rnHide(c);else if(c!==player){const S=hpPads().filter(q=>q.row>0&&q.row<5&&Math.abs(q.x)<14&&hpFree(q));hpPut(c,S[Math.random()*S.length|0])}}
-  rnPlace(player,0,HP.z0-8);player.a=camYaw=0;hpGuards(22,85)}
+  rnPlace(player,0,HP.z0-8);player.a=camYaw=0;hpGuards()}
 function hpStep(){const Q=GM;if(!Q)return;const p=player;Q.t+=STEP;iceRoad();
   for(const q of WORLDS.boing.all)if(q.wob>0)q.wob=Math.max(0,q.wob-STEP*2);for(const q of WORLDS.boing.drift)q.x=hpX(q);
   if(Q.pad)Q.back=Q.pad;if(p.state!=='up'){Q.run=0;Q.to=Q.wish=null;Q.lock=false}
   for(const M of Q.mugs){if(!M.g.visible)continue;const at=M.g.position;at.y=M.q.h+2.6+Math.sin(playTime*3+M.q.i)*.18;M.g.rotation.y+=STEP*1.6;if(p.state==='up'&&Math.hypot(at.x-p.x,at.z-p.z)<1.5&&Math.abs(at.y-p.y-.8)<1.7)hpCup(M);else if(Math.random()<.05)poof(new V(at.x+rnd(-.2,.2),at.y+1.1,at.z),.5)}
   // at the top the view swings around, over the whole park
   if(Q.won){p.inv=1;Q.beam.visible=Q.halo.visible=Q.arrow.visible=Q.lift.visible=false;camYaw+=angD(camYaw,Math.PI)*STEP*2.2;if(Math.random()<.09)confetti(new V(p.x+rnd(-6,6),p.y+rnd(2,6),p.z+rnd(-6,6)),14);if((Q.won-=STEP)<=0)hpOver();return}
-  if((Q.tick-=STEP)<0){Q.tick=1.5;hpGuards(30,85)}
+  if((Q.tick-=STEP)<0){Q.tick=1.5;hpGuards()}
   // which way: up to the next cocoa, or from the snow to the closest way up
   if(!Q.goal)hpGoal();const cup=Q.goal.q;Q.beam.position.set(cup.x,cup.h+1,cup.z);Q.beam.material.opacity=(.3+Math.sin(playTime*4)*.07)*clamp((Math.hypot(cam.position.x-cup.x,cam.position.z-cup.z)-6)/6,0,1);Q.lift.visible=p.gr&&Q.falls>0;
   let to=Q.pad?hpWay(Q.pad):cup;if(p.gr){let bd=1e9;for(const q of WORLDS.boing.all){const d=Math.hypot(q.x-p.x,q.z-p.z);if((q.cup===undefined||q.row<3)&&d<bd){bd=d;to=q}}}
@@ -4079,7 +4080,7 @@ function hpTip(){const Q=GM,p=player;if(!Q||p.state!=='up'||Q.won)return'';const
   if(!Q.run)return Q.falls?'':say('hpPush',9,diff==='hard'?'Boing! Push the stick toward the next one.':'Boing! Push the stick toward the orange ring.');
   if(!score[0]&&npcs.some(c=>c.team&&!c.away&&Math.hypot(c.x-p.x,c.z-p.z)<14))return say('hpIce',7,tw('Throw to freeze the {Them} gnomes, or land on them!'));return''}
 // the view climbs with the trampolines, not with every bounce, but it stays with you when you fall
-function hpCam(zv){const Q=GM,p=player,up=p.state==='up',q=Q.to||Q.pad,want=up&&p.gr?p.y:Q.lock&&Q.to&&p.y>Q.cy?p.y:q?up&&p.y<Q.cy-.4&&p.vy<0?Math.max(0,p.y):q.h:Math.max(0,up?p.y:Q.back?Q.back.h:0);
+function hpCam(zv){const Q=GM;if(!Q)return null;const p=player,up=p.state==='up',q=Q.to||Q.pad,want=up&&p.gr?p.y:Q.lock&&Q.to&&p.y>Q.cy?p.y:q?up&&p.y<Q.cy-.4&&p.vy<0?Math.max(0,p.y):q.h:Math.max(0,up?p.y:Q.back?Q.back.h:0);
   Q.cy+=(want-Q.cy)*Math.min(1,camDt*(p.vy<-9?14:Q.lock?7:3));const at=up?p:Q.back&&!Q.pad?p.pts[2]:Q.pad||p.pts[2],a=Math.min(aimDist*.3,4)*zv.ahead+1.4,ang=1.02+.14*OPT.angle/100;tall=SW<SH,s=Math.sin(camYaw),c=Math.cos(camYaw);
   // it leans a little toward the next one, so that you always see where to go. Upright screens are narrow: more of that, and from further away
   const n=!up||p.gr||Q.won?null:Q.to&&Q.to!==Q.pad?Q.to:Q.pad&&Q.goal&&diff!=='hard'?hpWay(Q.pad):null,m=tall?3.5:2.5;Q.lean+=((n?clamp(((n.x-at.x)*c-(n.z-at.z)*s)*(tall?.42:.25),-m,m):0)-Q.lean)*Math.min(1,camDt*2.5);zv.dist=Math.max(zv.dist*(tall?2.3:1.32),15);
