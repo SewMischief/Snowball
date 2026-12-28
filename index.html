@@ -2427,7 +2427,10 @@ function updAmmo(){[...$('ammo').children].forEach((s,i)=>s.classList.toggle('fu
 let TIPS_N=+(localStorage.getItem('sbTips')||0);
 function updTip(){
   if(tipT>0){tipT-=STEP;tipEl.style.opacity=1;return}
-  const pc=document.body.classList.contains('desk');let s='';if(GAMES[mode])s=GAMES[mode].tip();else if(pc&&TIPS_N<4&&playTime<20)s='W A S D to run. Mouse to aim. Hold click to throw. Right-click to scoop. C to duck.';else if(TIPS_N<4&&mode!=='war'&&mode!=='practice')if(!tipDone.throw)s='Snow time like the present! Face a dwarf and '+(pc?'click to throw':'tap Throw');else if(!tipDone.fast&&playTime<60)s=pc?'Click for a toss. Hold for a big, far, wobbly brrr-ball!':'Tap for a toss. Hold Throw for a big, far, wobbly brrr-ball!';else if(playTime<75)s=(pc?'Press Space to hop, C to duck':OPT.flick?'Flick the stick up to hop, down to duck':'Tap Jump to hop')+'. Snow problem!';
+  const pc=document.body.classList.contains('desk');let s='';if(GAMES[mode])s=GAMES[mode].tip();else if(pc&&TIPS_N<4&&playTime<20)s='W A S D to run. Mouse to aim. Hold click to throw. Right-click to scoop. C to duck.';else if(TIPS_N<4&&mode!=='war'&&mode!=='practice'){
+    if(!tipDone.throw){if(pc)s='Snow time like the present! Face a dwarf and click to throw';else s='Snow time like the present! Face a dwarf and tap Throw'}
+    else if(!tipDone.fast&&playTime<60){if(pc)s='Click for a toss. Hold for a big, far, wobbly brrr-ball!';else s='Tap for a toss. Hold Throw for a big, far, wobbly brrr-ball!'}
+    else if(playTime<75){if(pc)s='Press Space to hop, C to duck. Snow problem!';else if(OPT.flick)s='Flick the stick up to hop, down to duck. Snow problem!';else s='Tap Jump to hop. Snow problem!'}}
   tipEl.style.opacity=s?1:0;if(s)tipEl.textContent=s;
 }
 const pv=new V();

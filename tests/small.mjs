@@ -22,7 +22,7 @@ const go=(m,k)=>`mode='${m}';setMap('${k}');start();pracOpen=storyOpen=false;$('
 
 // every tip shows all its words, and never sits on a button or the stick
 async function tips(){
-  const src=fs.readFileSync(path.join(root,'index.html'),'utf8'),fn=src.slice(src.indexOf('function updTip()'),src.indexOf('const pv=new V()')),T=[...fn.matchAll(/s='((?:[^'\\]|\\.)+)'/g)].map(m=>m[1]);ok('found the tips',T.length===4,T);T.push('🐻 paused the game');
+  const src=fs.readFileSync(path.join(root,'index.html'),'utf8'),fn=src.slice(src.indexOf('function updTip()'),src.indexOf('const pv=new V()')),T=[...fn.matchAll(/s='((?:[^'\\]|\\.)+)'/g)].map(m=>m[1]);ok('found the tips',T.length===8,T);T.push('🐻 paused the game');
   await Promise.all([['iPhone',844,390,{left:47,right:47,bottom:21}],['iPhone in Safari',750,342],['small iPhone',667,375],['iPhone upright',390,844,{top:47,bottom:34}],['iPad',1180,820,{top:24,bottom:20}],['iPad upright',820,1180,{top:24,bottom:20}]].map(async([name,width,height,ins])=>{
     const c=await br.newContext({viewport:{width,height},hasTouch:true,isMobile:true}),p=await open(c,ins);await p.E(go('fight','yard'));
     const out=await p.evaluate(T=>{const out=[],q=document.getElementById('tip'),R=i=>document.getElementById(i).getBoundingClientRect();
