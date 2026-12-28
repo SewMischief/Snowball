@@ -729,7 +729,7 @@ const lam=(o,moves)=>{const m=new CozyMat(Object.assign({gradientMap:grad},o));i
 const cloth=(w,h)=>new T.BoxGeometry(w,h,.05,10,1,1).translate(w/2,0,0),flagMat=o=>{const m=lam(o);m.defines.WAVES='';return m};
 const iceM=lam({vertexColors:true});iceM.defines.ICY=''; // shiny ice
 // cartoon ink outline: a slightly puffed back-face copy of the mesh. Colored things get a darker line of their own color, snow gets a soft blue one
-const outM=new T.MeshBasicMaterial({color:'#4a2a1a',side:T.BackSide}),outC=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide}),isInk=m=>m===outM||m===outC;
+const outM=new T.MeshBasicMaterial({color:'#4a2a1a',side:T.BackSide}),outC=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide}),outMany=outC.clone(),isInk=m=>m===outM||m===outC||m===outMany; // outMany: for shapes drawn many at once
 const inkShader=sh=>{sh.vertexShader='attribute vec3 ink;\n'+sh.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);vec3 onrm=dot(ink,ink)>.01?ink:normal;
   #ifdef USE_INSTANCING
   mvPosition=instanceMatrix*mvPosition;onrm=mat3(instanceMatrix)*onrm;
@@ -738,7 +738,7 @@ const inkShader=sh=>{sh.vertexShader='attribute vec3 ink;\n'+sh.vertexShader.rep
   sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#ifdef USE_COLOR
   diffuseColor.rgb=mix(vColor*.16,vec3(.2,.27,.5),smoothstep(.55,.85,min(vColor.r,min(vColor.g,vColor.b))));
   #endif`)};
-outM.onBeforeCompile=outC.onBeforeCompile=inkShader;
+outM.onBeforeCompile=outC.onBeforeCompile=outMany.onBeforeCompile=inkShader;
 const INKQ=[];
 function outline(m){const g=m.geometry,o=new T.Mesh(g,g.attributes.color?outC:outM);o.castShadow=false;m.add(o);INKQ.push(g);return m}
 // corners need one shared direction to puff out in, or the outline splits open there. Worked out just before the first drawing, once scenery is merged
@@ -3133,7 +3133,7 @@ const bowlMesh=g=>{const m=new T.Mesh(g,vmat);m.castShadow=m.receiveShadow=true;
 // snowmen, fluff, rocks, and logs of the same kind are drawn together. bowlBit is only a place to stand, and bowlDraw puts the shapes there
 const bowlBit=geo=>{const o=new T.Object3D();o.userData.geo=geo;return o};
 function bowlDraw(){const B=GM,S=B.sets||(B.sets=new Map());for(const q of S.values())q.im.count=0;
-  const put=o=>{const geo=o.userData.geo;if(geo){let q=S.get(geo);if(!q){INKQ.push(geo);const im=new T.InstancedMesh(geo,vmany,14),ink=new T.InstancedMesh(geo,outC,14);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;ink.instanceMatrix=im.instanceMatrix;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;B.g.add(im,ink);S.set(geo,q={im,ink})}
+  const put=o=>{const geo=o.userData.geo;if(geo){let q=S.get(geo);if(!q){INKQ.push(geo);const im=new T.InstancedMesh(geo,vmany,14),ink=new T.InstancedMesh(geo,outMany,14);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;ink.instanceMatrix=im.instanceMatrix;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;B.g.add(im,ink);S.set(geo,q={im,ink})}
       if(q.im.count<14)q.im.setMatrixAt(q.im.count++,o.matrixWorld)}for(const c of o.children)put(c)};
   for(const o of[...B.pins,...B.fluff,...B.bumps])if(o.m.visible){o.m.updateMatrixWorld(true);put(o.m)}
   for(const q of S.values()){q.ink.count=q.im.count;q.im.visible=q.ink.visible=q.im.count>0;q.im.instanceMatrix.needsUpdate=true}}
@@ -4284,7 +4284,7 @@ function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,left:RLTIME[diff
         if(K.k==='cane'&&L.length<14){const b=dice()*6.283,r=3.5+dice()*8;x=Math.cos(b)*r;z=-45+Math.sin(b)*r}
         if(K.k==='gift'&&L.length<10){const b=dice()*6.283,r=6+dice()*10;x=Math.cos(b)*r;z=-43+Math.sin(b)*r}
         if(free(x,z,K.s)){const o={x,z,a,s:K.s};took.push(o);L.push(o)}}
-    const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmany,L.length),ink=new T.InstancedMesh(geo,outC,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix=im.instanceMatrix;Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
+    const geo=lbGeo('rl'+K.k,K.g),im=new T.InstancedMesh(geo,vmany,L.length),ink=new T.InstancedMesh(geo,outMany,L.length);im.castShadow=im.receiveShadow=true;im.frustumCulled=ink.frustumCulled=false;INKQ.push(geo);im.instanceMatrix.setUsage(T.DynamicDrawUsage);ink.instanceMatrix=im.instanceMatrix;Q.g.add(im,ink);const S={K,im,ink,dirty:true};Q.sets.push(S);
     L.forEach((o,i)=>{const it={...o,K,S,i,on:null,need:K.k==='tree'?Q.goal:K.need};it.M=new T.Matrix4().compose(rlP.set(o.x,0,o.z),rlQ.setFromAxisAngle(UP,o.a),rlUnit);im.setMatrixAt(i,it.M);Q.items.push(it)})}
   npcs.forEach((c,i)=>{c.on=null;c.ride=false;c.role='atk';c.ammo=0;if(c.team){let x,z,t=0;do{x=rnd(-50,50);z=rnd(-50,50)}while(!free(x,z,1)&&t++<60);c.x=x;c.z=z}else{c.x=3;c.z=-49}c.y=0;setPose(c,1);c.prev.forEach((q,k)=>q.copy(c.pts[k]))});player.ride=true}
 function rollGrow(s,k=1){const Q=GM;Q.r=Math.cbrt(Q.r**3+s**3*RLK*k)}
