@@ -2473,9 +2473,9 @@ function aiThrow(c,p){
   const D=aiD(c);
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?by(2,1,1,1,1):.8)*(c.flag?2.4:1);
   // at levels 9 and 10 you get 2 or 3 at once: one right at you, the others beside it
-  const n=human(p)&&c.team!==player.team?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1),side=Math.random()<.5?1.7:-1.7;
+  const n=human(p)&&c.team!==player.team?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1);
   // a throw that goes past: all of it on one side, close enough to hear it
-  const past=Math.random()<missing(c,p)?1.25+Math.random()*1.6:0,lead=past?1:D.lead,e=past?.3:err;
+  const m=missing(c,p),past=m&&Math.random()<m?1.25+Math.random()*1.6:0,side=(past||n>1)&&Math.random()<.5?1.7:-1.7,lead=past?1:D.lead,e=past?.3:err;
   for(let i=0;i<n;i++){const o=past?Math.sign(side)*past+i*side:(i-(n>>1))*side,to=new V(p.x+p.vx*t*lead+rnd(-1,1)*e+sx*o,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*lead+rnd(-1,1)*e+sz*o);if(i)c.ammo++;throwBall(c,ballistic(from,to,fast),fast)}
 }
 
