@@ -4059,7 +4059,8 @@ function hpSetup(){const Q=partyNew({next:0,cups:0,goal:null,way:null,pad:null,t
   for(const m of[Q.halo,Q.beam,Q.arrow,Q.lift]){m.userData.own=true;Q.g.add(m)}Q.arrow.renderOrder=2;for(const q of W.all)q.wob=q.see=0;for(const q of W.drift)q.x=hpX(q);
   for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.pad=null;c.flip=0;if(c.team)rnHide(c);else if(c!==player){const S=hpPads().filter(q=>q.row>0&&q.row<5&&Math.abs(q.x)<14&&hpFree(q));hpPut(c,S[Math.random()*S.length|0])}}
   rnPlace(player,0,HP.z0-8);player.a=camYaw=0;hpGuards()}
-function hpStep(){const Q=GM;if(!Q)return;const p=player;Q.t+=STEP;iceRoad();
+function hpStep(){const Q=GM;if(!Q)return;const p=player,L=Math.min(4,Q.next);Q.t+=STEP;iceRoad();
+  goalSay(`<span><span class="st">Level </span>${L+1} of 5</span><span>☕ ${Q.mugs.filter(m=>m.got&&m.q.L===L).length} of 3</span><b>🤸 ${Q.run}</b><span class="ck">${sgClock(Q.won?Q.time:Math.floor(playTime))}</span>`);
   for(const q of WORLDS.boing.all)if(q.wob>0)q.wob=Math.max(0,q.wob-STEP*2);for(const q of WORLDS.boing.drift)q.x=hpX(q);
   if(Q.pad)Q.back=Q.pad;if(p.state!=='up'){Q.run=0;Q.to=Q.wish=null;Q.lock=false}
   for(const M of Q.mugs){if(!M.g.visible)continue;const at=M.g.position;at.y=M.q.h+2.6+Math.sin(playTime*3+M.q.i)*.18;M.g.rotation.y+=STEP*1.6;if(p.state==='up'&&Math.hypot(at.x-p.x,at.z-p.z)<1.5&&Math.abs(at.y-p.y-.8)<1.7)hpCup(M);else if(Math.random()<.05)poof(new V(at.x+rnd(-.2,.2),at.y+1.1,at.z),.5)}
@@ -4071,8 +4072,7 @@ function hpStep(){const Q=GM;if(!Q)return;const p=player;Q.t+=STEP;iceRoad();
   let to=Q.pad?hpWay(Q.pad):cup;if(p.gr){let bd=1e9;for(const q of WORLDS.boing.all){const d=Math.hypot(q.x-p.x,q.z-p.z);if((q.cup===undefined||q.row<3)&&d<bd){bd=d;to=q}}}
   // the ring: orange around the next one, and yellow once you are on your way
   const go=!!Q.to&&Q.to!==Q.pad,h=go?Q.to:to,H=Q.halo;H.visible=h!==Q.pad&&(go||p.gr||diff!=='hard');if(H.visible){const s=h.r*(1+Math.sin(playTime*(go?14:5))*.04);H.position.set(h.x,h.h+.14,h.z);H.scale.set(s,1,s);H.material.color.set(go?'#ffd23f':'#ff8a00')}
-  const A=Q.arrow,dx=to.x-p.x,dz=to.z-p.z;A.visible=p.state==='up'&&Math.hypot(dx,dz)>3;if(A.visible){A.rotation.y+=angD(A.rotation.y,Math.atan2(dx,dz))*.2;const d=(p.gr?1.8:Q.pad?Q.pad.r+.9:2.4)+Math.sin(playTime*5)*.15,o=p.gr||!Q.pad?p:Q.pad;A.position.set(o.x+Math.sin(A.rotation.y)*d,(p.gr?0:Q.pad?Q.pad.h:p.gh)+.16,o.z+Math.cos(A.rotation.y)*d)}
-  goalSay(`<span><span class="st">Level </span>${Math.min(5,Q.next+1)} of 5</span><span>☕ ${Q.mugs.filter(m=>m.got&&m.q.L===Q.next).length} of 3</span><b>🤸 ${Q.run}</b><span class="ck">${sgClock(Math.floor(playTime))}</span>`)}
+  const A=Q.arrow,dx=to.x-p.x,dz=to.z-p.z;A.visible=p.state==='up'&&Math.hypot(dx,dz)>3;if(A.visible){A.rotation.y+=angD(A.rotation.y,Math.atan2(dx,dz))*.2;const d=(p.gr?1.8:Q.pad?Q.pad.r+.9:2.4)+Math.sin(playTime*5)*.15,o=p.gr||!Q.pad?p:Q.pad;A.position.set(o.x+Math.sin(A.rotation.y)*d,(p.gr?0:Q.pad?Q.pad.h:p.gh)+.16,o.z+Math.cos(A.rotation.y)*d)}}
 function hpOver(){const Q=GM,t=Q.time,best=loadBest('sbHop');if(!best||t<best)saveBest('sbHop',t);
   soloOver(true,'Top of the world!',`You bounced all the way up in ${sgClock(t)}. Most in a row: ${Q.best}. ${!best?'':t<best?'That is your fastest climb yet!':'Your fastest climb is '+sgClock(best)+'.'}`)}
 function hpTip(){const Q=GM,p=player;if(!Q||p.state!=='up'||Q.won)return'';const say=(k,n,s)=>{const v=tipDone[k]||0;if(v>n)return'';tipDone[k]=v+STEP;return s};
@@ -4087,7 +4087,7 @@ function hpCam(zv){const Q=GM;if(!Q)return null;const p=player,up=p.state==='up'
   throwView({x:at.x,y:Q.cy,z:at.z},a,zv,ang);zv.dist*=EYE.k;camTarget.set(at.x+s*(a+EYE.a)+c*Q.lean,Q.cy+1.7+(up?clamp(p.y-Q.cy,0,5)*.22:0),at.z+c*(a+EYE.a)-s*Q.lean);hpPaint();return ang}
 // draw the trampolines near you where they are now. They sag when somebody lands, and one between you and the view opens up, with its cloud
 function hpPaint(){const W=WORLDS.boing,y=player.y+.9,cp=cam.position,up=cp.y-y,over=(q,h,r)=>{const k=up>0?(h-y)/up:-1;return k>.02&&k<1&&Math.hypot(player.x+(cp.x-player.x)*k-q.x,player.z+(cp.z-player.z)*k-q.z)<r};let n=0,m=0;
-  for(const q of W.all){if(Math.abs(q.z-player.z)>105)continue;const hide=over(q,q.h,q.r+.5)||q.sw&&over(q,q.h-1.2,q.r*1.2+.4)?1:0;if(q.see!==hide)q.see=hide?Math.min(1,q.see+camDt*7):Math.max(0,q.see-camDt*7);
+  for(const q of W.all){if(Math.abs(q.z-player.z)>150)continue;const hide=over(q,q.h,q.r+.5)||q.sw&&over(q,q.h-1.2,q.r*1.2+.4)?1:0;if(q.see!==hide)q.see=hide?Math.min(1,q.see+camDt*7):Math.max(0,q.see-camDt*7);
     const w=q.wob,k=q.r*(1-q.see)+.001,at=q.h-w*.03;W.mats.setMatrixAt(n,bM4.makeScale(k,clamp(.1+w*Math.cos((1-w)*15)*.95,.03,.6),k).setPosition(q.x,at,q.z));W.mats.setColorAt(n,q.c);W.rims.setMatrixAt(n++,bM4.makeScale(k,k,k).setPosition(q.x,at,q.z));
     if(q.sw)W.puffs.setMatrixAt(m++,bM4.makeScale(k*1.05,k*1.05,k*1.05).setPosition(q.x,q.h-.12-w*.3,q.z))}
   W.mats.count=W.rims.count=W.rimInk.count=n;W.puffs.count=W.puffInk.count=m;sendN(W.mats.instanceMatrix,n);sendN(W.mats.instanceColor,n);sendN(W.rims.instanceMatrix,n);sendN(W.puffs.instanceMatrix,m)}
