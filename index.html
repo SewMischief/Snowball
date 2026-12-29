@@ -382,8 +382,8 @@ body.big #vpan{font-size:18px}body.big #vpan span{width:70px}body.big #vpan em{w
  body:not(.party):not(.stage) #score{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));margin:0 auto;transform:none;box-sizing:border-box;justify-content:center;padding:3px 6px;gap:1px}
  body:not(.party):not(.stage) #score .tm{gap:3px;padding:1px 5px 1px 3px}body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:17px}body:not(.party):not(.stage) #clock{min-width:40px}
  #perk{left:var(--l);right:var(--r);width:fit-content;margin:0 auto;transform:none;white-space:normal;text-align:center}
- #goal{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));box-sizing:border-box;margin:0 auto;transform:none}body.big #goal{font-size:14px}body:is(.run,.hop) #goal{gap:4px;padding:5px 9px}@media (max-width:389px){body:is(.run,.hop) #goal{font-size:13px}}
- @media (max-width:360px){body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:14px}body:not(.party):not(.stage) #clock{min-width:32px}body:not(.party):not(.stage) #score .tm i{width:9px;height:9px}body #goal,body.big #goal{font-size:12px;gap:4px;padding:5px 7px}#goal .hs{display:none}#goal .hn{display:inline}body.big #hud:not(.bigmap){--ow:178px}}
+ #goal{left:var(--l);right:var(--r);width:fit-content;max-width:calc(100vw - var(--l) - var(--r));box-sizing:border-box;margin:0 auto;transform:none}body.big #goal{font-size:14px}body:is(.run,.hop,.calm) #goal{gap:4px;padding:5px 9px}body.calm #hud{--l:max(12px,env(safe-area-inset-left))}@media (max-width:389px){body:is(.run,.hop,.calm) #goal{font-size:13px}#pickLv p{font-size:14px}#pickLv p b{font-size:20px}}body.big .chiprow #pickLv p{flex-basis:100%}
+ @media (max-width:360px){body:not(.party):not(.stage) #score .n,body:not(.party):not(.stage) #clock{font-size:14px}body:not(.party):not(.stage) #clock{min-width:32px}body:not(.party):not(.stage) #score .tm i{width:9px;height:9px}body #goal,body.big #goal,body.calm #goal{font-size:12px;gap:4px;padding:5px 7px}#goal .hs{display:none}#goal .hn{display:inline}body.big #hud:not(.bigmap){--ow:178px}}
  #hud.map{--l:calc(max(12px,env(safe-area-inset-left)) + var(--ow) + 6px)}body.lefty #hud.map{--l:max(12px,env(safe-area-inset-left));--r:calc(max(12px,env(safe-area-inset-right)) + var(--ow) + 76px)}
  body:not(.stage) #hud.map #score{flex-wrap:wrap;border-radius:18px}#hud.map #emo.low{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}#hud.map #emo.low+#emoTray{top:calc(max(12px,env(safe-area-inset-top)) + 144px)}#hud.map:has(#vpan:not([hidden])) #emo,#hud.map:has(#vpan:not([hidden])) #emoTray{display:none}
  /* the big map leaves no room beside it */
@@ -395,7 +395,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v82</div>
+<div id="ver" aria-hidden="true">v83</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -3064,14 +3064,16 @@ function placeCamera(){
     const want=(near||wide)?t.ghost||0:1;t.tw=near?.3:1;if(t.tw!==t.ptw||t.fade!==want||(t.op!==undefined&&Math.abs(t.op-want)>.01)){t.fade=want;t.op=t.op===undefined?1:t.op;t.op+=(want-t.op)*.25;if(Math.abs(t.op-want)<.02)t.op=want;see(t.m.material,t.op);t.m.visible=t.op>.02;t.ptw=t.tw;see(t.tr.material,t.tw<1?.3+t.op*.7:1)}}
 }
 const FRU=new T.Frustum(),FRM=new T.Matrix4(),FRS=new T.Sphere(new V(),2.2);
-function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;if(!FRU.intersectsSphere(FRS)){if(!k.culled){writeKid(k,true);k.culled=true}return}if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
+// a gnome right in front of the camera would fill the whole screen, so nobody that close is drawn (kid.near), and neither is the flag they carry. A little farther out they come back, so they don't flicker
+let nearR=0;function nearCam(c){const q=cam.position,o=FRS.center;return c!==player&&Math.hypot(q.x-o.x,q.z-o.z,Math.max(0,q.y-o.y-1.5,o.y-1-q.y))<nearR*(c.kid.near?1.1:1)}
+function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;k.near=nearCam(c);if(k.near||!FRU.intersectsSphere(FRS)){if(!k.culled){writeKid(k,true);k.culled=true}return}if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
 // indoors and on the moon there are no clouds, snowflakes, or haze
 function roomSky(){roomSky.k=curMap+eve;const r=!!WORLDS[curMap].room;flakes.visible=sparkles.visible=glitter.visible=!r;for(const c of clouds)c.g.visible=!r;stars.visible=eve&&!r;scene.fog.near=r?400:eve?80:DAYL.fn;scene.fog.far=r?900:eve?250:DAYL.ff}
 let frameN=0;
 function render(){
   if(INKQ.length)inkFlush();
   frameN++;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(FRM);
-  if(roomSky.k!==curMap+eve)roomSky();chars.forEach(syncKidC);kbFlush();dabPose();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLOD();houseLightsFade();ipFlush();ballFlush();
+  if(roomSky.k!==curMap+eve)roomSky();nearR=Math.min(3,cam.position.distanceTo(player.pts[2])*.28);chars.forEach(syncKidC);for(const f of flags)f.m.visible=!(f.carrier&&f.carrier.kid.near);kbFlush();dabPose();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLOD();houseLightsFade();ipFlush();ballFlush();
   renderer.shadowMap.needsUpdate=AQ.shadow&&(frameN%2===0||chars.length<20);
   const px=state==='menu'?0:player.x,pz=state==='menu'?0:player.z;
   if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
@@ -4165,7 +4167,7 @@ const MOONG=.3,moonM4=new T.Matrix4();
 function moonSetup(){const Q=lbDuel({worth:c=>c.y-c.gh>.8?2:1}),im=new T.InstancedMesh(new T.SphereGeometry(.86,22,16),lbGeo2('helmet',()=>lbGlass('#cfeaff',.95)),24);im.userData.own=true;im.frustumCulled=false;im.renderOrder=2;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.count=0;Q.hel=im;Q.g.add(im)}
 function moonThink(c){aiThink(c);if(c.state==='up'&&c.gr&&c.scoopT<=0&&Math.random()<.008){c.vy=8.5;c.gr=false}}
 function moonStep(){const Q=GM;if(!Q||lbDuelStep('Moon'))return;lbKeep(30,30);
-  let k=0;for(const c of chars){const h=c.pts[0];Q.hel.setMatrixAt(k++,moonM4.makeTranslation(h.x,h.y+.16,h.z))}Q.hel.count=k;Q.hel.instanceMatrix.needsUpdate=true}
+  let k=0;for(const c of chars){if(c.kid.near)continue;const h=c.pts[0];Q.hel.setMatrixAt(k++,moonM4.makeTranslation(h.x,h.y+.16,h.z))}Q.hel.count=k;Q.hel.instanceMatrix.needsUpdate=true}
 function moonTag(c,b){if(b.owner===player&&c.y-c.gh>.8)floatText(c.pts[0].clone().add(new V(0,2.4,0)),'Air hit! +2','#c98a00');lbTag(c,b)}
 
 /* ---------- Marshmallow fight: tiny gnomes on the kitchen table, with a very curious cat ---------- */
