@@ -395,7 +395,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v81</div>
+<div id="ver" aria-hidden="true">v82</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -4600,9 +4600,9 @@ function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push
     if(!Q.to){Q.free=true;return}} // nothing there: off you go
   else if(!Q.to)Q.to=Q.free?hpNear(p):Q.pad;
   if(Q.to)hpAim(p,Q.to)}
-/* Levels 2 to 7, down in the snow: run or slide toward a trampoline that takes you up, and it pulls you in, until you push away from it. Into the fence counts as along the fence.
-   Past the last red ones, every push takes you back to them */
-function hpTow(push){const p=player,Q=GM,L=WORLDS.boing.rockets,end=p.z>L[L.length-1].z-1,old=Q.tow;Q.tow=null;if(safe()||hpHard()||Q.won||p.scoopT>0)return;
+/* Levels 1 to 7, down in the snow: run or slide toward a trampoline that takes you up, and it pulls you in, until you push away from it. Into the fence counts as along the fence.
+   Past the last red ones, every push takes you back to them. Not at the start, where the first ones are right in front of you */
+function hpTow(push){const p=player,Q=GM,L=WORLDS.boing.rockets,end=p.z>L[L.length-1].z-1,old=Q.tow;Q.tow=null;if(hpHard()||Q.won||p.scoopT>0||!Q.falls&&p.z<HP.z0+HP.gap*3)return;
   if(!push){if(!(p.glide>0))return;p.mx=Math.sin(p.a);p.mz=Math.cos(p.a)} // a slide goes on by itself
   const l=Math.hypot(p.mx,p.mz)||1,ax=Math.abs(p.x)>22&&p.mx*p.x>0?0:p.mx,al=Math.hypot(ax,p.mz)||1;let bs=1e9,X,Z;
   // the one that you would run past most closely
