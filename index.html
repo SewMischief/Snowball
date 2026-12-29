@@ -395,7 +395,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v85</div>
+<div id="ver" aria-hidden="true">v88</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -606,8 +606,10 @@ const rival=()=>TEAMS[player&&player.team===1?0:1],ours=()=>TEAMS[player?player.
 const TWORD={Us:()=>TEAMS[0].name,Them:()=>TEAMS[1].name},tw=s=>String(s).replace(/\{(Us|Them)\}/g,(_,k)=>TWORD[k]());
 const BASES=TEAMS.map((t,i)=>{const a=Math.PI/2+i*Math.PI/2;return[Math.cos(a)*30,Math.sin(a)*30]});
 // playing together (see "play together" below): role 0 = alone, 1 = host, 2 = friend. GUEST() = the host's device decides hits, scores and pick-ups.
-const NET={role:0,on:false,room:null,peers:new Map(),host:null,cand:null,tok:null,code:[],sides:0,npc:true,snaps:[],rt:0,n:0,k:0,sp:1,hits:0,board:null,lostT:0},GUEST=()=>NET.on&&NET.role===2;
-const human=c=>c===player||!!c.peer;
+const NET={role:0,on:false,room:null,peers:new Map(),host:null,cand:null,tok:null,code:[],sides:0,npc:true,snaps:[],rt:0,n:0,k:0,sp:1,hits:0,board:null,lostT:0,tm:[]},GUEST=()=>NET.on&&NET.role===2;
+const human=c=>c===player||!!c.peer,folks=t=>t===player.team||NET.on&&chars.some(c=>c.peer&&c.team===t);
+// your own team, and in a linked game every team with a person on it, so it doesn't matter whose device runs the match. With a person on every team they are all the other side to somebody, and all play alike
+const ownTeam=c=>!!c&&folks(c.team)&&(!NET.on||(mode==='street'?[0,1]:[0,1,2,3]).some(t=>!folks(t)));
 let teamScore=[0,0,0,0],matchT=MATCH_T,myPts=0;
 // a dice that always rolls the same, for the parts of a layout that must match on every linked device
 const fixedDice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -637,7 +639,7 @@ const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,
     globe:[[1,2.5,1],[.5,3.7,1],[0,4.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,30,1]],
     war0:[[1,3,1],[.8,2.9,1],[0,3,1]],war1:[[.5,1.15,1],[0,.75,1],[0,.65,1]],war2:[[1,2.5,1],[.5,.85,1],[0,.8,1]],siege:[[2,1.5,1],[1,1.5,1],[0,1,1]],run:[[1.5,1,1],[1,1,1],[0,1,1]]},
   hard=k=>{const L=level(),h=L>7&&HARD[mode==='war'?mode+CH:mode];return h?h[Math.max(0,Math.round(L)-8)][k]:k?1:0},
-  aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
+  aiBase=c=>{const L=level(),own=ownTeam(c);return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
    and you walk at your own pace: Blue gnomes and friends are spread out along the way, and have little snowball fights in their own area (rnSpread, rnCover). The arrow shows the way
    to the next Blue gnome, and then to the porch with the cocoa. Your own game comes back when you leave (ezOff). */
@@ -666,8 +668,8 @@ function lvUp(n){if(!lvOn()||state!=='play'||NET.role===2||GM&&GM.demo)return;lv
    Your friends look out for the ones who go for the goal, and mostly miss the others */
 function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,2,.33):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
 for(const k in EZ.up)EZ.up[k]=EZ.up[k].map(([n,cd,err,come])=>({n,cd,err,come}));
-const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&c.team!==player.team;
-function aiD(c){const D=aiD0(c);if(c&&c.team===player.team){const q=hard(1);return q===1?D:{...D,err:D.err*q,cd:D.cd*q}}if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
+const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&!ownTeam(c);
+function aiD(c){const D=aiD0(c);if(ownTeam(c)){const q=hard(1);return q===1?D:{...D,err:D.err*q,cd:D.cd*q}}if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
 
 /* ---------- renderer, scene, warm light ---------- */
 const cv=$('c');
@@ -1837,7 +1839,7 @@ function dropFlag(c){const f=c.flag;if(!f)return;c.flag=null;f.carrier=null;f.st
   if(c===player||f.team===player.team)floatText(f.pos.clone().add(new V(0,2.6,0)),c===player?'You dropped the flag!':TEAMS[f.team].name+' flag dropped!',TEAMS[f.team].ink)}
 function scoreTeam(t,n){if(GUEST())return;teamScore[t]=Math.max(0,teamScore[t]+n);updScore(t)}
 function inHomeZone(c){const ft=forts[c.team];if(!ft)return false;const[lx,lz]=fortLocal(ft,c.x,c.z);return Math.abs(lx)<8&&lz>-9.5&&lz<4.2}
-function flagScored(c,f){scoreTeam(c.team,1);if(!safe()||f.team!==player.team)scoreTeam(f.team,-1);if(c===player){myPts++;earn('flag');floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1',ours());tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
+function flagScored(c,f){scoreTeam(c.team,1);if(!safe()||!folks(f.team))scoreTeam(f.team,-1);if(c===player){myPts++;earn('flag');floatText(f.pos.clone().add(new V(0,2.4,0)),'Flag captured! +1',ours());tone(523,1046,.3,.12,'triangle');tone(659,1318,.3,.1,'triangle',.12);sfx.cheer&&sfx.cheer()}
   else floatText(f.pos.clone().add(new V(0,2.4,0)),TEAMS[c.team].name+' captured '+TEAMS[f.team].name+'!',TEAMS[c.team].ink);
   confetti(f.pos,30);c.flag=null;flagHome(f)}
 function updModes(){
@@ -2198,7 +2200,8 @@ function reset(){
   document.body.classList.remove('free');$('banner').classList.remove('show'); // the last game's endless snowballs and words stay behind, whatever comes next
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),kinLook(),false,0);player.mine=true;player.ammo=bagSize(player);
   npcs=[];SPARE.length=0;popI=0;popN=POP[mode]?popWant():0;const A=GAMES[mode],pals=mode==='street'?5:mode==='war'?23:A?A.mates:0,all=mode==='practice'?1:popN?(pals||3)+(mode==='run'?ez&&!EZ.up[FAM.mom]?14:Math.max(24,popN)+6:popN):A.npcs; // Cocoa Run has 6 more inside, waiting for a turn. Mom's calm game needs only 14
-  for(let i=0;i<all;i++)popNew(mode==='practice'?1:pals?(i<pals?0:1):i<15?(i+1)%4:1+i%3);
+  // linked games: a team with a friend on it stays the normal size (NET.tm), only the others get the extra bad guys of a high level
+  if(NET.role<2)NET.pop=popN;for(let i=0;i<all;i++){const T=mode==='practice'?1:pals?(i<pals?0:1):i<15?(i+1)%4:1+i%3;if(i<(mode==='street'?11:15)||!NET.tm.includes(T))popNew(T)}if(NET.tm.length)popN=popFoes().length;
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach((c,i)=>{c.lives=10;c.id=i});if(mode==='street')stShare(60);setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=bagSize(player);
   for(const b of balls)scene.remove(b.m);balls=[];score=[0,0];playTime=0;camYaw=player.a;camPolar=.98;updScore();updMine();fts.forEach(o=>o.d.remove());fts.length=0;
@@ -2527,7 +2530,7 @@ function aiThrow(c,p){
   const D=aiD(c);
   const fast=Math.random()<D.fast,from=launchPoint(c),d=Math.hypot(p.x-c.x,p.z-c.z),t=flightT(d,fast),err=D.err*(human(p)?by(2,1,1,1,1):.8)*(c.flag?2.4:1);
   // at levels 9 and 10 you get 2 or 3 at once: one right at you, the others beside it
-  const n=human(p)&&c.team!==player.team?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1);
+  const n=human(p)&&!ownTeam(c)?D.many:1,sx=(p.z-c.z)/(d||1),sz=(c.x-p.x)/(d||1);
   // a throw that goes past: all of it on one side, close enough to hear it
   const m=missing(c,p),past=m&&Math.random()<m?1.25+Math.random()*1.6:0,side=(past||n>1)&&Math.random()<.5?1.7:-1.7,lead=past?1:D.lead,e=past?.3:err;
   for(let i=0;i<n;i++){const o=past?Math.sign(side)*past+i*side:(i-(n>>1))*side,to=new V(p.x+p.vx*t*lead+rnd(-1,1)*e+sx*o,p.y+.85+rnd(-.25,.25),p.z+p.vz*t*lead+rnd(-1,1)*e+sz*o);if(i)c.ammo++;throwBall(c,ballistic(from,to,fast),fast)}
@@ -3170,7 +3173,7 @@ function lvFit(){const Q=GM;if(lvPick()===lvNow)return;lvNow=lvPick();popFit();i
   if(mode==='sling'){Q.left=Math.max(slingShots(),Math.min(Q.left,Q.shots+1));slingLine()}
   if(mode==='build'){const t=buildTime();Q.clock=t&&Math.max(8,t-playTime)}
   if(mode==='roll'){const r=rollNums();move('left',r.time-Q.time,999,10);Q.time=r.time;Q.goal=r.goal;for(const o of Q.items)if(o.K.k==='tree')o.need=r.goal}}
-function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];if(NET.role===1)netTeams();reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';lvFit();$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
   dadOff();kinOff();if(!ez){EZ.mode=mode;mode='run';setMap(modeMap())}start(true)});
@@ -5403,7 +5406,7 @@ function stickersAtEnd(won){if(won){earn('win');if(eve)earn('night');{const k=({
    No accounts and no chat: people are pictures with a nickname if they like, and the host lets each person in.
    Names come from other devices: always through nameOk(), and only ever shown as plain text (textContent), never as HTML. */
 const PICS=['⛄','🧤','🛷','☕','⭐','🌲','🔔','🎁','🌙','🍪','🧣','🎩','🍎','🚀','🌈','🎈'],WHO=['🐻','🐧','🦊','🦉','🐰','🐸','🦄','🐼'];
-const NET_V=7,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+const NET_V=8,NET_MAX=4,ROW=8,netCopy=v=>[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)],netNum=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
 const netBytes=d=>d instanceof ArrayBuffer?d.slice(0):d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength);
 const nameOk=n=>typeof n==='string'?[...n.slice(0,60).normalize('NFC').replace(/[\p{C}\p{Z}{}]+/gu,' ').replace(/(\p{M}{2})\p{M}+/gu,'$1').trim()].slice(0,12).join('').trim():'',whoIs=(pic,name)=>name?pic+' '+name:pic,hostIs=()=>whoIs(NET.hpic||'',NET.hname);
 const byId=id=>chars.find(c=>c.id===id);
@@ -5441,7 +5444,7 @@ function netTo(c,m){for(const[id,p]of NET.peers)if(p===c.peer)NET.room.j(m,id)}
 function netLeave(){const r=NET.room,ids=NET.role===1?[...NET.peers.keys()]:NET.host?[NET.host]:[];if(r){for(const id of ids)r.j({k:'bye'},id);setTimeout(()=>r.leave(),250)}
   if(wake)wake.release().catch(()=>{});
   clearTimeout(NET.wait);for(const c of chars){if(c.peer&&c!==player){c.ai=true;c.nl=null;c.mx=c.mz=c.wind=0;if(!npcs.includes(c))npcs.push(c)}c.peer=null;c.pic=null} // the computer plays on for friends who were in the match
-  Object.assign(NET,{role:0,on:false,room:null,host:null,tok:null,code:[],pz:false,lostT:0,pic:NET.own});NET.peers.clear();netTags();crewHome()}
+  Object.assign(NET,{role:0,on:false,room:null,host:null,tok:null,code:[],pz:false,lostT:0,tm:[],pic:NET.own});NET.peers.clear();netTags();crewHome()}
 
 /* messages */
 function netGot(m,id){
@@ -5501,16 +5504,21 @@ function netEnded(why){cardsAway();ezOff();dadOff();kinOff();const was=NET.on;ne
 /* the host's side */
 function netTeam(slot){return NET.sides?0:mode==='street'?slot%2:slot}
 function netSlot(p){if(!p.slot)p.slot=[1,2,3].find(s=>![...NET.peers.values()].some(q=>q!==p&&q.slot===s))||1}
-function netSeat(p){netSlot(p);const t=netTeam(p.slot),L=npcs.filter(c=>c.team===t&&!c.leaving&&!c.gone),c=L.find(o=>o.role!=='def')||L[0]||npcs.find(o=>!o.leaving&&!o.gone);p.c=null;if(!c)return;
-  npcs.splice(npcs.indexOf(c),1);Object.assign(c,{ai:false,peer:p,pic:p.pic,nl:p.look,role:'atk',job:'fight',ammo:MAXAMMO,wind:0,scoopT:0,faceTo:null,ep:c.ep+1});p.c=c;p.in=null;p.hits=p.hits||0}
+// the teams your friends will play on, worked out before the gnomes are made
+function netTeams(){for(const p of NET.peers.values())p.slot=0;NET.tm=netFriends().map(([,p])=>{netSlot(p);return netTeam(p.slot)})}
+// a friend who comes in the middle of a match may join a team of bad guys. The extra ones go home, and leave their lives (Street Fight) to the others
+function netTrim(T){let n=chars.filter(c=>c.team===T&&!c.gone&&!c.leaving).length-(mode==='street'?6:4);if(T===player.team||n<1)return;const all=popFoes().reduce((s,c)=>s+c.lives,0),L=npcs.filter(c=>c.team===T&&!c.gone&&!c.leaving&&c.role!=='def');
+  for(;n>0&&L.length;n--)popLess(L.pop());chars=chars.filter(c=>!c.gone);npcs=npcs.filter(c=>!c.gone);if(mode==='street')stShare(all);popN=popFoes().length}
+function netSeat(p){netSlot(p);const t=netTeam(p.slot),L=npcs.filter(c=>c.team===t&&!c.leaving&&!c.gone),c=mode==='koth'&&L.find(o=>o.job==='fight')||L.find(o=>o.role!=='def')||L[0]||npcs.find(o=>!o.leaving&&!o.gone);p.c=null;if(!c)return; // on the hill, as many climb up for each team
+  npcs.splice(npcs.indexOf(c),1);Object.assign(c,{ai:false,peer:p,pic:p.pic,nl:p.look,role:'atk',job:'fight',ammo:MAXAMMO,wind:0,scoopT:0,faceTo:null,ep:c.ep+1});p.c=c;p.in=null;p.hits=p.hits||0;netTrim(c.team)}
 function netHostStart(){player.pic=NET.pic;NET.hits=0;NET.k=0;NET.pz=null;NET.pileT=0;
-  for(const p of NET.peers.values())p.slot=0;for(const[,p]of netFriends()){netSlot(p);p.hits=0;netSeat(p);if(p.c)respawn(p.c)}
+  for(const[,p]of netFriends()){p.hits=0;netSeat(p);if(p.c)respawn(p.c)}
   if(!NET.npc&&netFriends().length){for(const c of npcs){c.gone=true;writeKid(c.kid,true)}npcs=[];chars=chars.filter(c=>!c.gone)}
   // the host's pick first, then each friend's, for the team they play on
   if(teamSet(teamLine([[player.team,ME.team],...netFriends().filter(([,p])=>p.c).sort((a,b)=>a[1].slot-b[1].slot).map(([,p])=>[p.c.team,p.look?p.look[LOOK_TEAM]:0])]))){kbReset();for(const c of chars){dress(c);syncKid(c)}}
   for(const[id,p]of netFriends())netSendStart(id,p);netHum();netWake()}
 function netSendStart(id,p){
-  NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,sp:OPT.speed,t:matchT,n:popN,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
+  NET.room.j({k:'start',tc:TEAMS.map(t=>PAL.findIndex(p=>p.name===t.name)),mode,map:selMap,hill:selHill,eve,sp:OPT.speed,t:matchT,n:NET.pop,tm:NET.tm,pk:PK.map(q=>[q.kind,q.x,q.z,q.id]),piles:netPiles()},id)}
 // who is who, and what everybody's gnome looks like
 function netHum(){if(NET.role!==1||!NET.on)return;player.pic=NET.pic;player.nl=lookPack();for(const c of chars){c.mine=c===player;c.nm=c.mine?NET.name:c.peer&&c.peer.name||''}netDress();const h=chars.filter(c=>c.pic||c.nl).map(c=>[c.id,c.pic||0,c.nl||0,c.nm]);for(const[id,p]of netFriends())if(p.c)NET.room.j({k:'hum',h,me:p.c.id},id);netTags()}
 const LOOK_TEAM=Object.keys(MINE).indexOf('team');
@@ -5557,7 +5565,7 @@ function netGuestStart(m){const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,
   ezOff();dadOff();kinOff();NET.mine=NET.mine||[mode,selMap,selHill,eve]; // your own picks, back again after the game
   cardsAway();mode=m.mode;selMap=m.map;selHill=m.hill;setMap(modeMap());if(eve!==!!m.eve)setEvening(m.eve);
   for(const o of['over','pick','book','opts','crew','story','prac','pready'])$(o).hidden=true;if(adjusting)adjustOn(false);
-  Object.assign(NET,{on:true,pop:clamp(m.n|0,1,40),pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
+  Object.assign(NET,{on:true,pop:clamp(m.n|0,1,40),tm:Array.isArray(m.tm)?m.tm.slice(0,3).map(t=>t&3):[],pz:false,snaps:[],rt:0,sp:GSPD[m.sp]?m.sp:1,k:0,mom:[],at:performance.now()});if(lineOk(m.tc))teamSet(m.tc);NET.told=false;start();
   matchT=m.t;player.mine=false;player.look0=LOOKS[0];player.nk='mine';for(const c of chars){c.ep=-1;c.pic=null}for(const q of m.pk)pkPut(...q);if(m.piles.length)netGot({k:'piles',p:m.piles},NET.host);
   if(document.body.classList.contains('desk'))say('Click to grab the mouse, then aim!');netWake()}
 function netWho(m){for(const c of chars){c.pic=c.nl=null;c.nm=''}for(const[id,pic,nl,name]of m.h){const c=byId(id);if(!c)continue;c.nm=nameOk(name);c.nl=lookOk(nl);if(WHO.includes(pic)){c.pic=pic;c.ai=false}}netDress();
