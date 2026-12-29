@@ -635,7 +635,7 @@ const AIL=[...Array(41)].map((_,L)=>{const q=clamp(L/8-2,0,3),i=Math.min(2,q|0),
 // how many levels better the bad guys aim, how much worse your friends throw, and how much the bad guys pick on you
 const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,.12]],ctf:[[0,1,1],[0,.4,.05],[0,.2,.03]],street:[[1,2.5,1],[.5,2.4,1],[0,3.2,1]],
     globe:[[1,2.5,1],[.5,3.7,1],[0,4.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,30,1]],
-    war0:[[1,3,1],[.5,2,1],[0,3,1]],war1:[[1,1.3,1],[0,.85,1],[0,.65,1]],war2:[[1,2.5,1],[.5,.85,1],[0,.55,1]],siege:[[2,1.5,1],[1,1.5,1],[0,1,1]],run:[[1.5,1,1],[1,1,1],[0,1,1]]},
+    war0:[[1,3,1],[.8,2.9,1],[0,3,1]],war1:[[.5,1.15,1],[0,.75,1],[0,.65,1]],war2:[[1,2.5,1],[.5,.85,1],[0,.8,1]],siege:[[2,1.5,1],[1,1.5,1],[0,1,1]],run:[[1.5,1,1],[1,1,1],[0,1,1]]},
   hard=k=>{const L=level(),h=L>7&&HARD[mode==='war'?mode+CH:mode];return h?h[Math.max(0,Math.round(L)-8)][k]:k?1:0},
   aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
