@@ -43,6 +43,9 @@ await Promise.all([
   ok('both picked pink: the host keeps it, the friend gets blue',(await go()).startsWith('Pink,Blue')&&await a.E("player.team")===1);ok('and the friend is told',await until(()=>a.E("$('banner').textContent.includes('Team Blue')"),3000));ok('gnomes wear them',await paint(h)&&await paint(a));
   await a.E("document.querySelector('#lookBtn').click();document.querySelector('#lkRows [data-k=team] button:nth-child(6)').click();$('lookX').click();$('menu').hidden=true");await sleep(500);ok('a new pick waits for the next match',await cols(h)===await cols(a)&&(await cols(a)).startsWith('Pink,Blue'));
   await h.E('start()');ok('then it is there',(await go()).startsWith('Pink,Purple'));await h.E('NET.sides=1;start()');await sleep(500);ok('on one team: the host\'s color for both',(await go()).startsWith('Pink,Blue')&&await a.E('player.team')===0);
+  // the host's level brings its bad guys to every device, and they stay for the whole match
+  const many=()=>Promise.all([h,a].map(p=>p.E('chars.length')));await h.E('LEV=2;start()');await sleep(700);const few=await many();await h.E('LEV=10;start()');ok('level 10 brings more bad guys, as many on both devices',await until(async()=>{const m=await many();return m[0]===m[1]&&m[0]>few[0]+9&&few[0]===few[1]},5000),[few,await many()].join(' '));
+  await h.E('setLev(3)');await sleep(700);const m2=await many();ok('and another level in the middle keeps them',m2[0]===m2[1]&&m2[0]>few[0]+9,m2.join());await h.E('LEV=0');
   await h.E('netLeave()');ok('alone again: back to your own color',await until(()=>a.E("!NET.role&&TEAMS[0].name==='Purple'"),4000));await h.close();await a.close()})(),
 (async()=>{ // direct links blocked: the backup carries a whole match, and survives a board going away
   const W=world(),[h,a,b]=await Promise.all([open(W,true,0),open(W,true,1),open(W,true,2)]);await host(h);await join(h,a);const t0=Date.now();await letIn(h);

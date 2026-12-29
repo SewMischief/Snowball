@@ -12,24 +12,24 @@ const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.st
 const open=async g=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>ok(g+' no page error',false,e.message));
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);
   await p.tap('#play');await p.tap(`#modes [data-g=${g}]`);await p.tap('#pickGo');ok(g+' starts from the menu',await p.E(`return state==='play'&&mode==='${g}'&&!!GM`));return p};
-const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');await p.E(`mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}`);
-  ok(g+' leaves nothing behind',await p.E(`return !GM&&!document.body.classList.contains('party')&&bT.textContent.includes('Throw')&&player.gr&&npcs.length===NPCS`))};
+const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');await p.E(`LEV=0;mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}`);
+  ok(g+' leaves nothing behind',await p.E(`return !GM&&!document.body.classList.contains('party')&&bT.textContent.includes('Throw')&&player.gr&&npcs.length===15`))};
 const TESTS={
   async bowl(){const p=await open('bowl');
-    const play=(d,steer)=>p.E(`diff='${d}';start();let n=0,odd=0,big=0;while(state==='play'&&n++<20000){if(GM.phase==='aim'&&GM.t>.2){throwDown();for(let i=0;i<65;i++)update();throwUp()}joy.dx=${steer}?bowlAim():0;update();if(n%6===0)render();if(GM){big=Math.max(big,GM.r);if(!isFinite(GM.x+GM.z+GM.r)||Math.abs(GM.x)>BHILL.hw||GM.pins.some(q=>Math.abs(q.x)>BHILL.hw||q.z>BHILL.back))odd++}}joy.dx=0;return{over:state==='over',pts:myPts,s:n/60,odd,big,rounds:GM.done.length}`);
-    for(const d of['easy','normal','hard']){const r=await play(d,true);ok('bowl '+d+' steering',r.over&&!r.odd&&r.rounds===5&&r.pts>25&&r.big>1.8&&r.s<150,r)}
-    const r=await play('easy',false);ok('bowl without steering still scores',r.over&&!r.odd&&r.pts>12,r);await leave(p,'bowl')},
+    const play=(d,steer)=>p.E(`LEV=${d};start();let n=0,odd=0,big=0;while(state==='play'&&n++<20000){if(GM.phase==='aim'&&GM.t>.2){throwDown();for(let i=0;i<65;i++)update();throwUp()}joy.dx=${steer}?bowlAim():0;update();if(n%6===0)render();if(GM){big=Math.max(big,GM.r);if(!isFinite(GM.x+GM.z+GM.r)||Math.abs(GM.x)>BHILL.hw||GM.pins.some(q=>Math.abs(q.x)>BHILL.hw||q.z>BHILL.back))odd++}}joy.dx=0;return{over:state==='over',pts:myPts,s:n/60,odd,big,rounds:GM.done.length}`);
+    for(const d of[0,6,8,10]){const r=await play(d,true);ok('bowl '+d+' steering',r.over&&!r.odd&&r.rounds===5&&r.pts>25&&r.big>1.8&&r.s<150,r)}
+    const r=await play(0,false);ok('bowl without steering still scores',r.over&&!r.odd&&r.pts>12,r);await leave(p,'bowl')},
   async zom(){const p=await open('zom');
     // build at a spot, the way a player would
     await p.E(`window.build=(x,z)=>{const w=[player.x,player.z];player.x=x;player.z=z+2.3;camYaw=Math.PI;zomStack();[player.x,player.z]=w}`);
     const walk=xs=>p.E(`start();GM.snow=99;for(const x of ${JSON.stringify(xs)})for(let r=0;r<2;r++)build(x,0);GM.t=1e9;update();const n0=GM.stacks.size,f=zomAdd(0,0);f.x=0;f.z=-9;npcs.forEach(c=>c.leaving=true);player.x=20;player.z=14;let at=null,n=0,odd=0;while(n++<60*60&&GM.foes.length&&f.z<6){update();for(const c of npcs)c.brain.cd=9;if(at===null&&f.z>-1)at=f.x;if(GM.solid[zAt(f.x,f.z)])odd++}return{n0,left:GM.stacks.size,at,z:f.z,s:n/60,odd}`);
     let r=await walk([-10,-8,-6,-4,-2,0,2,6,8,10]);ok('zombies walk around to the gap',r.n0===10&&r.left===10&&Math.abs(r.at-4)<1.2&&r.z>=6&&!r.odd,r);
     r=await walk([-10,-8,-6,-4,-2,0,2,4,6,8,10]);ok('with no gap, they burst through',r.n0===11&&r.left===10&&r.z>=6&&r.s>8,r);
-    const play=(d,aim)=>p.E(`diff='${d}';start();let n=0,t=0,odd=0;while(state==='play'&&n++<60*600){const Q=GM;if(Q.phase==='prep'){if(n%20===0)for(const x of[-8,-6,8,6,-2,4,-4])if(Q.snow&&!Q.stacks.has(x+',0')){build(x,0);break}Q.t=Math.min(Q.t,4)}
+    const play=(d,aim)=>p.E(`LEV=${d};start();let n=0,t=0,odd=0;while(state==='play'&&n++<60*600){const Q=GM;if(Q.phase==='prep'){if(n%20===0)for(const x of[-8,-6,8,6,-2,4,-4])if(Q.snow&&!Q.stacks.has(x+',0')){build(x,0);break}Q.t=Math.min(Q.t,4)}
       if(player.state==='up'&&${aim}){t-=STEP;const f=Q.foes.slice().sort((a,b)=>Math.hypot(a.x,a.z-21)-Math.hypot(b.x,b.z-21))[0];if(player.ammo<1)doScoop();else if(f&&t<=0&&Math.hypot(f.x-player.x,f.z-player.z)<24){t=1/${aim};camYaw=Math.atan2(f.x-player.x,f.z-player.z);assist=f;fire(false,.3)}}
       update();if(n%10===0)render();if(GM)for(const f of GM.foes)if(!isFinite(f.x+f.z))odd++}return{over:state==='over',cook:GM.cook,wave:GM.wave,s:n/60,odd,my:myPts}`);
-    r=await play('normal',.8);ok('zombies: a good player saves cookies',r.over&&r.cook>5&&r.wave===5&&!r.odd,r);
-    r=await play('normal',0);ok('zombies: standing still loses',r.over&&r.cook===0&&!r.odd,r);
+    r=await play(6,.8);ok('zombies: a good player saves cookies',r.over&&r.cook>5&&r.wave===5&&!r.odd,r);
+    r=await play(6,0);ok('zombies: standing still loses',r.over&&r.cook===0&&!r.odd,r);
     // looking at How to play in the middle of a game keeps your stacks solid
     r=await p.E(`start();build(0,4);const n=walls.length;$('pause').click();tuneOn(true,true);const m=walls.length;tuneOn(false);$('menu').hidden=true;return[n,m,walls.length,GM.stacks.size]`);ok('zombies: stacks survive How to play',r[0]===r[2]&&r[1]!==r[0]&&r[3]===1,r);
     await p.E(`state='play';GM.cook=0;update()`);await leave(p,'zom');ok('zombies: no stacks left in other games',await p.E(`mode='zom';setMap('zed');const n=WORLDS.zed.walls.length;reset();const k=walls.length;mode='fight';setMap('yard');reset();return k===n`))},
@@ -44,7 +44,7 @@ const TESTS={
     const wish=await p.E('return GM.wish');for(const k of['eyes','nose','mouth','scarf','arms','hat'])for(let i=0;i<(wish[k]||1);i++)await p.tap(`#tray [data-k=${k}]`);
     r=await p.E('return{on:GM.me.on,s:buildScore()}');ok('snowman: tapping parts puts them on',r.s.wish===3&&r.s.parts===6&&r.s.all>=95,r);
     await p.tap('#ready');r=await p.E(`let n=0;while(state==='play'&&n++<60*20){update();if(n%10===0)render()}return{over:state,win:GM.win,s:n/60}`);ok('snowman: a wish granted wins',r.over==='over'&&r.win&&r.s<14,r);
-    r=await p.E(`diff='hard';start();const a=roll(.45);buildJudge();while(state==='play')update();return{a,win:GM.win,pts:GM.score.all}`);ok('snowman: small and bare loses',!r.win&&r.pts<45,r);
+    r=await p.E(`LEV=8;start();const a=roll(.45);buildJudge();while(state==='play')update();return{a,win:GM.win,pts:GM.score.all}`);ok('snowman: small and bare loses',!r.win&&r.pts<45,r);
     ok('snowman: the picture is not blocked by old buttons',await p.locator('#tray').isHidden()&&await p.locator('#ready').isHidden());await leave(p,'build')},
   async run(){const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),q=await c.newPage();await q.goto(`http://localhost:${srv.address().port}/`);await q.waitForSelector('#load',{state:'detached',timeout:60000});
     ok('run: the game opens on it',await q.evaluate(()=>window.E(`mode==='run'&&curMap==='blocks'`)));await q.tap('#play');await q.tap('#pickGo');ok('run: Play starts it right away',await q.evaluate(()=>window.E(`state==='play'&&mode==='run'&&!!GM`)));await c.close();
@@ -63,9 +63,9 @@ const TESTS={
       update();if(n%10===0)render();if(GM.hp>h&&GM.next===k){back++;if(lives?GM.extra!==lives-1||Math.hypot(player.x-x0,player.z-z0)>2:Math.hypot(player.x-GM.back.x,player.z-GM.back.z)>3)odd++}
       if(n%6===0)for(const c of npcs){if(c.away||c.state!=='up')continue;sum++;if(Math.hypot(c.mx,c.mz)>.5&&c.mv<1)stuck++;if(!isFinite(c.x+c.y+c.z)||Math.abs(c.x)>43.2||Math.abs(c.z)>122.6)odd++}}
       joy.dx=joy.dy=0;return{over:state==='over',s:n/60,next:GM.next,houses:GM.houses,odd,stuck:100*stuck/sum,back,gnomes:npcs.length}}`);
-    for(const[d,s]of[['easy',0],['easy','"mix"'],['normal',1],['hard','"mix"']]){r=await p.E(`$('over').hidden=true;diff='${d}';return bot(${s})`);ok(`run ${d}, ${s===0?'left street':s===1?'right street':'switching streets'}`,r.over&&r.next===6&&r.houses>=6&&!r.odd&&r.stuck<9&&r.gnomes===19,r)}
+    for(const[d,s]of[[0,0],[0,'"mix"'],[6,1],[8,'"mix"'],[10,'"mix"']]){r=await p.E(`$('over').hidden=true;LEV=${d};return bot(${s})`);ok(`run ${d}, ${s===0?'left street':s===1?'right street':'switching streets'}`,r.over&&(d>7||r.next===6&&r.houses>=6)&&!r.odd&&r.stuck<9&&r.gnomes==={0:35,6:39,8:43,10:51}[d],r)} // from level 7 on this player may lose
     // Blue gnomes keep a house shut until they are sent home, and a house of a later stop stays shut
-    r=await p.E(`$('over').hidden=true;diff='easy';start();for(let i=0;i<30;i++)update();const q=GM.stops[0],far=GM.stops[4],hold=(q,n)=>{for(let i=0;i<n;i++){rnPlace(player,q.x,q.z);player.inv=9;update()}};hold(far,150);const early=far.got;hold(q,60);const foe=npcs.find(c=>c.team&&!c.leaving);rnPlace(foe,q.x+4,q.z);foe.inv=99;hold(q,5);const v0=q.v;for(const c of npcs)if(c.team&&!c.leaving&&c!==foe)rnOut(c);let shut=true;for(let i=0;i<120;i++){rnPlace(foe,q.x+4,q.z);hold(q,1);if(q.got)shut=false}rnOut(foe);hold(q,130);return{early,shut,got:q.got,next:GM.next,hp:GM.hp}`);
+    r=await p.E(`$('over').hidden=true;LEV=0;start();for(let i=0;i<30;i++)update();const q=GM.stops[0],far=GM.stops[4],hold=(q,n)=>{for(let i=0;i<n;i++){rnPlace(player,q.x,q.z);player.inv=9;update()}};hold(far,150);const early=far.got;hold(q,60);const foe=npcs.find(c=>c.team&&!c.leaving&&!c.loose);rnPlace(foe,q.x+4,q.z);foe.inv=99;hold(q,5);const v0=q.v;for(const c of npcs)if(c.team&&!c.leaving&&c!==foe)rnOut(c);let shut=true;for(let i=0;i<120;i++){rnPlace(foe,q.x+4,q.z);hold(q,1);if(q.got)shut=false}rnOut(foe);hold(q,130);return{early,shut,got:q.got,next:GM.next,hp:GM.hp}`);
     ok('run: send Blue home, then the house opens',!r.early&&r.shut&&r.got&&r.next===1,r);
     // out of hearts: back at the last house with full hearts. A house left out earlier still counts
     // each cocoa is an extra life: it gets you up on the spot, and is used up

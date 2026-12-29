@@ -17,7 +17,7 @@ const FAKE={'link.js':`export const joinRoom=()=>({makeAction:()=>({send:async()
 const go=(m,x='')=>`$('menu').hidden=true;mode='${m}';${x}setMap(modeMap());start();`;
 // a stand-in for the link between two devices: every message is kept
 const wire=`window.OUT=[];NET.room={j:(m,to)=>OUT.push([m,to]),s(){},i(){},leave(){}};`,friend=wire+`NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');`;
-const match=`netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,diff:'easy',sp:1,t:60,pk:[],piles:[]},'h');`;
+const match=`netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,sp:1,t:60,n:12,pk:[],piles:[]},'h');`;
 const T={
   async friends(){const p=await open();let r=await p.E(`${friend}${match}$('menu').hidden=true;$('crew').hidden=false;crewView('crJoin');$('crBack').click();return{on:NET.on,role:NET.role}`);ok('friend: Back on the card keeps you in the match',r.on&&r.role===2,r);
     r=await p.E(`$('crRedo').click();return{role:NET.role,state}`);ok('friend: leaving on purpose goes back to the menu',!r.role&&r.state==='menu',r);
@@ -42,7 +42,7 @@ const T={
     ok('friend: Scoop while the link is lost does not freeze the game',r.lost&&!r.err,r)},
   async awake(){const p=await open({init:()=>{window.LOCK=[];Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{const L=[];LOCK.push('on');return{addEventListener:(n,f)=>L.push(f),release:async()=>{LOCK.push('off');L.forEach(f=>f())}}}}})}});
     await p.E(`${wire}NET.role=1;netWake()`);await p.waitForTimeout(50);await p.E('netLeave()');await p.waitForTimeout(50);const r=await p.evaluate(()=>LOCK.join());ok('the screen may sleep again after Play together',r==='on,off',r)},
-  async easy(){const p=await open(),r=await p.E(`const o=[];for(const win of[true,false]){diff='easy';$('over').hidden=true;${go('war','CH=0;')}if(!$('story').hidden)$('stGo').click();lv=.5;warEnd(win);o.push(+lv.toFixed(3))}return o`);ok('Story counts a win or a loss once',r.join()==='0.6,0.45',r)},
+  async easy(){const p=await open(),r=await p.E(`const o=[];for(const win of[true,false]){LEV=0;$('over').hidden=true;${go('war','CH=0;')}if(!$('story').hidden)$('stGo').click();lv=.5;warEnd(win);o.push(+lv.toFixed(3))}return o`);ok('Story counts a win or a loss once',r.join()==='0.6,0.45',r)},
   async zombie(){const p=await open(),r=await p.E(`${go('zom')}zomStep();const Q=GM,free=[];Q.way=zomFlow(false);for(let i=ZN;i<ZN*ZN-ZN;i++)if(Q.solid[i]&&[1,-1,ZN,-ZN].some(o=>!Q.solid[i+o]&&Q.way.D[i+o]>3&&Q.way.D[i+o]<1e5))free.push(i);
     let stuck=0,n=0;for(let k=0;k<free.length;k+=Math.ceil(free.length/20)){const f=zomAdd(Object.keys(zomMake().kinds)[0],0);f.up=1;f.cd=1e9;f.x=free[k]%ZN-ZH+.5;f.z=(free[k]/ZN|0)-ZH+.5;Q.foes=[f];for(let i=0;i<240;i++)zomWalk(f);n++;if(Q.solid[zAt(f.x,f.z)])stuck++}return{n,stuck}`);ok("a zombie pushed into a house's edge walks out again",r.n>5&&!r.stuck,r)},
   // other things in the Backyards are red for good (roofs, candy canes), so red only has to lose its share

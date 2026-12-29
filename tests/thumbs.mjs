@@ -140,7 +140,7 @@ Object.assign(T,{
 
 // ---- every game
 {Object.assign(T,{
-  async balls(index){const p=await open({index});await p.go('fight',null,"selMap='yard';diff='normal';");
+  async balls(index){const p=await open({index});await p.go('fight',null,"selMap='yard';LEV=6;");
     const r=await p.E(`for(let i=0;i<60*20&&(i<900||balls.length<4);i++)update();matchT=.001;update();const n=balls.length,at=balls.map(b=>b.p.clone()),L=balls.slice(),sc=teamScore.join();for(let i=0;i<30;i++)update();const hang=L.filter((b,i)=>balls.includes(b)&&b.p.distanceTo(at[i])<.05).length;for(let i=0;i<240;i++)update();return{state,n,hang,left:balls.length,same:sc===teamScore.join()}`);
     ok('snowballs in the air come down when the game ends',r.state==='over'&&r.n>0&&!r.hang&&!r.left&&r.same,r);await p.close2()},
   async street(index){const p=await open({index});await p.go('street');let r=await p.E(`for(let i=0;i<30;i++)update();matchT=.001;update();return[...$('rank').children].map(d=>d.textContent)`);
@@ -152,7 +152,7 @@ Object.assign(T,{
 {// a stand-in for the link: every message that goes out is kept in OUT
 const wire=`window.OUT=[];NET.room={j:(m,to)=>OUT.push([m,to]),s(){},i(){},leave(){}};`;
 const host=ids=>`${wire}NET.role=1;NET.code=[1,2,3,4];for(const id of ${JSON.stringify(ids)}){netGot({k:'knock',v:NET_V,pic:'🦊',look:lookPack(),n:'',tok:null},id);netAdmit(id)}`;
-const friend=(o='')=>`${wire}NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,diff:'easy',sp:1,t:60,pk:[],piles:[],${o}},'h');netGot({k:'hum',h:[[0,'🐻',0,''],[1,'🐧',0,''],[2,'🦊',0,'']],me:1},'h');`;
+const friend=(o='')=>`${wire}NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,sp:1,t:60,n:12,pk:[],piles:[],${o}},'h');netGot({k:'hum',h:[[0,'🐻',0,''],[1,'🐧',0,''],[2,'🦊',0,'']],me:1},'h');`;
 // what the host sends 20 times a second: where everybody is. o: {id:{ep,down}}, gone: ids that are not there any more
 const snap=(t,o={},gone=[])=>`{const L=chars.filter(c=>!${JSON.stringify(gone)}.includes(c.id)),O=${JSON.stringify(o)},a=new Int16Array(4+L.length*ROW);a[0]=${t}&0xffff;a[1]=${t}>>16;a[2]=L.length;L.forEach((c,i)=>{const q=O[c.id]||{};a.set([c.id|(q.down?256:0),1,c.x*100,c.y*100,c.z*100,c.a*1e4,q.ep||1,c.ammo|(10<<8)],4+i*ROW)});netSnap(a.buffer)}`;
 Object.assign(T,{
@@ -186,8 +186,8 @@ Object.assign(T,{
   async linkTap(index){const p=await open({index});await p.route('**/link.js',r=>r.fulfill({contentType:'text/javascript',body:'export const joinRoom=()=>({makeAction:()=>({send:async()=>{},onMessage(){}}),onPeerJoin(){},onPeerLeave(){},onError(){},leave:async()=>{}})'}));await p.route('**/backup.js',r=>r.fulfill({contentType:'text/javascript',body:'export const seenReset=()=>{},watchedPeer=()=>undefined,seen={me:{},them:{}},backup=async()=>({look(){},leave(){},boards:()=>[0,0]})'}));
     await p.go('run');await p.evaluate(()=>{location.hash='#join=1-2-3-4'});await p.waitForFunction(()=>!document.getElementById('crew').hidden);const a=await p.E('return state');ok('a join link opened during a game pauses it',a==='paused',a);
     await p.tap('#crBack');await p.tap('#crBack');await p.tap('#play');const b=await p.E(`return[state,mode,$('menu').hidden,$('pick').hidden,$('hud').hidden]`);ok('and you can go back to your game',b.join()==='play,run,true,true,false',b);await p.close2()},
-  async ownPicks(index){const p=await open({index});const r=await p.E(`diff='easy';selMap='forest';pickUI();`+friend(`diff:'hard',eve:true,mode:'ctf'`)+snap(100)+`for(let i=0;i<10;i++)update();const g=[diff,eve];netGot({k:'bye'},'h');return{g,after:[diff,eve,selMap,mode,state,!$('menu').hidden]}`);
-    ok("friend: after the game your own picks are back, not the host's",r.g.join()==='hard,true'&&r.after.join()==='easy,false,forest,run,menu,true',r);await p.close2()},
+  async ownPicks(index){const p=await open({index});const r=await p.E(`LEV=3;selMap='forest';pickUI();`+friend(`eve:true,mode:'ctf'`)+snap(100)+`for(let i=0;i<10;i++)update();const g=[level(),eve];netGot({k:'bye'},'h');return{g,after:[LEV,eve,selMap,mode,state,!$('menu').hidden]}`);
+    ok("friend: after the game your own picks are back, not the host's",r.g.join()==='4,true'&&r.after.join()==='3,false,forest,run,menu,true',r);await p.close2()},
 });}
 
 // ---- cards and the top row
@@ -242,8 +242,8 @@ Object.assign(T,{
     r=await p.E(set+`doScoop();for(let i=0;i<4;i++)update();msDown({button:0,preventDefault(){}});update();dispatchEvent(new MouseEvent('mouseup',{button:0}));let n=0;for(let i=0;i<40;i++){update();n=Math.max(n,balls.length)}return[holding,n]`);ok('a quick click after a scoop tosses',r.join()==='false,1',r);
     await p.E(set+'return 0');const a=await p.mid('#bScoop'),b=await p.mid('#bThrow');await p.down(1,a.x,a.y);await p.down(2,b.x,b.y);await p.steps(60);r=await p.E('return[holding,charge>.3]');ok('Scoop held with one thumb, Throw winds up with the other',r.join()==='true,true',r);await p.up(2);await p.up(1);r=await p.E('return[holding,balls.length,scoopHeld]');ok('and throws',r.join()==='false,1,false',r);await p.close2()},
   // joining a friend out of a family mode: your own picks come back, not Cocoa Run
-  async familyPicks(index){const p=await open({index});for(const k of['ez','dad','bro']){const r=await p.E(`ezOff();dadOff();kinOff();mode='koth';selHill='pond';diff='hard';setMap(modeMap());$('${k}Btn').click();for(let i=0;i<5;i++)update();$('pause').click();window.OUT=[];NET.room={j(){},s(){},i(){},leave(){}};NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');
-      netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,diff:'easy',sp:1,t:60,pk:[],piles:[]},'h');for(let i=0;i<5;i++)update();const g=mode;netGot({k:'bye'},'h');return[g,mode,diff,selHill,state]`);ok(`friend: your own picks are back after ${k} and a friend's game`,r.join()==='fight,koth,hard,pond,menu',r)}await p.close2()},
+  async familyPicks(index){const p=await open({index});for(const k of['ez','dad','bro']){const r=await p.E(`ezOff();dadOff();kinOff();mode='koth';selHill='pond';LEV=7;setMap(modeMap());$('${k}Btn').click();for(let i=0;i<5;i++)update();$('pause').click();window.OUT=[];NET.room={j(){},s(){},i(){},leave(){}};NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');
+      netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,sp:1,t:60,n:12,pk:[],piles:[]},'h');for(let i=0;i<5;i++)update();const g=mode;netGot({k:'bye'},'h');return[g,mode,LEV,selHill,state]`);ok(`friend: your own picks are back after ${k} and a friend's game`,r.join()==='fight,koth,7,pond,menu',r)}await p.close2()},
   // the Story card on a sideways phone: its only button was out of sight, below the words
   async storyCard(index){const p=await open({w:874,h:402,index});for(const[m,x]of[['war','CH=0;'],['war','CH=2;'],['siege','']])for(const[w,h]of[[874,402],[667,375]]){await p.turn(w,h);await p.E(`$('menu').hidden=$('over').hidden=true;mode='${m}';${x}setMap(modeMap());start();return 0`);await wait(350);const b=await p.mid('#stGo'),r=await p.evaluate(()=>{const q=document.getElementById('stGo').getBoundingClientRect(),c=document.querySelector('#story .card');c.scrollTop=1e4;const n=document.getElementById('stN').getBoundingClientRect(),q2=document.getElementById('stGo').getBoundingClientRect();return[q.top>=0&&q.bottom<=innerHeight,n.bottom<=q2.top+2]});
       ok(`${m} ${x} ${w} wide: Charge is in sight, and all words can be read`,b.seen&&r[0]&&r[1],[b,r])}await p.close2()},

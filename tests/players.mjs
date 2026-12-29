@@ -21,7 +21,7 @@ await Promise.all([['iPad',1180,820],['iPhone',844,390],['iPhone tall',390,844],
 
   // 1. where the others are, in the first game and in the next ones
   for(const g of[1,2,3]){await run(g<3?540:300);const n=await E(`npcs.filter(c=>c.team&&!c.leaving).length`);is('game '+g+' has gnomes',n>=1,n);if(g<3)await E(`start(${g===1});0`)} // game 3 is a normal Cocoa Run
-  await E(`$('toMenu').click();mode='run';diff='easy';setMap('blocks');start();${T0}for(const c of npcs)if(c.team){c.wind=0;c.ammo=0}player.inv=0;0`);
+  await E(`$('toMenu').click();mode='run';LEV=0;setMap('blocks');start();${T0}for(const c of npcs)if(c.team){c.wind=0;c.ammo=0}player.inv=0;0`);
   const way=await E(`(()=>{const o=[],think=aiThink;for(const yaw of[0,1.5,3,-1.5]){camYaw=yaw;aiThink=()=>{};for(const c of npcs)if(c.team)c.mx=c.mz=0;for(let i=0;i<90;i++){render()}const f=FOE.c,b=$('foe').getBoundingClientRect(),on=npcs.some(c=>c.team&&!c.leaving&&foeSeen(c));
     // follow the badge on the screen for a moment: it has to bring you closer
     const q=new V(player.x,.8,player.z).project(cam),px=(q.x+1)/2*innerWidth,py=(1-q.y)/2*innerHeight,sx=b.left+b.width/2-px,sy=b.top+b.height/2-py,l=Math.hypot(sx,sy)||1,F=[Math.sin(yaw),Math.cos(yaw)],S=[-Math.cos(yaw),Math.sin(yaw)],mx=F[0]*-sy/l+S[0]*sx/l,mz=F[1]*-sy/l+S[1]*sx/l,d=Math.hypot(f.x-player.x,f.z-player.z);

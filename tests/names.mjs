@@ -48,8 +48,8 @@ async function looks(){const c=await ctx(844,390),p=await open(c);await p.E(`ME.
   // old saves have no girl in them
   await p.E(`localStorage.sbLook='{"team":2,"hat":1}'`);await p.reload();await load(p);ok('older saves still work',await p.E(`return ME.girl===0&&ME.team===2&&ME.hat===1`));
   // the biggest crowd, with four girls in the busiest look: everybody's parts fit
-  const full=await p.E(`Object.assign(ME,{girl:1,hairdo:2,hat:3});mode='siege';setMap(modeMap());start();$('story').hidden=true;storyOpen=false;for(let i=0;i<3;i++)npcs[i].look=myLook();kbReset();for(const c of chars){dress(c);syncKid(c)}gnBuild();for(let i=0;i<60;i++){update();render()}
-    return[chars.length+BENCH.flat().length,...Object.keys(KB).filter(k=>KB[k].n>KB[k].m.instanceMatrix.count||KB[k].o&&KB[k].on>KB[k].o.instanceMatrix.count)]`);ok('fits in the 20 v 20 castle game',full.length===1&&full[0]>=40,full);
+  for(const[m,n]of[['siege',52],['war',60]]){const full=await p.E(`Object.assign(ME,{girl:1,hairdo:2,hat:3});LEV=10;mode='${m}';setMap(modeMap());start();$('story').hidden=true;storyOpen=false;for(let i=0;i<3;i++)npcs[i].look=myLook();kbReset();for(const c of chars){dress(c);syncKid(c)}gnBuild();for(let i=0;i<60;i++){update();render()}
+    return[chars.length+BENCH.flat().length,...Object.keys(KB).filter(k=>KB[k].n>KB[k].m.instanceMatrix.count||KB[k].o&&KB[k].on>KB[k].o.instanceMatrix.count)]`);ok(m+' at level 10, with '+n+' gnomes: they all fit',full.length===1&&full[0]===n,full)}await p.E('LEV=0;return 0');
   // falling over, ducking, and snow angels keep the dress on
   const at=await p.E(`const o=[];for(const f of[()=>doDuck(),()=>{player.angel=.5},()=>{player.angel=0;player.inv=0;onHit(player,{p:player.pts[2].clone(),v:new V(9,0,0),owner:npcs.find(n=>n.team!==player.team)},'body')}]){f();for(let i=0;i<12;i++){update();render();o.push(player.kid.skirt.position.distanceTo(player.pts[2]))}}return Math.max(...o)`);ok('the dress stays on',at<.2,at);await c.close()}
 
