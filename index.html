@@ -4511,7 +4511,7 @@ Object.assign(GAMES,{
   moon:{lab:true,map:'moon',mates:4,about:'5 against 5 on the moon. Giant jumps, long throws, and double points for a hit in the air!',think:moonThink,step:moonStep,setup:moonSetup,camera:labCam,tag:moonTag,grav:()=>MOONG,tip:()=>labTip((jumpSeen()?'Jump!':'Flick the stick up to jump!')+' Hit somebody in the air for 2 points.')}});
 
 /* ---------- Sister mode: a trampoline park that climbs into the sky, with ice powers ----------
-   About 160 trampolines on five levels, each one higher up. You bounce by yourself. An orange ring shows the next one on the way.
+   About 160 trampolines on five floors, each one higher up. You bounce by yourself. An orange ring shows the next one on the way.
    Difficulty 1: a short push takes you all the way over to it, and nothing can hurt you. The Blue gnomes only bounce on the trampolines.
    Difficulty 2 to 10 (hpOwn): you steer the whole hop, and let go above the next one. Its ring turns yellow when you would land on it. Blue gnomes are above and below you,
    too: on clouds, and on the snow, where red trampolines shoot them up to you. They throw a lot and miss a lot, but a hit knocks you off.
@@ -4525,7 +4525,7 @@ const HP={jump:13.5,speed:11,grip:.16,lag:.1,drift:.9,flip:.62,rows:40,per:8,z0:
     low:()=>safe()?0:Math.round(by(3,4,5,6,8)),high:()=>safe()?0:Math.round(by(2,2,3,4,5)), // how many of them run along on the snow below you, and how many ride a cloud above you
     pop:()=>by(8,6.5,5,4,3),up:()=>by(2,1.8,1.5,1.2,1)}, // the seconds until a red trampoline shoots one of them up to you, and how long you are safe when you get up in the snow
   hpHard=()=>level()>=8, // no orange ring
-  HPCOL=['#3d9df0','#35c27e','#ff7fb3','#ff9a3d','#a573e8'],HPGOLD='#ffc21a',HPRED='#ef4136',HPNOTE=[0,2,4,7,9,12,14,16,19,21,24],hopOn=()=>mode==='hop'&&!stage,hpOwn=()=>sisOn()&&!safe(); // from level 2 on, you are on your own up there
+  HPCOL=['#3d9df0','#35c27e','#ff7fb3','#ff9a3d','#a573e8'],HPGOLD='#ffc21a',HPRED='#ef4136',HPGRAY=new T.Color('#aeb9cd'),HPNOTE=[0,2,4,7,9,12,14,16,19,21,24],hopOn=()=>mode==='hop'&&!stage,hpOwn=()=>sisOn()&&!safe(); // from level 2 on, you are on your own up there
 EDGE.boing=[23,138];
 LAYOUTS.boing=({mesh,present,bush})=>{const dice=fixedDice(47850),pads=[],rockets=[],end=HP.z0+(HP.rows-1)*HP.gap,rod=(a,b,r,n=5)=>{const p=new V(...a),q=new V(...b),d=q.clone().sub(p),g=new T.CylinderGeometry(r,r,d.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP,d.normalize()));p.add(q).multiplyScalar(.5);return g.translate(p.x,p.y,p.z)};
   // tests/hop.mjs checks that the way up works from every one, with time to spare. Another number for the dice needs that check.
@@ -4550,7 +4550,7 @@ LAYOUTS.boing=({mesh,present,bush})=>{const dice=fixedDice(47850),pads=[],rocket
   const all=[...pads,...rockets].sort((a,b)=>a.z-b.z),mat=[],puff=[],R=[0,.3,.52,.72,.95],C=['#ffffff','#e2e2ee','#ffffff','#d0d0e2'];
   for(let k=0;k<4;k++){const g=new T.RingGeometry(R[k],R[k+1],24,1).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const d=Math.hypot(p.getX(i),p.getZ(i))/.95;p.setY(i,d*d-1)}g.computeVertexNormals();g.userData.round=true;mat.push([g,C[k]])}
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;puff.push([new T.SphereGeometry(i%2?.42:.52,9,7).scale(1,.72,1).translate(Math.cos(a)*.74,-.42,Math.sin(a)*.74),i%2?'#e8f0ff':'#fffffe'])}puff.push([new T.SphereGeometry(.7,10,7).scale(1,.6,1).translate(0,-.62,0),'#dbe6fb']);
-  const drift=pads.filter(q=>q.sw),ring=merge([[new T.TorusGeometry(1,.075,6,26).rotateX(Math.PI/2),'#ffffff'],...[0,1,2,3].map(i=>[rod([0,-.4,0],[Math.cos(i*Math.PI/2+.4),-.08,Math.sin(i*Math.PI/2+.4)],.03),'#5d6b85'])]) /* four arms hold it */,cloud=merge(puff),im=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;scene.add(o);return o};
+  const drift=pads.filter(q=>q.sw),ring=merge([[new T.TorusGeometry(1,.075,6,26).rotateX(Math.PI/2),'#ffffff'],...[0,1,2,3].map(i=>[rod([0,-.4,0],[Math.cos(i*Math.PI/2+.4),-.08,Math.sin(i*Math.PI/2+.4)],.03,3),'#5d6b85'])]) /* four arms hold it */,cloud=merge(puff),im=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;scene.add(o);return o};
   const mats=im(merge(mat),lam({vertexColors:true,side:T.DoubleSide}),all.length),rims=im(ring,vmany,all.length),rimInk=im(ring,outMany,all.length),puffs=im(cloud,vmany,drift.length+9),puffInk=im(cloud,outMany,drift.length+9);
   rimInk.instanceMatrix=rims.instanceMatrix;puffInk.instanceMatrix=puffs.instanceMatrix;INKQ.push(ring,cloud);mats.castShadow=rims.castShadow=puffs.castShadow=mats.receiveShadow=true;
   all.forEach((q,i)=>{q.i=i;q.wob=q.see=0;q.c=new T.Color(q.col);mats.setColorAt(i,q.c)});mats.instanceColor.setUsage(T.DynamicDrawUsage);
@@ -4567,6 +4567,8 @@ LAYOUTS.boing.hill=(x,z)=>{const d=Math.max(Math.abs(x)-48,Math.abs(z)-166);retu
 const hpBase=z=>1.1+clamp((z-HP.z0)/HP.gap-2,0,HP.rows-3)*.46; // how high up the park is there
 const hpSize=k=>{GM.size=k;for(const q of hpPads())q.r=(q.r0??=q.r)*k};
 const hpPads=()=>WORLDS.boing.pads,hpCups=()=>GM.mugs.filter(m=>m.got).length;
+// can you get onto it from the snow? Onto the first low ones, and onto the red ones. From level 2 on, the red ones further up than you have been are gray, and do nothing yet: the way to the top is up here, not around it
+const hpOpen=q=>q.cup!==undefined?q.row<3:safe()||q.row<=GM.top+2;
 // seconds until somebody in the air comes down through a height, or null if they never will
 function hpT(c,h){const v=c.vy,d=v*v+2*G*(c.y-h),t=d<0?0:(v+Math.sqrt(d))/G;return t>0?t:null}
 // the highest trampoline under a spot, and how high the floor is there
@@ -4584,7 +4586,7 @@ function hpPick(dx,dz){const p=player,Q=GM;let best=null,bs=1e9,late=false;
   return best||(late?Q.pad:null)}
 function hpGo(q){const Q=GM;Q.to=q;Q.wish=null;if(q&&q!==Q.pad)hpFlip(player,q)}
 function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push=push?Q.push+STEP:0;
-  if(p.gr){Q.to=Q.wish=null;Q.lock=Q.free=false;for(const q of WORLDS.boing.rockets)if(Math.hypot(q.x-p.x,q.z-p.z)<q.r){hpRocket(q);return}
+  if(p.gr){Q.to=Q.wish=null;Q.lock=Q.free=false;for(const q of WORLDS.boing.rockets)if(Math.hypot(q.x-p.x,q.z-p.z)<q.r&&hpOpen(q)){hpRocket(q);return}
     if(!push||p.scoopT>0||Q.won)return;const l=Math.hypot(p.mx,p.mz)||1; // on the snow: hop onto a low one
     for(const q of hpPads()){if(q.row>2)break;const x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z);if(d<q.r+.9&&(p.mx*x+p.mz*z)/(d*l)>.35){p.vy=Math.sqrt(2*G*(q.h+1));p.gr=false;p.glide=0;Q.to=q;Q.lock=true;sfx.boing();return}}return}
   if(p.glide>0)return;p.jumpDir=null;
@@ -4618,13 +4620,13 @@ function hpLand(c,y0){if(c.flip>0)c.flip-=STEP;if(c.y<y0&&!c.gr){for(const q of 
   if(c===player&&c.gr&&GM&&GM.pad)hpFell()}
 function hpBoing(c,q){const Q=GM;c.y=q.h;c.gr=false;c.flip=c.glide=0;c.vy=c===player?HP.jump:c.team?9:12.5;q.wob=c===player?1:Math.max(q.wob,.55);const v=vol(new V(c.x,c.y,c.z));
   if(c!==player){if(v>.3)tone(260,520,.12,.03*v,'sine');c.pad=q;c.tier=0;if(q===Q.pad||Math.random()<(c.team?.14:.45)){hpHop(c);if(c.pad!==q)hpFlip(c,c.pad)}return}
-  earn('bounce');Q.lock=Q.free=false;Q.to=Q.goal=null;Q.pad=q;if(player.ammo<MAXAMMO){player.ammo++;updAmmo()}
+  earn('bounce');Q.lock=Q.free=false;Q.to=Q.goal=null;Q.pad=q;Q.top=Math.max(Q.top,q.row);if(player.ammo<MAXAMMO){player.ammo++;updAmmo()}
   // every new one you reach without touching the snow plays the next note
   if(q!==Q.last){if(Q.last){Q.run++;Q.best=Math.max(Q.best,Q.run);if(Q.run%5===0)floatText(new V(c.x,c.y+2.6,c.z),Q.run+' in a row!',ours())}else Q.calm=Math.max(Q.calm,HP.rest());Q.last=q;splat(new V(c.x,c.y+.1,c.z),8,null,1.1)}
   const n=2**(HPNOTE[Math.min(Q.run,HPNOTE.length-1)]/12);tone(290*n,580*n,.17,.11,'triangle');tone(145*n,290*n,.14,.08,'sine');
   for(const o of npcs){if(!o.team||o.away||Math.abs(o.y-q.h)>4.8||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.4)continue;const a=Math.hypot(o.x-c.x,o.z-c.z)>.3?Math.atan2(o.x-c.x,o.z-c.z):c.a;
     if(o.ice>0){iceShove(o,Math.sin(a),Math.cos(a),ICE.shove*.7);continue}if(o.state!=='up'||o.leaving)continue;lbFling(o,Math.sin(a)*7,8,Math.cos(a)*7);score[0]++;floatText(new V(o.x,o.y+2.4,o.z),'Boing!',ours());sfx.hit(.6)}
-  if(q.L>Q.level){Q.level=q.L;lvUp(.05);say('Level '+(q.L+1)+'!',ours())}
+  if(q.L>Q.level){Q.level=q.L;lvUp(.05);say('Floor '+(q.L+1)+'!',ours())}
   const m=Q.mugs.find(m=>m.q===q&&!m.got);if(m)hpCup(m);
   if(Q.wish&&!Q.won){const t=hpPick(...Q.wish);Q.wish=null;if(t&&t!==q)hpGo(t)}}
 // a cocoa is yours. The one at the very top ends the game
@@ -4635,8 +4637,10 @@ function hpCup(m){const Q=GM,q=m.q,gold=q.cup>=0;m.got=true;m.g.visible=false;Q.
 function hpGoal(){const Q=GM,q=Q.pad,L=Q.mugs.filter(m=>!m.got);Q.goal=L.find(m=>q?m.q.way.has(q):m.q.z>player.z)||L[L.length-1]}
 // the next hop on the way there
 function hpWay(q){const Q=GM,g=Q.goal.q;if(hpHard()||q===g)return g;let b=g,bs=1e9;for(const o of q.next){const n=g.way.get(o);if(n===undefined)continue;const s=n*100+Math.hypot(o.x-g.x,o.z-g.z);if(s<bs){bs=s;b=o}}return b}
+// a red glow on the ones that shoot you back up
+function hpGlow(){const L=GM.lift;WORLDS.boing.rockets.forEach((q,i)=>L.setMatrixAt(i,bM4.makeScale(1,hpOpen(q)?1:0,1).setPosition(q.x,.2,q.z)));L.instanceMatrix.needsUpdate=true}
 // into the soft snow
-function hpFell(){const Q=GM;Q.pad=Q.last=Q.to=Q.wish=null;Q.lock=Q.free=false;Q.run=0;Q.falls++;Q.fellT=playTime;const p=new V(player.x,.3,player.z);poof(p,2.2);splat(p,18,null,1.6,1.7);noise(.3,420,.16);tone(300,110,.25,.1,'sine')}
+function hpFell(){const Q=GM;hpGlow();Q.pad=Q.last=Q.to=Q.wish=null;Q.lock=Q.free=false;Q.run=0;Q.falls++;Q.fellT=playTime;const p=new V(player.x,.3,player.z);poof(p,2.2);splat(p,18,null,1.6,1.7);noise(.3,420,.16);tone(300,110,.25,.1,'sine')}
 // gnomes and friends: each one has a trampoline
 function hpPut(c,q){Object.assign(c,{x:q.x,z:q.z,y:q.h+rnd(.2,3),vx:0,vz:0,vy:0,mx:0,mz:0,gh:q.h,gr:false,state:'up',wind:0,scoopT:0,crouch:0,glide:0,flip:0,inv:0,a:c.team?Math.PI:0,pad:q,tier:0,ride:false,leaving:false,away:false});c.ep++;c.brain.cd=rnd(1,4);setPose(c,1);for(let i=0;i<11;i++)c.prev[i].copy(c.pts[i])}
 const hpBusy=q=>npcs.some(o=>o.pad===q&&!o.away),hpFree=q=>!hpBusy(q)&&q!==GM.pad&&q!==GM.to&&q.cup<0&&!q.mug;
@@ -4646,7 +4650,9 @@ function hpHome(c){poof(new V(c.x,c.y+.8,c.z),2);if(vol(c.pts[0])>.4)floatText(c
    The ones you left behind, and the ones who went home, come back further up, but never right in front of you */
 const hpCrew=k=>npcs.filter(o=>o.team&&!o.away&&o.tier===k),hpLook=()=>GM.cy*.6,hpSide=()=>SW<SH?.65:1; // the higher you are, the further ahead is the snow that you see below you. And upright screens are narrow
 function hpGuards(){for(const k of[-1,1])for(const c of hpCrew(k).slice(k<0?HP.low():HP.high()))if(c.state==='up'&&!(c.ice>0))hpHome(c); // the level went down
-  const p=player,ok=(q,d)=>q.z>p.z-9&&q.z<p.z+85&&Math.abs(q.x)<15&&Math.hypot(q.x-p.x,q.z-p.z)>d&&hpFree(q);for(const c of npcs){if(!c.team||c.ice>0||c.state!=='up'||(c.away?playTime<(c.brain.back||0):c.z>p.z-(c.tier?9:24)))continue;
+  // not enough for below and above, because the level went up: the ones furthest away move there
+  const p=player,far=c=>Math.hypot(c.x-p.x,c.z-p.z),n=HP.low()+HP.high()-npcs.filter(c=>c.team&&(c.away||c.tier)).length;if(n>0)for(const c of hpCrew(0).filter(c=>c.state==='up'&&!(c.ice>0)).sort((a,b)=>far(b)-far(a)).slice(0,n)){hpHome(c);c.brain.back=0}
+  const ok=(q,d)=>q.z>p.z-9&&q.z<p.z+85&&Math.abs(q.x)<15&&Math.hypot(q.x-p.x,q.z-p.z)>d&&hpFree(q);for(const c of npcs){if(!c.team||c.ice>0||c.state!=='up'||(c.away?playTime<(c.brain.back||0):c.z>p.z-(c.tier?9:24)))continue;
     const was=c.away;c.away=true;const k=hpCrew(-1).length<HP.low()?-1:hpCrew(1).length<HP.high()?1:0;if(k){hpCome(c,k);continue}
     let S=hpPads().filter(q=>ok(q,25));if(S.length<6)S=hpPads().filter(q=>ok(q,13));if(!S.length){if(!was)rnHide(c);continue}hpPut(c,S[Math.random()*S.length|0]);poof(new V(c.x,c.y+.8,c.z),1.4)}}
 // one more on the snow, or on a cloud: a few of them on each side of you (px), and not all at the same distance (pz). The clouds stay above the gaps between the rows, so you see the next trampoline
@@ -4660,7 +4666,7 @@ function hpSky(c){const p=player,b=c.brain,g=Math.min(1,STEP*4),k=p.state==='up'
 // on the snow: they keep up with you, and now and then a red trampoline shoots one up to you. When you are down there, too, they come for you
 function hpLow(c){const Q=GM,p=player,b=c.brain,far=(q)=>Math.hypot(q.x-c.x,q.z-c.z);if(c.gr)b.shot=false;if(b.shot)return;let x=clamp(p.x+b.px,-18,18),z=Math.min(p.z+b.pz+hpLook(),134);
   if(!Q.pad&&!Q.to&&p.y<3){const a=Math.atan2(c.x-p.x,c.z-p.z)+b.turn*.5;x=p.x+Math.sin(a)*7;z=p.z+Math.cos(a)*7}
-  else if((b.pop-=STEP)<0&&Q.pad&&Q.pad.h>3){let R=null;for(const q of WORLDS.boing.rockets)if(q.z>p.z+2&&q.z<p.z+12&&Math.abs(q.x-p.x)<12*hpSide()&&(!R||far(q)<far(R)))R=q;if(R){x=R.x;z=R.z;if(c.gr&&far(R)<R.r*.6){hpShot(c,R);return}}}
+  else if((b.pop-=STEP)<0&&Q.pad&&Q.pad.h>3){let R=null;for(const q of WORLDS.boing.rockets)if(hpOpen(q)&&q.z>p.z+2&&q.z<p.z+12&&Math.abs(q.x-p.x)<12*hpSide()&&(!R||far(q)<far(R)))R=q;if(R){x=R.x;z=R.z;if(c.gr&&far(R)<R.r*.6){hpShot(c,R);return}}}
   const d=Math.hypot(x-c.x,z-c.z);if(d>.7){const k=c.gr?1:.5;c.mx=(x-c.x)/d*k;c.mz=(z-c.z)/d*k}}
 function hpShot(c,R){const b=c.brain,v=vol(new V(c.x,1,c.z));R.wob=1;Object.assign(c,{x:R.x,z:R.z,y:R.h,vx:0,vz:0,vy:Math.sqrt(2*G*(GM.cy+rnd(2.5,4.5)-R.h)),gr:false});b.shot=true;b.pop=HP.pop()*rnd(.7,1.4);b.cd=0;b.foe=player;poof(new V(R.x,.6,R.z),1.6);tone(200,1100,.45,.1*v,'triangle')}
 function hpThink(c){const Q=GM,p=player,b=c.brain;c.mx=c.mz=0;c.faceTo=null;c.ride=false;if(!Q||c.away||c.ice>0||c.state!=='up')return;
@@ -4687,7 +4693,7 @@ function hpOff(b){const p=player,Q=GM,L=hpPads().filter(q=>Math.abs(q.x-p.x)<17&
   for(let i=0;i<24;i++){const t=a+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/12;if(free(t)){a=t;break}}
   Object.assign(p,{state:'down',downT:9,wind:0,scoopT:0,glide:0,flip:0});Object.assign(Q,{drop:STEP,bumps:0,pad:null,to:null,wish:null,lock:false,free:false,run:0});hpToss(a,7.5,6);splat(b.p,16,b.v);tone(1100,200,.3+Math.sqrt(p.y/10),.09,'sine')}
 function hpTumble(){const p=player,Q=GM,P=p.pts[2],y0=p.prev[2].y,v=(P.y-y0)/STEP;p.x=P.x;p.y=Math.max(0,P.y-.55);p.z=P.z;p.vy=v;if(!Q.drop)return;Q.drop+=STEP;
-  const R=P.y<1.1&&WORLDS.boing.rockets.find(q=>Math.hypot(P.x-q.x,P.z-q.z)<q.r);if(R){Q.drop=0;hpFell();standUp(p);hpRocket(R);return} // lucky: right onto a red one
+  const R=P.y<1.1&&WORLDS.boing.rockets.find(q=>hpOpen(q)&&Math.hypot(P.x-q.x,P.z-q.z)<q.r);if(R){Q.drop=0;hpFell();standUp(p);hpRocket(R);return} // lucky: right onto a red one
   if(P.y<.7||Q.drop>.8&&Math.abs(v)<.3){Q.drop=0;p.downT=.5;hpFell();return}
   const q=v<0&&Q.bumps<3&&hpPads().find(q=>y0>=q.h+.25&&P.y<q.h+.25&&Math.hypot(P.x-q.x,P.z-q.z)<q.r+.2);if(q){Q.bumps++;q.wob=1;hpToss(Math.atan2(P.x-q.x,P.z-q.z),6,7);sfx.boing()}}
 // whoever was knocked down gets up: you in the snow, a friend back on their trampoline, and a Blue gnome goes home
@@ -4695,17 +4701,17 @@ function hpUp(c){if(c.team){c.x=c.pts[2].x;c.y=c.pts[2].y;c.z=c.pts[2].z;hpHome(
   const q=c.pad;if(!q){respawn(c);return}poof(c.pts[2].clone(),1.6);hpPut(c,q);c.y=q.h+2.4;poof(new V(q.x,q.h+3,q.z),1.6)}
 // a snowball that comes down on a trampoline stops there
 function hpBall(b){const y=b.p.y-b.v.y*STEP;if(b.v.y>0)return false;for(const q of hpPads())if(y>=q.h&&b.p.y<=q.h&&Math.hypot(b.p.x-q.x,b.p.z-q.z)<q.r){b.dead=1;b.owner.streak=0;q.wob=Math.max(q.wob,.35);splat(b.p,8,b.v);return true}return false}
-function hpSetup(){const Q=partyNew({level:0,goal:null,pad:null,to:null,wish:null,last:null,lock:false,free:false,push:0,run:0,best:0,falls:0,fellT:-9,drop:0,bumps:0,calm:5,snow:0,cy:0,won:0,tick:0,lean:0});
+function hpSetup(){const Q=partyNew({level:0,top:0,goal:null,pad:null,to:null,wish:null,last:null,lock:false,free:false,push:0,run:0,best:0,falls:0,fellT:-9,drop:0,bumps:0,calm:5,snow:0,cy:0,won:0,tick:0,lean:0});
   const mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,fog:false}),W=WORLDS.boing;
   Q.halo=new T.Mesh(new T.RingGeometry(1.06,1.3,36).rotateX(-Math.PI/2),mat('#ffd23f',.95));Q.beam=new T.Mesh(new T.CylinderGeometry(.7,.7,26,12,1,true).translate(0,13,0),mat('#ffb020',.34));
   Q.arrow=new T.Mesh(new T.ShapeGeometry(new T.Shape([[0,1],[.62,0],[.24,.14],[.24,-.55],[-.24,-.55],[-.24,.14],[-.62,0]].map(q=>new T.Vector2(...q)))).rotateX(Math.PI/2),mat('#ff8a00',.95));
-  Q.lift=new T.InstancedMesh(new T.CylinderGeometry(1.5,1.7,5,18,1,true).translate(0,2.5,0),mat(HPRED,.22),W.rockets.length);Q.lift.frustumCulled=false;W.rockets.forEach((q,i)=>Q.lift.setMatrixAt(i,bM4.makeTranslation(q.x,.2,q.z)));
+  Q.lift=new T.InstancedMesh(new T.CylinderGeometry(1.5,1.7,5,18,1,true).translate(0,2.5,0),mat(HPRED,.22),W.rockets.length);Q.lift.frustumCulled=false;hpGlow();
   Q.mugs=hpPads().filter(q=>q.cup>=0||q.mug).map(q=>{const g=PKT.cocoa.clone();g.scale.setScalar(2.1);g.position.set(q.x,q.h+2.6,q.z);g.visible=false;Q.g.add(g);return{q,g,got:false}});
   for(const m of[Q.halo,Q.beam,Q.arrow,Q.lift]){m.userData.own=true;Q.g.add(m)}Q.arrow.renderOrder=2;for(const q of W.all)q.wob=q.see=0;for(const q of W.drift)q.x=hpX(q);
   for(const c of chars){c.role='atk';c.job='fight';c.leaving=c.away=false;c.pad=null;c.flip=c.tier=0;if(c.team)rnHide(c);else if(c!==player){const S=hpPads().filter(q=>q.row>0&&q.row<5&&Math.abs(q.x)<14&&hpFree(q));hpPut(c,S[Math.random()*S.length|0])}}
   rnPlace(player,0,HP.z0-8);player.a=camYaw=0;hpSize(HP.size());hpGuards()}
 function hpStep(){const Q=GM;if(!Q)return;const p=player,size=HP.size();Q.t+=STEP;if(size!==Q.size)hpSize(size);iceRoad();
-  goalSay(`<span>Level ${Q.level+1}<span class="st"> of 5</span></span><span>☕ ${hpCups()}<span class="hs"> of </span><span class="hn">/</span>${Q.mugs.length}</span><b>🤸 ${Q.run}</b><span class="ck">${sgClock(Q.won?Q.time:Math.floor(playTime))}</span>`);
+  goalSay(`<span>Floor ${Q.level+1}<span class="st"> of 5</span></span><span>☕ ${hpCups()}<span class="hs"> of </span><span class="hn">/</span>${Q.mugs.length}</span><b>🤸 ${Q.run}</b><span class="ck">${sgClock(Q.won?Q.time:Math.floor(playTime))}</span>`);
   for(const q of WORLDS.boing.all)if(q.wob>0)q.wob=Math.max(0,q.wob-STEP*2);for(const q of WORLDS.boing.drift)q.x=hpX(q);
   if(p.state!=='up'){Q.run=0;Q.to=Q.wish=null;Q.lock=false;if(p.state==='down')hpTumble()}
   else{if(!(p.inv>0))Q.calm-=STEP;if(p.gr&&!safe()&&p.ammo<MAXAMMO&&(Q.snow-=STEP)<0){Q.snow=.6;p.ammo++;updAmmo()}} // on the snow, snowballs make themselves
@@ -4715,7 +4721,7 @@ function hpStep(){const Q=GM;if(!Q)return;const p=player,size=HP.size();Q.t+=STE
   if((Q.tick-=STEP)<0){Q.tick=1.5;hpGuards()}
   // which way: up to the next cocoa, or from the snow to the closest way up
   if(!Q.goal)hpGoal();const cup=Q.goal.q;Q.beam.position.set(cup.x,cup.h+1,cup.z);Q.beam.material.opacity=(.3+Math.sin(playTime*4)*.07)*clamp((Math.hypot(cam.position.x-cup.x,cam.position.z-cup.z)-6)/6,0,1);Q.lift.visible=p.gr&&Q.falls>0;
-  let to=Q.pad?hpWay(Q.pad):cup;if(p.gr){let bd=1e9;for(const q of WORLDS.boing.all){const d=Math.hypot(q.x-p.x,q.z-p.z);if((q.cup===undefined||q.row<3)&&d<bd){bd=d;to=q}}}
+  let to=Q.pad?hpWay(Q.pad):cup;if(p.gr){let bd=1e9;for(const q of WORLDS.boing.all){const d=Math.hypot(q.x-p.x,q.z-p.z);if(hpOpen(q)&&d<bd){bd=d;to=q}}}
   // the ring: orange around the next one, and yellow once you are on your way
   const go=!!Q.to&&Q.to!==Q.pad,h=go?Q.to:to,H=Q.halo;H.visible=h!==Q.pad;if(H.visible){const s=h.r*(1+Math.sin(playTime*(go?14:5))*.04);H.position.set(h.x,h.h+.14,h.z);H.scale.set(s,1,s);H.material.color.set(go?'#ffd23f':'#ff8a00')}
   const A=Q.arrow,dx=to.x-p.x,dz=to.z-p.z;A.visible=p.state==='up'&&Math.hypot(dx,dz)>3;if(A.visible){A.rotation.y+=angD(A.rotation.y,Math.atan2(dx,dz))*.2;const d=(p.gr?1.8:Q.pad?Q.pad.r+.9:2.4)+Math.sin(playTime*5)*.15,o=p.gr||!Q.pad?p:Q.pad;A.position.set(o.x+Math.sin(A.rotation.y)*d,(p.gr?0:Q.pad?Q.pad.h:p.gh)+.16,o.z+Math.cos(A.rotation.y)*d)}}
@@ -4724,7 +4730,7 @@ function hpOver(){const Q=GM,n=hpCups(),all=Q.mugs.length,v=n*1e4-Q.time,best=lo
   soloOver(true,'Top of the world!',`You bounced all the way up in ${sgClock(Q.time)}, with ${n===all?'all '+n:n+' of '+all} cocoas. Most in a row: ${Q.best}. ${!best?'':v>best?'That is your best climb yet!':`Your best climb: ${b} cocoas in ${sgClock(b*1e4-best)}.`}`)}
 function hpTip(){const Q=GM,p=player;if(!Q||p.state!=='up'||Q.won)return'';const say=(k,n,s)=>{const v=tipDone[k]||0;if(v>n)return'';tipDone[k]=v+STEP;return s};
   if(p.gr)return Q.falls?playTime-Q.fellT<6?'Soft landing! Red trampolines shoot you back up.':'':playTime<9?'Run onto a trampoline!':'';
-  if(!Q.run)return Q.falls?'':say('hpPush',9,safe()?'Boing! Push the stick toward the orange ring.':hpHard()?'Push toward the next one, and let go above it!':'Push toward the orange ring. Let go when it turns yellow!');
+  if(!Q.run)return Q.falls?'':say('hpPush',9,safe()?'Boing! Push the stick toward the orange ring.':hpHard()?'Push toward the next one, and let go above it!':'Push to the orange ring. Let go when it is yellow!');
   if(!score[0]&&npcs.some(c=>c.team&&!c.away&&Math.hypot(c.x-p.x,c.z-p.z)<14))return say('hpIce',7,tw('Throw to freeze the {Them} gnomes, or land on them!'));return''}
 // the view climbs with the trampolines, not with every bounce, but it stays with you when you fall
 function hpCam(zv){const Q=GM;if(!Q)return null;const p=player,up=p.state==='up',q=Q.to||Q.pad,want=!up?Math.min(Q.cy,p.y):p.gr||Q.lock&&Q.to&&p.y>Q.cy?p.y:q?p.y<Q.cy-.4&&p.vy<0?Math.max(0,p.y):q.h:Math.max(0,p.y);
@@ -4735,7 +4741,7 @@ function hpCam(zv){const Q=GM;if(!Q)return null;const p=player,up=p.state==='up'
 // draw the trampolines near you where they are now. They sag when somebody lands, and one between you and the view opens up, with its cloud
 function hpPaint(){const W=WORLDS.boing,y=player.y+.9,cp=cam.position,up=cp.y-y,over=(q,h,r)=>{const k=up>0?(h-y)/up:-1;return k>.02&&k<1&&Math.hypot(player.x+(cp.x-player.x)*k-q.x,player.z+(cp.z-player.z)*k-q.z)<r};let n=0,m=0;
   for(const q of W.all){if(Math.abs(q.z-player.z)>150)continue;const hide=over(q,q.h,q.r+.5)||q.sw&&over(q,q.h-1.2,q.r*1.2+.4)?1:0;if(q.see!==hide)q.see=hide?Math.min(1,q.see+camDt*7):Math.max(0,q.see-camDt*7);
-    const w=q.wob,k=q.r*(1-q.see)+.001,at=q.h-w*.03;W.mats.setMatrixAt(n,bM4.makeScale(k,clamp(.1+w*Math.cos((1-w)*15)*.95,.03,.6),k).setPosition(q.x,at,q.z));W.mats.setColorAt(n,q.c);W.rims.setMatrixAt(n++,bM4.makeScale(k,k,k).setPosition(q.x,at,q.z));
+    const w=q.wob,k=q.r*(1-q.see)+.001,at=q.h-w*.03;W.mats.setMatrixAt(n,bM4.makeScale(k,clamp(.1+w*Math.cos((1-w)*15)*.95,.03,.6),k).setPosition(q.x,at,q.z));W.mats.setColorAt(n,q.cup!==undefined||hpOpen(q)?q.c:HPGRAY);W.rims.setMatrixAt(n++,bM4.makeScale(k,k,k).setPosition(q.x,at,q.z));
     if(q.sw)W.puffs.setMatrixAt(m++,bM4.makeScale(k*1.05,k*1.05,k*1.05).setPosition(q.x,q.h-.12-w*.3,q.z))}
   for(const c of npcs)if(c.ride&&!c.away)W.puffs.setMatrixAt(m++,bM4.makeScale(1.25,1.15,1.25).setPosition(c.x,c.y+.12,c.z));
   W.mats.count=W.rims.count=W.rimInk.count=n;W.puffs.count=W.puffInk.count=m;sendN(W.mats.instanceMatrix,n);sendN(W.mats.instanceColor,n);sendN(W.rims.instanceMatrix,n);sendN(W.puffs.instanceMatrix,m)}
