@@ -258,7 +258,7 @@ body.lefty #emo.low{left:max(12px,env(safe-area-inset-left))}body.lefty #emo.low
 .chiprow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chiprow .chips{margin:0}
 /* the level row: ten snowballs to tap, on Pick a game (beside day and evening) and on the pause card */
 .lvls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;margin:10px 0 0}.lvls[hidden]{display:none}#pickLv:not([hidden]){display:contents}
-.lvls p{margin:0;font-size:15px;font-weight:700;line-height:28px;text-align:left;white-space:nowrap}.lvls p b{font-size:22px;color:var(--lc)}
+.lvls p{margin:0;font-size:15px;font-weight:700;line-height:28px;text-align:left;white-space:nowrap}.lvls p b{font-size:22px;color:var(--lc)}.lvls.few p{min-width:176px}
 .lvls div{flex:1 1 calc(var(--n,10)*28px);max-width:calc(var(--n,10)*44px);display:grid;grid-template-columns:repeat(var(--n,10),1fr);touch-action:pan-y}.lvls button[hidden]{display:none}
 .lvls button{display:grid;place-items:center;min-width:0;min-height:44px;padding:0;border-radius:0;background:none;box-shadow:none;touch-action:pan-y}
 .lvls i{display:grid;place-items:center;width:calc(64% + var(--i)*3%);aspect-ratio:1;border-radius:50%;font-style:normal;font-size:14px;color:#6f86a8;background:radial-gradient(circle at 34% 28%,#fff 45%,#dfeafa);box-shadow:inset 0 0 0 2px #c3d5ee;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
@@ -633,8 +633,8 @@ const AIL=[...Array(41)].map((_,L)=>{const q=clamp(L/8-2,0,3),i=Math.min(2,q|0),
 // your own team keeps up until level 8. At 9 and 10 your friends can't, and it is up to you. At level 1 they are very good, so your team wins more often (but not in Cocoa Run, where they would leave you nobody to hit)
 // Every game is a different kind of hard, so at levels 8, 9, and 10 these numbers make them match (measured with a strong computer player):
 // how many levels better the bad guys aim, how much worse your friends throw, and how much the bad guys pick on you
-const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,.12]],ctf:[[0,1,1],[0,.4,.05],[0,.2,.03]],street:[[1,2.5,1],[.5,2.4,1],[0,3,1]],
-    globe:[[1,2.5,1],[.5,3.7,1],[0,3.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,9,1]],
+const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,.12]],ctf:[[0,1,1],[0,.4,.05],[0,.2,.03]],street:[[1,2.5,1],[.5,2.4,1],[0,3.2,1]],
+    globe:[[1,2.5,1],[.5,3.7,1],[0,4.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,30,1]],
     war0:[[1,3,1],[.5,2,1],[0,3,1]],war1:[[1,1.3,1],[0,.85,1],[0,.65,1]],war2:[[1,2.5,1],[.5,.85,1],[0,.55,1]],siege:[[2,1.5,1],[1,1.5,1],[0,1,1]],run:[[1.5,1,1],[1,1,1],[0,1,1]]},
   hard=k=>{const L=level(),h=L>7&&HARD[mode==='war'?mode+CH:mode];return h?h[Math.max(0,Math.round(L)-8)][k]:k?1:0},
   aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
@@ -3116,7 +3116,7 @@ const lvMine=r=>lvPaint(r,lvPick()||(ez?2:Math.round(level())),FAMTOP[famKey()])
 function lvPause(){const r=$('menuLv');r.hidden=state!=='paused'||mode==='practice'||GUEST();lvMine(r)}
 // the family modes start from the first screen, without the Pick a game card, so their end card has a level row too
 function lvOver(){const r=$('overLv');r.hidden=!famKey();lvMine(r)}
-function lvPaint(r,L,top=10){r.n=L;const[p,row]=r.children;row.style.setProperty('--n',top);p.children[0].textContent=L;p.lastChild.data=' '+LVNAME[L];p.style.setProperty('--lc',LVCOL[L-1]);[...row.children].forEach((b,i)=>{b.hidden=i>=top;b.classList.toggle('lit',i<L);b.classList.toggle('now',i===L-1);b.setAttribute('aria-pressed',i===L-1)})}
+function lvPaint(r,L,top=10){r.n=L;r.classList.toggle('few',top<10);const[p,row]=r.children;row.style.setProperty('--n',top);p.children[0].textContent=L;p.lastChild.data=' '+LVNAME[L];p.style.setProperty('--lc',LVCOL[L-1]);[...row.children].forEach((b,i)=>{b.hidden=i>=top;b.classList.toggle('lit',i<L);b.classList.toggle('now',i===L-1);b.setAttribute('aria-pressed',i===L-1)})}
 function modeMap(){return GAMES[mode]?GAMES[mode].map:mode==='koth'?selHill:mode==='street'?'alley':mode==='practice'?'field':mode==='war'?'trench':selMap}
 function pracShow(on){pracOpen=on;$('prac').hidden=!on;if(on)pracApply();last=performance.now()}
 $('prGo').addEventListener('click',()=>{$('pready').hidden=true;pracShow(false)});$('prSet').addEventListener('click',()=>{$('pready').hidden=true;pracShow(true)});
@@ -3319,7 +3319,7 @@ function bowlCount(left){const B=GM,got=B.was-left;if(B.demo){B.t=-99;return}
 // points it takes to win. From level 5 on the screen shows it
 const bowlNeed=()=>Math.round(by(30,30,38,46,55));
 function bowlOver(){const B=GM,best=loadBest('sbBowl'),win=B.pts>=bowlNeed();if(B.pts>best)saveBest('sbBowl',B.pts);myPts=B.pts;
-  soloOver(win,B.pts>=50?'Snow-bowling legend!':win?'Ice bowling!':'Good rolling!',`You scored ${B.pts}${win||level()<4.5?'':' and needed '+bowlNeed()}. ${B.pts>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+B.done.map((n,i)=>`<div><small>${i+1}</small>${n}</div>`).join('')+'</div>')}
+  soloOver(win,win?B.pts>=50?'Snow-bowling legend!':'Ice bowling!':'Good rolling!',`You scored ${B.pts}${win||level()<4.5?'':' and needed '+bowlNeed()}. ${B.pts>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+B.done.map((n,i)=>`<div><small>${i+1}</small>${n}</div>`).join('')+'</div>')}
 // where to steer next: around the rocks, through the fluff, then at the snowmen. Used by the How to play demo and the test
 function bowlAim(){const B=GM;if(!B||B.phase!=='roll')return 0;const left=B.pins.filter(p=>p.up);let goal=left.length?left.reduce((s,p)=>s+p.x,0)/left.length:0,bd=16;
   for(const f of B.fluff){const d=f.z-B.z;if(f.on&&d>1&&d<bd&&Math.abs(f.x-B.x)<d*.75){bd=d;goal=f.x}}

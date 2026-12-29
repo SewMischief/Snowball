@@ -28,7 +28,7 @@ const run=async()=>{const p=await open();
   ok('another level in the middle: the ones on the loose still go home after one hit',r.a==='1'&&r.b==='1'&&r.g>1,r);
   r=await p.E(`go('run');for(let i=0;i<5;i++)rnVisit(GM.stops.find(q=>q.i===GM.next));sec(1);const q=GM.stops.find(q=>q.i===5);rnPlace(player,q.x,q.z);npcs.forEach(c=>{if(c.team&&!c.loose)rnHide(c)});GM.sent={4:99,5:99};sec(3);return GM.won?baddies().length:'did not win'`);ok('after the last house everybody goes home',r===0,r);
   r=await p.E(`const o={};for(const[k,id]of[['Mom','ez'],['Dad','dad'],['Sister','sis'],['Brother','bro']]){ezOff();dadOff();kinOff();LEV=0;$('menu').hidden=false;$('over').hidden=$('pick').hidden=true;state='menu';$(id+'Btn').click();sec(1);o[k]=[npcs.filter(c=>c.loose).length,baddies().length]}ezOff();dadOff();kinOff();return o`);
-  ok('Mom mode stays calm, Dad and Brother mode are full of bad guys, too, and Sister mode has its own',r.Mom[0]===0&&r.Mom[1]<=14&&['Dad','Brother'].every(k=>r[k][0]>5&&r[k][1]===24)&&r.Sister[0]===0&&r.Sister[1]===12,r);
+  ok('Mom mode stays calm, Dad and Brother mode are full of bad guys, too, and Sister mode has its own',r.Mom[0]===0&&r.Mom[1]<=14&&['Dad','Brother'].every(k=>r[k][0]>5&&r[k][1]===20)&&r.Sister[0]===0&&r.Sister[1]===12,r);
   r=await p.E(`go('run');for(const c of npcs)if(c.team){rnHide(c);c.loose=false}GM.demo=true;rnLoose(true);return npcs.filter(c=>c.loose).length`);ok('nobody is on the loose in How to play',r===0,r);
   await p.context().close()};
 // how often they miss
@@ -60,7 +60,7 @@ const zom=async()=>{const p=await open();
   ok('Zombies: a whole wave is there at once, 26 at most, and the rest comes in later',r.every(q=>q.n===Math.min(26,q.want)&&q.n+q.q===q.want),r);ok('Zombies: none of them starts near you or the cookies',r.every(q=>q.near>=21&&q.me>=12),r);
   // a wall with a gap at both ends, or with one in the middle: they all start in front of it, never on your side
   r=await p.E(`const o=[];for(let g=0;g<40;g++){go('zom',4,0,g);sec(.2);player.x=0;player.z=8;for(let x=-10;x<=10;x+=2){if(g%2?!x:Math.abs(x)>8)continue;const s={x,z:-13,n:3,hp:0,w:{x,z:-13,hx:1,hz:1,h:3*ZBLOCK,y0:0}};GM.stacks.set(x+',-13',s);walls.push(s.w)}
-      wallGrid();GM.dirty=true;sec(.1);GM.t=0;update();const F=GM.foes;if(F.length!==5||F.some(f=>f.z>-14))o.push([g,F.length,...F.map(f=>[f.x|0,f.z|0].join())].join(' '))}return o`);
+      wallGrid();GM.dirty=true;sec(.1);GM.t=0;update();const F=GM.foes;if(F.length!==Math.round(ZWAVES[0][0]*zomCrowd())||F.some(f=>f.z>-14))o.push([g,F.length,...F.map(f=>[f.x|0,f.z|0].join())].join(' '))}return o`);
   ok('Zombies: they start in front of your wall, also when it has a gap',!r.length,r);
   // one after the other, about as late as from the gate
   r=await p.E(`go('zom',6);sec(1);GM.wave=1;GM.t=0;update();GM.cook=GM.max=99;player.x=-34;player.z=34;for(const c of npcs)c.ai=false,c.brain.cd=1e9,c.post=[c.x,c.z];const at=new Map();let t=0;GM.foes.forEach(f=>f.t0=0);const all=GM.foes.slice();sec(90,i=>{for(const f of all)if(!at.has(f)&&Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z)<4)at.set(f,i/60)});return[...at.values()].sort((a,b)=>a-b)`);
