@@ -80,6 +80,12 @@ const own=async()=>{const p=await open('Your own hop',844,390);
   // 9 m in front of a red one and 6 m beside it. Straight on, it pulls you in. Then push away from it: it lets go. At levels 1 and 10 it never pulls
   r=await p.E(`const o=[];for(const L of[2,1,10])for(const away of[0,1]){FAM.sis=L;start('sis');quiet();const R=W.rockets.find(q=>q.row===12&&q.x>0);Object.assign(player,{x:R.x+6,z:R.z-9,y:0,vx:0,vy:0,vz:0,gr:true,state:'up',inv:0});Object.assign(GM,{pad:null,last:null,falls:1,top:20});let n=0;while(player.gr&&n++<110){if(away&&n>25)stick(1,-.2);else stick(0,1);update()}rest();o.push(!player.gr)}return o`);
   p.is('a red one pulls you in at level 2, and lets go when you push away. Not at levels 1 and 10',JSON.stringify(r)==='[true,false,false,false,false,false]',r);
+  // it never takes you to another one than the one you run to
+  r=await p.E(`const o=[];for(const L of[2,7,1]){FAM.sis=L;start('sis');quiet();for(const q of P.filter(q=>!q.row)){Object.assign(player,{x:0,z:HP.z0-8,y:0,vx:0,vy:0,vz:0,gr:true,state:'up'});Object.assign(GM,{pad:null,last:null,lock:false,to:null});let n=0;while(!GM.pad&&n++<200){player.gr?push(q):rest();update()}rest();o.push(GM.pad===q)}}return o`);
+  p.is('at the start you get onto the one you run to',r.length>5&&r.every(Boolean),r);
+  // Slide all the time, with the stick forward, or let go in the air: the first red ones on the way still take you up
+  r=await p.E(`const o=[];for(const L of[2,7])for(const hold of[1,0]){FAM.sis=L;start('sis');quiet();let far=0,n=0;for(let row=5;row<34;row+=3)for(const x of[-21,-12,0,5,21]){Object.assign(player,{x,z:HP.z0+row*HP.gap,y:0,vx:0,vy:0,vz:0,gr:true,glide:0,state:'up',inv:0});Object.assign(GM,{pad:null,last:null,lock:false,to:null,falls:1,top:row});camYaw=player.a=0;const z=player.z;let k=0;while(player.vy<9&&k++<600){player.gr||hold?stick(0,1):rest();if(player.gr&&k%3===0)doJump();update()}rest();n++;far=Math.max(far,player.z-z)}o.push([L,hold,n,Math.round(far)])}return o`);
+  p.is('nobody slides past the red ones by just pushing forward',r.every(q=>q[2]===50&&q[3]<30),r);
   // at the hard levels you have to go back, and the game says so
   r=await p.E(`const o=[];for(const L of[2,10]){FAM.sis=L;start('sis');quiet();Object.assign(GM,{falls:1,fellT:-99,top:10});for(const row of[11,16]){Object.assign(player,{x:0,z:HP.z0+row*HP.gap,y:0,vx:0,vy:0,vz:0,gr:true,state:'up'});GM.pad=GM.last=null;rest();go(2);o.push(hpTip())}}return o`);
   p.is('too far ahead at level 10: it tells you to go back',!r[0]&&!r[1]&&!r[2]&&/back/.test(r[3]),r);

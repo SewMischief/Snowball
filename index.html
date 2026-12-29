@@ -4567,7 +4567,7 @@ LAYOUTS.boing.hill=(x,z)=>{const d=Math.max(Math.abs(x)-48,Math.abs(z)-166);retu
 const hpBase=z=>1.1+clamp((z-HP.z0)/HP.gap-2,0,HP.rows-3)*.46; // how high up the park is there
 const hpSize=k=>{GM.size=k;for(const q of hpPads())q.r=(q.r0??=q.r)*k};
 const hpPads=()=>WORLDS.boing.pads,hpCups=()=>GM.mugs.filter(m=>m.got).length;
-// can you get onto it from the snow? Onto the first low ones, and onto the red ones. At the hard levels, the red ones further up than you have been are gray, and do nothing yet: the way to the top is up here, not around it. At the others, hpInput pulls you into the first one you run toward
+// can you get onto it from the snow? Onto the first low ones, and onto the red ones. At the hard levels, the red ones further up than you have been are gray, and do nothing yet: the way to the top is up here, not around it. At the others, hpTow pulls you into the first one you run toward
 const hpOpen=q=>q.cup!==undefined?q.row<3:!hpHard()||q.row<=GM.top+2;
 // seconds until somebody in the air comes down through a height, or null if they never will
 function hpT(c,h){const v=c.vy,d=v*v+2*G*(c.y-h),t=d<0?0:(v+Math.sqrt(d))/G;return t>0?t:null}
@@ -4587,14 +4587,9 @@ function hpPick(dx,dz){const p=player,Q=GM;let best=null,bs=1e9,late=false;
 function hpGo(q){const Q=GM;Q.to=q;Q.wish=null;if(q&&q!==Q.pad)hpFlip(player,q)}
 function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push=push?Q.push+STEP:0;
   if(p.gr){Q.to=Q.wish=null;Q.lock=Q.free=false;for(const q of WORLDS.boing.rockets)if(Math.hypot(q.x-p.x,q.z-p.z)<q.r&&hpOpen(q)){hpRocket(q);return}
-    if(!push||p.scoopT>0||Q.won){Q.tow=null;return}const l=Math.hypot(p.mx,p.mz)||1;
-    // levels 2 to 7: run toward a red one, and it pulls you in, until you push away from it. Into the fence counts as along the fence. Past the last ones, every push takes you back to them
-    const L=WORLDS.boing.rockets,end=p.z>L[L.length-1].z-1,ax=Math.abs(p.x)>22&&p.mx*p.x>0?0:p.mx,al=Math.hypot(ax,p.mz)||1;let R=null,rd=safe()||hpHard()?0:end?40:20;
-    for(const q of L){const x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z);if(d<rd&&(end||(ax*x+p.mz*z)/(d*al)>(q===Q.tow?0:.5))){rd=d;R=q}}
-    Q.tow=R;if(R){p.mx=(R.x-p.x)/rd*l;p.mz=(R.z-p.z)/rd*l}
-    // hop onto a low one
+    hpTow(push);if(!push||p.scoopT>0||Q.won)return;const l=Math.hypot(p.mx,p.mz)||1; // on the snow: hop onto a low one
     for(const q of hpPads()){if(q.row>2)break;const x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z);if(d<q.r+.9&&(p.mx*x+p.mz*z)/(d*l)>.35){p.vy=Math.sqrt(2*G*(q.h+1));p.gr=false;p.glide=0;Q.to=q;Q.lock=true;sfx.boing();return}}return}
-  if(p.glide>0)return;p.jumpDir=null;
+  if(p.glide>0){hpTow(push);const R=Q.tow;if(R&&R.cup===undefined&&Math.hypot(R.x-p.x,R.z-p.z)<R.r)hpRocket(R);return}p.jumpDir=null;
   if(Q.lock){hpAim(p,Q.to);return}
   // level 1: a short push takes you all the way over
   if(!safe()){hpSteer(mag);return}
@@ -4605,6 +4600,14 @@ function hpInput(mag){const p=player,Q=GM;if(!Q)return;const push=mag>.45;Q.push
     if(!Q.to){Q.free=true;return}} // nothing there: off you go
   else if(!Q.to)Q.to=Q.free?hpNear(p):Q.pad;
   if(Q.to)hpAim(p,Q.to)}
+/* Levels 2 to 7, down in the snow: run or slide toward a trampoline that takes you up, and it pulls you in, until you push away from it. Into the fence counts as along the fence.
+   Past the last red ones, every push takes you back to them */
+function hpTow(push){const p=player,Q=GM,L=WORLDS.boing.rockets,end=p.z>L[L.length-1].z-1,old=Q.tow;Q.tow=null;if(safe()||hpHard()||Q.won||p.scoopT>0)return;
+  if(!push){if(!(p.glide>0))return;p.mx=Math.sin(p.a);p.mz=Math.cos(p.a)} // a slide goes on by itself
+  const l=Math.hypot(p.mx,p.mz)||1,ax=Math.abs(p.x)>22&&p.mx*p.x>0?0:p.mx,al=Math.hypot(ax,p.mz)||1;let bs=1e9,X,Z;
+  // the one that you would run past most closely
+  for(const q of WORLDS.boing.all){const x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z)||.01,s=end?d:Math.abs(ax*z-p.mz*x)/al+d*.05;if(d<(end?40:20)&&(end||(ax*x+p.mz*z)/al>d*(q===old?.05:.5))&&s<bs&&hpOpen(q)){bs=s;Q.tow=q;X=x/d;Z=z/d}}
+  if(Q.tow){p.jumpDir=null;p.mx=X*l;p.mz=Z*l}}
 /* From level 2 on you steer by yourself: push toward the next one, and let go above it. Q.to is the one you land on if you let go now, and its ring turns yellow.
    None there? Then you miss, and drop into the snow */
 function hpSteer(mag){const p=player,Q=GM,q=hpNear(p);
@@ -4618,7 +4621,7 @@ function hpFlip(c,q){if(!(c.flip>0)&&(hpT(c,q.h)||0)>HP.flip+.12){c.flip=HP.flip
 function hpNear(p){const m=safe()?1.1:HP.edge+HP.help();let b=null,bd=1e9;for(const q of hpPads()){const d=Math.hypot(q.x-p.x,q.z-p.z),t=hpT(p,q.h);if(t&&d<q.r+m&&d<t*HP.speed&&q.h<p.y+.2&&d<bd){bd=d;b=q}}return b}
 // a red one shoots you up to the closest one that has no cocoa: that last hop is yours
 function hpRocket(R){const p=player,Q=GM;let b=null,bd=1e9;for(const q of hpPads()){const d=Math.hypot(q.x-R.x,q.z-R.z)+(Math.abs(q.x)>9?4:0);if(q.cup<0&&!q.mug&&d<bd){bd=d;b=q}}
-  R.wob=1;p.y=R.h;p.vy=Math.sqrt(2*G*(b.h+3));p.vx=p.vz=0;p.gr=false;p.glide=p.scoopT=p.crouch=0;p.inv=Math.max(p.inv,1.4);Q.to=b;Q.lock=true;tone(180,1300,.6,.16,'triangle');tone(360,2000,.5,.07,'sine',.08);poof(new V(p.x,.6,p.z),2.4)}
+  R.wob=1;p.y=Math.max(p.y,R.h);p.vy=Math.sqrt(2*G*(b.h+3));p.vx=p.vz=0;p.gr=false;p.glide=p.scoopT=p.crouch=0;p.inv=Math.max(p.inv,1.4);Q.to=b;Q.lock=true;tone(180,1300,.6,.16,'triangle');tone(360,2000,.5,.07,'sine',.08);poof(new V(p.x,.6,p.z),2.4)}
 // after everybody moved: who came down on a trampoline?
 function hpLand(c,y0){if(c.flip>0)c.flip-=STEP;if(c.y<y0&&!c.gr){for(const q of hpPads())if(y0>=q.h-.02&&c.y<=q.h&&Math.hypot(c.x-q.x,c.z-q.z)<q.r+HP.edge){hpBoing(c,q);break}}
   if(c===player&&!c.gr||c.ai){const q=hpUnder(c.x,c.z,c.y+.05);if(q)c.gh=Math.max(c.gh,q.h)}
