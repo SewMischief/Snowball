@@ -12,7 +12,7 @@ const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.st
 const open=async g=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>ok(g+' no page error',false,e.message));
   await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForSelector('#load',{state:'detached',timeout:60000});p.E=x=>p.evaluate(x=>window.E(`(()=>{${x}})()`),x);
   await p.tap('#play');await p.tap(`#modes [data-g=${g}]`);await p.tap('#pickGo');ok(g+' starts from the menu',await p.E(`return state==='play'&&mode==='${g}'&&!!GM`));return p};
-const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');await p.E(`mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}`);
+const leave=async(p,g)=>{ok(g+' end card',await p.locator('#over .card').waitFor({timeout:5000}).then(()=>true,()=>false));await p.tap('#toMenu');await p.E(`LEV=0;mode='fight';setMap('yard');start();for(let i=0;i<60;i++){update();render()}`);
   ok(g+' leaves nothing behind',await p.E(`return !GM&&!document.body.classList.contains('party')&&bT.textContent.includes('Throw')&&player.gr&&npcs.length===15`))};
 const TESTS={
   async bowl(){const p=await open('bowl');
@@ -63,7 +63,7 @@ const TESTS={
       update();if(n%10===0)render();if(GM.hp>h&&GM.next===k){back++;if(lives?GM.extra!==lives-1||Math.hypot(player.x-x0,player.z-z0)>2:Math.hypot(player.x-GM.back.x,player.z-GM.back.z)>3)odd++}
       if(n%6===0)for(const c of npcs){if(c.away||c.state!=='up')continue;sum++;if(Math.hypot(c.mx,c.mz)>.5&&c.mv<1)stuck++;if(!isFinite(c.x+c.y+c.z)||Math.abs(c.x)>43.2||Math.abs(c.z)>122.6)odd++}}
       joy.dx=joy.dy=0;return{over:state==='over',s:n/60,next:GM.next,houses:GM.houses,odd,stuck:100*stuck/sum,back,gnomes:npcs.length}}`);
-    for(const[d,s]of[[0,0],[0,'"mix"'],[6,1],[8,'"mix"'],[10,'"mix"']]){r=await p.E(`$('over').hidden=true;LEV=${d};return bot(${s})`);ok(`run ${d}, ${s===0?'left street':s===1?'right street':'switching streets'}`,r.over&&r.next===6&&r.houses>=6&&!r.odd&&r.stuck<9&&r.gnomes===35,r)}
+    for(const[d,s]of[[0,0],[0,'"mix"'],[6,1],[8,'"mix"'],[10,'"mix"']]){r=await p.E(`$('over').hidden=true;LEV=${d};return bot(${s})`);ok(`run ${d}, ${s===0?'left street':s===1?'right street':'switching streets'}`,r.over&&(d>7||r.next===6&&r.houses>=6)&&!r.odd&&r.stuck<9&&r.gnomes==={0:35,6:39,8:43,10:51}[d],r)} // from level 7 on this player may lose
     // Blue gnomes keep a house shut until they are sent home, and a house of a later stop stays shut
     r=await p.E(`$('over').hidden=true;LEV=0;start();for(let i=0;i<30;i++)update();const q=GM.stops[0],far=GM.stops[4],hold=(q,n)=>{for(let i=0;i<n;i++){rnPlace(player,q.x,q.z);player.inv=9;update()}};hold(far,150);const early=far.got;hold(q,60);const foe=npcs.find(c=>c.team&&!c.leaving&&!c.loose);rnPlace(foe,q.x+4,q.z);foe.inv=99;hold(q,5);const v0=q.v;for(const c of npcs)if(c.team&&!c.leaving&&c!==foe)rnOut(c);let shut=true;for(let i=0;i<120;i++){rnPlace(foe,q.x+4,q.z);hold(q,1);if(q.got)shut=false}rnOut(foe);hold(q,130);return{early,shut,got:q.got,next:GM.next,hp:GM.hp}`);
     ok('run: send Blue home, then the house opens',!r.early&&r.shut&&r.got&&r.next===1,r);

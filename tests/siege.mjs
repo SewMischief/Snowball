@@ -17,7 +17,7 @@ const open=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h},
   await p.tap('#play');await p.tap('#modes [data-g=war]');await p.tap('#chapters button:nth-child(4)');await p.tap('#pickGo');return p};
 const rules=async()=>{const p=await open(844,390);
   let r=await p.E(`return{m:mode,map:curMap,n:[0,1].map(t=>chars.filter(c=>c.team===t).length),b:BENCH.map(L=>L.length).join(),left:GM.left.join(),l:chars.every(c=>c.lives===2),story:storyOpen,ph:GM.phase}`);
-  ok('starts from the Story tile, 6 against 20 with 2 lives each, and 14 more friends on their way',r.m==='siege'&&r.map==='siege'&&r.n[0]===6&&r.n[1]===20&&r.b==='14,0'&&r.left==='40,40'&&r.l&&r.story&&r.ph==='build',r);
+  ok('starts from the Story tile, 6 against 16 with 2 lives each, and 14 more friends on their way',r.m==='siege'&&r.map==='siege'&&r.n[0]===6&&r.n[1]===16&&r.b==='14,0'&&r.left==='40,32'&&r.l&&r.story&&r.ph==='build',r);
   await p.tap('#stGo');await p.E('stepN(5);render()');ok('the letter closes, and you can build',await p.locator('#bBuild').isVisible()&&await p.locator('#ready').isVisible());
   // gnomes used to get stuck: called back into their own gate by a hiding spot there, holding each other back at a stairway, and pushing for the last step at a flag
   r=await p.E(`return COVERS.filter(c=>Math.abs(c.z)>SGZ-3).length`);ok('every hiding spot is out in the valley',r===0,r);
@@ -51,7 +51,7 @@ const rules=async()=>{const p=await open(844,390);
   r=await p.E(`return{l:player.lives,s:player.state,left:GM.left}`);ok('a hit costs one life',r.l===1&&r.s==='down'&&r.left[0]===39,r);
   ok('and offers a switch',await p.locator('#swap').isVisible()&&/Stay/.test(await p.locator('#swap').innerText()));
   await p.tap('#swap button:nth-of-type(2)');r=await p.E(`stepN(300);return{ch:player!==GM.main,main:GM.main.ai&&npcs.includes(GM.main),n:npcs.length,up:GM.main.state,me:chars.filter(c=>c===player).length,all:new Set(chars).size}`);
-  ok('one tap makes you somebody else, and your gnome plays on',r.ch&&r.main&&r.n===39&&r.up==='up'&&r.all===40,r);
+  ok('one tap makes you somebody else, and your gnome plays on',r.ch&&r.main&&r.n===35&&r.up==='up'&&r.all===36,r);
   r=await p.E(`const f=npcs.find(c=>c.team===1);for(let k=0;k<2;k++){GM.main.inv=99;player.inv=0;const was=player;onHit(player,{owner:f,p:player.pts[1].clone(),v:new V(0,0,-9),pw:.5},1);let n=0;while(player.state!=='up'&&n++<600)update()}update();return{l:player.lives,leaving:player.leaving,lost:GM.pick&&GM.pick.lost,first:GM.pick&&GM.pick.L[0]===GM.main}`);
   ok('out of lives: that gnome goes home, and your first gnome is offered first',r.l===0&&r.leaving&&r.lost&&r.first,r);
   r=await p.E(`stepN(60*8);return{back:player===GM.main,pick:!GM.pick,hid:$('swap').hidden,play:state,ctl:!player.ai&&!player.leaving}`);ok('if you do not choose, you are your first gnome again',r.back&&r.pick&&r.hid&&r.ctl&&r.play==='play',r);

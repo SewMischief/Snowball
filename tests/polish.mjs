@@ -17,7 +17,7 @@ const FAKE={'link.js':`export const joinRoom=()=>({makeAction:()=>({send:async()
 const go=(m,x='')=>`$('menu').hidden=true;mode='${m}';${x}setMap(modeMap());start();`;
 // a stand-in for the link between two devices: every message is kept
 const wire=`window.OUT=[];NET.room={j:(m,to)=>OUT.push([m,to]),s(){},i(){},leave(){}};`,friend=wire+`NET.role=2;NET.code=[1,2,3,4];netGot({k:'host',v:NET_V,pic:'🐻'},'h');netGot({k:'yes',tok:'t',pic:'🐧',n:''},'h');`;
-const match=`netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,lev:2,sp:1,t:60,pk:[],piles:[]},'h');`;
+const match=`netGot({k:'start',tc:[0,1,2,6],mode:'fight',map:'yard',hill:'park',eve:false,sp:1,t:60,n:12,pk:[],piles:[]},'h');`;
 const T={
   async friends(){const p=await open();let r=await p.E(`${friend}${match}$('menu').hidden=true;$('crew').hidden=false;crewView('crJoin');$('crBack').click();return{on:NET.on,role:NET.role}`);ok('friend: Back on the card keeps you in the match',r.on&&r.role===2,r);
     r=await p.E(`$('crRedo').click();return{role:NET.role,state}`);ok('friend: leaving on purpose goes back to the menu',!r.role&&r.state==='menu',r);

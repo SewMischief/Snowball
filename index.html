@@ -3567,7 +3567,7 @@ function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=c
   else if(Q.phase==='judge'){D=Math.max(4/hv,5/(hv*a))*1.15;tx=Q.told?Q.wx:clamp(Q.momX||-10,-10,10);ty=2.1;tz=-1;ang=1.28}
   else{D=clamp(zv.dist,14,34)+Q.r*3;tx=Q.x*.8;ty=1;tz=Q.z*.85-.8;ang=.85+.15*OPT.angle/100}
   if(!Q.look){BFO.set(tx,ty,tz);Q.D=D;Q.an=ang}Q.look=Q.phase;BFO.x+=(tx-BFO.x)*k;BFO.y+=(ty-BFO.y)*k;BFO.z+=(tz-BFO.z)*k;Q.D+=(D-Q.D)*k;Q.an+=(ang-Q.an)*k;zv.dist=Q.D;camTarget.copy(BFO);aimSpot.copy(BFO);return Q.an}
-/* ---------- Castle siege: another kind of story. 20 bad guys, and 5 friends that grow to 19, a snow castle at each end of a valley, and two lives each ----------
+/* ---------- Castle siege: another kind of story. 16 to 32 bad guys (POP), and 5 friends that grow to 19, a snow castle at each end of a valley, and two lives each ----------
    First everybody builds, then the gates open. A gate only lets its own team through, so the way into the other castle is a stairway.
    Win by holding the ring at their flag, or by sending all of them home for cocoa.
    T is a team number here, so three.js goes by its full name. "l" is how far something stands in front of a castle's wall: below 0 is inside, above 0 is out in the valley. */
