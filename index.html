@@ -629,9 +629,15 @@ const POP={fight:[12,12,16,20,24],ctf:[12,12,16,20,24],koth:[12,12,16,20,24],str
   popWant=()=>GUEST()?NET.pop:Math.round(by(...POP[mode]));let popN=0,popI=0;const SPARE=[]; // how many there are now, how many were made, and who was sent away
 // how much the dwarves pick on you, and how good their aim is, at levels 4 (and below), 6, 8, and 10
 const AIK={fast:[0,.06,.15,.4],cd:[.85,.65,.45,.2],err:[1.7,1.1,.7,.15],wind:[.3,.24,.18,.1],speed:[6,7,8,10.5],dodge:[.2,.4,.6,.85],lead:[0,.5,1,1],range:[25,24,26,32],focus:[.8,1.6,3,30],many:[1,1,1,3]};
-const AIL=[...Array(11)].map((_,L)=>{const q=clamp(L/2-2,0,3),i=Math.min(2,q|0),o={};for(const k in AIK)o[k]=AIK[k][i]+(AIK[k][i+1]-AIK[k][i])*(q-i);return o});
+const AIL=[...Array(41)].map((_,L)=>{const q=clamp(L/8-2,0,3),i=Math.min(2,q|0),o={};for(const k in AIK)o[k]=AIK[k][i]+(AIK[k][i+1]-AIK[k][i])*(q-i);return o});
 // your own team keeps up until level 8. At 9 and 10 your friends can't, and it is up to you. At level 1 they are very good, so your team wins more often (but not in Cocoa Run, where they would leave you nobody to hit)
-const aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:L,4,10))]};
+// Every game is a different kind of hard, so at levels 8, 9, and 10 these numbers make them match (measured with a strong computer player):
+// how many levels better the bad guys aim, how much worse your friends throw, and how much the bad guys pick on you
+const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,.12]],ctf:[[0,1,1],[0,.4,.05],[0,.2,.03]],street:[[1,2.5,1],[.5,2.4,1],[0,3,1]],
+    globe:[[1,2.5,1],[.5,3.7,1],[0,3.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,9,1]],
+    war0:[[0,1,1],[0,1,1],[0,1,1]],war1:[[0,1,1],[0,1,1],[0,1,1]],war2:[[0,1,1],[0,1,1],[0,1,1]],siege:[[0,1,1],[0,1,1],[0,1,1]]},
+  hard=k=>{const L=level(),h=L>7&&HARD[mode==='war'?mode+CH:mode];return h?h[Math.max(0,Math.round(L)-8)][k]:k?1:0},
+  aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
    and you walk at your own pace: Blue gnomes and friends are spread out along the way, and have little snowball fights in their own area (rnSpread, rnCover). The arrow shows the way
    to the next Blue gnome, and then to the porch with the cocoa. Your own game comes back when you leave (ezOff). */
@@ -661,7 +667,7 @@ function lvUp(n){if(!lvOn()||state!=='play'||NET.role===2||GM&&GM.demo)return;lv
 function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,1,.4):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
 for(const k in EZ.up)EZ.up[k]=EZ.up[k].map(([n,cd,err,come])=>({n,cd,err,come}));
 const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&c.team!==player.team;
-function aiD(c){const D=aiD0(c);if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
+function aiD(c){const D=aiD0(c);if(c.team===player.team){const q=hard(1);return q===1?D:{...D,err:D.err*q,cd:D.cd*q}}if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
 
 /* ---------- renderer, scene, warm light ---------- */
 const cv=$('c');
@@ -2150,7 +2156,7 @@ function freeSpot(near,spread){near=near||[0,0];spread=spread||999;for(let i=0;i
   if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+2))continue;if(walls.some(w=>Math.abs(x-w.x)<w.hx+1.5&&Math.abs(z-w.z)<w.hz+1.5))continue;if(ponds.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;if(Math.hypot(x-near[0],z-near[1])>spread||Math.hypot(x,z)>MATCH-2)continue;return[x,z]}return[0,0]}
 // one more gnome for a team, or one who was away comes back
 function popNew(T,c){const k=npcs.filter(o=>o.team===T).length,b=BASES[T],i=c?0:popI++;c=c||mkChar(b[0],b[1],0,broOn()&&i<BRO.n?player.look:LOOKS[1+i%(LOOKS.length-1)],true,T);
-  c.role=k===0&&forts.length&&mode!=='koth'?'def':'atk';c.job=mode==='koth'?(k<3||k%2===0?'hill':'fight'):mode==='ctf'&&k%2?'run':'fight';c.ammo=3;npcs.push(c);return c}
+  c.role=k===0&&forts.length&&mode!=='koth'?'def':'atk';c.job=mode==='koth'?(k<3||k%2===0?'hill':'fight'):mode==='ctf'&&k%2&&k<4?'run':'fight';c.ammo=3;npcs.push(c);return c}
 // Street Fight: the other team has 60 lives together, however many they are
 function stShare(all){const L=popFoes();L.forEach((c,i)=>c.lives=Math.floor(all*(i+1)/L.length)-Math.floor(all*i/L.length))}
 const popFoes=()=>npcs.filter(c=>c.team!==player.team&&!c.gone&&(!c.leaving||mode==='hop')); // in the trampoline park, the ones who went home come back
@@ -2435,8 +2441,8 @@ function coverSpot(c,p){let best=null,bs=1e9;
   if(!best)return null;const dx=best.x-p.x,dz=best.z-p.z,d=Math.hypot(dx,dz)||1,o=best.r+.9;return{x:best.x+dx/d*o,z:best.z+dz/d*o,t:best,r:best.r}}
 function hideSpot(c,from){const s=coverSpot(c,from);return s&&{x:s.x,z:s.z}}
 function pickTarget(c){
-  const D=aiBase(c);let tot=0;const opts=[],R=mode==='practice'?80:c.role==='def'?30:40;
-  for(const o of chars){if(o===c||o.team===c.team||o.state!=='up'||o.leaving)continue;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d>R)continue;const w=(human(o)?D.focus*by(.5,1,1,1,1):o.loose?.3:1)/(1+d*(c.role==='def'?.2:.08));opts.push([o,w]);tot+=w}
+  const D=aiBase(c),you=hard(2);let tot=0;const opts=[],R=mode==='practice'?80:c.role==='def'?30:40;
+  for(const o of chars){if(o===c||o.team===c.team||o.state!=='up'||o.leaving)continue;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d>R)continue;const w=(human(o)?D.focus*by(.5,1,1,1,1)*you:o.loose?.3:1)/(1+d*(c.role==='def'?.2:.08));opts.push([o,w]);tot+=w}
   let r=Math.random()*tot;for(const[o,w]of opts){r-=w;if(r<=0)return o}return null;
 }
 function defNav(c,f,lxGoal){ // find the way up our own fort: around the wall, up the ramp, along the walkway
@@ -2451,7 +2457,7 @@ function wayTo(c,g){for(const f of forts){const[x,z]=fortLocal(f,c.x,c.z);if(Mat
     if((Math.abs(u)<6.3&&Math.abs(v)<1.5)||!seg2box(x,z,u,v,FORTW))continue;const q=fortXZ(f,(x<0?-1:1)*7.8,((Math.abs(x)<7?z:v)<0?-2.6:2.6));return{x:q[0],z:q[1]}}
   const w=WORLDS[curMap].route;return w?w(c,g):g}
 function aiD0(c){const d=aiBase(c);if(ezOn())return c.team?{...d,cd:ezLv().cd,err:ezLv().err||3,wind:.7,dodge:0}:{...d,cd:7,err:3,fast:0,range:14}; // friends leave most of them to you
-  if(mode==='practice')return{...AIL[6],cd:PR_RATE[PR.rate],err:PR_AIM[PR.aim],dodge:PR.dodge?.75:0,range:60,fast:0,lead:.6,focus:9};
+  if(mode==='practice')return{...AIL[24],cd:PR_RATE[PR.rate],err:PR_AIM[PR.aim],dodge:PR.dodge?.75:0,range:60,fast:0,lead:.6,focus:9};
   if(mode==='war')return{...d,err:d.err*1.4,wind:c.team?by(.22,.22,.22,.22,.1):.22,range:30,fast:0,lead:c.team?by(.3,.3,.3,.3,1):.3};
   if(mode==='siege')return{...d,cd:d.cd*(SGCD+c.team*by(2,2,.5,-.5,-3)),err:d.err*SGERR,fast:0,range:22};
   if(mode==='run'&&c.team)return{...d,cd:d.cd*by(2.3,2.3,1.6,1.1,1.9),range:21};return d}
@@ -3774,6 +3780,8 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
    Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
 const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],rnHearts=()=>Math.round(by(5,5,4,3,1)),rnLives=()=>Math.round(by(1,1,2,2,3)),rnMost=(L,i)=>Math.max(2,Math.round(L[i]*by(.5,1,1,1,1.4))),RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
+// From level 7 on you can lose: when your hearts and your cocoa run out, the run is over. You start with 3, 2, 1, or 0 cocoas. Below that you always pop back up at your last house
+const rnHard=()=>level()>6.5,rnSpare=()=>rnHard()?Math.max(0,10-Math.round(level())):0;
 const SHEEP={x:1.9,z:-105.7,a:2.8,near:3,time:2}; // where the sheep lies (by the doghouse, in sight of the start), how close you must be to pet it, and for how long
 LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=MOUND0.length,hide=[],doors=[],stops=[],dice=fixedDice(21),geos=new Map(),pick=a=>a[dice()*a.length|0];
   const WALL=['#f6e7c8','#e9a7a0','#9cc9b4','#a9c4e8','#f2c48d','#b7a6d6'],ROOF=['#b5523b','#3f6f8f','#4d7a5a','#7a4b6a'],PC=['#c8402f','#2f6fd0','#2fa35a','#f2b929'];
@@ -3857,7 +3865,7 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
 
 const rnTime=()=>playTime/(ez?EZ.speed:1); // Mom mode runs a bit slower, but its clock shows real seconds
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
-function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:rnHearts(),full:rnHearts(),extra:0,since:0,lv:0,lvS:0,plowT:by(30,9,9,9,5),tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
+function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:rnHearts(),full:rnHearts(),extra:demo?0:rnSpare(),since:0,lv:0,lvS:0,plowT:by(30,9,9,9,5),tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
   for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.goldM=gold;q.gotM=got;q.busyM=busy;if(ez&&!demo)q.ring.scale.setScalar(1.45);g.add(q.ring,q.fill,q.beam);G.g.add(g)}
@@ -4054,7 +4062,7 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   rnMoms();shStep();if(broOn())broStep();
   if(G.won){player.inv=1;plowStep();rnMarks();if((G.won-=STEP)<=0)rnOver();return} // the big house: time for one last cocoa
   if(!G.demo&&G.hp<=0&&player.state!=='down'&&G.extra>0){G.extra--;G.hp=rnHearts();G.owe=0;player.inv=2;confetti(new V(player.x,1,player.z),14);tone(500,900,.15,.1,'triangle');if(!ez)say('Extra life! Up you go!',ours())}
-  else if(!G.demo&&G.hp<=0&&player.state!=='down'){G.hp=rnHearts();G.owe=0;rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
+  else if(!G.demo&&G.hp<=0&&player.state!=='down'){if(rnHard()){rnLost();return}G.hp=rnHearts();G.owe=0;rnPlace(player,G.back.x,G.back.z);player.inv=2;camYaw=0;confetti(new V(player.x,1,player.z),14);say(G.next?'All warmed up! Back at your last house.':'All warmed up! Off we go again.',ours())}
   // stand in a ring for a moment, with no Blue gnomes close to it
   let at=null;for(const q of G.stops){if(!rnOpen(q))continue;const on=player.state==='up'&&Math.hypot(player.x-q.x,player.z-q.z)<(ez?3.2:2.2);q.foe=on&&!G.demo&&!ez&&npcs.some(c=>c.team&&!c.leaving&&!c.loose&&Math.hypot(c.x-q.x,c.z-q.z)<8);
     if(q.foe&&playTime>(G.told||0)){G.told=playTime+6;say('Send the {Them} gnomes home first!',foes())}q.v=clamp(q.v+(on&&!q.foe?STEP/1.5:-STEP),0,1);if(q.v>=1)at=q}
@@ -4068,7 +4076,8 @@ function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   const foe=ez&&!G.demo?rnNextFoe():null,to=foe||G.stops.filter(q=>q.i===G.next).reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.z-player.z)<Math.hypot(a.x-player.x,a.z-player.z)?b:a,null),A=G.arrow;A.visible=!!to&&player.state==='up'&&Math.hypot(to.x-player.x,to.z-player.z)>3;A.material.color.set(foe?TEAMS[foe.team].ink:'#ff8a00');
   if(A.visible){const lane=Math.sign(to.x)*RNX,w=ez&&!foe&&G.next<5&&Math.abs(player.x-lane)<9&&Math.abs(to.z-player.z)>2.5&&Math.abs(to.z-player.z)<14?{x:lane,z:to.z}:rnRoute({x:player.x,z:player.z},to), // Mom mode: up to the porch from the street, not through a snowman in the yard
     a=Math.atan2(w.x-player.x,w.z-player.z),d=2+Math.sin(playTime*5)*.15;A.rotation.y+=angD(A.rotation.y,a)*.2;A.position.set(player.x+Math.sin(A.rotation.y)*d,(player.gh||0)+.12,player.z+Math.cos(A.rotation.y)*d)}
-  goalSay(G.demo?'':ez?`<span>☕ ${G.next} of 6</span><span>❤️ ${Math.max(0,G.hp)}</span><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`:`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span class="hs">${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(rnHearts()-Math.max(0,G.hp))}</span><span class="hn">❤️ ${Math.max(0,G.hp)}</span>${G.extra?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`)}
+  goalSay(G.demo?'':ez?`<span>☕ ${G.next} of 6</span><span>❤️ ${Math.max(0,G.hp)}</span><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`:`<span><span class="st">Stop </span>${Math.min(6,G.next+1)} of 6</span><span class="hs">${'❤️'.repeat(Math.max(0,G.hp))}${'🤍'.repeat(rnHearts()-Math.max(0,G.hp))}</span><span class="hn">❤️ ${Math.max(0,G.hp)}</span>${G.extra||rnHard()?`<span>☕ ${G.extra}</span>`:''}<b>🏠 ${G.houses}</b><span class="ck">${sgClock(Math.floor(rnTime()))}</span>`)}
+function rnLost(){const G=GM;G.lost=true;soloOver(false,'Out of cocoa!',`You visited ${G.houses} ${G.houses===1?'house':'houses'} and made it to stop ${G.next+1} of 6. Every ☕ is an extra life, so visit both streets!`)}
 function rnOver(){const G=GM,t=G.time,key=dadOn()?'sbDad':broOn()?'sbBro':'sbRun',best=ez?0:loadBest(key),all=G.stops.length;if(!ez&&(!best||t<best))saveBest(key,t);
   soloOver(true,'Cocoa for everybody!',`${ez?`You got ${G.houses} cocoas in ${sgClock(t)}. `:`You visited ${G.houses} of ${all} houses in ${sgClock(t)}. `}${!best?'':t<best?'That is your fastest run yet! ':'Your fastest run is '+sgClock(best)+'. '}${ez?'':G.houses===all?'Every single house!':'Can you visit them all?'}`)}
 const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowball down the hill, make it huge, and bowl over the snowmen!',camera:bowlCam,step:bowlStep,
@@ -4081,7 +4090,7 @@ const GAMES={bowl:{map:'bowl',solo:true,npcs:6,verb:'Push',about:'Roll a snowbal
   setup(){buildNew()},
   tip(){const Q=GM;if(!Q||Q.demo)return'';return Q.phase==='roll'?Q.rt<SNOW_STEP[Q.i].min?Q.i?'':'Push the ball over fresh snow. It grows as it rolls!':Q.i?'Big enough! Push it to your snowman, or keep growing it.':'Big enough! Push it to the orange ring, or keep growing it.':Q.phase==='dress'&&!Object.keys(Q.wear).length?'Tap a part to try the next one. Drag to turn your snowman.':''}},
   run:{map:'blocks',mates:5,about:'Two long streets, side by side. Go house to house for cocoa, and switch streets whenever you like!',think:rnThink,step:rnStep,setup:rnSetup,
-  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Push the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}if(ez)return G.next?'':playTime<5?'Follow the arrow at your own pace!':!score[0]?assist?'Tap Throw. It aims by itself!':'':G.foe||(G.cupT=(G.cupT||0)+STEP)>5?'':'Now walk to Mom for a cocoa!';return G.next===0?playTime<9?'Follow the arrow to the next house!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
+  tip(){const G=GM;if(!G||G.demo||player.state!=='up')return'';if(dadOn()&&playTime<25&&G.next===0){if(player.ammo<1&&score[0]<4)return'Tap Scoop to roll up another one!';if(!score[0]&&playTime>5)return'Throw it at a crowd! It rolls on after it lands.'}if(broOn()&&playTime<14&&playTime>3)return'They copy everything you do. Try a wave!';if(player.boing&&(tipDone.boing||0)<6){tipDone.boing=(tipDone.boing||0)+STEP;return'Boing! Push the stick to hop off.'}if(FOE.on&&!ez&&(tipDone.foe||0)<5&&playTime>9){tipDone.foe=(tipDone.foe||0)+STEP;return tw('Follow the {Them} badge to find more gnomes!')}if(ez)return G.next?'':playTime<5?'Follow the arrow at your own pace!':!score[0]?assist?'Tap Throw. It aims by itself!':'':G.foe||(G.cupT=(G.cupT||0)+STEP)>5?'':'Now walk to Mom for a cocoa!';return G.next===0?playTime<9?'Follow the arrow to the next house!':rnHard()?'Every house has a ☕ for you. When they run out, the run is over!':'Pick a street. Cut through any yard to switch!':G.next===1&&G.since<9&&!rnHard()?'Each ☕ is an extra life. Out of hearts? You pop right back up!':''}},
   siege:{map:'siege',mates:19,about:'The Battle of Two Castles! You start with 5 friends, more keep joining, and everybody has 2 lives. Build up your castle, then climb into theirs!',think:sgThink,step:sgStep,ready(){if(GM.phase==='build')sgOpen()},setup:sgSetup,
   tip(){const S=GM;if(!S||S.demo||S.pick||player.leaving)return'';if(S.phase==='build')return player.gh>SGH-.3?'Tap Wall to fill the gaps. A full gap keeps climbers out!':(S.built||0)<1?'Run up a ramp to the top of our wall!':'';
     const[A,a]=sgAt(player.x,player.z,player.gh);return A===1-player.team?a==='top'?'Hop down and run to their flag!':'Stay in the ring to bring their flag down!':S.t>SGTIME-14?'Out the gate and over the valley! Hide behind walls.':sgL(1-player.team,player.z)<13?sgClimb(1-player.team,player.x)?'Hop up the stairway!':'Face their wall and tap Stairs 6 times to climb in!':''}}};
@@ -4826,7 +4835,7 @@ function warThink(c,D,b){
   const p=b.target;
   if(b.mode==='hold'){if(b.pt<=0){b.peek=!b.peek;b.pt=b.peek?rnd(1.2,2.4):rnd(.6,1.6)}if(!b.peek&&b.spot&&(b.spot.nx||b.spot.nz))c.duckT=Math.max(c.duckT||0,.1);if(p)c.faceTo=Math.atan2(p.x-c.x,p.z-c.z)}
   if(!p)return;const dist=Math.hypot(p.x-c.x,p.z-c.z);
-  if(c.ammo>0&&b.cd<=0&&dist<27&&(b.mode==='move'?Math.random()<.35:b.peek)){c.wind=D.wind;b.cd=rnd(1.2,2.4)*(b.mode==='move'?1.3:1)*(c.team?by(1,1,1,1,.45):1)}
+  if(c.ammo>0&&b.cd<=0&&dist<27&&(b.mode==='move'?Math.random()<.35:b.peek)){c.wind=D.wind;b.cd=rnd(1.2,2.4)*(b.mode==='move'?1.3:1)*(c.team?by(1,1,1,1,.45):hard(1))}
 }
 // harmless decorative snow-cannon volleys that fill the sky between facing posts
 const SHELLS=[];
