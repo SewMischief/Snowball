@@ -44,7 +44,7 @@ Throw works when a press starts near the edge of the button, and even if a phone
 
 Every bug found by playing whole games with real fingers has its own test in `tests/thumbs.mjs`. `tests/bench.mjs` holds the helpers for new ones: fingers by number, quick starts for every game, and time that only moves when the test says so.
 
-The look is all made in code: no picture or model files. To keep phones fast, the ground is drawn last, houses far away use a plain shape, and gnome parts nobody can see are skipped. `tests/graphics.mjs` checks that, and how much every layout draws. A gnome who comes right up to the camera is not drawn, so nobody can cover the whole screen (`tests/close.mjs`).
+The look is all made in code: no picture or model files. To keep phones fast, the ground is drawn last, houses far away use a plain shape, and gnome parts nobody can see are skipped. `tests/graphics.mjs` checks that, and how much every layout draws. A gnome who comes right up to the camera is not drawn, so nobody can cover the whole screen (`tests/close.mjs`). One who stands between you and the camera turns see-through until you show again, flag and all (`SHEER` says how much, `tests/seethru.mjs`).
 
 The host's device runs the match. Devices find each other through free public relays with [Trystero](https://github.com/dmotz/trystero), then talk directly over an encrypted connection. If a Wi-Fi or router blocks direct links, `backup.js` passes the match, encrypted, through free public MQTT brokers (EMQX and HiveMQ, no account): a little slower, up to 10 updates a second.
 
