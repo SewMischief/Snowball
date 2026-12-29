@@ -635,7 +635,7 @@ const AIL=[...Array(41)].map((_,L)=>{const q=clamp(L/8-2,0,3),i=Math.min(2,q|0),
 // how many levels better the bad guys aim, how much worse your friends throw, and how much the bad guys pick on you
 const HARD={fight:[[.7,1.5,1],[0,1.8,1],[0,1,1]],koth:[[.5,1.2,1],[0,1,.4],[0,1,.12]],ctf:[[0,1,1],[0,.4,.05],[0,.2,.03]],street:[[1,2.5,1],[.5,2.4,1],[0,3,1]],
     globe:[[1,2.5,1],[.5,3.7,1],[0,3.2,1]],table:[[1,3.5,1],[.5,3.7,1],[0,3.8,1]],moon:[[1.3,4,1],[1,5,1],[0,9,1]],
-    war0:[[0,1,1],[0,1,1],[0,1,1]],war1:[[0,1,1],[0,1,1],[0,1,1]],war2:[[0,1,1],[0,1,1],[0,1,1]],siege:[[0,1,1],[0,1,1],[0,1,1]]},
+    war0:[[1,3,1],[.5,2,1],[0,3,1]],war1:[[1,1.3,1],[0,.85,1],[0,.65,1]],war2:[[1,2.5,1],[.5,.85,1],[0,.55,1]],siege:[[2,1.5,1],[1,1.5,1],[0,1,1]],run:[[1.5,1,1],[1,1,1],[0,1,1]]},
   hard=k=>{const L=level(),h=L>7&&HARD[mode==='war'?mode+CH:mode];return h?h[Math.max(0,Math.round(L)-8)][k]:k?1:0},
   aiBase=c=>{const L=level(),own=c&&c.team===player.team;return AIL[Math.round(clamp(own&&L>8?24-2*L:own&&L<2&&mode!=='run'?8:own?L:L+hard(0),4,10)*4)]};
 /* Mom mode (ez): Cocoa Run with the normal controls, made easier. It aims by itself, snow refills by itself, the view turns with you,
@@ -650,7 +650,7 @@ let ez=false,ezHigh=false;const EZ={mode:'run',speed:.85,see:26,refill:.7,still:
   // still: stand still this long with nobody around, and the closest one strolls over
   lv:[{n:1,cd:0},{n:1,cd:9},{n:1,cd:7},{n:1,cd:6},{n:2,cd:6},{n:2,cd:5}],
   // the same steps when Mom picks level 3, 4, or 5. err: how far off they aim (3 = nearly always past you), come: how many run up to you, wind: how long they take to throw
-  up:{3:[[1,6,2.4,1],[1,5,2.4,1],[1,5,2.2,1],[2,4.5,2.2,1],[2,4,2.2,1],[2,4,2,1]],4:[[2,4,2,1],[2,3.5,2,2],[2,3.5,1.8,2],[2,3,1.8,2],[2,3,1.7,2],[3,3,1.6,2]],5:[[2,3,1.7,2],[2,2.6,1.6,3],[3,2.4,1.6,3],[3,2.2,1.5,3],[3,2,1.5,3],[3,2,1.4,3]]}},
+  up:{3:[[1,2.8,1.7,1],[2,2.6,1.6,2],[2,2.4,1.5,2],[2,2.1,1.4,3],[2,1.9,1.3,3],[3,1.8,1.2,3]],4:[[2,1.6,1.1,3],[3,1.5,1,3],[3,1.4,1,4],[3,1.3,.95,4],[4,1.2,.9,5],[4,1.1,.9,5]],5:[[3,1.3,.95,4],[4,1.2,.9,4],[4,1.1,.85,5],[4,1,.8,5],[5,.9,.75,6],[5,.8,.7,6]]}},
   ezLv=()=>{const s=GM&&GM.lv||0,u=EZ.up[FAM.mom];return u?u[s]:EZ.lv[s]},ezOn=()=>ez&&!stage; // ezHigh: throw over the snowman or car in between
 function ezOff(){if(!ez)return;ez=false;document.body.classList.remove('ez','free');mode=EZ.mode;setMap(modeMap())}
 
@@ -664,10 +664,10 @@ function lvUp(n){if(!lvOn()||state!=='play'||NET.role===2||GM&&GM.demo)return;lv
 /* Bad guys are all around from the first second. The ones who used to come in later are on the loose (c.loose): they run around and throw, but leave the goal alone until it is their turn.
    With so many of them, everybody misses a lot. missing(c,p) is the share of c's throws at p that go past: as many as there are loose ones among the bad guys close to p, so you are hit about as often as without them.
    Your friends look out for the ones who go for the goal, and mostly miss the others */
-function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,1,.4):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
+function missing(c,p){if(c.team===player.team)return p.loose?.75:0;let a=0,n=0;for(const c of npcs)if(c.team!==player.team&&!c.leaving&&!c.gone&&Math.abs(c.x-p.x)<25&&Math.abs(c.z-p.z)<25){n++;if(c.loose)a++}return a?Math.min(.92,1-(1-a/n)*(mode==='run'?by(.7,1,1,2,.33):mode==='siege'?.3:by(.7,.75,.8,.75,.4))):0} // measured: a computer player is hit as often as before
 for(const k in EZ.up)EZ.up[k]=EZ.up[k].map(([n,cd,err,come])=>({n,cd,err,come}));
 const lvBig=()=>mode==='war'||mode==='siege',lvFoe=c=>level()<4&&c&&c.team!==player.team;
-function aiD(c){const D=aiD0(c);if(c.team===player.team){const q=hard(1);return q===1?D:{...D,err:D.err*q,cd:D.cd*q}}if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
+function aiD(c){const D=aiD0(c);if(c&&c.team===player.team){const q=hard(1);return q===1?D:{...D,err:D.err*q,cd:D.cd*q}}if(!lvFoe(c))return D;const k=lvBig()?1:0;return{...D,dodge:D.dodge*by(0,1,1,1,1),cd:D.cd*(k||by(2,1,1,1,1)),wind:D.wind*(k||by(1.6,1,1,1,1))}}
 
 /* ---------- renderer, scene, warm light ---------- */
 const cv=$('c');
@@ -2168,7 +2168,8 @@ function popLess(c){dropFlag(c);if(c.ice>0)iceBreak(c);const b=c.brain;if(b.spot
   c.gone=true;c.state='gone';c.loose=false;writeKid(c.kid,true);SPARE.push(c);W.byTeam[1]=W.byTeam[1].filter(o=>o!==c)}
 /* A new level in the middle of a game: more of them come in, or some go home. At least one always stays, and going up and down again changes nothing.
    Linked games keep the number they started with */
-function popFit(){const Q=GM,big=lvBig();if(!popN||NET.on||ez||stage||Q&&(Q.demo||Q.won))return;const want=popWant(),n=T=>popFoes().filter(c=>c.team===T).length;
+function popFit(){const Q=GM,big=lvBig();if(!popN||NET.on||stage||Q&&(Q.demo||Q.won))return;if(ez){if(EZ.up[FAM.mom])for(let k=npcs.filter(c=>c.team).length;k<30;k++)popMore(1);return} // rnSpread puts them along the way
+  const want=popWant(),n=T=>popFoes().filter(c=>c.team===T).length;
   // Cocoa Run: rnLoose brings them in, a few every second. Too many: the ones farthest away go in
   if(mode==='run'){popN=want;for(let k=npcs.filter(c=>c.team).length;k<want+6;k++)popMore(1);const L=popFoes(),far=c=>Math.hypot(c.x-player.x,c.z-player.z);
     L.filter(c=>c.loose).sort((a,b)=>far(b)-far(a)).slice(0,Math.max(0,L.length-want)).forEach(c=>foeSeen(c)?rnOut(c):rnHide(c));return}
@@ -2184,7 +2185,7 @@ function reset(){
   lvLoad();lvNow=lvPick();kbReset();BENCH[0]=[];BENCH[1]=[];
   document.body.classList.remove('free');$('banner').classList.remove('show'); // the last game's endless snowballs and words stay behind, whatever comes next
   fortSnowReset();const b0=BASES[0];player=mkChar(b0[0],b0[1],Math.atan2(-b0[0],-b0[1]),kinLook(),false,0);player.mine=true;player.ammo=bagSize(player);
-  npcs=[];SPARE.length=0;popI=0;popN=POP[mode]?popWant():0;const A=GAMES[mode],pals=mode==='street'?5:mode==='war'?23:A?A.mates:0,all=mode==='practice'?1:popN?(pals||3)+(mode==='run'?Math.max(24,popN)+6:popN):A.npcs; // Cocoa Run has 6 more inside, waiting for a turn
+  npcs=[];SPARE.length=0;popI=0;popN=POP[mode]?popWant():0;const A=GAMES[mode],pals=mode==='street'?5:mode==='war'?23:A?A.mates:0,all=mode==='practice'?1:popN?(pals||3)+(mode==='run'?ez&&!EZ.up[FAM.mom]?14:Math.max(24,popN)+6:popN):A.npcs; // Cocoa Run has 6 more inside, waiting for a turn. Mom's calm game needs only 14
   for(let i=0;i<all;i++)popNew(mode==='practice'?1:pals?(i<pals?0:1):i<15?(i+1)%4:1+i%3);
   teamScore=mode==='street'?[60,60,0,0]:[0,0,0,0];matchT=MODE_T[mode];myPts=0;updModes.ko=-1;updModes.kt=0;
   chars=[player,...npcs];chars.forEach((c,i)=>{c.lives=10;c.id=i});if(mode==='street')stShare(60);setupMode();chars.forEach(c=>{c.downT=0;respawn(c);c.inv=0});player.ammo=bagSize(player);
@@ -2460,7 +2461,7 @@ function aiD0(c){const d=aiBase(c);if(ezOn())return c.team?{...d,cd:ezLv().cd,er
   if(mode==='practice')return{...AIL[24],cd:PR_RATE[PR.rate],err:PR_AIM[PR.aim],dodge:PR.dodge?.75:0,range:60,fast:0,lead:.6,focus:9};
   if(mode==='war')return{...d,err:d.err*1.4,wind:c.team?by(.22,.22,.22,.22,.1):.22,range:30,fast:0,lead:c.team?by(.3,.3,.3,.3,1):.3};
   if(mode==='siege')return{...d,cd:d.cd*(SGCD+c.team*by(2,2,.5,-.5,-3)),err:d.err*SGERR,fast:0,range:22};
-  if(mode==='run'&&c.team)return{...d,cd:d.cd*by(2.3,2.3,1.6,1.1,1.9),range:21};return d}
+  if(mode==='run'&&c.team)return{...d,cd:d.cd*by(2.3,2.3,1.6,.5,1.4),range:21};return d}
 function aiThink(c){
   const D=aiD(c),b=c.brain;c.mx=c.mz=0;c.faceTo=null;if(mode==='war'){warThink(c,D,b);return}
   if(c.leaving){if(mode==='street'&&c.state==='up')leaveStep(c);return}
@@ -3137,7 +3138,7 @@ function setLev(n){const k=famKey();if(k)FAM[k]=n;else LEV=n;try{if(k)localStora
 function lvFit(){const Q=GM;if(lvPick()===lvNow)return;lvNow=lvPick();popFit();if(!Q)return;
   // at least one always stays. What could not be taken away is owed, so going up and down again gives nothing back
   const move=(k,d,top,low=1)=>{if(Q[k]<=0)return;const v=Q[k]+d-(Q.owe||0),to=clamp(v,Math.min(low,Q[k]),top);Q.owe=Math.max(0,to-v);Q[k]=to};
-  if(mode==='run'){const h=rnHearts(),n=rnLives();move('hp',h-Q.full,h);Q.full=h;
+  if(mode==='run'){const h=rnHearts(),n=rnLives();move('hp',h-Q.full,h);Q.full=h;Q.extra=Math.min(Q.extra,rnCap());
     if(ez){const e=ezLv();for(const c of npcs)if(c.team&&!c.away){if(!e.come)c.come=false;if(!c.leaving&&c.nr>=e.n){Q.put.delete(c.key);rnOut(c)}}return} // Mom mode: fewer of them stand together
     for(const c of npcs)if(c.team&&!c.leaving&&!c.loose){c.lives=clamp(c.lives+n-c.full,1,n);c.full=n}
     // too many for this level: the ones farthest from you go home
@@ -3145,6 +3146,7 @@ function lvFit(){const Q=GM;if(lvPick()===lvNow)return;lvNow=lvPick();popFit();i
   if(mode==='yeti'){const y=yetiNums();Q.hp*=y.hp/Q.max;Q.max=y.hp;move('hearts',y.hearts-Q.full,y.hearts);Q.full=y.hearts}
   if(mode==='zom'){const c=zomCookies(),k=zomCrowd()/(Q.crowd||zomCrowd()),p=zomPace();move('cook',c-Q.max,c);Q.max=c;zomPlate();for(const f of Q.foes){f.sp*=p/f.pace;f.pace=p}if(k<1){Q.queue=Q.queue.filter(q=>q[2]||Math.random()<k);for(const f of Q.foes)if(f.wait>0&&!f.big&&Math.random()>k){f.state='gone';Q.g.remove(f.m);poof(new V(f.x,.8,f.z),2)}Q.crowd=zomCrowd()}}
   if(mode==='sling'){Q.left=Math.max(slingShots(),Math.min(Q.left,Q.shots+1));slingLine()}
+  if(mode==='build'){const t=buildTime();Q.clock=t&&Math.max(8,t-playTime)}
   if(mode==='roll'){const r=rollNums();move('left',r.time-Q.time,999,10);Q.time=r.time;Q.goal=r.goal;for(const o of Q.items)if(o.K.k==='tree')o.need=r.goal}}
 function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];reset();state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';lvFit();$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
@@ -3273,7 +3275,7 @@ function bowlGnome(){const B=GM,c=player,k=Math.min(1,B.hop),y0=bowlY(B.z);c.vx=
   else{const hop=B.t>0&&bowlLeft()<B.was?Math.abs(Math.sin(B.t*7))*.7:0;c.walkAmt=0;c.y=bowlY(c.z)+.05+hop}
   c.ammo=1;c.gh=B.phase==='roll'?c.y-.02:bowlY(c.z)+.05;setPose(c,1)}
 function bowlStep(){const B=GM;if(!B)return;B.t+=STEP;const left=bowlLeft();
-  goalSay(B.demo?'':`<span>Round ${B.round+1} of ${BOWL_ROUNDS}</span><span>${B.ball?'Last ball':'First ball'}</span><b>⭐ ${B.pts}</b>`);
+  goalSay(B.demo?'':`<span>Round ${B.round+1} of ${BOWL_ROUNDS}</span><span>${B.ball?'Last ball':'First ball'}</span><b>⭐ ${B.pts}${level()>4.5?' of '+bowlNeed():''}</b>`);
   camYaw=0;
   if(B.phase==='aim'){B.x=clamp(B.x-stickX()*7*STEP,-7,7);
     if(holding){holdT+=STEP;const was=charge;charge=OPT.power?.75:clamp((holdT-.1)/.9,0,1);bT.style.setProperty('--c',charge.toFixed(3));if(charge>=1&&was<1){bT.classList.add('full');tone(880,1320,.12,.1,'triangle')}}
@@ -3314,8 +3316,10 @@ function bowlCount(left){const B=GM,got=B.was-left;if(B.demo){B.t=-99;return}
   if(left&&!B.ball){B.ball=1;for(const p of B.pins)if(!p.up)p.m.visible=false;bowlTee();return}
   B.done.push(B.sum);B.sum=0;if(++B.round>=BOWL_ROUNDS){bowlOver();return}
   bowlRound()}
-function bowlOver(){const B=GM,best=loadBest('sbBowl'),win=B.pts>=30;if(B.pts>best)saveBest('sbBowl',B.pts);myPts=B.pts;
-  soloOver(win,B.pts>=50?'Snow-bowling legend!':win?'Ice bowling!':'Good rolling!',`You scored ${B.pts}. ${B.pts>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+B.done.map((n,i)=>`<div><small>${i+1}</small>${n}</div>`).join('')+'</div>')}
+// points it takes to win. From level 5 on the screen shows it
+const bowlNeed=()=>Math.round(by(30,30,38,46,55));
+function bowlOver(){const B=GM,best=loadBest('sbBowl'),win=B.pts>=bowlNeed();if(B.pts>best)saveBest('sbBowl',B.pts);myPts=B.pts;
+  soloOver(win,B.pts>=50?'Snow-bowling legend!':win?'Ice bowling!':'Good rolling!',`You scored ${B.pts}${win||level()<4.5?'':' and needed '+bowlNeed()}. ${B.pts>best?'That\'s your best yet!':'Your best is '+best+'.'}`,'<div class="frames" style="background:none;padding:0;display:grid">'+B.done.map((n,i)=>`<div><small>${i+1}</small>${n}</div>`).join('')+'</div>')}
 // where to steer next: around the rocks, through the fluff, then at the snowmen. Used by the How to play demo and the test
 function bowlAim(){const B=GM;if(!B||B.phase!=='roll')return 0;const left=B.pins.filter(p=>p.up);let goal=left.length?left.reduce((s,p)=>s+p.x,0)/left.length:0,bd=16;
   for(const f of B.fluff){const d=f.z-B.z;if(f.on&&d>1&&d<bd&&Math.abs(f.x-B.x)<d*.75){bd=d;goal=f.x}}
@@ -3363,9 +3367,10 @@ function zomMake(){if(zomParts)return zomParts;const B=(w,h,d,x,y,z)=>new T.BoxG
   const brick=[];for(let i=0;i<2;i++)brick.push([B(.95,.78,1.92,i-.5,.4,0),i?'#dbe7f7':'#eaf2fc']);brick.push([B(1.96,.12,1.96,0,.8,0),'#ffffff']);
   return zomParts={kinds:K.map(([f,o])=>{L=[];f();return Object.assign({g:merge(L)},o)}),brick:merge(brick),cookie:merge([[new T.CylinderGeometry(.24,.24,.09,12),'#c98a4b'],...[[.08,.05],[-.1,.02],[.02,-.11]].map(([x,z])=>[S(.04,x,.05,z),'#4a2e1c'])])}}
 const zc=v=>Math.floor(v)+ZH,zAt=(x,z)=>zc(z)*ZN+zc(x),zGrid=v=>Math.round(v/2)*2;
-const zomCookies=()=>Math.round(by(15,15,12,9,5)),zomPace=()=>by(.7,.85,1,1.15,1.35),zomCrowd=()=>by(.5,.8,1.2,1.6,2.4);
+// by level: cookies on the plate, how fast the snowmen walk, how many come (1 = the numbers in ZWAVES), how many of them take one more hit, and the snow blocks you get at the start and after every wave
+const zomCookies=()=>Math.round(by(15,15,12,8,5)),zomPace=()=>by(.65,.85,1,1.42,1.47),zomCrowd=()=>by(.8,1,1.3,2.25,2.4),zomTough=()=>by(0,0,0,.9,1),zomBlocks=()=>Math.round(by(14,14,14,8,6)),zomMore=()=>Math.round(by(7,7,7,4,3));
 function zomPlate(){const Q=GM,P=zomMake();for(const m of Q.plate||[])Q.g.remove(m);Q.plate=[];for(let i=0;i<Q.max;i++){const m=new T.Mesh(P.cookie,vmat);m.position.set(ZSTAND.x-1.75+(i%8)*.5,1.24+(i>>3)*.1,ZSTAND.z-.45+(i>>3)*.3);m.rotation.y=i;m.visible=i<Q.cook;Q.plate.push(m);Q.g.add(m)}}
-function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?-999:24,wave:0,foes:[],queue:[],cd:0,stacks:new Map(),snow:14,cook:zomCookies(),solid:new Uint8Array(N),way:null,dig:null,dirty:true,demo,splats:0});Q.max=Q.cook;
+function zomNew(demo){const P=zomMake(),N=ZN*ZN,Q=partyNew({phase:'prep',t:demo?-999:24,wave:0,foes:[],queue:[],cd:0,stacks:new Map(),snow:zomBlocks(),cook:zomCookies(),solid:new Uint8Array(N),way:null,dig:null,dirty:true,demo,splats:0});Q.max=Q.cook;
   // squares nobody can walk through, a little bigger than the things themselves
   for(let j=0;j<ZN;j++)for(let i=0;i<ZN;i++){const x=i-ZH+.5,z=j-ZH+.5;if(Math.abs(x)>35.5||Math.abs(z)>35.5||walls.some(w=>(w.y0||0)<.5&&Math.abs(x-w.x)<w.hx+.45&&Math.abs(z-w.z)<w.hz+.45)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<TR*t.s+.6))Q.solid[j*ZN+i]=1}
   Q.im=new T.InstancedMesh(P.brick,vmany,180);Q.ink=new T.InstancedMesh(P.brick,outM,180);Q.im.castShadow=Q.im.receiveShadow=true;Q.ink.instanceMatrix=Q.im.instanceMatrix;for(const m of[Q.im,Q.ink]){m.count=0;m.frustumCulled=false}
@@ -3393,11 +3398,11 @@ function zomFlow(dig){const Q=GM,D=new Int32Array(ZN*ZN).fill(1e6),cost=new Uint
 function zCorner(i,n,o,cost){const s=GM.solid,k=o>0?ZN:-ZN;return s[i+k]||s[n-k]||cost[i+k]||cost[n-k]}
 const ZDIR=[[1,2],[-1,2],[ZN,2],[-ZN,2],[ZN+1,3],[ZN-1,3],[-ZN+1,3],[-ZN-1,3]];
 const ZGATE=[[0,-34,7],[-33,-15.5,1.6],[33,-2.5,1.6]];
-function zomAdd(k,gate,big){const Q=GM,K=zomMake().kinds[k],[gx,gz,w]=ZGATE[gate],m=bowlMesh(K.g),f={k,K,m,x:gx+rnd(-w,w),z:gz+rnd(-1,1),y:0,vx:0,vz:0,a:0,state:'up',team:9,hp:K.hp*(big||1),s:big?2:1,r:big?1.5:.75,h:K.h*(big?2:1),sp:rnd(1.6,2)*K.sp*(big?.7:1)*zomPace(),pace:zomPace(),big,t:rnd(0,6),up:0,hit:0,ate:0,cd:1,pts:[new V()]};
+function zomAdd(k,gate,big){const Q=GM,K=zomMake().kinds[k],[gx,gz,w]=ZGATE[gate],m=bowlMesh(K.g),f={k,K,m,x:gx+rnd(-w,w),z:gz+rnd(-1,1),y:0,vx:0,vz:0,a:0,state:'up',team:9,hp:K.hp*(big||1)+(Math.random()<zomTough()?1:0),s:big?2:1,r:big?1.5:.75,h:K.h*(big?2:1),sp:rnd(1.6,2)*K.sp*(big?.7:1)*zomPace(),pace:zomPace(),big,t:rnd(0,6),up:0,hit:0,ate:0,cd:1,pts:[new V()]};
   m.scale.setScalar(f.s);Q.g.add(m);Q.foes.push(f);poof(new V(f.x,.8,f.z),2);return f}
 // a whole wave is there at once, all over the far half of the street: each one starts somewhere along its own way, always in front of your stacks
 // (a wall with a gap has to stay worth building), staggers around, and remembers the cookies just as late as if it still came in through its gate
-const ZMOST=26,zomGap=()=>rnd(.9,1.7)-GM.wave*.1;
+const ZMOST=26,zomGap=()=>(rnd(.9,1.7)-GM.wave*.1)*by(1,1,1,.44,.42);
 function zomLurk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,S=[...Q.stacks.values()],X=k=>k%ZN-ZH+.5,Z=k=>(k/ZN|0)-ZH+.5,path=[];let i=zAt(f.x,f.z),best=null,bs=-1;const home=D[i];
   for(;;){path.push(i);let b=-1,bd=D[i];for(const[o,c]of ZDIR){const n=i+o;if(D[n]<bd&&!(c===3&&zCorner(i,n,o,F.cost))){bd=D[n];b=n}}
     if(b<0||Math.hypot(X(b)-ZSTAND.x,Z(b)-ZSTAND.z)<27||S.some(s=>Math.hypot(s.x-X(b),s.z-Z(b))<4))break;i=b}
@@ -3410,7 +3415,7 @@ function zomWave(){const Q=GM,[n,gates]=ZWAVES[Q.wave],mul=Q.crowd=zomCrowd();zo
   for(let t=0;Q.queue.length&&Q.foes.length<ZMOST;){const q=Q.queue.shift(),f=zomAdd(...q);f.wait=t;t+=q[2]?0:zomGap();zomLurk(f);Q.cd=t}
   say(Q.wave===4?'Last wave! Here comes Big Lumpy!':gates===1?'They found the side street!':gates===2?'They are coming from both sides!':`Wave ${Q.wave+1}: coooookies...`,ours());tone(220,150,.5,.1,'sawtooth');tone(165,110,.6,.1,'sawtooth',.25)}
 function zomHit(b){const Q=GM;for(const f of Q.foes){const q=f.r+.18,dx=b.p.x-f.x,dz=b.p.z-f.z;if(b.p.y>f.h+.2||dx*dx+dz*dz>q*q)continue;
-    b.dead=b.bonk=1;const me=b.owner===player,n=b.gold?3:b.pw>=1?2:1;f.hp-=n;f.hit=1;f.x+=b.v.x*.012/f.s;f.z+=b.v.z*.012/f.s;splat(b.p,14,b.v);sfx.hit(me?1:vol(b.p));if(me){earn('first');b.owner.streak++}
+    b.dead=b.bonk=1;const me=b.owner===player,n=b.gold?3:b.pw>=1?2:1;f.hp-=n;f.hit=1;const X=f.x+b.v.x*.012/f.s,Z=f.z+b.v.z*.012/f.s;if(!Q.solid[zAt(X,Z)]){f.x=X;f.z=Z}splat(b.p,14,b.v);sfx.hit(me?1:vol(b.p));if(me){earn('first');b.owner.streak++}
     if(f.hp<=0)zomSplat(f,me);else if(me)floatText(new V(f.x,f.h+.8,f.z),['Lumpy!','Wobble!','Crumble!'][Math.random()*3|0],'#2f6fd0');return true}
   return false}
 function zomSplat(f,me){const Q=GM;Q.g.remove(f.m);f.state='gone';const at=new V(f.x,f.h*.5,f.z);burst(at,2.2*f.s);burst(at,1.4*f.s);splat(at,26,null,1.5,2);const v=vol(at);if(v>.1)sfx.splat(v*1.3);
@@ -3419,18 +3424,20 @@ function zomSplat(f,me){const Q=GM;Q.g.remove(f.m);f.state='gone';const at=new V
 // a frosty hug: it only knocks you over
 function zomHug(f,c){f.cd=3;c.state='down';c.downT=.7;c.wind=0;c.scoopT=0;const a=Math.atan2(c.x-f.x,c.z-f.z);for(let i=0;i<11;i++){c.prev[i].x-=Math.sin(a)*.09;c.prev[i].z-=Math.cos(a)*.09;c.prev[i].y-=.05}
   splat(c.pts[1],14);if(c===player){floatText(c.pts[0].clone().add(new V(0,1.2,0)),'Frosty hug!','#2f6fd0');sfx.boing();dropCharge()}}
+// somehow inside a house or a car: the closest square with a way to the cookies
+function zomOut(D,i){let b=i+1,bd=1e9;for(let z=-9;z<10;z++)for(let x=-9;x<10;x++)if(D[i+z*ZN+x]<1e6&&x*x+z*z<bd){bd=x*x+z*z;b=i+z*ZN+x}return b}
 function zomWalk(f){const Q=GM,F=f.K.dig?Q.dig:Q.way,D=F.D,i=zAt(f.x,f.z);f.t+=STEP;f.cd-=STEP;f.up=Math.min(1,f.up+STEP*1.6);f.hit=Math.max(0,f.hit-STEP*4);let vx=0,vz=0,chew=false;
   if(f.wait>0){f.wait-=STEP;if((f.wt=(f.wt||0)-STEP)<=0){f.wt=rnd(1,3);f.wa=rnd(0,6.283)}const dx=f.at[0]-f.x,dz=f.at[1]-f.z,a=Math.hypot(dx,dz)>2.2?f.wa=Math.atan2(dx,dz):f.wa;vx=Math.sin(a)*f.sp*.45;vz=Math.cos(a)*f.sp*.45;f.a+=angD(f.a,a)*.05}
   else if(D[i]<=1||Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z)<2.6+f.r*.3){ // at the stand: munch
     f.a+=angD(f.a,Math.atan2(ZSTAND.x-f.x,ZSTAND.z-f.z))*.1;chew=true;if(f.eat===undefined)f.eat=1.4;if((f.eat-=STEP)<=0&&!Q.demo){f.eat=1.8;f.ate++;if(!safe()){Q.cook--;const m=Q.plate[Q.cook];if(m)m.visible=false}floatText(new V(f.x,f.h+.8,f.z),['Nom nom!','Crunch!','Coooookie!'][f.ate%3],'#8a5a2a');tone(300,180,.12,.12,'square');shake=.1;
       if(f.ate>=(f.big?4:2)){floatText(new V(f.x,f.h+1.3,f.z),'So full! Bye!','#3f8f5a');poof(new V(f.x,1,f.z),3);Q.g.remove(f.m);f.state='gone';return}}}
   else{let b=-1,bd=D[i];for(const[o,c]of ZDIR){const n=i+o;if(D[n]>=bd||c===3&&zCorner(i,n,o,F.cost))continue;bd=D[n];b=n}
-    if(b<0){const o=ZDIR[Math.random()*4|0][0];b=i+o}
+    if(b<0)b=zomOut(D,i);
     const tx=b%ZN-ZH+.5,tz=(b/ZN|0)-ZH+.5,l=Math.hypot(tx-f.x,tz-f.z)||1;vx=(tx-f.x)/l*f.sp;vz=(tz-f.z)/l*f.sp;f.a+=angD(f.a,Math.atan2(vx,vz))*.08;
     if(F.cost[b]){const s=Q.stacks.get([zGrid(tx+.01),zGrid(tz+.01)].join());if(s){chew=true;zomChew(s,f)}vx*=.05;vz*=.05}}
   // keep a little room between them, and never step into something solid
   for(const o of Q.foes)if(o!==f&&o.state==='up'){const dx=f.x-o.x,dz=f.z-o.z,d=Math.hypot(dx,dz),m=f.r+o.r;if(d<m&&d>.001){const k=(m-d)/d*1.6;vx+=dx*k;vz+=dz*k}}
-  const slow=f.hit>0?.35:1;f.vx+=(vx*slow-f.vx)*.12;f.vz+=(vz*slow-f.vz)*.12;const at=zAt(f.x,f.z),no=(x,z)=>{const n=zAt(x,z);return Q.solid[n]&&!Q.solid[at]||F.cost[n]&&!F.cost[at]}; // pushed into a house by a snowball: it may walk out again
+  const slow=f.hit>0?.35:1;f.vx+=(vx*slow-f.vx)*.12;f.vz+=(vz*slow-f.vz)*.12;const at=zAt(f.x,f.z),no=(x,z)=>{const n=zAt(x,z);return Q.solid[n]&&!Q.solid[at]||F.cost[n]&&!F.cost[at]}; // already inside something solid: it may walk out again
   if(!no(f.x+f.vx*STEP,f.z))f.x+=f.vx*STEP;if(!no(f.x,f.z+f.vz*STEP))f.z+=f.vz*STEP;
   if(f.cd<=0)for(const c of chars)if(c.state==='up'&&c.inv<=0&&!(c===player&&safe())&&c.y<.7&&Math.hypot(c.x-f.x,c.z-f.z)<f.r+.35&&!(stage&&stage.auto)){zomHug(f,c);break}
   const w=Math.sin(f.t*5),q=f.hit*.16;f.m.position.set(f.x,(f.up-1)*f.h+Math.abs(w)*.1,f.z);f.m.rotation.set(chew?.12+Math.sin(f.t*11)*.14:.05,f.a,w*.09+Math.sin(f.t*40)*q);f.m.scale.set(f.s*(1+q),f.s*(1-q),f.s*(1+q));f.pts[0].set(f.x,f.h-.9,f.z)}
@@ -3442,7 +3449,7 @@ function zomShut(){const Q=GM,q=[zAt(player.x,player.z)],seen=new Set(q);while(q
 function zomHop(){const Q=GM,p=player;if(p.state!=='up'||!p.gr||p.mv>1.5||Math.hypot(p.mx,p.mz)<.5){Q.shut=0;return}if((Q.shut=(Q.shut||0)+STEP)<.4)return;Q.shut=0;if(zomShut()){p.vy=11;p.gr=false;sfx.boing()}}
 // your helpers stay near the stand and throw at whoever is closest to the cookies
 function zomMate(c){const Q=GM,b=c.brain,[hx,hz]=c.post;c.mx=c.mz=0;c.faceTo=null;if(c.state!=='up'||!Q)return;b.cd-=STEP;const dx=hx-c.x,dz=hz-c.z,d=Math.hypot(dx,dz);
-  if(c.wind>0){c.wind-=STEP;const f=b.f;if(f&&f.state==='up'){c.faceTo=Math.atan2(f.x-c.x,f.z-c.z);if(c.wind<=0){c.wind=0;const D=aiD(),q=Math.hypot(f.x-c.x,f.z-c.z),t=flightT(q,0),e=.5+q*.035;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(f.x+f.vx*t+rnd(-e,e),f.h*.5,f.z+f.vz*t+rnd(-e,e)),0),0);c.ammo=3;b.cd=rnd(3.2,5)}}else c.wind=0;return}
+  if(c.wind>0){c.wind-=STEP;const f=b.f;if(f&&f.state==='up'){c.faceTo=Math.atan2(f.x-c.x,f.z-c.z);if(c.wind<=0){c.wind=0;const q=Math.hypot(f.x-c.x,f.z-c.z),t=flightT(q,0),e=.5+q*.035;c.ammo=3;throwBall(c,ballistic(launchPoint(c),new V(f.x+f.vx*t+rnd(-e,e),f.h*.5,f.z+f.vz*t+rnd(-e,e)),0),0);c.ammo=3;b.cd=rnd(3.2,5)}}else c.wind=0;return}
   if(d>.7){c.mx=dx/d;c.mz=dz/d;return}
   let best=null,bd=1e9;for(const f of Q.foes){const q=Math.hypot(f.x-c.x,f.z-c.z),e=Math.hypot(f.x-ZSTAND.x,f.z-ZSTAND.z);if(q<24&&e<bd&&!blocked2D(c.x,c.z,f.x,f.z)){bd=e;best=f}}
   c.faceTo=best?Math.atan2(best.x-c.x,best.z-c.z):Math.PI;if(best&&b.cd<=0){b.f=best;c.wind=.35}}
@@ -3451,7 +3458,7 @@ function zomStep(){const Q=GM;if(!Q)return;
   if(Q.phase==='prep'){Q.t-=STEP;if(Q.t<=0&&!Q.demo)zomWave()}
   else if(Q.phase==='wave'){Q.cd-=STEP;if(Q.queue.length&&Q.cd<=0&&Q.foes.length<ZMOST){const q=Q.queue.shift();zomAdd(...q);Q.cd=q[2]?0:zomGap()}
     if(!Q.queue.length&&!Q.foes.length){if(++Q.wave>=ZWAVES.length){zomOver(true);return}
-      Q.phase='prep';Q.t=15;Q.snow+=7;say('Wave cleared! +7 blocks. Stack up!','#3f8f5a');[523,659,784].forEach((f,i)=>tone(f,f,.14,.11,'triangle',i*.09));for(const c of chars)if(c.state==='up'&&c!==player){c.vy=6;c.gr=false}}}
+      Q.phase='prep';Q.t=15;Q.snow+=zomMore();say(`Wave cleared! +${zomMore()} blocks. Stack up!`,'#3f8f5a');[523,659,784].forEach((f,i)=>tone(f,f,.14,.11,'triangle',i*.09));for(const c of chars)if(c.state==='up'&&c!==player){c.vy=6;c.gr=false}}}
   zomWays();zomHop();for(const f of Q.foes)zomWalk(f);Q.foes=Q.foes.filter(f=>f.state==='up');
   let move=Q.moved;Q.moved=false;for(const s of Q.stacks.values()){if(s.shake>0){s.shake=Math.max(0,s.shake-STEP*3);Q.moved=true}if(s.pop>0){s.pop=Math.max(0,s.pop-STEP*5);Q.moved=true}}if(Q.moved||move||Q.dirty)zomDraw();
   const at=zomSpot();Q.ghost.visible=at.ok&&(Q.phase==='prep'||Q.demo);if(at.ok)Q.ghost.position.set(at.x,(at.s?at.s.w.h:0)+ZBLOCK/2+.02,at.z);
@@ -3493,13 +3500,15 @@ const snowGeo={},snowPartGeo=(k,i)=>snowGeo[k+i]||(snowGeo[k+i]=merge(snowPart(k
 function snowMan(r,on){const g=new T.Group(),o={g,r,on:{},y:[],m:{}};let y=0;r.forEach((q,i)=>{y=i?y+r[i-1]*.72+q*.72:q*.88;o.y.push(y);const m=bowlMesh(snowBall());m.scale.setScalar(q);m.position.y=y;g.add(m)});for(const k in on||{})snowWear(o,k,on[k]);return o}
 function snowWear(o,k,i){if(o.m[k])o.g.remove(o.m[k]);o.m[k]=null;o.on[k]=i;if(!i)return;const m=bowlMesh(snowPartGeo(k,i)),j=k==='arms'?1:2;m.scale.setScalar(o.r[j]);m.position.y=o.y[j];o.g.add(m);o.m[k]=m}
 const snowTop=o=>o.y[2]+o.r[2]*2.6;
-function buildNew(demo){const Q=partyNew({phase:'roll',i:0,r:.42,rt:.42,x:-4,z:8,vx:0,vz:0,a:0,fresh:new Uint8Array(34*30).fill(1),sizes:[],wear:{},spin:0,demo,all:0,wish:{},rivals:[],trail:0});
+// from level 7 on Mom is on her way: this many seconds until she looks at your snowman, done or not
+const buildTime=()=>level()>6.5?Math.round(by(99,99,60,27,21)):0;
+function buildNew(demo){const Q=partyNew({clock:demo?0:buildTime(),phase:'roll',i:0,r:.42,rt:.42,x:-4,z:8,vx:0,vz:0,a:0,fresh:new Uint8Array(34*30).fill(1),sizes:[],wear:{},spin:0,demo,all:0,wish:{},rivals:[],trail:0});
   Q.ball=bowlMesh(bowlMake().ball);Q.stack=new T.Group();Q.track=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#a6c7f1'}),420);Q.track.count=0;Q.track.frustumCulled=false;
   Q.ring=new T.Mesh(new T.RingGeometry(1.5,1.8,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.85,depthWrite:false}));Q.ring.position.y=.07;Q.g.add(Q.ball,Q.stack,Q.track,Q.ring);
   const ks=[...SNOW_KEYS].sort(()=>Math.random()-.5).slice(0,3);for(const k of ks)Q.wish[k]=1+(Math.random()*(SNOW_PARTS[k].length-2)|0);
   if(!demo)for(let i=0;i<2;i++){const f=()=>rnd(.8,1),on={};for(const k of SNOW_KEYS)on[k]=Math.random()<.85?1+(Math.random()*(SNOW_PARTS[k].length-2)|0):0;const o=snowMan([1.35*f(),.98*f(),.68*f()],on);o.g.position.set(SNOW_RIVAL[i],0,-3.4);o.luck=rnd(-9,9);o.show=[...o.g.children];o.show.forEach(m=>m.visible=false);Q.g.add(o.g);Q.rivals.push(o)}
   npcs.forEach((c,i)=>{const s=i<2?0:1;c.crowd=[SNOW_RIVAL[s]+(i%2?1.9:-1.9),-1.9,i%2?-.7:.7]});
-  buildBall();if(!demo)say('Roll a big belly! Fresh snow makes it grow.',ours())}
+  buildBall();if(!demo)say(Q.clock?`Quick! Mom comes in ${Q.clock} seconds!`:'Roll a big belly! Fresh snow makes it grow.',ours())}
 function buildBall(){const Q=GM;Object.assign(Q,{r:.42,rt:.42,x:-5,z:6.5,vx:0,vz:0,a:.9,nag:0});Q.ball.visible=true;Q.ball.quaternion.identity()}
 // the snowman so far, standing on the ring
 function buildStack(){const Q=GM;Q.stack.clear();let y=0;Q.ys=[];Q.sizes.forEach((r,i)=>{y=i?y+Q.sizes[i-1]*.72+r*.72:r*.88;Q.ys.push(y);const m=bowlMesh(bowlMake().ball);m.scale.setScalar(r);m.position.y=y;Q.stack.add(m)})}
@@ -3527,7 +3536,9 @@ function buildTray(){const Q=GM;trayBtns(Q&&Q.phase==='dress'?SNOW_KEYS.map(k=>{
 function buildPick(k){const Q=GM,n=SNOW_PARTS[k].length-2,i=Q.wear[k]=((Q.wear[k]||0)+1)%(n+1);snowWear(Q.me,k,i);if(i){const j=k==='arms'?1:2;burst(new V(0,Q.me.y[j]+(k==='hat'?Q.me.r[2]*1.3:0),k==='arms'||k==='hat'?0:Q.me.r[j]),.9);tone(520+i*110,700+i*140,.1,.1,'triangle');Q.joy=.5;if(Q.wish[k]===i){floatText(new V(0,snowTop(Q.me)+.6,0),'Mom will love that!',ours());confetti(new V(0,snowTop(Q.me),0),14)}}buildTray()}
 // size, balance, the wish, and how dressed up it is: 100 at most
 function buildScore(){const Q=GM,s=Q.sizes,size=Math.round(30*s.reduce((n,r,i)=>n+clamp((r-SNOW_STEP[i].min)/(SNOW_STEP[i].max-SNOW_STEP[i].min),0,1),0)/3),neat=s[0]>s[1]*1.1&&s[1]>s[2]*1.1?10:0,wish=Object.keys(Q.wish).filter(k=>Q.wear[k]===Q.wish[k]).length,parts=SNOW_KEYS.filter(k=>Q.wear[k]).length;return{size,neat,wish,parts,all:size+neat+wish*14+parts*3}}
-function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals){o.pts=Math.round(by(36,50,64,76,88)+o.luck);o.show.forEach(m=>m.visible=true)}Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
+// no time left: whatever is missing becomes a tiny ball
+function buildHurry(){const Q=GM;if(Q.phase!=='dress'){if(Q.phase==='hop')Q.sizes.push(Q.r);while(Q.sizes.length<3)Q.sizes.push(SNOW_STEP[Q.sizes.length].min*.7);Q.ball.visible=false;buildDress()}buildJudge()}
+function buildJudge(){const Q=GM;if(!Q||Q.phase!=='dress')return;Q.phase='judge';Q.plan=false;Q.t=0;buildTray();Q.score=buildScore();for(const o of Q.rivals){o.pts=Math.round(by(36,50,64,80,94)+o.luck*by(1,1,1,.8,.4));o.show.forEach(m=>m.visible=true)}Q.stack.position.z=-1;Q.best=Math.max(...Q.rivals.map(o=>o.pts));Q.win=Q.score.all>=Q.best;
   Q.mom=mom.clone();Q.g.add(Q.mom);Q.stop=-1;Object.assign(player,{x:-2.6,z:1.2,a:.3});say('Mom is coming to have a look...',ours())}
 const BUILD_WALK=[[-7.7,.4],[7.7,.4],[2.9,1.8]]; // Mom looks at the two others first, then at yours
 function buildMom(){const Q=GM,m=Q.mom,k=Math.min(2,Q.t/2.7|0),u=Math.min(1,(Q.t-k*2.7)/1.3),e=u*u*(3-2*u),[ax,az]=k?BUILD_WALK[k-1]:[-15,4],[bx,bz]=BUILD_WALK[k],x=ax+(bx-ax)*e,z=az+(bz-az)*e;Q.momX=x;m.position.set(x,Math.abs(Math.sin(playTime*9))*(u<1?.14:.03),z);{const to=[...SNOW_RIVAL,0][k];m.rotation.y=u<1?Math.atan2(bx-ax,bz-az):Math.atan2(to-x,-2.5-z)*.8}
@@ -3539,6 +3550,7 @@ function buildOver(){const Q=GM,S=Q.score,best=loadBest('sbBuild');if(S.all>best
 function buildStep(){const Q=GM;if(!Q)return;camYaw=Math.PI;const c=player;Object.assign(c,{vx:0,vz:0,vy:0,y:0,gh:0,state:'up',ride:true,idle:0});holding=false;
   if(Q.phase==='roll')buildRoll();else if(Q.phase==='hop')buildHop();
   if(GM!==Q)return;
+  if(Q.clock>0&&Q.phase!=='judge'&&(Q.clock-=STEP)<=0)buildHurry();const ck=Q.clock>0&&Q.phase!=='judge'?`<b>⏰ ${Math.ceil(Q.clock)}</b>`:'';
   if(Q.phase==='dress'){Q.joy=Math.max(0,(Q.joy||0)-STEP);c.y=Q.joy>0?Math.abs(Math.sin(Q.joy*12))*.6:0;Q.me.g.rotation.y=Q.spin+Math.sin(playTime*.8)*.06}
   else if(Q.phase==='judge'){Q.t+=STEP;Q.me.g.rotation.y*=.9;c.y=Q.told&&Q.win?Math.abs(Math.sin(playTime*8))*.8:0}
   setPose(c,1);Q.ring.material.opacity=.6+Math.sin(playTime*5)*.25;Q.ring.visible=Q.phase==='roll'&&Q.rt>=SNOW_STEP[Q.i].min&&!Q.i;
@@ -3548,7 +3560,7 @@ function buildStep(){const Q=GM;if(!Q)return;camYaw=Math.PI;const c=player;Objec
   if(Q.phase==='judge'){buildMom();if(state!=='play')return}
   readyBtn(Q.phase==='dress'?'Done! Call Mom':'');document.body.classList.toggle('calm',Q.phase==='judge'||Q.phase==='dress');
   const names=()=>Object.keys(Q.wish).map(k=>{const q=SNOW_PARTS[k][Q.wish[k]+1];return`<span${Q.wear[k]===Q.wish[k]?' style="color:#3f8f5a"':''}>${q[1]} ${k==='scarf'?'Scarf':q[0]}</span>`}).join('');
-  goalSay(Q.demo?'':Q.phase==='roll'||Q.phase==='hop'?`<span>${SNOW_STEP[Q.i].n}</span><span>${Q.i+1} of 3</span><b>${Math.round(buildPct()*100)}%</b>`:Q.phase==='dress'?`<span class="w">Mom's wish:</span>${names()}`:'<span>Mom is looking...</span>')}
+  goalSay(Q.demo?'':Q.phase==='roll'||Q.phase==='hop'?`<span>${SNOW_STEP[Q.i].n}</span><span>${Q.i+1} of 3</span><b>${Math.round(buildPct()*100)}%</b>${ck}`:Q.phase==='dress'?`<span class="w">Mom's wish:</span>${names()}${ck}`:'<span>Mom is looking...</span>')}
 const BFO=new T.Vector3();
 function buildCam(zv){const Q=GM;if(!Q)return null;const hv=halfTan(cam.fov),a=cam.aspect,k=Q.look===Q.phase&&Q.phase==='roll'?Math.min(1,camDt*6):Math.min(1,camDt*4);let tx,ty,tz,D,ang;
   if(Q.phase==='dress'){const h=snowTop(Q.me);D=Math.max((h*.5+1.3)/hv,2.6/(hv*a))*1.25;tx=0;ty=h*.5-D*hv*.16;tz=0;ang=1.36}
@@ -3658,11 +3670,11 @@ function sgRoute(c,g){if(!GM||!GM.parts)return g;const[A,a,l]=sgAt(c.x,c.z,c.gh>
 
 /* the other gnomes: some guard the wall, some stay with the flag, some build, and the rest fight in the valley and climb the stairs */
 const SGJOBS=['def','bld','def','raid','bld','grd','atk','def','raid','bld','atk','def','raid','atk','grd','def','raid','atk','raid','atk'],SGPOST=[-6,6,-15,15,-3];
-/* Story and Castle siege: you start with 5 friends, and the rest wait on the bench, out of chars and npcs. The other team is all there from the start, but only 6 of them go for the goal, the rest are on the loose.
+/* Story and Castle siege: you start with 5 friends, and the rest wait on the bench, out of chars and npcs. The other team is all there from the start, but only 6 of them go for the goal (more in Story at levels 9 and 10, so you can't just run past them), the rest are on the loose.
    Every few seconds the same number gets its turn on both sides */
 const BENCH=[[],[]],JOIN={war:{first:6,each:3,gap:14},siege:{first:6,each:2,gap:12}};let joinT=0;
 const waiting=T=>T===player.team?BENCH[T]:npcs.filter(c=>c.loose&&c.team===T);
-function benchFill(){const J=JOIN[mode],T0=player.team;joinT=J.gap;for(const c of chars)c.loose=false;for(const c of chars.filter(c=>c.team!==T0).slice(J.first))c.loose=true;
+function benchFill(){const J=JOIN[mode],T0=player.team;joinT=J.gap;for(const c of chars)c.loose=false;for(const c of chars.filter(c=>c.team!==T0).slice(J.first+(mode==='war'?Math.round(by(0,0,0,0,[4,0,9][CH])):0)))c.loose=true;
   const B=BENCH[T0]=chars.filter(c=>c.team===T0).slice(J.first),on=c=>!B.includes(c);J.wait=B.length;J.done=false;for(const c of B)writeKid(c.kid,true);chars=chars.filter(on);npcs=npcs.filter(on)}
 function benchStep(enter){const J=JOIN[mode];if(stage||J.done)return;const all=(joinT-=STEP)<=0,T0=player.team,had=BENCH[T0].length;if(all){joinT=J.gap;J.done=!waiting(0).length&&!waiting(1).length}
   for(const T of[0,1]){if(!all&&chars.filter(c=>c.team===T&&!c.leaving&&!c.loose).length>3)continue; // a team that is almost all home for cocoa gets its next ones right away
@@ -3779,9 +3791,9 @@ function sgIntro(){storyOpen=true;$('stT').textContent='Another story: Castle si
    A house you reach is a checkpoint: Mom waits on the porch with a cocoa, which fills your hearts and gives you an extra life.
    Out of hearts, an extra life gets you up right where you are. With none left, you start again from your last house.
    Blue gnomes guard the next two stops. Knocked out often enough, they go inside, and come out again farther up the street. */
-const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],rnHearts=()=>Math.round(by(5,5,4,3,1)),rnLives=()=>Math.round(by(1,1,2,2,3)),rnMost=(L,i)=>Math.max(2,Math.round(L[i]*by(.5,1,1,1,1.4))),RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
-// From level 7 on you can lose: when your hearts and your cocoa run out, the run is over. You start with 3, 2, 1, or 0 cocoas. Below that you always pop back up at your last house
-const rnHard=()=>level()>6.5,rnSpare=()=>rnHard()?Math.max(0,10-Math.round(level())):0;
+const RNX=20,RNZ=122,RNSIDE=[-66,-22,22,66],RNMID=[-88.75,-44,0,44,88.75],rnHearts=()=>Math.round(by(5,5,4,2,2)),rnLives=()=>Math.round(by(1,1,2,2,3)),rnMost=(L,i)=>Math.max(2,Math.round(L[i]*by(.5,1,1,1,1.4))),RNGUARDS=[4,5,6,6,7,8],RNOFF=[[0,0],[-3.2,3],[3.2,3],[-4.6,-1],[4.6,-1],[6.4,3.6]];
+// From level 7 on you can lose: when your hearts and your cocoa run out, the run is over. You start with all the cocoa you can carry: 3, 2, 2, or 1 at levels 7, 8, 9, and 10. Below that you can't lose: you always pop back up at your last house
+const rnHard=()=>level()>6.5,rnCap=()=>rnHard()?[3,2,2,1][Math.round(level())-7]:99;
 const SHEEP={x:1.9,z:-105.7,a:2.8,near:3,time:2}; // where the sheep lies (by the doghouse, in sight of the start), how close you must be to pet it, and for how long
 LAYOUTS.blocks=({mesh,sbox,bush,car,hedge,fence,present,crate,tramp})=>{const n=MOUND0.length,hide=[],doors=[],stops=[],dice=fixedDice(21),geos=new Map(),pick=a=>a[dice()*a.length|0];
   const WALL=['#f6e7c8','#e9a7a0','#9cc9b4','#a9c4e8','#f2c48d','#b7a6d6'],ROOF=['#b5523b','#3f6f8f','#4d7a5a','#7a4b6a'],PC=['#c8402f','#2f6fd0','#2fa35a','#f2b929'];
@@ -3865,7 +3877,7 @@ function rnRoute(c,g){const dz=g.z-c.z,side=Math.abs(g.x)<3?Math.sign(c.x)||1:Ma
 
 const rnTime=()=>playTime/(ez?EZ.speed:1); // Mom mode runs a bit slower, but its clock shows real seconds
 const rnOpen=q=>GM.next===q.i||q.i<GM.next&&!q.got; // the next stop, or a house you left out earlier
-function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:rnHearts(),full:rnHearts(),extra:demo?0:rnSpare(),since:0,lv:0,lvS:0,plowT:by(30,9,9,9,5),tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
+function rnNew(demo){const G=partyNew({demo,next:0,houses:0,hp:rnHearts(),full:rnHearts(),extra:!demo&&rnHard()?rnCap():0,since:0,lv:0,lvS:0,plowT:by(30,9,9,9,5),tick:0,back:{x:0,z:-113},stops:WORLDS.blocks.stops.map(q=>({...q,got:false,v:0}))});
   const ring=new T.RingGeometry(1.75,2.15,40).rotateX(-Math.PI/2),fill=new T.CircleGeometry(1.75,32).rotateX(-Math.PI/2),beam=new T.CylinderGeometry(.7,.7,30,12,1,true).translate(0,15,0),mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false});
   const gold=mat('#ffb800',.95),light=mat('#ffb020',.4),full=mat('#ff9f43',.6),got=mat('#3fbf7f',.8),busy=mat('#2f6fd0',.95);G.mat={gold,light};
   for(const q of G.stops){const g=new T.Group();g.position.set(q.x,.07,q.z);q.ring=new T.Mesh(ring,gold);q.fill=new T.Mesh(fill,full);q.fill.position.y=.02;q.beam=new T.Mesh(beam,light);q.goldM=gold;q.gotM=got;q.busyM=busy;if(ez&&!demo)q.ring.scale.setScalar(1.45);g.add(q.ring,q.fill,q.beam);G.g.add(g)}
@@ -4048,12 +4060,12 @@ function rnThink(c){const G=GM;if(!G||c.ice>0)return;const b=c.brain;if(c.copy){
   if(G.love===c){rnLoveThink(c);return}if(b.awe>0){b.awe-=STEP;c.mx=c.mz=c.wind=0;c.faceTo=Math.atan2(player.x-c.x,player.z-c.z);return}
   if(ez){if(!c.team||Math.hypot(c.x-player.x,c.z-player.z)>15||player.boing||GM.love||!ezLv().cd)b.cd=Math.max(b.cd,1);} // Mom mode: nobody throws at you before you get there, at level 0, or while you bounce
   aiThink(c);b.sp=b.phase}
-function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next;q.got=true;q.v=0;G.houses++;G.hp=rnHearts();G.owe=0;if(!G.demo)G.extra++;player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
+function rnVisit(q){const G=GM,last=q.i===5,on=q.i===G.next,more=G.extra<rnCap();q.got=true;q.v=0;G.houses++;G.hp=rnHearts();G.owe=0;if(!G.demo&&more)G.extra++;player.cocoa=4;if(!dadOn())player.ammo=MAXAMMO;updAmmo();
   confetti(new V(q.x,1.5,q.z),40);[523,659,784].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.1));
   if(on){lvUp(.04);G.next++;G.since=0;if(ez&&!G.demo&&score[0]>G.lvS){G.lvS=score[0];G.lv=Math.min(EZ.lv.length-1,G.lv+1)}G.back={x:q.x,z:q.z};if(!G.demo&&!ez){for(const c of npcs)if(c.team&&!c.leaving&&(c.at<=q.i||last))rnOut(c);
       for(const c of npcs)if(!c.team&&!c.away&&Math.hypot(c.x-q.x,c.z-q.z)>28){rnPlace(c,q.x+c.off[0],q.z-3+c.off[1]);poof(new V(c.x,1,c.z),1.4)}}}
   if(!G.demo)floatText(new V(q.home[0],3.3,q.home[1]),['Drink up, sweetie!','Careful, it\'s hot!','Extra marshmallows!'][(q.i+q.s)%3],ours());
-  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!ez||last||G.next===1)say(last?'Cocoa time! You made it!':ez?'Cocoa from Mom!':G.next===5&&on?'Cocoa time, +1 life! The big house is next!':'Cocoa time, +1 life!',ours());
+  if(G.demo)floatText(new V(q.x,3,q.z),'Cocoa time!',ours());else if(!ez||last||G.next===1)say(last?'Cocoa time! You made it!':ez?'Cocoa from Mom!':G.next===5&&on?`Cocoa time${more?', +1 life':''}! The big house is next!`:more?'Cocoa time, +1 life!':'Cocoa time! Your hands are full!',ours());
   rnMarks()}
 function rnStep(){const G=GM;if(!G)return;G.since+=STEP;
   if(ezOn()&&!G.demo){if(G.next>=4&&!G.free&&!G.love&&G.since>4.5&&!G.won)rnLove();if(G.free)player.ammo=MAXAMMO}
@@ -4263,7 +4275,7 @@ const yetiArm=()=>[[new T.SphereGeometry(1.4,14,10),'#86aeea'],[lbRod([0,0,0],[0
 const yetiLeg=()=>[[lbE(1.8,1.5,2.3,0,1.2,.7),'#86aeea'],[lbC(1.5,1.6,2.6,0,2.6,0),'#86aeea'],...[-1,0,1].map(i=>[new T.SphereGeometry(.5,10,8).translate(i*.85,.7,2.8),'#4f74c4'])];
 const cocoaGeo=()=>[...lbMug(1.5,2.6,'#e0412f','#ffffff'),[box(.8,.6,.8,.3,2.6,.2),'#fffffe'],[box(.7,.6,.7,-.5,2.6,-.2),'#fffffe']];
 const SNORT=['Mine!','Slurp!','No sharing!','Grumble!'],YOUCH=['Brrr!','Not the fluff!','Hey, my nose!','That tickles!','Cold! Cold!'];
-const yetiNums=()=>({hp:Math.round(by(29,45,62,80,100)),hearts:Math.round(by(6,6,5,4,2))});
+const yetiNums=()=>({hp:Math.round(by(29,45,62,100,126)),hearts:Math.round(by(6,6,5,3,1.9))});
 function yetiSetup(){const Q=partyNew({phase:'intro',x:0,z:5,a:PI,...yetiNums(),ph:2.6,stage:0,rings:[],walk:0,hit:0,arm:[0,0],step:0,yell:4});Q.max=Q.hp;Q.full=Q.hearts;
   const y=Q.y=new T.Group();y.scale.setScalar(YS);Q.g.add(y);const part=(k,f,x,h,z)=>{const m=bowlMesh(lbGeo(k,f));m.position.set(x,h,z);y.add(m);return m};
   Q.body=part('yeti',yetiGeo,0,0,0);Q.hat=part('yHat',yetiHat,.1,14.1,.4);Q.hat.scale.setScalar(.95);Q.hat.rotation.z=-.13;Q.hat.position.y=14.1;
@@ -4287,7 +4299,7 @@ function yetiCalm(){const Q=GM;Q.big.visible=Q.spot.visible=Q.shade.visible=fals
 function yetiRing(){const Q=GM,m=new T.Mesh(lbGeo2('wave',()=>new T.TorusGeometry(1,.09,6,48).rotateX(-PI/2)),lam({color:'#bfe0ff'}));m.position.set(Q.x,.12,Q.z);Q.g.add(m);Q.rings.push({x:Q.x,z:Q.z,r:2.5,m,hit:new Set()});
   const at=new V(Q.x,.4,Q.z);shake=Math.max(shake,.3);splat(at,24,null,3,2);tone(90,38,.4,.4,'sine');noise(.3,240,.25)}
 function yetiNext(){const Q=GM;Q.phase='walk';Q.ph=rnd(1.6,2.6)-Q.stage*.4;Q.turns=(Q.turns||0)+1}
-function yetiStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.ph-=STEP;Q.hit=Math.max(0,Q.hit-STEP*5);const p=player,dx=p.x-Q.x,dz=p.z-Q.z,d=Math.hypot(dx,dz)||1,hard=by(.6,.85,1,1.2,1.6);
+function yetiStep(){const Q=GM;if(!Q)return;Q.t+=STEP;Q.ph-=STEP;Q.hit=Math.max(0,Q.hit-STEP*5);const p=player,dx=p.x-Q.x,dz=p.z-Q.z,d=Math.hypot(dx,dz)||1,hard=by(.6,.85,1,1.63,1.79);
   let up=0,arm=0,sit=0,wob=0,hop=0;const face=Q.phase!=='slam'&&Q.phase!=='beat'&&Q.phase!=='dizzy';if(face)Q.a+=clamp(angD(Q.a,Math.atan2(dx,dz)),-1.6*STEP*hard,1.6*STEP*hard);
   if(Q.phase==='intro'){if(Q.ph<1.9&&!Q.said){Q.said=true;say('That Yeti took all the cocoa!',foes());tone(120,70,.7,.2,'sawtooth')}if(Q.ph<=0)yetiNext()}
   else if(Q.phase==='walk'){if(d>6){const v=(2.4+Q.stage*.5)*hard;Q.x+=Math.sin(Q.a)*v*STEP;Q.z+=Math.cos(Q.a)*v*STEP;Q.walk+=STEP*v*1.5}const r=Math.hypot(Q.x,Q.z);if(r>10){Q.x*=10/r;Q.z*=10/r}
@@ -4371,7 +4383,7 @@ function sbPose(c,b){c.x=b.x;c.y=b.y-.75;c.z=b.z||0;c.a=b.face;c.crouch=0;c.walk
 function slingSetup(){const Q=partyNew({phase:'aim',plan:true,n:slCastle,shots:0,stars:[],pull:[0,0],rest:0});if(state==='menu'||Q.n>=CASTLES.length)Q.n=slCastle=0;player.ride=true;Q.first=Q.n;
   Q.band=[-1.5,1.5].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.12,.12,1,8),lam({color:'#e0412f'}));m.userData.own=true;Q.g.add(m);return m});
   Q.dots=new T.InstancedMesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({color:'#ff7a1a'}),16);Q.dots.userData.own=true;Q.dots.frustumCulled=false;Q.dots.count=0;Q.g.add(Q.dots);slingBuild()}
-const slingShots=()=>Math.round(by(7,5,4,3,2));
+const slingShots=()=>Math.round(by(7,5,4,3,1)); // how many flings you get at each castle
 function slingBuild(){const Q=GM,C=CASTLES[Q.n];for(const b of Q.D||[])if(b.m)Q.g.remove(b.m);Q.D=[];Q.awake=false;Q.shots=0;Q.left=slingShots();Q.phase='aim';Q.pt=0;Q.f=null;
   C.b.forEach(([x,y,w,h],i)=>{const m=lbPut('ice'+w+'x'+h+i%2,()=>[[box(w,h,2,0,0,0),i%2?'#cfe2fb':'#e3effd'],[box(w*.5,.1,2.04,w*.12,h*.2,0),'#ffffff'],[box(w*.3,.1,2.04,-w*.2,-h*.18,0),'#b4cdf0']],x,y+h/2,0);Q.D.push(sbNew(x,y,w,h,w*h*.5,{m}))});
   npcs.forEach((c,i)=>{c.ride=true;c.state='up';c.away=c.out=false;c.body=null;c.ammo=0;if(c.team){const g=C.g[i-4];if(!g){c.away=true;return}c.body=sbNew(g[0],g[1],.75,1.5,.7,{c,face:-PI/2+.5});Q.D.push(c.body)}else c.wait=i});slingLine();if(state==='play'&&!Q.demo)say(`Castle ${Q.n+1} of ${CASTLES.length}`,ours())}
@@ -4430,7 +4442,7 @@ const RLROAD=[-30,0,30];
 LAYOUTS.roll=({mesh,hedge})=>{for(const s of[1,-1]){hedge(0,s*57.5,116,1.4);hedge(s*57.5,0,1.4,116)}const R=[];for(const q of RLROAD){R.push([new T.PlaneGeometry(8,112).rotateX(-PI/2).translate(q,.03,0),'#c3d0e6'],[new T.PlaneGeometry(112,8).rotateX(-PI/2).translate(0,.034,q),'#c3d0e6'])}R.push([new T.CircleGeometry(10,36).rotateX(-PI/2).translate(0,.045,0),'#dbe5f3']);mesh(R,0,0,0,{noInk:true});
   for(let i=0;i<14;i++)for(const s of[1,-1]){const m=new T.Mesh(cottageGeo(LBWALL[(i+s+1)%6],LBROOF[i%4]),vmat);m.castShadow=true;m.position.set(-65+i*10,0,s*68);m.rotation.y=s>0?PI:0;outline(m);scene.add(m)}return{own:true,side:80,deep:80,spawns:[[0,-46],[0,-46],[0,-46],[0,-46]]}};
 const rlM=new T.Matrix4(),rlM2=new T.Matrix4(),rlQ=new T.Quaternion(),rlS=new V(),rlP=new V(),rlO=new T.Object3D(),rlUnit=new V(1,1,1);
-const rollNums=()=>({time:Math.round(by(160,130,118,110,100)),goal:+by(3.6,4.2,4.7,5.2,5.8).toFixed(1)});
+const rollNums=()=>({time:Math.round(by(160,130,118,87,81)),goal:+by(3.6,4.2,4.7,5.2,5.8).toFixed(1)});
 function rollSetup(){const Q=partyNew({x:0,z:-45,r:.8,vx:0,vz:0,...rollNums(),q:new T.Quaternion(),h:0,items:[],sets:[],n:0,phase:'go',cd:0,tick:0,hop:0,wedge:0,wx:0,wz:0,up:.8}),dice=fixedDice(Math.random()*1e6|0);
   Q.left=Q.time;Q.m=bowlMesh(lbGeo('yBall',()=>bowlBall()));Q.g.add(Q.m);const took=[];
   const free=(x,z,s)=>Math.abs(x)<53&&Math.abs(z)<53&&Math.hypot(x,z+45)>3+s&&Math.hypot(x,z)>7+s&&took.every(o=>(o.x-x)**2+(o.z-z)**2>(o.s+s+(o.s>1.4&&s>1.4?4.5:.25))**2),road=(x,z)=>RLROAD.some(q=>Math.abs(x-q)<5||Math.abs(z-q)<5);
@@ -4506,7 +4518,7 @@ Object.assign(GAMES,{
    They are not in the tramps list: you fly up through these, and only land on them from above. */
 const HP={jump:13.5,speed:11,grip:.16,lag:.1,drift:.9,flip:.62,rows:40,per:8,z0:-125,gap:6.4,edge:.35,
     cone:()=>by(.8,.8,.62,.3,.25), // how exactly you have to push toward the next one
-    cd:()=>by(4.7,3.6,3,2.2,1.4),aim:()=>by(.06,.12,.3,.6,.9)}, // how often Blue gnomes throw, and how many of those are really meant for you
+    cd:()=>by(4.68,3.6,3,2.2,1.4),aim:()=>by(.06,.12,.3,.6,.9)}, // how often Blue gnomes throw, and how many of those are really meant for you
   hpHard=()=>level()>=8, // no orange ring, and no help when you push too late
   HPCOL=['#3d9df0','#35c27e','#ff7fb3','#ff9a3d','#a573e8'],HPGOLD='#ffc21a',HPRED='#ef4136',HPNOTE=[0,2,4,7,9,12,14,16,19,21,24],hopOn=()=>mode==='hop'&&!stage;
 EDGE.boing=[23,138];
@@ -4722,7 +4734,7 @@ function warPlan(init){const C=CHAPTERS[CH];
   for(const T of[0,1]){const sq=new Set();for(const c of W.byTeam[T])if(c.ai&&!c.loose)sq.add(c.ft);const N=sq.size,O=W.ord[T];
     const tgt=POSTS.map((p,i)=>i).filter(i=>canTake(T,i)),mine=POSTS.map((p,i)=>i).filter(i=>POSTS[i].own===T);
     const front=mine.filter(i=>POSTS[i].nb.some(j=>POSTS[j].own!==T)||(T===0?i===0&&POSTS[i].v<1:i===6&&POSTS[i].v>-1)),guard=mine,gw=i=>front.includes(i)?2:1;
-    const wantA=!tgt.length||T!==player.team&&(init||playTime<JOIN.war.gap)?0:Math.max(1,Math.round(N*C.atk[T])); // with so many of them around, their first attack waits a little
+    const wantA=!tgt.length||T!==player.team&&(init||playTime<(CH===0&&level()>8?45:JOIN.war.gap))?0:Math.max(1,Math.round(N*C.atk[T])); // with so many of them around, their first attack waits a little. At levels 9 and 10 it waits longer in chapter 1, where you start with only one post
     // keep orders that still make sense
     for(let f=0;f<N;f++){const o=O[f];if(!o)continue;if(o.k==='atk'&&!tgt.includes(o.p)){O[f]=POSTS[o.p].own===T?{k:'def',p:o.p}:null}else if(o.k==='def'&&POSTS[o.p].own!==T)O[f]=tgt.includes(o.p)?{k:'atk',p:o.p}:null}
     const cnt=k=>O.filter(o=>o&&o.k===k).length,load=(k,i)=>O.filter(o=>o&&o.k===k&&o.p===i).length;
