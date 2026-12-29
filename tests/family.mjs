@@ -40,7 +40,7 @@ const game=async(d,side)=>{const p=await open('bro '+d,844,390);await p.tap('#br
     camYaw=f?Math.atan2(f.x-player.x,f.z-player.z):Math.atan2(dx,dz);if(player.ammo<1)doScoop();else if(f&&n%24===0&&player.state==='up'&&player.scoopT<=0){assist=f;aimDist=clamp(e0,6,42);fire(false,.3);th++}
     side-=STEP;const sd=side>0,mx=there?0:sd?dz/l:dx/l,mz=there?0:sd?-dx/l:dz/l;joy.dx=-Math.cos(camYaw)*mx+Math.sin(camYaw)*mz;joy.dy=-(Math.sin(camYaw)*mx+Math.cos(camYaw)*mz);if(player.state==='up'&&!there&&player.mv<1.5&&player.scoopT<=0){if(++still>15&&player.gr){doJump();still=0;side=.4}}else still=0;
     const t=performance.now();update();mx1+=performance.now()-t;if(n%10===0)render();most=Math.max(most,balls.length);if(G.hp>h)back++;for(const c of chars)if(!isFinite(c.x+c.y+c.z))odd++;}
-    joy.dx=joy.dy=0;return{over:state==='over',houses:GM.houses,s:Math.round(n/60),odd,back,th,pts:score[0],balls:most,ms:+(mx1/n).toFixed(2),best:+loadBest('sbBro'),run:loadBest('sbRun')}`);
+    joy.dx=joy.dy=0;return{over:state==='over',houses:GM.houses,s:Math.round(n/60),odd,back,th,pts:score[0],balls:most,ms:+(mx1/n).toFixed(2),best:BESTS[bestKey(lvLow)],run:Object.keys(BESTS).some(k=>!k.startsWith('bro-'))}`);
   if(process.env.SHOW)console.log(d,side,JSON.stringify(r));ok(`a whole Brother game, ${d}: won`,r.over&&r.houses>=6&&!r.odd&&r.pts>5&&r.best>0&&!r.run,r);await p.context().close()};
 const J=[()=>modes('Modes iPad',1180,820),()=>modes('Modes iPhone',844,390),()=>brother('Brother iPad',1180,820),()=>brother('Brother iPhone tall',390,844),()=>game(0,1),()=>game(6,0)];
 await Promise.all([0,1,2,3].map(async()=>{while(J.length)await J.shift()().catch(e=>ok('ran to the end',false,e.message))}));
