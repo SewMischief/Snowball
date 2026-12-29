@@ -404,7 +404,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v87</div>
+<div id="ver" aria-hidden="true">v88</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -1568,7 +1568,7 @@ function seg2box(ax,az,bx,bz,h){let t0=0,t1=1;const d=[bx-ax,bz-az],o=[ax,az],lo
 function farParts(W,cp){if(!W.parts)W.parts=W.group.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.userData.dyn).map(m=>{m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;return{m,x:s.center.x+m.position.x,z:s.center.z+m.position.z,r:s.radius}}).filter(q=>q.r<50);
   for(const q of W.parts)q.m.visible=Math.hypot(q.x-cp.x,q.z-cp.z)<W.far+q.r*.5}
 // a house in the way turns see-through, like a tree does. It never disappears, so you can tell what you bumped into
-const GHOST=.22;
+const GHOST=.22,SHEER=.3; // houses, and gnomes
 function seeThru(m,on){m.userData.thru=on;m.visible=true;const want=on?GHOST:1;let k=m.userData.op;if(k===undefined)k=1;if(k===want)return;
   k+=(want-k)*Math.min(1,camDt*12);if(Math.abs(k-want)<.02)k=want;m.userData.op=k;
   m.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(isInk(o.material)){o.visible=k===1;return}
@@ -1988,8 +1988,10 @@ function toy(ink,L){const P=[],N=[],C=[],I=[],cc=new T.Color(),g=new T.BufferGeo
     for(let j=0;j<p.length;j+=3){cc.set(c.call?c(p[j],p[j+1],p[j+2]):c);C.push(...(k?[cc.r+u,cc.g+u,cc.b+u]:[-cc.r-.001,-cc.g,-cc.b]))}});
   for(const[k,a]of[['position',P],['normal',N],['color',C]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));g.setIndex(I);
   q.setAttribute('position',g.attributes.position);q.setAttribute('normal',g.attributes.normal);q.setIndex(g.index);q.setDrawRange(0,n);INKQ.push(q);g.userData.ink=q;return g}
-function toyMat(side){const m=lam({color:'#ffffff',vertexColors:true,side:side||T.FrontSide},true);m.customProgramCacheKey=()=>'toy';m.onBeforeCompile=sh=>{CozyMat.prototype.onBeforeCompile.call(m,sh);
-  sh.vertexShader='attribute vec3 two;\n'+sh.vertexShader.replace('#include <color_vertex>','vColor=color.r<0.?-color:color.r>1.5?(color-3.)*two:color*instanceColor;')};return m}
+// thru: for see-through gnomes, where every part brings its own opacity (op)
+function toyMat(side,thru){const m=lam({color:'#ffffff',vertexColors:true,side:side||T.FrontSide,...thru},true);m.customProgramCacheKey=()=>thru?'toythru':'toy';m.onBeforeCompile=sh=>{CozyMat.prototype.onBeforeCompile.call(m,sh);
+  sh.vertexShader='attribute vec3 two;\n'+sh.vertexShader.replace('#include <color_vertex>','vColor=color.r<0.?-color:color.r>1.5?(color-3.)*two:color*instanceColor;');
+  if(thru){sh.vertexShader='attribute float op;varying float vOp;\n'+sh.vertexShader.replace('vColor=','vOp=op;vColor=');sh.fragmentShader='varying float vOp;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vOp;')}};return m}
 // the same shape with its colors worked out, to draw one alone
 function toyDye(g,c,c2){const q=g.clone(),a=q.attributes.color.array;q.deleteAttribute('two');for(let i=0;i<a.length;i+=3){const u=a[i]>1.5?3:0,t=u?c2:c,w=a[i]<0;for(const[j,k]of['r','g','b'].entries())a[i+j]=w?-a[i+j]:(a[i+j]-u)*t[k]}return q}
 const lathe=(L,n)=>new T.LatheGeometry(L.map(q=>new T.Vector2(...q)),n),egg=(x,y,z,a,b,c,n=7,m=5)=>new T.SphereGeometry(1,n,m).scale(a,b,c).translate(x,y,z);
@@ -2027,10 +2029,14 @@ const flatRings=(L,n)=>{const P=[],C=[],I=[],g=new T.BufferGeometry();L.forEach(
 const eyeM=lam({color:'#2a1d16'}),whiteM=lam({color:'#ffffff'}),pinkM=lam({color:'#ff9fb0'}),goldM=lam({color:'#ffcc4d'});
 const KB={},KMAX=64,ZM=new T.Matrix4().makeScale(0,0,0);let dizzy=0; // the stars are only drawn while somebody sees them
 // m and o keep every part of every gnome in a place of its own. M and O are what is drawn: only the parts somebody can see, side by side
+// G and Z are for see-through gnomes: Z only notes which part is in front, so that G, the color, is one clean layer. They are empty nearly always, and cost nothing then
+const thruM=toyMat(0,{transparent:true,depthWrite:false}),thruZ=toyMat(0,{transparent:true,colorWrite:false});let thruN=0;
 function kbMake(name,geo,per,mat,olPer,cast){const cap=KMAX*per,ink=geo.userData.ink,m=new T.InstancedMesh(geo,mat,cap),two=ink&&new Float32Array(cap*3);if(ink)geo.setAttribute('two',new T.InstancedBufferAttribute(two.slice(),3));
   const drawn=(g,q,n,cast)=>{const d=new T.InstancedMesh(g,q,n);d.instanceMatrix.setUsage(T.DynamicDrawUsage);d.frustumCulled=false;d.castShadow=cast;d.count=0;scene.add(d);return d};
   const wc=new T.Color('#ffffff');for(let i=0;i<cap;i++)m.setColorAt(i,wc);const M=drawn(geo,mat,cap,!!cast&&!ink);M.instanceColor=m.instanceColor.clone();
-  KB[name]={m,M,two,at:new Uint16Array(cap),set:0,o:olPer?new T.InstancedMesh(ink||geo,outM,KMAX*olPer):null,O:olPer?drawn(ink||geo,outM,KMAX*olPer,!!cast&&!!ink):null,n:0,on:0,dirty:true}}
+  KB[name]={m,M,two,at:new Uint16Array(cap),set:0,o:olPer?new T.InstancedMesh(ink||geo,outM,KMAX*olPer):null,O:olPer?drawn(ink||geo,outM,KMAX*olPer,!!cast&&!!ink):null,n:0,on:0,dirty:true};
+  if(mat instanceof CozyMat){const K=KB[name],g=new T.BufferGeometry(),n=geo.attributes.position.count,own=n=>new T.InstancedBufferAttribute(new Float32Array(cap*n),n);for(const a of['position','normal','color'])g.setAttribute(a,geo.attributes[a]||new T.BufferAttribute(new Float32Array(n*3).fill(1),3));g.setIndex(geo.index);g.setAttribute('two',own(3));g.setAttribute('op',own(1));
+    K.op=new Float32Array(cap);const G=K.G=drawn(g,thruM,cap,false),Z=K.Z=drawn(g,thruZ,cap,!!cast);G.instanceColor=Z.instanceColor=own(3);Z.instanceMatrix=G.instanceMatrix;Z.renderOrder=4;G.renderOrder=5}}
 function kbInit(){if(KB.sph)return;
   kbMake('sph',unitSph,4,lam({color:'#ffffff'},true),4,true);kbMake('sphS',new T.SphereGeometry(1,8,5),20,lam({color:'#ffffff'},true),2,false);kbMake('cyl',unitCyl,8,lam({color:'#ffffff'},true),1,true);
   kbMake('coat',coatG,1,toyMat(),1,true);kbMake('boot',bootG,2,toyMat(),2,false);kbMake('head',headG,1,toyMat(),1,true);kbMake('cone',hatG,1,toyMat(),1,true);kbMake('skirt',skirtG,1,toyMat(T.DoubleSide),1,true);
@@ -2046,15 +2052,21 @@ function kbInit(){if(KB.sph)return;
   KB.shade.M.renderOrder=KB.ring.M.renderOrder=-1;for(const P of IPOOLS)if(P.still===fps)P.im.renderOrder=-2}
 function kbReset(){kbInit();for(const k in KB){KB[k].n=0;KB[k].on=0}}
 // copies the parts that show (their first column is not zero) from a to b, and says how many
-function kbPack(a,b,n,at){let k=0;for(let s=0;s<n;s++){const i=s*16;if(!(a[i]||a[i+1]||a[i+2]))continue;const q=k*16;for(let j=0;j<16;j++)b[q+j]=a[i+j];if(at)at[k]=s;k++}return k}
-function kbFlush(){for(const k in KB){const K=KB[k],M=K.M,n=k==='star'&&!dizzy?0:kbPack(K.m.instanceMatrix.array,M.instanceMatrix.array,K.n,K.at);M.count=n;M.visible=n>0;sendN(M.instanceMatrix,n);
+function kbPack(a,b,n,at,op){let k=0;for(let s=0;s<n;s++){const i=s*16;if(!(a[i]||a[i+1]||a[i+2])||op&&op[s]<1)continue;const q=k*16;for(let j=0;j<16;j++)b[q+j]=a[i+j];if(at)at[k]=s;k++}return k}
+function kbFlush(){for(const k in KB){const K=KB[k],M=K.M,n=k==='star'&&!dizzy?0:kbPack(K.m.instanceMatrix.array,M.instanceMatrix.array,K.n,K.at,thruN?K.op:null);M.count=n;M.visible=n>0;sendN(M.instanceMatrix,n);
     let set=n;for(let i=0;i<n;i++)set=(set*31+K.at[i])|0; // colors are sent again only when other parts show than before
     if(K.dirty||set!==K.set){K.dirty=false;K.set=set;const a=K.m.instanceColor.array,b=M.instanceColor.array,t=K.two&&M.geometry.attributes.two;for(let i=0;i<n;i++)for(let j=0,s=K.at[i]*3;j<3;j++){b[i*3+j]=a[s+j];if(t)t.array[i*3+j]=K.two[s+j]}sendN(M.instanceColor,n);if(t)sendN(t,n)}
-    if(K.O){K.O.count=kbPack(K.o.instanceMatrix.array,K.O.instanceMatrix.array,K.on);K.O.visible=K.O.count>0;sendN(K.O.instanceMatrix,K.O.count)}}if(dizzy)dizzy--}
+    if(K.O){K.O.count=kbPack(K.o.instanceMatrix.array,K.O.instanceMatrix.array,K.on);K.O.visible=K.O.count>0;sendN(K.O.instanceMatrix,K.O.count)}
+    if(K.G)thruPack(K)}if(dizzy)dizzy--}
+function thruPack(K){const{G,Z,op}=K,{two,op:o}=G.geometry.attributes,a=K.m.instanceMatrix.array,c=K.m.instanceColor.array;let n=0;
+  if(thruN){for(let s=0;s<K.n;s++){const i=s*16;if(op[s]===1||!(a[i]||a[i+1]||a[i+2]))continue;for(let j=0;j<16;j++)G.instanceMatrix.array[n*16+j]=a[i+j];for(let j=0;j<3;j++){G.instanceColor.array[n*3+j]=c[s*3+j];if(K.two)two.array[n*3+j]=K.two[s*3+j]}o.array[n++]=op[s]}
+    for(const q of[G.instanceMatrix,G.instanceColor,two,o])sendN(q,n)}
+  if(frameN<4&&K===KB.head)n=n||1; // an empty one in the first pictures, so the graphics chip has it ready and nothing stutters later
+  G.count=Z.count=n;G.visible=Z.visible=n>0}
 function writeKid(k,hide){k.g.updateMatrixWorld(true);const vis=!hide&&k.g.visible;
-  for(const o of k.parts){const K=KB[o.userData.kind],show=vis&&o.visible&&o.parent.visible,M=show?o.matrixWorld:ZM;K.m.setMatrixAt(o.userData.s,M);if(o.userData.o!==undefined)K.o.setMatrixAt(o.userData.o,M)}}
+  for(const o of k.parts){const K=KB[o.userData.kind],show=vis&&o.visible&&o.parent.visible,M=show?o.matrixWorld:ZM;K.m.setMatrixAt(o.userData.s,M);if(K.op)K.op[o.userData.s]=k.op;if(o.userData.o!==undefined)K.o.setMatrixAt(o.userData.o,k.op<1?ZM:M)}}
 function mkDwarf(col){
-  kbInit();const g=new T.Object3D(),k={g,parts:[]};
+  kbInit();const g=new T.Object3D(),k={g,parts:[],op:1,thru:false,way:0};
   const hatS=col.hatStyle||0,do_=col.hairdo||0,brdS=do_?3:col.beardStyle||0,C={};for(const key of['coat','pants','skin','hat','beard','mitt','boot'])C[key]=new T.Color(col[key]);C.eye=new T.Color('#2a1d16');C.smile=new T.Color('#8a3b32');C.pink=new T.Color('#ff9fb0');C.gold=new T.Color('#ffcc4d');C.white=new T.Color('#ffffff');C.fur=new T.Color('#fff0dc');C.star=new T.Color('#ffd23f');
   const part=(kind,c,ol,par,c2)=>{const o=new T.Object3D();(par||g).add(o);const K=KB[kind];o.userData.kind=kind;o.userData.s=K.n++;K.m.setColorAt(o.userData.s,c);o.userData.c=c;if(c2){o.userData.c2=c2;c2.toArray(K.two,o.userData.s*3)}K.dirty=true;if(ol)o.userData.o=K.on++;k.parts.push(o);return o};
   k.torso=part('coat',C.coat,true,null,C.hat);
@@ -2604,7 +2616,7 @@ function snowWall(w,b){const{x,z}=b.p,dx=x-w.x,dz=z-w.z,ox=w.hx+.14-Math.abs(dx)
   if(w.h-b.p.y<Math.min(ox,oz)&&b.v.y<0)splatOn(h,x,w.h,z,0,1,0,s);else if(w.hx===w.hz&&w.hx<2.3&&!w.stand&&!w.house)dab(h,0,w.x+dx/d*w.hx,y,w.z+dz/d*w.hx,dx,0,dz,s,fx(4,6));else if(ox<oz)splatOn(h,w.x+i*w.hx,y,z,i,0,0,s);else splatOn(h,x,y,w.z+k*w.hz,0,0,k,s)}
 // once a drawing, after the gnomes have moved
 function dabPose(){for(const d of dabs){if(d.t<=0)continue;const u=(d.T-d.t)*7,o=d.m,s=d.s*(u<1?.4+u*.75:u<2?1.3-u*.15:1)*Math.min(1,d.t*1.6);
-    if(d.c&&d.c.kid){const K=d.c.kid,q=K.head.quaternion;o.visible=K.g.visible&&!K.culled&&!d.c.gone&&!d.c.away&&!d.c.hide;o.position.copy(d.p).applyQuaternion(q).add(d.coat?K.torso.position:K.head.position);o.quaternion.multiplyQuaternions(q,d.q)}
+    if(d.c&&d.c.kid){const K=d.c.kid,q=K.head.quaternion;o.visible=K.g.visible&&!K.culled&&K.op===1&&!d.c.gone&&!d.c.away&&!d.c.hide;o.position.copy(d.p).applyQuaternion(q).add(d.coat?K.torso.position:K.head.position);o.quaternion.multiplyQuaternions(q,d.q)}
     else{o.visible=!(d.c&&(d.c.tw<1||d.c.m.userData.thru));o.position.copy(d.p);o.position.y-=(d.T-d.t)*.03;o.quaternion.copy(d.q)}
     o.scale.set(s,s*.8,s)}}
 function footprint(c){const m=fps[fpi=(fpi+1)%fps.length];c.fside=-(c.fside||1);m.visible=fps.dirty=true;m.position.set(c.x+Math.cos(c.a)*.12*c.fside,.012,c.z-Math.sin(c.a)*.12*c.fside);m.rotation.y=c.a}
@@ -3078,14 +3090,21 @@ function placeCamera(){
 const FRU=new T.Frustum(),FRM=new T.Matrix4(),FRS=new T.Sphere(new V(),2.2);
 // a gnome right in front of the camera would fill the whole screen, so nobody that close is drawn (kid.near), and neither is the flag they carry. A little farther out they come back, so they don't flicker
 let nearR=0;function nearCam(c){const q=cam.position,o=FRS.center;return c!==player&&Math.hypot(q.x-o.x,q.z-o.z,Math.max(0,q.y-o.y-1.5,o.y-1-q.y))<nearR*(c.kid.near?1.1:1)}
-function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;k.near=nearCam(c);if(k.near||!FRU.intersectsSphere(FRS)){if(!k.culled){writeKid(k,true);k.culled=true}return}if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
+// a gnome between you and the camera turns see-through, like a house does. YOU and HIM: what each covers on the screen (left, right, bottom, top), from the feet to the top of the hat
+const YOU=[0,0,0,0],HIM=[0,0,0,0],BODY=[[8,.18,0],[10,.18,0],[2,.45,0],[0,.46,0],[0,.2,.75]];let youD=0; // youD: how far away you are, 0 = nobody turns see-through (the menu, and games seen from the side)
+function boxOf(c,B){const P=c.pts;B[0]=B[2]=9;B[1]=B[3]=-9;for(const[i,r,hat]of BODY){tv.copy(P[i]);if(hat)tv.addScaledVector(tu.subVectors(P[0],P[2]),hat);tv.applyMatrix4(cam.matrixWorldInverse);const d=Math.max(.5,-tv.z);B[0]=Math.min(B[0],(tv.x-r)/d);B[1]=Math.max(B[1],(tv.x+r)/d);B[2]=Math.min(B[2],(tv.y-r)/d);B[3]=Math.max(B[3],(tv.y+r)/d)}return B}
+function inWay(c){if(c===player||!youD||cam.position.distanceTo(c.pts[2])>youD-.4)return false;const B=boxOf(c,HIM),w=Math.min(B[1],YOU[1])-Math.max(B[0],YOU[0]),h=Math.min(B[3],YOU[3])-Math.max(B[2],YOU[2]);
+  return w>0&&h>0&&w*h>(c.kid.thru?.1:.22)*(YOU[1]-YOU[0])*(YOU[3]-YOU[2])} // once it is see-through, it takes a smaller part of you to stay so, or it would flicker
+// somebody who only runs across stays solid: it takes a tenth of a second in the way to start, and as long out of the way to end
+function thruKid(c){const k=c.kid;k.way=clamp(k.way+(inWay(c)?camDt:-camDt),0,.1);if(k.way===0||k.way===.1)k.thru=k.way>0;const want=k.thru?SHEER:1;if(k.op!==want){k.op+=(want-k.op)*Math.min(1,camDt*12);if(Math.abs(k.op-want)<.02)k.op=want}if(k.op<1)thruN++}
+function syncKidC(c){FRS.center.set(c.pts[2].x,c.pts[2].y+.3,c.pts[2].z);const k=c.kid;k.near=nearCam(c);if(k.near||!FRU.intersectsSphere(FRS)){k.thru=k.near;k.way=k.near?.1:0;k.op=k.near?SHEER:1;if(!k.culled){writeKid(k,true);k.culled=true}return}thruKid(c);if(!k.culled&&c!==player&&c.state==='up'&&(frameN+(c.idx||(c.idx=1+(Math.random()*7|0))))%2&&Math.abs(c.x-player.x)+Math.abs(c.z-player.z)>34)return;k.culled=false;syncKid(c)}
 // indoors and on the moon there are no clouds, snowflakes, or haze
 function roomSky(){roomSky.k=curMap+eve;const r=!!WORLDS[curMap].room;flakes.visible=sparkles.visible=glitter.visible=!r;for(const c of clouds)c.g.visible=!r;stars.visible=eve&&!r;scene.fog.near=r?400:eve?80:DAYL.fn;scene.fog.far=r?900:eve?250:DAYL.ff}
 let frameN=0;
 function render(){
   if(INKQ.length)inkFlush();
   frameN++;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(FRM);
-  if(roomSky.k!==curMap+eve)roomSky();nearR=Math.min(3,cam.position.distanceTo(player.pts[2])*.28);chars.forEach(syncKidC);for(const f of flags)f.m.visible=!(f.carrier&&f.carrier.kid.near);kbFlush();dabPose();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLOD();houseLightsFade();ipFlush();ballFlush();
+  if(roomSky.k!==curMap+eve)roomSky();nearR=Math.min(3,cam.position.distanceTo(player.pts[2])*.28);thruN=0;youD=state==='menu'||player.hide||player.away||GAMES[mode]&&GAMES[mode].plane?0:cam.position.distanceTo(player.pts[2]);if(youD)boxOf(player,YOU);chars.forEach(syncKidC);for(const f of flags){const k=f.carrier&&f.carrier.kid;seeThru(f.m,!!k&&k.thru);f.m.visible=!(k&&k.near)}kbFlush();dabPose();updArc();placeCamera();treeLOD();treeDraw();houseFade();houseLOD();houseLightsFade();ipFlush();ballFlush();
   renderer.shadowMap.needsUpdate=AQ.shadow&&(frameN%2===0||chars.length<20);
   const px=state==='menu'?0:player.x,pz=state==='menu'?0:player.z;
   if(state==='menu')placeSun(0,0);else placeSun(px+Math.sin(camYaw)*14,pz+Math.cos(camYaw)*14);
