@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Download Snowball</title>
+<meta name="description" content="Put Snowball Showdown on your phone or tablet. Free.">
+<!-- An icon made from this page must open the game. The manifest's start_url does that. If a phone ever ignores it, this line does. -->
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)location.replace('./')</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snowball">
+<meta name="theme-color" content="#bfe3ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(#bfe3ff,#eef8ff 60%,#fff) fixed;color:#4a2e1c;font:18px/1.4 Lexend,system-ui,sans-serif;-webkit-text-size-adjust:100%;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;margin:0 0 18px}
+header img{width:84px;height:84px;border-radius:20px;box-shadow:0 5px 12px #1b3a6640}
+h1{margin:0;font-size:clamp(27px,7.6vw,38px);line-height:1.1;color:#c8402f}
+header p{margin:6px 0 0}
+button,.play{font:inherit;font-weight:700;color:inherit;border:0;border-radius:16px;min-height:52px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+#tabs{display:flex;gap:8px;margin:0 0 14px}
+#tabs button{flex:1;padding:8px 4px;background:#fffaf0;box-shadow:0 4px 0 #dcc29b}
+#tabs button[aria-selected=true]{background:#4a2e1c;color:#fff;box-shadow:0 4px 0 #26160c}
+section{background:#fffaf0;border:4px solid #f2dfbf;border-radius:26px;padding:18px}
+#get{display:block;width:100%;min-height:66px;font-size:25px;color:#fff;background:#c8402f;box-shadow:0 5px 0 #8a2519}
+#get:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2519}
+#get:disabled{background:#2c7a4b;box-shadow:none;cursor:default;transform:none}
+#say{margin:16px 0 4px;font-weight:700}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:36px 1fr 60px;align-items:center;gap:12px;padding:13px 0;border-top:2px solid #f2dfbf}
+section>ol:first-child li:first-child{border-top:0;padding-top:2px}
+li>i{width:36px;height:36px;border-radius:11px;background:#ffd23e;font-style:normal;font-weight:700;display:grid;place-items:center}
+li b{display:block;font-size:20px;line-height:1.25}
+li small{display:block;font-size:15px;margin-top:3px}
+li svg,li .add,li img{width:56px;height:56px;border-radius:16px;background:#fff;border:3px solid #e0412f;justify-self:end;padding:10px;fill:none;stroke:#222;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+li img{padding:0}
+li .add{display:grid;place-items:center;padding:0;font-size:15px;font-weight:700;color:#fff;background:#0a6cff}
+.note{margin:14px 4px 0;font-size:16px}
+.play{display:flex;align-items:center;justify-content:center;margin:18px 0 0;padding:8px 16px;text-decoration:none;background:#f6e6cc;box-shadow:0 4px 0 #dcc29b}
+#flash.on{animation:f .9s 2}@keyframes f{50%{background:#ffe9a3}}
+@media (prefers-reduced-motion:reduce){#flash.on{animation:none}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/></symbol>
+  <symbol id="lines" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></symbol>
+</defs></svg>
+<main>
+  <header><img src="icon-192.png" alt=""><div><h1>Download Snowball</h1><p>Free. No app store.</p></div></header>
+  <p id="desk" class="note" style="margin:0 4px 14px" hidden>Open this page on your phone or tablet: <b>sewmischief.com/snowball/download.html</b></p>
+  <div id="tabs" role="tablist" aria-label="Your device">
+    <button role="tab" id="t-android" aria-controls="android">Android</button>
+    <button role="tab" id="t-iphone" aria-controls="iphone">iPhone</button>
+    <button role="tab" id="t-ipad" aria-controls="ipad">iPad</button>
+  </div>
+
+  <section id="android" role="tabpanel" aria-labelledby="t-android">
+    <button id="get">Install</button>
+    <div id="flash">
+      <p id="say" role="status">No pop-up? Do this in Chrome:</p>
+      <ol>
+        <li><i>1</i><div><b>Tap the three dots</b><small>At the top right.</small></div><svg><use href="#dots"/></svg></li>
+        <li><i>2</i><div><b>Tap Add to Home screen</b><small>It may say Install app.</small></div><svg><use href="#plus"/></svg></li>
+        <li><i>3</i><div><b>Tap Install</b></div><span class="add">Install</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="iphone" role="tabpanel" aria-labelledby="t-iphone">
+    <ol>
+      <li><i>1</i><div><b>Tap the three lines</b><small>Next to the address, in Safari. Older iPhones: tap ••• or go to step 2.</small></div><svg><use href="#lines"/></svg></li>
+      <li><i>2</i><div><b>Tap Share</b></div><svg><use href="#share"/></svg></li>
+      <li><i>3</i><div><b>Tap View More</b><small>Don’t see it? Scroll down.</small></div><svg><use href="#more"/></svg></li>
+      <li><i>4</i><div><b>Tap Add to Home Screen</b></div><svg><use href="#plus"/></svg></li>
+      <li><i>5</i><div><b>Tap Add</b><small>Leave Open as Web App on.</small></div><span class="add">Add</span></li>
+    </ol>
+  </section>
+
+  <section id="ipad" role="tabpanel" aria-labelledby="t-ipad">
+    <ol>
+      <li><i>1</i><div><b>Tap Share</b><small>At the top of Safari.</small></div><svg><use href="#share"/></svg></li>
+      <li><i>2</i><div><b>Tap View More</b><small>Don’t see it? Scroll down.</small></div><svg><use href="#more"/></svg></li>
+      <li><i>3</i><div><b>Tap Add to Home Screen</b></div><svg><use href="#plus"/></svg></li>
+      <li><i>4</i><div><b>Tap Add</b><small>Leave Open as Web App on.</small></div><span class="add">Add</span></li>
+    </ol>
+  </section>
+
+  <p class="note">Then open Snowball from its new icon. Open it once with internet, and after that it works offline, too.</p>
+  <a class="play" href="./">Play here instead</a>
+</main>
+<script>
+const $=i=>document.getElementById(i),all=['android','iphone','ipad'];
+const show=d=>all.forEach(k=>{$(k).hidden=k!==d;$('t-'+k).setAttribute('aria-selected',k===d)});
+all.forEach(k=>$('t-'+k).onclick=()=>show(k));
+// an iPad says it is a Mac, but no Mac has a touch screen
+const ua=navigator.userAgent,ios=/iPhone|iPod/.test(ua)?'iphone':/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'ipad':'';
+const mine=ios||(/Android/.test(ua)?'android':'');
+$('desk').hidden=!!mine;show(mine||'iphone');
+// Chrome hands over its install pop-up when it is ready, which can take 30 seconds on a first visit. Until then, Install points at the steps.
+let ask=null,early=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(early)$('say').textContent='Ready now. Tap Install again.'});
+addEventListener('appinstalled',()=>{ask=null;$('get').disabled=true;$('get').textContent='✓ Installed';$('flash').hidden=true});
+$('get').onclick=async()=>{
+  if(ask){const e=ask;ask=null;early=false;e.prompt();await e.userChoice;$('say').textContent='No pop-up? Do this in Chrome:';return}
+  early=true;$('say').textContent='Do this in Chrome:';const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');f.scrollIntoView({block:'nearest',behavior:'smooth'})};
+</script>
+</body>
+</html>
