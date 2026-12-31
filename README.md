@@ -4,6 +4,8 @@ A cozy 3D snowball fight for kids. Free, runs in the browser, works offline.
 
 **Play:** https://sewmischief.com/snowball/
 
+[Download Snowball](https://sewmischief.com/snowball/download.html) (`download.html`) shows how to put the game on an Android, an iPhone, or an iPad. Icons made from it open the game (`tests/download.mjs`).
+
 The game used to live at `/Snowball/`. Old links and Home Screen icons still work: the sewmischief.com site forwards them, and `tests/moved.mjs` checks that they do.
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play it like an app.
