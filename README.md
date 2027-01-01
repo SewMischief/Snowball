@@ -77,4 +77,6 @@ The host's device runs the match. Devices find each other through free public re
 
 Block Party Blizzard (the old `/blizzard/` page) is retired; its best features live here now.
 
+The live game adds 1 to anonymous daily totals: devices that opened it, devices that played, and which modes. No names, no IDs, no cookies. See `counter/README.md` (`tests/plays.mjs`).
+
 Uses [three.js](https://threejs.org) (MIT), [camera-controls](https://github.com/yomotsu/camera-controls) (MIT, see `camera-controls-LICENSE`), and [Trystero](https://github.com/dmotz/trystero) (MIT, bundled as `link.js`, see `trystero-LICENSE`).

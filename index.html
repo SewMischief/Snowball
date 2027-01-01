@@ -404,7 +404,7 @@ body.tune #vw,body.tune #vpan,body.adjusting #vw,body.plan #vw,body.calm #vw,bod
 </head>
 <body>
 <div id="bar" aria-hidden="true"></div>
-<div id="ver" aria-hidden="true">v88</div>
+<div id="ver" aria-hidden="true">v89</div>
 <div id="load">Fluffing the snowflakes… ❄</div>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -3190,7 +3190,18 @@ function lvFit(){const Q=GM;if(lvPick()===lvNow)return;lvNow=lvPick();lvLow=Math
   if(mode==='sling'){Q.left=Math.max(slingShots(),Math.min(Q.left,Q.shots+1));slingLine()}
   if(mode==='build'){const t=buildTime();Q.clock=t&&Math.max(8,t-playTime)}
   if(mode==='roll'){const r=rollNums();move('left',r.time-Q.time,999,10);Q.time=r.time;Q.goal=r.goal;for(const o of Q.items)if(o.K.k==='tree')o.need=r.goal}}
-function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];if(NET.role===1)netTeams();reset();lvLow=lvShown();bestGot='';state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}}
+/* ---------- play counter: adds 1 to a daily total (counter/README.md). No names, no IDs, no cookies. The game never waits for it ----------
+   The device only remembers the last day it was counted (sbDay), so each one counts once a day. */
+const COUNTER={url:'https://snowball-plays.sewmischief.workers.dev/',busy:{}};
+function countPlay(game){try{if(location.hostname!=='sewmischief.com'||navigator.webdriver||navigator.onLine===false)return; // only the real site, never a test
+  const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),was=loadLS('sbDay',{}),u=navigator.userAgent,B=COUNTER.busy,mine=[];
+  const m={d:/iPhone|iPod/.test(u)?'iphone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'ipad':/Android/.test(u)?'android':'computer'};
+  for(const k of game?['o','p']:['o'])if(was[k]!==day&&B[k]!==day){m[k]=1;B[k]=day;mine.push(k)}
+  if(game&&NET.role!==2)m.g=game; // the host's device counts a game with friends
+  if(!mine.length&&!m.g)return;
+  const undo=()=>{for(const k of mine)B[k]=''};
+  fetch(COUNTER.url,{method:'POST',body:JSON.stringify(m),keepalive:true,credentials:'omit'}).then(r=>{if(!r.ok)return undo();if(!mine.length)return;const d=loadLS('sbDay',{});for(const k of mine)d[k]=day;saveLS('sbDay',d)}).catch(undo)}catch(e){}}
+function start(kind){pracOpen=storyOpen=false;for(const o of['prac','pready','story'])$(o).hidden=true;ez=kind===true;DAD.on=kind==='dad';KIN.on=kind==='sis'||kind==='bro'?kind:'';document.body.classList.toggle('ez',ez);au();stkNew=[];if(NET.role===1)netTeams();reset();lvLow=lvShown();bestGot='';state='play';try{localStorage.setItem('sbTips',++TIPS_N)}catch(e){}if((mode==='war'||mode==='siege')&&AQ.pr>1.25){AQ.pr=1.25;renderer.setPixelRatio(AQ.pr);resize()}if(mode==='practice'){pracOpen=true;$('pready').hidden=false}if(mode==='war'){MODE_T.war=CHAPTERS[CH].time;matchT=MODE_T.war;storyShow()}if(mode==='siege')sgIntro();{const m=MODE_T[mode];$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}$('clock').classList.remove('hurry');$('menu').hidden=true;$('hud').hidden=false;$('play').textContent='Play';$('pickBtn').hidden=true;$('pick').hidden=true;updAmmo();last=performance.now();msGrab();if(NET.role===1){NET.on=true;netHostStart()}countPlay(famKey()||mode)}
 $('play').addEventListener('click',()=>{au();if(state==='paused'){state='play';lvFit();$('menu').hidden=true;$('hud').hidden=false;last=performance.now();msGrab()}else if(NET.role===2)crewShow();else{$('menu').hidden=true;$('crewNote').hidden=true;pickShow()}});
 $('ezBtn').addEventListener('click',()=>{if(NET.role){$('crewNote').textContent='Mom mode is for one player. Leave Play together first.';$('crewNote').hidden=false;return}$('crewNote').hidden=true;
   dadOff();kinOff();if(!ez){EZ.mode=mode;mode='run';setMap(modeMap())}start(true)});
@@ -5720,7 +5731,7 @@ ccLoad.then(C=>{
     CC.setLookAt(0,30,60,0,2,22,false);
     const cg=new T.CylinderGeometry(1,1,1,10),cmat=new T.MeshBasicMaterial();
     trunkCols=trees.map(t=>{const m=new T.Mesh(cg,cmat);m.scale.set(TR*t.s+.15,CAN0*t.s,TR*t.s+.15);m.position.set(t.x,CAN0*t.s/2,t.z);m.updateMatrixWorld(true);return m})}
-  reset();$('load').remove();$('menu').hidden=false;requestAnimationFrame(frame);crewLinkOpen();
+  reset();$('load').remove();$('menu').hidden=false;requestAnimationFrame(frame);crewLinkOpen();countPlay();
 });
 
 /* ---------- home screen app (only when hosted on its own site) ---------- */
